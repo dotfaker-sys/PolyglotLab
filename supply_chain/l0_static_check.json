@@ -181,15 +181,15 @@
     },
     "ruff_full_including_EXE002": {
       "codes": {
-        "EXE002": 52
+        "EXE002": 53
       },
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "85c0ccb95ae7e77de3687cd7023a51fd2ee460e95ef8fb0b33eff360dd4762f9",
-      "findings": 52
+      "evidence_sha256": "dd5ce38e9d9d52b35f80bac4a2676bfdf74215e9534324dec45e63f3dda4bff0",
+      "findings": 53
     },
-    "source_tree_files": 52,
+    "source_tree_files": 53,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "b6ff0a0ef687522afe4ac40d34db929b5114f8bc800e63dde998dcbbc70aa0f1"
+    "source_tree_sha256": "b1060cddafb3fd683403420383c0cba02ab2acab5f3a8d3c775d8839128e5c4b"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -509,6 +509,34 @@
     },
     "status": "FIX_APPLIED",
     "trigger": "用户追问：为什么全量回归没过、为什么不把运行时装在持久层就不重置"
+  },
+  "round25_claim_gate": {
+    "checks": [
+      "回归数按 progress 行首连续点解析（不用全文 count）",
+      "日志含 FAILED/ERROR 即拒绝生成声明",
+      "ruff gated=0 / full 全 EXE002 / mypy 0 项",
+      "源码树指纹一致",
+      "L5 UNVERIFIED、L5 台账 INPUT_INVENTORY_ONLY、regen_cross_kernel=NOT_EXECUTED 不得改写",
+      "验收原始输出必须存在于持久层"
+    ],
+    "date": "2026-12-09",
+    "design": "supply_chain/acceptance_claim.json 声明 14 项可重算事实；tools/claim_gate.py 从原始来源逐项重算比对，任一不符返回明确 FAIL；接入 g6_release.main()，打包前拒绝",
+    "regression": "tests/test_g6_release.py 追加 7 例；test_l0_static.py 完整口径数量改为跟随 .py 数",
+    "self_caught": [
+      "初版正则只找键名，实际标记在字符串值里，门禁当场拒绝生成声明 → 改为递归扫值",
+      "接入后源码树指纹变化未重建声明，测试当场 FAIL → 按流程重建",
+      "re.M 触发 3 项 FURB167，gated 未归零；同时补上 parse_ruff 强制达标（原先只记数字）",
+      "声明原绑定日志字节哈希，会把「回归→重建声明→再回归」变成无意义循环；改为只绑定可解析数值与全绿事实",
+      "全量回归抓到 test_l0_static.py 写死 52（新增 .py 后应为 53）；改为跟随 source_tree_files",
+      "门禁测试原在回归中途读实时日志造成自指；改为验证声明自洽 + 原始输出存在，真实比对交给 main"
+    ],
+    "static_check_after_change": {
+      "ruff_full": 53,
+      "source_tree_fingerprint": "b1060cddafb3fd683403420383c0cba02ab2acab5f3a8d3c775d8839128e5c4b",
+      "source_tree_py_files": 53
+    },
+    "status": "GATE_ADDED",
+    "trigger": "用户「开始严谨的补窟窿」：第 24 轮六条规矩只写在仓外文档，靠人记"
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

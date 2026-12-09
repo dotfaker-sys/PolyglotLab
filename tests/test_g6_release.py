@@ -116,3 +116,131 @@ def test_release_docs_do_not_claim_full_trust():
     ver = Path(os.path.join(SC, "VERIFY.md")).read_text(encoding="utf-8")
     assert "UNVERIFIED" in rel and "DEMO" in rel
     assert "自签名" in ver and "不构成发布信任" in ver
+
+# ---------- 第 25 轮：验收声明门禁（声明 vs 原始证据重算） ----------
+def _claim_gate():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "claim_gate_for_test", os.path.join(ROOT, "tools", "claim_gate.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_claim_gate_passes_against_real_evidence():
+    """声明自洽 + 规矩 6 原始输出在持久层。
+
+    不在这里调用 check_claim_gate() 比对实时日志：回归本身会重写日志，
+    那会造成「声明必须等于正在生成的这份日志」的自指。真实的声明-实测
+    比对由 g6_release.main() 在发布时执行（见 main 门禁测试）。
+    """
+    cg = _claim_gate()
+    declared = json.loads(Path(cg.CLAIM_PATH).read_text(encoding="utf-8"))
+    assert declared["schema"] == "polyglotlab-acceptance-claim/1.0"
+    for k in ("regression_passed", "ruff_gated_findings", "ruff_full_exe002",
+              "ruff_full_total", "mypy_source_files", "source_tree_sha256",
+              "honest_items", "not_executed_markers_found"):
+        assert k in declared, k
+    assert declared["ruff_gated_findings"] == 0
+    assert declared["ruff_full_exe002"] == declared["ruff_full_total"]
+    assert declared["honest_items"] == []
+    assert declared["not_executed_markers_found"] >= 1
+    assert os.path.isfile(cg.REGRESSION_LOG), "验收原始输出必须落在持久层"
+    # 篡改声明仍必须被真实门禁拒绝
+    bad = dict(declared, regression_passed=242)
+    import tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump(bad, f)
+        tmp = f.name
+    try:
+        orig = cg.CLAIM_PATH
+        cg.CLAIM_PATH = tmp
+        r = cg.check_claim_gate()
+    finally:
+        cg.CLAIM_PATH = orig
+        os.unlink(tmp)
+    assert r["status"] == "FAIL"
+    assert any(x["item"] == "regression_passed" for x in r["mismatches"]), r
+
+
+def test_claim_gate_rejects_tampered_declaration(monkeypatch, tmp_path):
+    """把声明里的回归数改成 242（第 24 轮那个错误值）必须被拒。"""
+    cg = _claim_gate()
+    declared = json.loads(Path(cg.CLAIM_PATH).read_text(encoding="utf-8"))
+    declared["regression_passed"] = 242
+    fake = tmp_path / "acceptance_claim.json"
+    fake.write_text(json.dumps(declared), encoding="utf-8")
+    monkeypatch.setattr(cg, "CLAIM_PATH", str(fake))
+    r = cg.check_claim_gate()
+    assert r["status"] == "FAIL"
+    assert any(x["item"] == "regression_passed" and x["declared"] == 242
+               for x in r["mismatches"]), r
+
+
+def test_claim_gate_rejects_failed_regression_log(monkeypatch, tmp_path):
+    """日志里有 FAILED 就不得生成声明，杜绝带着失败发布。"""
+    cg = _claim_gate()
+    log = tmp_path / "bad.log"
+    log.write_text("....F..... [100%]\nFAILED tests/test_x.py::test_y\n", encoding="utf-8")
+    monkeypatch.setattr(cg, "REGRESSION_LOG", str(log))
+    r = cg.parse_regression_log(str(log))
+    assert r["status"] == "FAIL"
+    assert "REGRESSION_NOT_GREEN" in r["reason"]
+
+
+def test_claim_gate_parses_only_progress_dots(monkeypatch, tmp_path):
+    """全文 count('.') 会把 Python 3.16 的点算进去；只认行首连续点。"""
+    cg = _claim_gate()
+    log = tmp_path / "dots.log"
+    log.write_text("Python 3.16 warning\n....  [100%]\n", encoding="utf-8")
+    monkeypatch.setattr(cg, "REGRESSION_LOG", str(log))
+    r = cg.parse_regression_log(str(log))
+    assert r["status"] == "PASS", r
+    assert r["passed"] == 4, r   # 不是 5
+    text = log.read_text(encoding="utf-8")
+    assert text.count(".") > 4     # 确认这个反例确实能骗过朴素计数
+
+
+def test_claim_gate_rejects_completed_honesty_items(monkeypatch, tmp_path):
+    """把 L5 挂起项改成 PASS 必须被拒，不许包装成完成。"""
+    cg = _claim_gate()
+    audit_path = Path(ROOT) / "supply_chain" / "native_component_audit.json"
+    audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    audit["layers"]["L5_static_linked_full_inventory"]["status"] = "PASS"
+    fake = tmp_path / "native_component_audit.json"
+    fake.write_text(json.dumps(audit), encoding="utf-8")
+    real_p = cg._p
+    monkeypatch.setattr(cg, "_p", lambda rel: str(fake) if rel.endswith("native_component_audit.json") else real_p(rel))
+    r = cg.check_honest_items()
+    assert r["status"] == "FAIL"
+    assert any("L5_static" in x["item"] for x in r["violations"]), r
+
+
+def test_g6_release_main_enforces_claim_gate(monkeypatch):
+    """门禁真的接进 main()，不是只写了个模块没人调。"""
+    import importlib
+    import sys
+    import types
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    g6 = importlib.import_module("g6_release")
+    monkeypatch.setattr(g6, "check_l0_gate", lambda: {"status": "PASS"})
+    fake = types.SimpleNamespace(
+        check_claim_gate=lambda: {"status": "FAIL", "mismatches": [{"item": "x"}]})
+    monkeypatch.setattr(g6, "_claim_gate_module", lambda: fake)
+    with pytest.raises(ValueError, match="验收声明门禁"):
+        g6.main()
+
+def test_claim_gate_rejects_non_exe002_ruff_findings(monkeypatch, tmp_path):
+    """静态检查没真归零时，门禁必须拒绝，不能只把数字记进账本。"""
+    cg = _claim_gate()
+    real_gated, real_full = cg.RUFF_GATED, cg.RUFF_FULL
+    bad = tmp_path / "ruff_full.json"
+    bad.write_text(json.dumps([{"code": "FURB167"}, {"code": "EXE002"}]), encoding="utf-8")
+    empty = tmp_path / "ruff_gated.json"
+    empty.write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(cg, "RUFF_FULL", str(bad))
+    monkeypatch.setattr(cg, "RUFF_GATED", str(empty))
+    r = cg.parse_ruff()
+    assert r["status"] == "FAIL"
+    assert "FURB167" in r["reason"], r
+    assert real_gated and real_full  # 确认原常量确实被替换过

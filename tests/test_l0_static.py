@@ -146,8 +146,12 @@ def test_exe002_is_environment_finding_not_fixed_code():
     assert e["enabled_rules_unchanged"] == 408
     assert "规则集" in e["decision"] and "--ignore EXE002" in e["decision"]
     assert "EXE001" in e["round16_report_correction"]
-    full = _d()["current"]["ruff_full_including_EXE002"]
-    assert full["findings"] == 52 and full["codes"] == {"EXE002": 52}
+    d = _d()
+    full = d["current"]["ruff_full_including_EXE002"]
+    # virtiofs 把每个 .py 都标成 EXE002，所以完整口径数量恒等于源码树 .py 数。
+    # 第 25 轮新增 claim_gate.py 后从 52 变 53，不再写死常量。
+    n_py = d["current"]["source_tree_files"]
+    assert full["findings"] == n_py and full["codes"] == {"EXE002": n_py}
     assert hashlib.sha256(
         Path(ROOT, full["evidence"]).read_bytes()).hexdigest() == full["evidence_sha256"]
 

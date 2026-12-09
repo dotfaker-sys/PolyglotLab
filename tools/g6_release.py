@@ -568,9 +568,23 @@ def check_l0_gate() -> dict:
             "mode": "OFFLINE_EVIDENCE_GATE"}
 
 
+def _claim_gate_module():
+    """按文件路径加载同目录门禁，避免依赖调用方的 sys.path 设置。"""
+    import importlib.util
+    p = os.path.join(os.path.dirname(__file__), "claim_gate.py")
+    spec = importlib.util.spec_from_file_location("polyglotlab_claim_gate", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
 def main() -> None:
     os.makedirs(SC, exist_ok=True)
     l0_gate = check_l0_gate()
+    # 第 25 轮：结论纪律不再靠人记。声明与原始证据重算不符 → 拒绝打包。
+    claim = _claim_gate_module().check_claim_gate()
+    if claim["status"] != "PASS":
+        raise ValueError(f"验收声明门禁：{claim['mismatches']}")
     # 第 11 轮：分层审计是独立前置步骤（strings/readelf 较重），
     # 制品生成必须校验它存在，绝不静默跳过或伪造。
     audit_path = os.path.join(SC, "native_component_audit.json")

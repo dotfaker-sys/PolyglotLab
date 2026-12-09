@@ -1,0 +1,267 @@
+"""第 25 轮 · 验收声明门禁（把结论纪律变成机器会拒绝的规则）。
+
+背景：第 24 轮复盘里六条硬规矩只写在仓外文档里，靠人记。本模块把它们变成
+「声明 vs 从原始来源重算」的逐项核对，并接入 g6_release.main()：
+任一不符，打包直接失败，不抛异常、不静默降级。
+
+刻意不检查文档措辞（那是形式主义），只检查可重算的事实：
+  1. 回归数：从持久层原始 pytest 输出按 progress 行首连续点解析，
+     不接受全文 count('.')（第 24 轮把 Python 3.16 的点也算进去得过 242）。
+  2. 静态检查数：从 ruff / mypy 原始证据重算，且完整口径必须全为 EXE002。
+  3. 源码树指纹：52(+新增) 个 .py 逐文件聚合，与声明一致。
+  4. 挂起项：UNVERIFIED / NOT_EXECUTED / INPUT_INVENTORY_ONLY 不得被悄悄改成 PASS。
+  5. 验收原始输出必须存在于持久层（不在 /tmp），否则拒绝发布。
+
+声明文件 supply_chain/acceptance_claim.json 由 --build 生成并入包，
+内容不含制品自身哈希/签名，因此打包前校验无循环依赖。
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+SC = os.path.join(ROOT, "supply_chain")
+WORKSPACE = os.path.dirname(ROOT)
+CLAIM_PATH = os.path.join(SC, "acceptance_claim.json")
+
+# 规矩 6：验收原始输出必须落在持久层，不能只在 /tmp 里留一份会被重置清掉的日志
+REGRESSION_LOG = os.path.join(WORKSPACE, "PolyglotLab_最终回归日志.txt")
+
+RUFF_GATED = os.path.join(SC, "..", "spikes", "l0", "ruff_0.17.6_final.json")
+RUFF_FULL = os.path.join(SC, "..", "spikes", "l0", "ruff_0.17.6_final_full.json")
+MYPY_TXT = os.path.join(SC, "..", "spikes", "l0", "mypy_1.18.2_final.txt")
+
+CACHE_DIRS = frozenset({
+    ".git", ".mypy_cache", ".ruff_cache", "__pycache__",
+    ".pytest_cache", ".hypothesis", "runs_workspace",
+})
+
+
+def _p(rel: str) -> str:
+    return os.path.normpath(os.path.join(ROOT, rel))
+
+
+def _read_json(path: str) -> dict:
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def parse_regression_log(path: str = REGRESSION_LOG) -> dict:
+    """只数 progress 行首的连续点；不用全文 count('.')。"""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as exc:
+        return {"status": "FAIL", "reason": f"REGRESSION_LOG_UNREADABLE: {exc!r}"}
+    passed = sum(len(m.group(0)) for m in re.finditer(r"^\.+", text, re.MULTILINE))
+    failed = len(re.findall(r"^FAILED", text, re.MULTILINE))
+    errors = len(re.findall(r"^ERROR", text, re.MULTILINE))
+    if passed == 0:
+        return {"status": "FAIL", "reason": "REGRESSION_LOG_NO_PROGRESS_LINES"}
+    if "[100%]" not in text:
+        return {"status": "FAIL", "reason": "REGRESSION_LOG_INCOMPLETE"}
+    if failed or errors:
+        return {"status": "FAIL",
+                "reason": f"REGRESSION_NOT_GREEN: failed={failed} errors={errors}"}
+    return {"status": "PASS", "passed": passed, "failed": failed,
+            "errors": errors, "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+
+
+def parse_ruff() -> dict:
+    try:
+        gated = _read_json(os.path.normpath(RUFF_GATED))
+        full = _read_json(os.path.normpath(RUFF_FULL))
+    except (OSError, ValueError) as exc:
+        return {"status": "FAIL", "reason": f"RUFF_EVIDENCE_UNREADABLE: {exc!r}"}
+    codes = [x.get("code") for x in full]
+    other = sorted({c for c in codes if c != "EXE002"})
+    n_gated = len(gated)
+    # 不只是「记录数字」：未真正达标就拒绝声明，杜绝把非 EXE002 告警写进账本
+    if n_gated or other:
+        return {"status": "FAIL",
+                "reason": f"RUFF_NOT_GATED_ZERO: gated={n_gated} other={other}",
+                "gated": n_gated, "full_total": len(full),
+                "full_exe002": codes.count("EXE002"), "full_other": other}
+    return {"status": "PASS", "gated": n_gated, "full_total": len(full),
+            "full_exe002": codes.count("EXE002"), "full_other": other}
+
+
+def parse_mypy() -> dict:
+    try:
+        text = Path(os.path.normpath(MYPY_TXT)).read_text(encoding="utf-8")
+    except OSError as exc:
+        return {"status": "FAIL", "reason": f"MYPY_EVIDENCE_UNREADABLE: {exc!r}"}
+    m = re.search(r"Success: no issues found in (\d+) source files", text)
+    if not m:
+        return {"status": "FAIL", "reason": "MYPY_NOT_ZERO_FINDINGS"}
+    return {"status": "PASS", "source_files": int(m.group(1))}
+
+
+def source_tree_sha256() -> tuple[str, int]:
+    """与 check_l0_gate 同口径的独立实现（rel + 内容逐文件聚合）。"""
+    h = hashlib.sha256()
+    n = 0
+    for sub in ("src", "tools", "tests", "spikes"):
+        base = os.path.join(ROOT, sub)
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = sorted(
+                d for d in dirnames if d not in CACHE_DIRS and not d.startswith("demo_runs"))
+            for fn in sorted(filenames):
+                if not fn.endswith(".py"):
+                    continue
+                fp = os.path.join(dirpath, fn)
+                rel = os.path.relpath(fp, ROOT).replace(os.sep, "/")
+                h.update(rel.encode("utf-8") + b"\0")
+                h.update(Path(fp).read_bytes() + b"\0")
+                n += 1
+    return h.hexdigest(), n
+
+
+def _dig(obj, dotted: str):
+    cur = obj
+    for part in dotted.split("."):
+        if not isinstance(cur, dict):
+            return None
+        cur = cur.get(part)
+    return cur
+
+
+# 规矩 1/4：挂起项必须有显式状态，且不得被包装成 PASS / COMPLETE
+REQUIRED_HONEST = (
+    ("supply_chain/native_component_audit.json",
+     "layers.L5_static_linked_full_inventory.status", ("UNVERIFIED",)),
+    ("supply_chain/native_inventory.json",
+     "third_party_license_status", ("UNVERIFIED",)),
+    ("supply_chain/l5_input_inventory.json",
+     "status", ("INPUT_INVENTORY_ONLY",)),
+)
+
+
+def check_honest_items() -> dict:
+    bad = []
+    for rel, dotted, allowed in REQUIRED_HONEST:
+        try:
+            val = _dig(_read_json(_p(rel)), dotted)
+        except (OSError, ValueError) as exc:
+            bad.append({"item": f"{rel}::{dotted}", "reason": f"UNREADABLE {exc!r}"})
+            continue
+        if val not in allowed:
+            bad.append({"item": f"{rel}::{dotted}", "actual": val,
+                        "expected": list(allowed)})
+    # regen_cross_kernel 必须在证据里仍是非完成态。
+    # 实际证据把标记写在**字符串值**里（如 still_open: "regen_cross_kernel=NOT_EXECUTED"），
+    # 也有写在键名里的可能，两种都要覆盖；找不到标记也算被抹掉。
+    def walk(obj, prefix=""):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                yield from walk(v, f"{prefix}.{k}" if prefix else str(k))
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                yield from walk(v, f"{prefix}[{i}]")
+        elif isinstance(obj, str):
+            yield prefix, obj
+
+    marker = 0
+    for rel in ("spikes/round20_self_download_evidence.json",
+                "spikes/round19_repro_matrix.json",
+                "supply_chain/l0_static_check.json"):
+        try:
+            data = _read_json(_p(rel))
+        except (OSError, ValueError):
+            continue
+        for path, val in walk(data):
+            if "regen_cross_kernel" not in path and "regen_cross_kernel" not in val:
+                continue
+            if "NOT_EXECUTED" in val or "PENDING" in val:
+                marker += 1
+            elif "=PASS" in val or "=COMPLETE" in val:
+                bad.append({"item": f"{rel}::{path}",
+                            "reason": "挂起标记被改写为完成态", "actual": val})
+    if marker == 0:
+        bad.append({"item": "regen_cross_kernel",
+                    "reason": "证据中找不到 NOT_EXECUTED 挂起标记（可能被删除）"})
+    return {"status": "PASS" if not bad else "FAIL", "violations": bad,
+            "not_executed_markers_found": marker}
+
+
+def recompute() -> dict:
+    """从原始来源重算全部可核对事实。"""
+    reg = parse_regression_log()
+    ruff = parse_ruff()
+    mypy = parse_mypy()
+    honest = check_honest_items()
+    tree, n = source_tree_sha256()
+    parts = [reg, ruff, mypy, honest]
+    bad = [x for x in parts if x["status"] != "PASS"]
+    claim = {
+        "schema": "polyglotlab-acceptance-claim/1.0",
+        "regression_passed": reg.get("passed"),
+        "regression_failed": reg.get("failed"),
+        "regression_errors": reg.get("errors"),
+        # 不绑定日志字节哈希：pytest 输出的字节稳定性不是本工程控制的不变式，
+        # 绑上去会让「回归→重建声明→再回归」陷入无意义的循环。规矩 6 由
+        # REGRESSION_LOG 必须存在于持久层 + 可解析 + 全绿来落实。
+        "regression_log": os.path.basename(REGRESSION_LOG),
+        "ruff_gated_findings": ruff.get("gated"),
+        "ruff_full_total": ruff.get("full_total"),
+        "ruff_full_exe002": ruff.get("full_exe002"),
+        "mypy_source_files": mypy.get("source_files"),
+        "source_tree_sha256": tree,
+        "source_tree_py_files": n,
+        "honest_items": honest["violations"],
+        "not_executed_markers_found": honest["not_executed_markers_found"],
+    }
+    return {"claim": claim, "problems": bad}
+
+
+def check_claim_gate() -> dict:
+    """逐项重算比对；任何不符返回明确 FAIL，绝不抛异常、绝不静默通过。"""
+    try:
+        declared = _read_json(CLAIM_PATH)
+    except (OSError, ValueError) as exc:
+        return {"status": "FAIL", "mismatches": [
+            {"item": "acceptance_claim.json", "reason": f"MISSING_OR_INVALID: {exc!r}"}]}
+    actual = recompute()
+    if actual["problems"]:
+        return {"status": "FAIL", "mismatches": actual["problems"]}
+    live = actual["claim"]
+    mismatches = []
+    for key, val in live.items():
+        if key not in declared:
+            mismatches.append({"item": key, "reason": "声明缺字段", "actual": val})
+        elif declared[key] != val:
+            mismatches.append({"item": key, "declared": declared[key], "actual": val})
+    return {"status": "PASS" if not mismatches else "FAIL",
+            "mismatches": mismatches,
+            "checked_fields": len(live),
+            "mode": "DECLARATION_VS_RECOMPUTED_EVIDENCE"}
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--build" in argv:
+        out = recompute()
+        if out["problems"]:
+            print(json.dumps({"status": "FAIL", "problems": out["problems"]},
+                             ensure_ascii=False, indent=2))
+            return 1
+        os.makedirs(SC, exist_ok=True)
+        Path(CLAIM_PATH).write_text(
+            json.dumps(out["claim"], ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8")
+        print(json.dumps({"status": "BUILT", "path": CLAIM_PATH,
+                          "regression_passed": out["claim"]["regression_passed"],
+                          "source_tree_sha256": out["claim"]["source_tree_sha256"]},
+                         ensure_ascii=False, indent=2))
+        return 0
+    res = check_claim_gate()
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["status"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
