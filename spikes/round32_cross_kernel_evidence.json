@@ -1,0 +1,72 @@
+{
+  "boundaries": [
+    "第32轮证据入包后制品成员与哈希再次变化，来自输入变化，不是环境漂移；guest 重放基准是入包前的 234 成员制品，逐成员比对证明其余成员一致",
+    "跨真实机器 / 跨架构仍 UNVERIFIED；L5、KMS 信任链、L6 性能结论、TUI/DSL 的 G4–G6 不变",
+    "第 30 轮 B 定位（内部研究原型，不对外分发）不变",
+    "不发布任何 L6 性能结论；未改求解逻辑、状态映射、差分判定"
+  ],
+  "date": "2026-12-09",
+  "evidence_files": [
+    "spikes/round32_cross_kernel_boot.log",
+    "spikes/round32_guest_replay.json",
+    "spikes/round32_v3_root_cause.json",
+    "spikes/round32_failure_replay.json",
+    "spikes/round32_cross_kernel_evidence.json"
+  ],
+  "failures_replayed": [
+    {
+      "id": "F1",
+      "name": "v1 guest 启动 No module named encodings",
+      "original": "PYTHONHOME 误写成 /python/lib（应为 /python/lib/python3.12）",
+      "replay": "round32 driver 显式 import encodings → PASS",
+      "status": "PASS"
+    },
+    {
+      "fix": "-machine microvm,pit=on,rtc=on,pic=on",
+      "id": "F2",
+      "name": "v3 加固启动 TIMEOUT_420S / qemu exit=124",
+      "original": "日志停在 0.000000 tsc 校准，从未执行 /init",
+      "original_failure_kept": true,
+      "replay": "rc=0、九项 marker 齐、PYTHON_EXIT=0、完整结果、正常关机",
+      "root_cause": "qemu -machine microvm 默认无 PIT/HPET/PMTIMER，TSC 校准卡死；第31轮 v2 侥幸拿到 PIT 完成 Fast TSC calibration（v2 日志 18–19 行）",
+      "status": "PASS"
+    },
+    {
+      "id": "F3",
+      "name": "引导期 4 FAILED（制品/声明未收敛）",
+      "replay": "收敛后 4/4 全绿",
+      "status": "PASS"
+    },
+    {
+      "id": "F4",
+      "name": "引导期 2 FAILED（持久层日志半成品自指）",
+      "replay": "回归输出改写 /tmp、跑完覆盖；该 2 例已含在 F3 的 4 例中，复跑全绿",
+      "status": "PASS"
+    }
+  ],
+  "final_artifact_replay": {
+    "base": "e41258050667f8bb31ee4a9eb09ac0a977b87a78bb0f1d3dfcf20a06167ff000",
+    "content_changed": [],
+    "guest_kernel": "6.8.0-155-generic",
+    "host_kernel": "6.6.69-cube.guest.3.3.1.2-gb0027f4cd117",
+    "input": "回填 souffle/LICENSE 后的当前仓库（同一份输入）",
+    "meaning": "第31轮报告里「新制品没再进 guest 重放一次」的边界已消除",
+    "members": 234,
+    "status": "SAME"
+  },
+  "gap_filled": {
+    "action": "从仓外归档回填 UPL-1.0 原文 1868 B，sha a8fa2b59… 与 BUILD.md 记录逐字一致",
+    "item": "工程内 third_party/souffle/LICENSE 缺失",
+    "status": "FILLED"
+  },
+  "goal": "把第31轮全部失败项重跑成 PASS，并补上最终制品的跨内核重放",
+  "round": 32,
+  "schema": "polyglotlab-round32-evidence/1.0",
+  "v3_aggregate_sha_experiment": {
+    "guest_files": 419,
+    "guest_sha256": "3b41d193e80a72a68c1d2c676d17337f8e705f16f765867df5d09f5506c005e0",
+    "host_files": 419,
+    "host_sha256": "3b41d193e80a72a68c1d2c676d17337f8e705f16f765867df5d09f5506c005e0",
+    "match": true
+  }
+}

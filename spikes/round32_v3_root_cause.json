@@ -1,0 +1,23 @@
+{
+  "attempt": "v3_aggregate_sha_hardening",
+  "cause": "在 guest initramfs 内新增逐文件 rglob + SHA-256 聚合读取 44MB 输入；TCG 下 I/O 与进程启动叠加超出 420s 预算；串口未输出任何 marker，说明卡在内核/解压或 Python 启动前，未产生结果",
+  "handling": "按 43.6 保留失败记录；改用 v2 已 PASS 的完整结果作为 P3 主证据；P2 输入一致性由宿主侧 966/966 逐文件 SHA-256 PASS 独立证明，不依赖 guest 侧聚合",
+  "not_done": "不把 v3 写成 PASS，不删 v2 证据",
+  "qemu_exit": 124,
+  "result": "TIMEOUT_420S",
+  "round32_resolution": {
+    "date": "2026-12-09",
+    "fix": "-machine microvm,pit=on,rtc=on,pic=on",
+    "note": "原 TIMEOUT_420S / qemu_exit=124 字段保持不动，按 43.6 只追加不改写",
+    "original_failure_kept": true,
+    "outcomes": {
+      "final_artifact_replay": "PASS（234 成员制品 e4125805… 在 guest 内逐成员 SAME）",
+      "v1_encodings": "PASS（PYTHONHOME 层级修正后 guest 内 import encodings 成功）",
+      "v3_aggregate_sha": "PASS（guest 419 文件聚合 SHA 与宿主 419 文件逐字相同，match=true）"
+    },
+    "replay": "round32_cross_kernel_boot.log：rc=0、九项 marker 齐、PYTHON_EXIT=0、REGEN_RESULT 完整、reboot: Power down",
+    "root_cause": "qemu -machine microvm 默认无 PIT/HPET/PMTIMER；内核启动到 tsc 校准时打印 Unable to calibrate against PIT / No reference available 后卡死。第31轮 v2 侥幸拿到 PIT 完成 Fast TSC calibration（v2 日志第18-19行），v3/r32 未拿到即挂起。与 driver.py 里的聚合 SHA 无关——日志停在 0.000000 内核早期，从未执行 /init。",
+    "status": "REPLAYED_PASS"
+  },
+  "schema": "polyglotlab-cross-kernel-attempt/1.0"
+}
