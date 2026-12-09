@@ -135,3 +135,31 @@ def test_reproducibility_claim_is_bounded():
     release = Path(os.path.join(SC, "RELEASE.md")).read_text(encoding="utf-8")
     assert "跨机器" in release or "可复现构建" in release
     assert "DEMO" in release  # 正式发布信任链仍未建立
+
+# ---------- 6. 第 22 轮：离线运行时引导（换依赖位置仍不改制品） ----------
+def test_offline_bootstrap_is_self_contained_and_path_independent():
+    import subprocess
+    p = Path(ROOT) / "tools" / "bootstrap_env.sh"
+    assert p.is_file()
+    src = p.read_text(encoding="utf-8")
+    for must in ("requirements.lock.txt", "runtime.tar.zst", "RUNTIME.sha256",
+                 "restore", "build_and_pack", "--verify", "--rebuild"):
+        assert must in src, must
+    # 脚本必须靠相对推导定位仓库与持久层，不得写死本机绝对路径
+    for bad in ("/data/workspace/polyglotlab", "/tmp/pl_deps", "/opt/yb/runtimes"):
+        assert bad not in src, f"bootstrap 含本机绝对路径 {bad}"
+    r = subprocess.run(["sh", "-n", str(p)], capture_output=True, text=True, check=False)
+    assert r.returncode == 0, r.stderr
+    # 不实际执行 --verify：那会依赖运行时目录是否已解包，属于环境状态而非源码不变式
+
+
+def test_bootstrap_does_not_change_release_inventory_rules():
+    src = (Path(ROOT) / "tools" / "g6_release.py").read_text(encoding="utf-8")
+    # 归档在仓库外，不能被扫进制品；引导脚本本身是工程工具，可以入库/进制品
+    assert "EXCLUDE_DIR_PREFIXES" in src and "_dir_excluded" in src
+    if os.path.isfile(ZIP):
+        with zipfile.ZipFile(ZIP) as z:
+            names = z.namelist()
+        assert "polyglotlab/tools/bootstrap_env.sh" in names
+        assert not [x for x in names
+                    if "runtime.tar.zst" in x or ".polyglotlab_env" in x]

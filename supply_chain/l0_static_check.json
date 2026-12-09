@@ -189,7 +189,7 @@
     },
     "source_tree_files": 52,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "84f941118a841ebf95f381be2f81d19b46f77b6033f7dbd165d3312a7d0ec2de"
+    "source_tree_sha256": "ccd5d8159c50358badb808c5463bfd8c427a7237d3abbb458bc94faa1d0c46b1"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -460,6 +460,26 @@
     },
     "status": "COMPLETE",
     "trigger": "用户三问：为何不升级内核 / 环境为何总重置 / 是否应建 git"
+  },
+  "round22_offline_runtime": {
+    "date": "2026-12-09",
+    "fix": "持久层只放单个 133 MB 压缩归档（仓库同级隐藏目录，不入库不进制品），运行时仍解到 overlay2；tools/bootstrap_env.sh 离线引导 7.75 s，归档 SHA-256 校验失败即回退按锁文件 pip 重装",
+    "git_config_self_heal": "PASS（safe.directory 幂等恢复 + core.filemode=false）",
+    "note": "git 与归档都不消灭临时层回收，只把恢复成本从「联网 pip 22.3 s」降到「离线解包 7.75 s」；跨机器/跨架构仍须按锁文件重装",
+    "regression": "tests/test_reproducibility.py 追加 2 例",
+    "root_cause": "实测 pip 装到持久层 virtiofs 直接 rc=2 [Errno 1] Operation not permitted（utime / hard link 不支持，22.8 s 仅 9 文件）；三份运行时散装约 444 MB，500 MB 配额也放不下。临时层是 overlay2 本地盘，22.3 s / 8773 文件正常",
+    "self_caught_regression": "首轮用简化 PYTHONPATH 跑 mypy 报 1 error（缺 types-PyYAML stub）；按第 17 轮固定口径补齐 devtools 后 0 项。已把 devtools 加入 bootstrap 导出的 PYTHONPATH，使固定口径开箱即用，并重新落盘证据；新增测试误把 ROOT 当 Path 用导致 TypeError；改为 Path(ROOT) 后通过，并按规矩重跑固定口径；收尾时环境再次重置，发现 HOME 下 git 全局配置（safe.directory）也会丢，bootstrap 补幂等 restore_git_config()，完整重置 9.0 s 一条命令恢复",
+    "semantic_change": false,
+    "static_check_after_change": {
+      "mypy": "Success: no issues found in 24 source files（修正 PYTHONPATH 后重跑）",
+      "ruff_full": "52 项全为 EXE002（未新增 .py）",
+      "ruff_gated": "0 findings（exit 0）",
+      "source_tree_fingerprint": "ccd5d8159c50358badb808c5463bfd8c427a7237d3abbb458bc94faa1d0c46b1",
+      "source_tree_py_files": 52
+    },
+    "status": "COMPLETE",
+    "trigger": "用户追问依赖为何不换位置、为何总在临时层安装",
+    "truth_source": "requirements.lock.txt（归档只是本机缓存，不是新真相源）"
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

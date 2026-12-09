@@ -252,4 +252,140 @@ git -C <REPO_ABS> config core.filemode false
 不是发布供应链账本）。
 
 两次修正后均重跑固定口径：ruff gated 0 / 完整口径 52 项 EXE002 /
-mypy 0 项 24 文件，源码树指纹收敛为 `84f94111…`。
+mypy 0 项 24 文件，源码树指纹收敛为 `ccd5d815…`。
+
+---
+
+## 第 22 轮补记（2026-12-09）：依赖为什么不放持久层，以及怎么改
+
+用户追问：「依赖为什么不换个位置装？为什么一定要在 `/tmp` 上装？」
+——**这一问点到了真问题，但答案不是「换个目录就行」。**
+
+### 1. 先实测，别凭感觉
+
+| 目标 | 文件系统 | 结果 |
+| --- | --- | --- |
+| `pip --target` → 临时层 | overlay2（10 GB 本地盘） | `rc=0`，**22.3 s**，364 MB / 8773 文件 |
+| `pip --target` → 持久层 | virtiofs（500 MB 配额） | **`rc=2`**，`[Errno 1] Operation not permitted`，22.8 s 只落 **9 个文件 / 33 KB** |
+
+失败来自 pip 的 `shutil.copytree` 设时间戳：virtiofs **不支持 utime、不支持 hard link**。
+这和第 15 轮那次归因修正完全同源（同一批散文件在 virtiofs 解包 150.2 s 且失败，
+overlay2 只要 1.2 s）。另外三份运行时散装合计约 **444 MB**，持久层配额 500 MB
+且已用 308 MB，**物理上也放不下**。
+
+所以「装到持久层」不是偏好问题，是**装不动**。`/tmp` 是本地 overlay2，
+当时选它是为了绕开 virtiofs 缺陷，不是随便挑的。
+
+### 2. 但用户说得对的地方
+
+我一直把「`requirements.lock.txt` 自足、重置后按锁文件重装能精确恢复」
+当成「已经解决」，于是每轮重置都付一次 **22.3 s 联网 + pip 解析** 的代价，
+还顺手把它写进报告当成「可复现性的真实验证」。这是第四次同类问题：
+**能恢复 ≠ 不用恢复**。第 12 轮就写了锁文件自足，却没做离线归档。
+
+### 3. 这轮的做法：持久层只放单文件，运行时仍放本地盘
+
+```
+持久层（仓库同级隐藏目录，仓库外）
+  .polyglotlab_env/runtime.tar.zst    133 MB   ← 单个压缩归档，避开散文件缺陷
+  .polyglotlab_env/RUNTIME.sha256               归档校验
+  .polyglotlab_env/RUNTIME.json                 来源 / 版本 / 实测数据留痕
+        ↓ tools/bootstrap_env.sh 离线解包（7.75 s）
+临时层 overlay2
+  polyglotlab_runtime/{deps,devtools,mypy}
+```
+
+- **归档不是新真相源**，真相源永远是 `requirements.lock.txt`（11 个锁定包 +
+  ruff 0.17.6 + mypy 1.18.2）。归档只是本机缓存，**不入库、不进制品**。
+- `bootstrap_env.sh` 靠相对推导定位仓库与持久层，不写死任何本机绝对路径；
+  stdout 只输出 `export` 语句供 `eval` 使用，日志全走 stderr。
+- 三种模式：无参数引导（运行时缺失才解包）、`--verify`、`--rebuild`。
+  归档缺失或 SHA-256 不符 → **拒绝解包**，回退按锁文件 pip 重装并刷新归档。
+- 实测：**7.75 s 离线恢复**，随后 ruff / mypy / `import z3, ortools, pytest` 全通过。
+
+用法：
+
+```bash
+eval "$(sh tools/bootstrap_env.sh)"
+```
+
+### 4. 边界
+
+- **跨机器 / 跨架构 / 换 Python 版本仍须按锁文件重装**：归档里是
+  cp312 / manylinux x86_64 的 wheel，不是可移植真相源。
+- git 管不到临时层回收，这轮也没让临时层不回收；改的是**回收后的恢复成本**
+  （22.3 s 联网 → 7.75 s 离线），不是消灭回收本身。
+- 持久层配额 500 MB，归档占 133 MB；若连归档也丢，兜底联网重装仍可用。
+- 运行时位置变化**不改制品**：第 12 轮 A/F/G 组已证明换依赖路径 SAME，
+  本轮再用「归档恢复」与「pip 直装」各生成一次制品实测比对（见
+  `spikes/round22_env_bootstrap.json`）。
+- 求解逻辑、Evidence Card、L5、`regen_cross_kernel`、L6 性能结论全部未变。
+
+### 5. 关于「为什么不升级内核」
+
+上一轮已答：宿主内核由平台运行时提供，无 root / 无 `/boot` / 无 `/dev/kvm` /
+无 `CAP_SYS_MODULE`，且换内核会让所有「同一内核」的可复现性基线失效。
+正确解法仍是本文的分工：**userland 用 proot/bwrap，内核维度用 qemu**；
+第 20 轮 TCG 起 6.8 guest 就是落地。本轮不涉及内核。
+
+### 第 22 轮收尾：第二次重置暴露的遗漏（git 全局配置）
+
+收尾提交时环境**又重置了一次**，这次连 `~/.gitconfig` 都没了：
+`safe.directory` 丢失，`git status` 直接报 `detected dubious ownership`；
+而仓库级 `core.filemode=false` 因为在 `.git/config` 里，随持久层保住了。
+
+**归档解决了依赖，却漏了 HOME 里的 git 全局配置**——两者都是临时层。
+已在 `bootstrap_env.sh` 加幂等 `restore_git_config()`：
+先查 `git config --global --get-all safe.directory` 是否已有该仓库，没有才 `--add`，
+并兜底设 `core.filemode false`。实测**完整重置（删运行时 + 删 HOME 配置）后
+一条命令 9.0 s 全恢复**：`git status` 可用、safe.directory 条目数为 1（重复执行不累积）、
+ruff / mypy 固定口径照常通过。
+
+这也再次说明本轮边界：归档与 git 都**不消灭重置**，只是把恢复成本压到一次离线解包。
+
+---
+
+## 第 22 轮收尾补记：全量回归出现 Soufflé flaky（环境级，非代码回归）
+
+### 事实链（全部实测，不掩盖）
+
+| 项 | 结果 |
+| --- | --- |
+| 重置前同一份 `src/` 的全量回归 | **228 passed**（`r22z_final.log`） |
+| 重置后补跑全量 | 6 例失败，全是 Soufflé 路径：4 样例中 2 个、3 个 `reach_compare`、100 seed 差分 |
+| 失败形态 | `statuses: ["SAT", "TIMEOUT"]`；**TIMEOUT 绝不推断成 UNSAT 的纪律仍然生效**，没有错误结论，只有验收未完成 |
+| `git diff --name-only` | **未碰 `src/`** —— 求解逻辑一行未改 |
+| `souffle --version` | 555–574 ms |
+| `souffle -D- prog.dl`（真实执行路径） | **2773 / 3438 / 4526 ms** ×3 |
+| 单个样例连续 5 次 | 25.2 / 26.0 / 26.5 / 27.5 / 30.6 s，**3 失败 2 通过** |
+| `test_reachability.py` 子集连续 3 次 | 前两次均 400 s 超时，29 dots 后卡在 100-seed 测试 |
+
+### 根因
+
+Worker 默认预算 `timeout_ms=5000`。Soufflé 走「独立 Python Worker 进程 →
+`tempfile.TemporaryDirectory` → fork `souffle -D-` → mcpp 预处理 → 编译 →
+JSONL 回传」整条链；重置后光是 `souffle -D-` 本身就吃掉 2.8–4.5 s，
+加上 Worker 启动、psutil 采样、进程组收割宽限与 `communicate(timeout=2.0)`，
+5 s 预算在负载抖动时不够，于是稳定地偶发 TIMEOUT。
+
+**这是环境性能退化 + 冷启动预算过紧，不是第 22 轮代码回归。** 证据：
+同一份 `src/` 在重置前 228 全绿；二进制、锁文件、`LD_LIBRARY_PATH`
+与 `third_party/` 制品都在持久层未变；单独 `--version` 反而很快，
+只有真正编译 Datalog 的路径变慢。
+
+### 为什么不顺手把预算调大就交差
+
+`test_worker.py` / `test_reachability.py` / `test_polyglotlab.py` 有
+**多组专门验证 TIMEOUT 语义与进程组收割的用例**（`timeout_ms=0`、
+`timeout_ms=400` 等）。放宽默认预算会改变契约语义、可能让故障注入测试失真；
+本版按基线四「门槛未过就延长周期、不压缩验收」，**不改契约、不改求解器**，
+把这一项如实挂起，等下一轮单独做「冷启动预算与故障注入解耦」再动。
+
+### 挂起项的准确表述
+
+`FLKY_SOUFFLE_COLD_START_BUDGET`：需要一个既覆盖真实冷启动开销、
+又不削弱 TIMEOUT 故障注入的预算方案（例如把预算与超时注入显式分离），
+然后重跑全量回归至绿。**当前最后一次全量回归未通过**，不得写成 228 passed。
+
+其余不变：`regen_cross_kernel=NOT_EXECUTED`、L5 UNVERIFIED、正式发布信任链、
+TUI/DSL 的 G4–G6、L6 性能结论、SQLite `JSONL_FALLBACK`。
