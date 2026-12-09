@@ -1,0 +1,253 @@
+{
+  "all_hashes_match_round9_inventory": true,
+  "component": "@opentui/core-linux-x64@0.9.17",
+  "declared_license": "MIT AND LGPL-2.1-or-later",
+  "files": [
+    {
+      "bytes": 3279,
+      "expected_bytes": 3279,
+      "expected_sha256": "f251be89fd442bd9d701360730aea163cc8e2076ff03528f59267dc2c4f8b60a",
+      "file": "AUTHORS-LIBWEBP",
+      "first_line": "Contributors:",
+      "match": true,
+      "sha256": "f251be89fd442bd9d701360730aea163cc8e2076ff03528f59267dc2c4f8b60a",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": []
+    },
+    {
+      "bytes": 2155,
+      "expected_bytes": 2155,
+      "expected_sha256": "aac99b4cb876a54b3e17234dcbd186bd54289f84457205776f0f3040c28fd023",
+      "file": "FFMPEG-SOURCE.md",
+      "first_line": "# FFmpeg",
+      "match": true,
+      "sha256": "aac99b4cb876a54b3e17234dcbd186bd54289f84457205776f0f3040c28fd023",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "LGPL-2.1",
+        "FFmpeg"
+      ]
+    },
+    {
+      "bytes": 1063,
+      "expected_bytes": 1063,
+      "expected_sha256": "d9c397a5dc5ac77a2a08fc967ea06a65317a4b5b8de48f6f732ffcb21737e3d2",
+      "file": "LICENSE",
+      "first_line": "MIT License",
+      "match": true,
+      "sha256": "d9c397a5dc5ac77a2a08fc967ea06a65317a4b5b8de48f6f732ffcb21737e3d2",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "MIT-grant"
+      ]
+    },
+    {
+      "bytes": 26517,
+      "expected_bytes": 26517,
+      "expected_sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30",
+      "file": "LICENSE-FFMPEG",
+      "first_line": "                  GNU LESSER GENERAL PUBLIC LICENSE",
+      "match": true,
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "GPL",
+        "patent-grant",
+        "source-obligation"
+      ]
+    },
+    {
+      "bytes": 1218,
+      "expected_bytes": 1218,
+      "expected_sha256": "f3bc00540535c0167032fcf3d2e4bda2221274a76c63c2b1ca8c2822d148b883",
+      "file": "LICENSE-GDTOA",
+      "first_line": "The gdtoa number conversion code in MinGW-w64's runtime (mingw-w64-crt/gdtoa), which OpenTUI's",
+      "match": true,
+      "sha256": "f3bc00540535c0167032fcf3d2e4bda2221274a76c63c2b1ca8c2822d148b883",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": []
+    },
+    {
+      "bytes": 5831,
+      "expected_bytes": 5831,
+      "expected_sha256": "e3c017838d3f532f52fc2361ffd5528fd0d7dc158ea34e0f169d40185845c920",
+      "file": "LICENSE-GHOSTTY",
+      "first_line": "MIT License",
+      "match": true,
+      "sha256": "e3c017838d3f532f52fc2361ffd5528fd0d7dc158ea34e0f169d40185845c920",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "MIT-grant"
+      ]
+    },
+    {
+      "bytes": 1080,
+      "expected_bytes": 1080,
+      "expected_sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31",
+      "file": "LICENSE-LCMS2",
+      "first_line": "MIT License",
+      "match": true,
+      "sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "MIT-grant"
+      ]
+    },
+    {
+      "bytes": 1496,
+      "expected_bytes": 1496,
+      "expected_sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+      "file": "LICENSE-LIBWEBP",
+      "first_line": "Copyright (c) 2010, Google Inc. All rights reserved.",
+      "match": true,
+      "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "BSD-style",
+        "source-obligation"
+      ]
+    },
+    {
+      "bytes": 16703,
+      "expected_bytes": 16703,
+      "expected_sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "file": "LICENSE-LLVM",
+      "first_line": "==============================================================================",
+      "match": true,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "Apache-2.0",
+        "source-obligation"
+      ]
+    },
+    {
+      "bytes": 2326,
+      "expected_bytes": 2326,
+      "expected_sha256": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
+      "file": "LICENSE-MINGW-W64",
+      "first_line": "With exception of certain parts that are prominently marked as being",
+      "match": true,
+      "sha256": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "LGPL-2.1",
+        "BSD-style",
+        "source-obligation"
+      ]
+    },
+    {
+      "bytes": 2510,
+      "expected_bytes": 2510,
+      "expected_sha256": "bebfe904b14301657e4e5d655c811d51fd31b97c455b9cc2d8600d6bac6cff63",
+      "file": "LICENSE-STB",
+      "first_line": "This software is available under 2 licenses -- choose whichever you prefer.",
+      "match": true,
+      "sha256": "bebfe904b14301657e4e5d655c811d51fd31b97c455b9cc2d8600d6bac6cff63",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "MIT-grant",
+        "source-obligation"
+      ]
+    },
+    {
+      "bytes": 10174,
+      "expected_bytes": 10174,
+      "expected_sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "file": "LICENSE-WUFFS",
+      "first_line": "",
+      "match": true,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "Apache-2.0",
+        "patent-grant",
+        "source-obligation"
+      ]
+    },
+    {
+      "bytes": 1086,
+      "expected_bytes": 1086,
+      "expected_sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85",
+      "file": "LICENSE-YOGA",
+      "first_line": "MIT License",
+      "match": true,
+      "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "MIT-grant"
+      ]
+    },
+    {
+      "bytes": 1080,
+      "expected_bytes": 1080,
+      "expected_sha256": "5c537d6853e005298a285d508cff9ac7192cea23576c840d485b2b586a7ff177",
+      "file": "LICENSE-ZIG",
+      "first_line": "The MIT License (Expat)",
+      "match": true,
+      "sha256": "5c537d6853e005298a285d508cff9ac7192cea23576c840d485b2b586a7ff177",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "MIT-grant"
+      ]
+    },
+    {
+      "bytes": 1002,
+      "expected_bytes": 1002,
+      "expected_sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+      "file": "LICENSE-ZLIB",
+      "first_line": "Copyright notice:",
+      "match": true,
+      "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "Zlib"
+      ]
+    },
+    {
+      "bytes": 1436,
+      "expected_bytes": 1436,
+      "expected_sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+      "file": "PATENTS-LIBWEBP",
+      "first_line": "Additional IP Rights Grant (Patents)",
+      "match": true,
+      "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+      "spdx_status": "REQUIRES_MANUAL_REVIEW",
+      "status": "EXTRACTED",
+      "text_features": [
+        "patent-grant"
+      ]
+    }
+  ],
+  "files_expected": 16,
+  "files_extracted": 16,
+  "honest_boundary": [
+    "TUI 仍是 G3_SPIKE_PASS_NOT_INTEGRATED，未接入平台；G4–G6 未开展。本轮只补许可原文证据，不改变该状态。",
+    "bun.lock / packages/rust/Cargo.lock 的依赖闭包与 cargo deny / cargo about 生成未开展（需上游仓库源码，超出本轮范围）。",
+    "FFMPEG-SOURCE.md 记录 FFmpeg 源码获取方式（LGPL 合规要用），PATENTS-LIBWEBP 是专利授权文本；二者都不是可自动判定的 SPDX 许可证。",
+    "TypeScript 包 MIT 不等于整条依赖链 MIT：平台原生包声明 MIT AND LGPL-2.1-or-later，且内嵌 16 份第三方许可/归属文本。"
+  ],
+  "round9_sha256": "88e8027cc930693c7188a564fbd3ac9a0b534c4f82ee5c127bc3cee2909a0d84",
+  "schema": "polyglotlab-opentui-embedded-license-texts/1.0",
+  "spdx_note": "不做自动 SPDX 推断：第 15 轮实测纯文本规则会把 FFMPEG-SOURCE.md 误标成 Zlib、把 LICENSE-STB 误标成说明文本。所有条目标 REQUIRES_MANUAL_REVIEW，text_features 仅作为人工复核索引",
+  "tarball": "https://mirrors.cloud.tencent.com/npm/@opentui/core-linux-x64/-/core-linux-x64-0.9.17.tgz",
+  "tarball_bytes": 3643276,
+  "tarball_hash_match": true,
+  "tarball_sha1": "e7c247310b51123ea46876fe274632ff2fc2d07c",
+  "tarball_sha256": "88e8027cc930693c7188a564fbd3ac9a0b534c4f82ee5c127bc3cee2909a0d84"
+}

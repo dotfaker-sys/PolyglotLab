@@ -1,0 +1,25 @@
+{
+  "all_have_exec_bit": true,
+  "cause": "virtiofs 挂载把工程内 .py 一律呈现为 0o777；制品由 g6_release 固定权限，不携带该位",
+  "decision": "从门禁口径以 --ignore EXE002 排除，附证据留痕；不改 52 个文件权限、不改规则集（408 条未变）、不靠缩小规则集刷零",
+  "distinct_permission_modes": [
+    "0o777"
+  ],
+  "enabled_rules_unchanged": 408,
+  "files_flagged": 52,
+  "note": "该发现与第十二轮「制品不得含环境相关输入」、第十六轮「缓存污染」同类",
+  "official_meaning": "可执行 .py 文件缺少 shebang（ruff rule EXE002）",
+  "round16_report_error": "第 16 轮报告误写为「文件带 shebang 但不可执行」（那是 EXE001），第 17 轮更正",
+  "round18_note": "第 18 轮新增 2 个 .py，47→49",
+  "round19_note": "第 19 轮新增 2 个 .py，49→51",
+  "round20_note": "第 20 轮新增 tests/test_round20.py 一个 .py，完整口径 51→52；集合仍全为 EXE002，gated 0 findings 不变。本轮环境再次重置，按锁文件重装依赖后固定口径结果完全复现；收尾修正一处回归断言措辞后再次重跑，结果不变",
+  "rule": "EXE002",
+  "sample_files": [
+    "spikes/lark_token_spike/negative.py",
+    "spikes/lark_token_spike/positive.py",
+    "spikes/ortools_min_spike.py",
+    "spikes/souffle_install_spike.py",
+    "spikes/z3_min_spike.py",
+    "src/polyglotlab/__init__.py"
+  ]
+}

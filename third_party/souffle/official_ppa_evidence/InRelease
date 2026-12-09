@@ -1,0 +1,44 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64 arm64
+Codename: stable
+Components: main
+Date: Sun, 05 Mar 2023 14:00:56 +0000
+Description: Translator of declarative Datalog programs into the C++ language.
+Label: Souffle
+Origin: Souffle Repository
+Suite: stable
+Version: 1.0
+MD5Sum:
+ 714afd99fc41093736ebc0f9f5b95ab6              247 Release
+ db197ca22aece80abca33d795da2b437             8327 main/binary-amd64/Packages
+ 82c8ee0867446bab5c75e3258d923bd0             2359 main/binary-amd64/Packages.gz
+SHA1:
+ 4e05e428d165135de63420be66d7ceed8d64d383              247 Release
+ 17cc505b5cd0139ab12d72040ff300c87b759561             8327 main/binary-amd64/Packages
+ b1184f8da8dde704acf953f71e9eb16a85fbb56b             2359 main/binary-amd64/Packages.gz
+SHA256:
+ 50251f9e9f2059c63ca150c938fb795db5ec7f25a1bcd6a2e66d562603e6a004              247 Release
+ 4142e901325267b92ef98463e8f0a9e8b9017b0150f40b50048a45097149e01f             8327 main/binary-amd64/Packages
+ 7a9072c6f200f4b8614ee36de92681d8a0832478e2e726ac9005e4cba934fa26             2359 main/binary-amd64/Packages.gz
+SHA512:
+ 89ec78a7a973c079bc680e8582adf57aff180b08284feda399b105750fa4dbe4d82d7afb69204eb011830ec920908e37aec4daf5848ade994ba4a6d3f48eb51a              247 Release
+ 38fefc6513d91e1542b36d018ccc2270a12dc30ac9dc29abe45e55eae2ddc6c6d7db13d96e1b87e80563b6d3a87bd673bd9bbdae2d35b5983de8a7f066d35ac2             8327 main/binary-amd64/Packages
+ 9d1df83c01caa2bb159ec383c8efb6df6c1cb6e7821047140a3988e7c1d97688c0a1701394a1593c1b4a08fbceb019ee5f63ecf1be53dace51c5c8d9074d197a             2359 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEoxmuq4PZhZKW9BmAGUsirwP6wt0FAmQEoJgACgkQGUsirwP6
+wt2ZZA/8Cgred3fU/xjtOACste7fT2JClMgiwwIZioopF4U5FKRDolfrmEC2J+d+
+nT/pB5AzSEYdMf7i47JoxxDkB1NaXfAdVCV3YoO3Km9V8QedH11J/AmIUl6Nnj2b
+7K8tKGg6zGVSIn1Ty8RDMIvBRR3sZZwXbPDaSoUzVF1PjZg/UqL0z+MOSEt1hLMF
+uqfEt+II9xcYdlfB9GRRJ3S9A/7PcK2rbMi1B/dA/lyNXYeqChM1jVB6LmMLZ8pi
+/y53N/IikTBQdbR5niOxzJfHu+i7ZEkDluKAncmfxYwol02fr9fCE19IZG2aQMQT
+Bh08INQyazunuVqvIZSvVL9O5ROWQqsrv6vunGMK+i2R2exAVG7uo/PM2eN/QB/T
+5U8Q4+fvuckkTqj+8rSwk+yN14xL9B4VNO+rJ4emeV0gJV+1JURUMjnKFX2Sbojh
+Ti0XTeYXmzqalgeAZMBrWqsJy7x0i/V2T8izPaKU2XZpB+PAJIQjMSpO3cbX8cVQ
+jJn6DV/ErtvntK9z1iiedlHY3Z9N1CcZhz2/jjVlPLDs88hmywH7aMBk89YRFazO
+DU+zGyQe9poRnnGPM7J0Ubyh6x6KlwsApQRtFPX2GQ4YCD1HhAH63bZssaPKyJJn
+Oh0VyoogvXxadavtrAWTFBLJthaRih0A/guy+3X+GfODBXqfZPs=
+=xJL8
+-----END PGP SIGNATURE-----

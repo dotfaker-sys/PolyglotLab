@@ -1,0 +1,57 @@
+backend_id: ortools
+package: ortools
+upstream:
+  repository: https://github.com/google/or-tools
+  documentation: https://developers.google.com/optimization/cp/cp_solver
+  api_reference: https://or-tools.github.io/docs/pdoc/ortools/sat/python/cp_model.html
+  pypi: https://pypi.org/project/ortools/
+  repository_evidence: "官方仓库 README 声明 Apache License 2.0；PyPI 项目页由 Google LLC 维护；上游 tag / commit SHA 未核验"
+version_pin:
+  installed_version: 9.15.6755
+  released_at: "2026-01-14 (PyPI 项目页)"
+  upstream_release: "v9.15 (维基百科 / 仓库 Version.txt 线索，未核验 tag 与 commit)"
+  wheel: ortools-9.15.6755-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+  wheel_sha256: "033836c0eb33bc72697a299e0caedbb25fc9d1cee0b13832d69cb30405f57b3e"
+  selection_reason: "v1.7 基线三列为第二批按验收接入；9.15.6755 是当前 PyPI 最新版且已通过 G2/G3"
+  withdrawn_candidates: "9.14.6206 / 9.13.4784 等历史版本：未做版本化源码与上游测试核验，不进入锁文件"
+api_evidence:
+  - symbol: "cp_model.CpModel / CpModel.new_int_var / CpModel.add / CpModel.add_all_different"
+    source_path: "发行包 ortools/sat/python/cp_model.py: new_int_var L333, add L509, add_all_different L537"
+    docs_section: "https://or-tools.github.io/docs/pdoc/ortools/sat/python/cp_model.html"
+  - symbol: "cp_model.CpSolver / CpSolver.solve / CpSolver.value / CpSolver.wall_time"
+    source_path: "发行包 ortools/sat/python/cp_model.py: solve L1752, value L1787；wall_time 实测可读"
+  - symbol: "CpSolver.parameters.max_time_in_seconds / num_search_workers / random_seed"
+    source_path: "spikes/ortools_params_probe.json：三个字段均真实存在、可赋值；固定 worker=1 + seed=20261207 后三次求解结果一致"
+  - symbol: "cp_model.OPTIMAL=4 / FEASIBLE=2 / INFEASIBLE=3 / UNKNOWN=0 / MODEL_INVALID=1"
+    source_path: "spikes/ortools_min_spike.json 与 ortools_evidence_probe.json 实测常量值；官方 CP-SAT Solver 文档状态表"
+  - symbol: "model.add(x_i != x_j) 逐边相异"
+    source_path: "官方 simple_sat_program 使用 model.add(x != y)；本适配器逐边建模，不使用未核验的全局约束语义"
+test_evidence:
+  - path: "spikes/ortools_min_spike.py"
+    local_command: "PYTHONPATH=src python spikes/ortools_min_spike.py"
+    observed: "PASS：K3/k=3 → OPTIMAL(raw=4) 且解可读 [1,2,0]；K3/k=2 → INFEASIBLE(raw=3)；time_limit 0.0/0.001 → UNKNOWN(raw=0)"
+  - path: "spikes/ortools_params_probe.json"
+    local_command: "见 spikes/ortools_params_probe.json 真实输出"
+    observed: "PASS：num_search_workers=1 + random_seed=20261207 时三次求解确定一致"
+  - path: "spikes/ortools_evidence_probe.json"
+    local_command: "见 spikes/ortools_evidence_probe.json 真实输出"
+    observed: "PASS：源码符号行号、状态常量、LICENSE 路径、依赖声明均可核验"
+license:
+  spdx: Apache-2.0
+  file: "ortools-9.15.6755.dist-info/licenses/LICENSE（发行包内真实存在）"
+  note: "发行包随附 SCIP 等第三方求解器；白皮书 4.2 / 25 章要求单独核验其许可。本版未使用 SCIP/MPSolver，仅使用 CP-SAT；发布前须重核传递依赖与二进制分发包"
+semantic_contract_note:
+  - "⚠️ 状态映射陷阱：无目标函数的纯可行性模型，CP-SAT 返回 OPTIMAL 只表示模型求解完成，不是图着色 min_colors 最优性证明。"
+  - "PolyglotLab 的 OPTIMAL 需要 V3 最优性证据。本适配器把 CP-SAT 的 OPTIMAL/FEASIBLE 一律映射为项目 SAT，并在 metrics 保留 cp_sat_raw_status；绝不升级为项目 OPTIMAL。"
+  - "CP-SAT 的 INFEASIBLE 映射为项目 UNSAT；仍须经独立穷举 corroborate_unsat() 才能标注 V4。"
+  - "UNKNOWN 在时间预算耗尽时标记 TIMEOUT，绝不推断为 UNSAT。"
+verification:
+  date: 2026-12-08
+  status: PASS
+  grade: "G2 源码/文档核验 + G3 最小 spike + G4 Adapter + G5 契约/差分测试；上游 tag / commit SHA 与 CI 测试路径未核验"
+  open_questions:
+    - "上游 release tag 与 commit SHA 未核验（UNVERIFIED，不伪装成已确认）"
+    - "仅 Linux x86_64 / CPython 3.12 / glibc 2.35 的 manylinux wheel 通过验证；其他平台未宣称支持"
+    - "CP-SAT 内部统计口径不可与 Z3 / Native DFS 直接比较；本版不发布性能结论"
+    - "OR-Tools 声明的传递依赖（absl-py / numpy / pandas / protobuf / typing-extensions / immutabledict）需完整 SPDX 复核"
+rollback_path: "若版本升级、平台不兼容或许可证风险：从 pyproject.toml 与 requirements.lock.txt 移除 ortools，Capability Registry 将 ortools 置为 REJECTED/UNSUPPORTED，compare 退回 Native DFS + Z3 双路径，不伪造三路径验收"

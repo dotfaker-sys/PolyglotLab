@@ -1,0 +1,704 @@
+{
+  "coverage": {
+    "binary_reproducibility_attestation": false,
+    "dotlibs_versioned_so_included": true,
+    "embedded_third_party_components_inventory": false,
+    "file_level_sha256": true
+  },
+  "dependency_fingerprint_pairs": [
+    [
+      "ortools",
+      "9.15.6755"
+    ],
+    [
+      "z3-solver",
+      "4.15.3.0"
+    ]
+  ],
+  "dependency_fingerprint_sha256": "4056b9d04c4986677bfe54b58e16ad30e658c49dcf653089bdcc57e07945d612",
+  "files": [
+    {
+      "bytes": 1413992,
+      "path": "ortools/.libs/libCbc.so.2",
+      "sha256": "c4be8dc3d5f38faa0c49ced5dea178e5157dd090ee53ea9126cccb6a739de687"
+    },
+    {
+      "bytes": 1210104,
+      "path": "ortools/.libs/libCbcSolver.so.2",
+      "sha256": "9752b8afaa3d753b4dfa15e918acca116b557bdd431bf52ebc6bcf1143a8c21f"
+    },
+    {
+      "bytes": 1305936,
+      "path": "ortools/.libs/libCgl.so.0",
+      "sha256": "6fe97d8fe512b7e8cc36d92de74d808dd35d6b393ac02b7071f65673ad5f5a1c"
+    },
+    {
+      "bytes": 2102920,
+      "path": "ortools/.libs/libClp.so.1",
+      "sha256": "7eb2d5f0d4f009435f55c72046de051195b64b17f324907a6edfd6a3334b4294"
+    },
+    {
+      "bytes": 543632,
+      "path": "ortools/.libs/libClpSolver.so.1",
+      "sha256": "b90b768c611e87c5e5eb8a8157fec250f879779c4bad692427c0671efca7ddeb"
+    },
+    {
+      "bytes": 1514304,
+      "path": "ortools/.libs/libCoinUtils.so.2",
+      "sha256": "912442a7b3564d50e80f2b0a4f242812ba238fc15de67eba8f026dc0ee9e1686"
+    },
+    {
+      "bytes": 421744,
+      "path": "ortools/.libs/libOsi.so.0",
+      "sha256": "f025e824d17b3930cd284cf8bd1512ed28a6f2de45415db555250cff853b038f"
+    },
+    {
+      "bytes": 95744,
+      "path": "ortools/.libs/libOsiCbc.so.2",
+      "sha256": "4140676d66394fe618c08b86b0d94986b1a6d1afc794041588743cd58693adf7"
+    },
+    {
+      "bytes": 426720,
+      "path": "ortools/.libs/libOsiClp.so.1",
+      "sha256": "6231babd5db1bdbb8129311cc1004caa6fbbb5f6fe9e6da2accdc399c1244a12"
+    },
+    {
+      "bytes": 25888,
+      "path": "ortools/.libs/libabsl_base.so.2508.0.0",
+      "sha256": "d77f85c899eb00ba6f9723427c44d797f77ccd24cc6c0543f11a071a12622e6f"
+    },
+    {
+      "bytes": 15904,
+      "path": "ortools/.libs/libabsl_city.so.2508.0.0",
+      "sha256": "6bbf9644308a5f8c147083bf86b363e76d9feb7c623b4dbd662e4734c7e470fe"
+    },
+    {
+      "bytes": 31640,
+      "path": "ortools/.libs/libabsl_civil_time.so.2508.0.0",
+      "sha256": "51f754596a44ac9ce6f3229126ff324cfe74ed26e2ee1a239ad26539567d2db9"
+    },
+    {
+      "bytes": 153584,
+      "path": "ortools/.libs/libabsl_cord.so.2508.0.0",
+      "sha256": "9e0b944d2076edc7793c27e68f59642ca16cf65c8a43645ff61e5c6dc9f3b92c"
+    },
+    {
+      "bytes": 92240,
+      "path": "ortools/.libs/libabsl_cord_internal.so.2508.0.0",
+      "sha256": "f45ad5f14b3f2a08fbee5801ad8011012121acf68b131551901085fa90146716"
+    },
+    {
+      "bytes": 16672,
+      "path": "ortools/.libs/libabsl_cordz_functions.so.2508.0.0",
+      "sha256": "d58e4dd53f2323582f1841173ee3fde152aa3f6c291cdeede75704ba81150162"
+    },
+    {
+      "bytes": 22456,
+      "path": "ortools/.libs/libabsl_cordz_handle.so.2508.0.0",
+      "sha256": "9fe611bb439b820f58a05bd4adbabb1b3777cacf491430ed74c7149d1cad105c"
+    },
+    {
+      "bytes": 28696,
+      "path": "ortools/.libs/libabsl_cordz_info.so.2508.0.0",
+      "sha256": "f847831ddca7095c872f06592644703a0e925d8eb85e3fcf8befe66ca88a9033"
+    },
+    {
+      "bytes": 25048,
+      "path": "ortools/.libs/libabsl_crc32c.so.2508.0.0",
+      "sha256": "30aa6531a4265bdbaa5f545d315f6adbddc99342767dd2609a5065ed30d70baa"
+    },
+    {
+      "bytes": 36600,
+      "path": "ortools/.libs/libabsl_crc_cord_state.so.2508.0.0",
+      "sha256": "d00894b416b0e797c905fd9633e785083042776e3aef33fd63a3b053a3a061f2"
+    },
+    {
+      "bytes": 16552,
+      "path": "ortools/.libs/libabsl_crc_cpu_detect.so.2508.0.0",
+      "sha256": "3210473121c7cbafeb5e8483b8a33bf06d55c016e6d69eaa205d7ad8c8303a7e"
+    },
+    {
+      "bytes": 27680,
+      "path": "ortools/.libs/libabsl_crc_internal.so.2508.0.0",
+      "sha256": "07aae25211b8edb3377de8f24350e77e74e66ee8f375b9200c4294a7b10422c7"
+    },
+    {
+      "bytes": 28672,
+      "path": "ortools/.libs/libabsl_debugging_internal.so.2508.0.0",
+      "sha256": "413c758bd95486ec31e72389ff13d081f25b3e5cd3bb9f183886a37d077ac6ba"
+    },
+    {
+      "bytes": 15944,
+      "path": "ortools/.libs/libabsl_decode_rust_punycode.so.2508.0.0",
+      "sha256": "b39acd5a6a3cdba802fdb7d3ea6f64c901741143fe0aa534f8764d662858bdd4"
+    },
+    {
+      "bytes": 72968,
+      "path": "ortools/.libs/libabsl_demangle_internal.so.2508.0.0",
+      "sha256": "548a98eb374b53c64f30cd65bb8b66ee676dca352d4feae2df2edfcd208e9438"
+    },
+    {
+      "bytes": 28496,
+      "path": "ortools/.libs/libabsl_demangle_rust.so.2508.0.0",
+      "sha256": "2cd595a0b09a3a0fa696d5e66cb56e5ab424d293dbb124e416350e230edd7426"
+    },
+    {
+      "bytes": 16792,
+      "path": "ortools/.libs/libabsl_die_if_null.so.2508.0.0",
+      "sha256": "6621925ced300f0419b63658ff2a7e689b5f07c0dda9213225e0e70fc6d4ae93"
+    },
+    {
+      "bytes": 16704,
+      "path": "ortools/.libs/libabsl_examine_stack.so.2508.0.0",
+      "sha256": "aa20c3c304b4cc5a5f643870b52b4b78b6ab79144ff5618854a139b62483dd81"
+    },
+    {
+      "bytes": 16120,
+      "path": "ortools/.libs/libabsl_exponential_biased.so.2508.0.0",
+      "sha256": "116b77d5ac15aaba6db1ab3c98ce6812ebd8d12afaf0a0473a3b515101f6c5cf"
+    },
+    {
+      "bytes": 16272,
+      "path": "ortools/.libs/libabsl_flags_commandlineflag.so.2508.0.0",
+      "sha256": "2d74ef82dadab9a21bca0161d0535745797ae06503efc81d6d3813eaa37a77b0"
+    },
+    {
+      "bytes": 16344,
+      "path": "ortools/.libs/libabsl_flags_commandlineflag_internal.so.2508.0.0",
+      "sha256": "1eee110ece47a5766b965c3bd97ebfc493d00a1beb10ba3eef8bc30bc891c2f0"
+    },
+    {
+      "bytes": 30024,
+      "path": "ortools/.libs/libabsl_flags_config.so.2508.0.0",
+      "sha256": "350662c8f445e9d75393d4d7eca3bdb2b3502bfb79d6ce71920b604e795294b8"
+    },
+    {
+      "bytes": 51640,
+      "path": "ortools/.libs/libabsl_flags_internal.so.2508.0.0",
+      "sha256": "d4a6ee77f5ccdaf53f705ae7146eb7ad466f618516f4974f951d3c222cbd7653"
+    },
+    {
+      "bytes": 56248,
+      "path": "ortools/.libs/libabsl_flags_marshalling.so.2508.0.0",
+      "sha256": "908ad6a218f87e40abf4ec4c45db9334b243aee2b4d7e42d1d0cb5c8b6618f37"
+    },
+    {
+      "bytes": 94872,
+      "path": "ortools/.libs/libabsl_flags_parse.so.2508.0.0",
+      "sha256": "1635d18ba42db44be9fed372dba096c2909776a100dab47f0e4bdeee7b971bde"
+    },
+    {
+      "bytes": 16624,
+      "path": "ortools/.libs/libabsl_flags_private_handle_accessor.so.2508.0.0",
+      "sha256": "b8dff71b6091eedba3a9a8c43830f610f04f2156fd8ca993510a639311f26eb7"
+    },
+    {
+      "bytes": 17696,
+      "path": "ortools/.libs/libabsl_flags_program_name.so.2508.0.0",
+      "sha256": "253d677711afd144510279fe3128c8cf8f8d9cbf653652c34e2d76755043a323"
+    },
+    {
+      "bytes": 59792,
+      "path": "ortools/.libs/libabsl_flags_reflection.so.2508.0.0",
+      "sha256": "7053e1842de38369cd7f598e55f4bfca94a1a573123b626466285c72d7e0b7c6"
+    },
+    {
+      "bytes": 21448,
+      "path": "ortools/.libs/libabsl_flags_usage.so.2508.0.0",
+      "sha256": "4b420385eade115ac70166d432d7ba7083dc33456c69432bd15ad83e8165d268"
+    },
+    {
+      "bytes": 65656,
+      "path": "ortools/.libs/libabsl_flags_usage_internal.so.2508.0.0",
+      "sha256": "4afc8332ef69af4e21bf6abdc5189dfe17764b8e2febd3a30cadcd1e38e3f364"
+    },
+    {
+      "bytes": 36472,
+      "path": "ortools/.libs/libabsl_graphcycles_internal.so.2508.0.0",
+      "sha256": "0bb90cdafec03bd56891c16057324bc6f5f14c1b462e001ca8914c17bb2e53a4"
+    },
+    {
+      "bytes": 16328,
+      "path": "ortools/.libs/libabsl_hash.so.2508.0.0",
+      "sha256": "da2ce4b119428b5cf591d6506b53462437820fda4e77cc3773aa4fa9ec779992"
+    },
+    {
+      "bytes": 24608,
+      "path": "ortools/.libs/libabsl_hashtablez_sampler.so.2508.0.0",
+      "sha256": "b5a88326256bb1890a4e6c18952eb8ae3229be6b45e1af29a600c1dd17d801c0"
+    },
+    {
+      "bytes": 27512,
+      "path": "ortools/.libs/libabsl_int128.so.2508.0.0",
+      "sha256": "26416f568a30afa9db84fd68505ae790e1daaf5b2f2716e6fc5835470f0a79f9"
+    },
+    {
+      "bytes": 21896,
+      "path": "ortools/.libs/libabsl_kernel_timeout_internal.so.2508.0.0",
+      "sha256": "b3d2eba388645c1ee706bfafed4ffd0ce62ac2c47aae2aee8383d553f426e346"
+    },
+    {
+      "bytes": 16192,
+      "path": "ortools/.libs/libabsl_leak_check.so.2508.0.0",
+      "sha256": "1292fac94ea9611389c026af359c32f9a7bb38d87bcbe39a0878e45d2c700dd2"
+    },
+    {
+      "bytes": 21616,
+      "path": "ortools/.libs/libabsl_log_entry.so.2508.0.0",
+      "sha256": "75eeea7fff37538b3d6f24f5cffada5b2ce14c807e12694e2d4ebddae96c63b1"
+    },
+    {
+      "bytes": 34952,
+      "path": "ortools/.libs/libabsl_log_flags.so.2508.0.0",
+      "sha256": "22b989db84ae40b9ac6a644905142d756a541afe5f37ee984df44a86f725fb07"
+    },
+    {
+      "bytes": 24032,
+      "path": "ortools/.libs/libabsl_log_globals.so.2508.0.0",
+      "sha256": "2265a44848886f91524b4ad6ffd1691e760b3a27e8fb5df208444c1d87e7ef18"
+    },
+    {
+      "bytes": 15896,
+      "path": "ortools/.libs/libabsl_log_initialize.so.2508.0.0",
+      "sha256": "5f472456bc23ce8f4345625a966ea4d83357255e43dd22dc6e6cec52711baac9"
+    },
+    {
+      "bytes": 38888,
+      "path": "ortools/.libs/libabsl_log_internal_check_op.so.2508.0.0",
+      "sha256": "1577d97e70ecd6f4123453aa4e78adf8d5aad25d3a9529085639f12a5b84124c"
+    },
+    {
+      "bytes": 16192,
+      "path": "ortools/.libs/libabsl_log_internal_conditions.so.2508.0.0",
+      "sha256": "288cf7ede39fa6d4df436e34d4d3ed7b9d034d24bc04d51d331cd1d6e327b937"
+    },
+    {
+      "bytes": 15768,
+      "path": "ortools/.libs/libabsl_log_internal_fnmatch.so.2508.0.0",
+      "sha256": "6a8626e3d07f67d1e522432e21ee0db1778bbebcf2c341532b86a327b3dc2019"
+    },
+    {
+      "bytes": 17704,
+      "path": "ortools/.libs/libabsl_log_internal_format.so.2508.0.0",
+      "sha256": "f67964fc0cfd5bea95d2e8d33651db55146e075a1871173bd181c50c48685402"
+    },
+    {
+      "bytes": 17688,
+      "path": "ortools/.libs/libabsl_log_internal_globals.so.2508.0.0",
+      "sha256": "3b4bbfcb5a01c8376f062a7af6d13d22de2376eebed41d32231fa57ddfa5b397"
+    },
+    {
+      "bytes": 25536,
+      "path": "ortools/.libs/libabsl_log_internal_log_sink_set.so.2508.0.0",
+      "sha256": "0c496a7060eb9272fe21dbffb2eebd517b69f235f93d575edfcf2355ee71e3d0"
+    },
+    {
+      "bytes": 70976,
+      "path": "ortools/.libs/libabsl_log_internal_message.so.2508.0.0",
+      "sha256": "350a0e2f4e0a8cdc742e6276b726e09b31da926ce9bd83089e3c327f6d49b287"
+    },
+    {
+      "bytes": 15736,
+      "path": "ortools/.libs/libabsl_log_internal_nullguard.so.2508.0.0",
+      "sha256": "6f52a2880191b2e6d76612b27b55c0ea60705412e3c2021c70603dbe3f4e21a2"
+    },
+    {
+      "bytes": 16384,
+      "path": "ortools/.libs/libabsl_log_internal_proto.so.2508.0.0",
+      "sha256": "9d90b1a2e82e46ead8d6abd983afc02295fb5d8fb615d21d27d6c2883e8b92cf"
+    },
+    {
+      "bytes": 16168,
+      "path": "ortools/.libs/libabsl_log_internal_structured_proto.so.2508.0.0",
+      "sha256": "0be2f7a1f3460d437055eed4a763d27bedc810dafae959708b3927e18a8d5ed7"
+    },
+    {
+      "bytes": 16040,
+      "path": "ortools/.libs/libabsl_log_severity.so.2508.0.0",
+      "sha256": "7f1a233c30c44634f73be41ccc02153235755cc5bb3705d1b30372f72048ee0b"
+    },
+    {
+      "bytes": 16064,
+      "path": "ortools/.libs/libabsl_log_sink.so.2508.0.0",
+      "sha256": "820bccec8340cc5609994d43a8c1fded5bc1f88188396526698812ad8dc78891"
+    },
+    {
+      "bytes": 23488,
+      "path": "ortools/.libs/libabsl_malloc_internal.so.2508.0.0",
+      "sha256": "9bd38204f6a3c53ed44820eb90727996ea300a45dd7cf4b83264be3645347a46"
+    },
+    {
+      "bytes": 16728,
+      "path": "ortools/.libs/libabsl_random_distributions.so.2508.0.0",
+      "sha256": "6155a1f3888c3ade4f3e2f8ba9cfac7f382cc1dc7b286043d48c8776a4d1c75b"
+    },
+    {
+      "bytes": 22176,
+      "path": "ortools/.libs/libabsl_random_internal_entropy_pool.so.2508.0.0",
+      "sha256": "f5d464ae266d4289b1c6647f4f2edda675f6ee8af25e000611b069e5f6ba5790"
+    },
+    {
+      "bytes": 19776,
+      "path": "ortools/.libs/libabsl_random_internal_platform.so.2508.0.0",
+      "sha256": "2304dddcaf66e0ba59c26a3970d80de23eabb60be391d855f01ac38e81355f30"
+    },
+    {
+      "bytes": 16896,
+      "path": "ortools/.libs/libabsl_random_internal_randen.so.2508.0.0",
+      "sha256": "dd682e99662677a1a6034153f90626dfb8b2624dde8f75c0830dc4b44da9b4c1"
+    },
+    {
+      "bytes": 15648,
+      "path": "ortools/.libs/libabsl_random_internal_randen_hwaes.so.2508.0.0",
+      "sha256": "5fd7ee7981c386493572c5a306bc590d38c5f376bed5b4270169bc92b5d0dec9"
+    },
+    {
+      "bytes": 16144,
+      "path": "ortools/.libs/libabsl_random_internal_randen_hwaes_impl.so.2508.0.0",
+      "sha256": "0b1a6208d581602153e0aadf353eaf55f648e3d0b73383fde32d9607f03d5e53"
+    },
+    {
+      "bytes": 20264,
+      "path": "ortools/.libs/libabsl_random_internal_randen_slow.so.2508.0.0",
+      "sha256": "e62c16cf35ce5daf0b74dc29b216518d4df29985eeb59e916e9274a2c38004f0"
+    },
+    {
+      "bytes": 17112,
+      "path": "ortools/.libs/libabsl_random_internal_seed_material.so.2508.0.0",
+      "sha256": "32788b27abad45b069fae26c4d4566826b234b4eeed44636021166885de2509a"
+    },
+    {
+      "bytes": 16656,
+      "path": "ortools/.libs/libabsl_random_seed_gen_exception.so.2508.0.0",
+      "sha256": "cc67d27d8754788fd23ab078903092635a23e47d6f169cfbfeb1bf2a702622d1"
+    },
+    {
+      "bytes": 16416,
+      "path": "ortools/.libs/libabsl_random_seed_sequences.so.2508.0.0",
+      "sha256": "c9b11187ccbb68008f252c8e8882b4416905e4caac7156fcfda5da3782f4629e"
+    },
+    {
+      "bytes": 45968,
+      "path": "ortools/.libs/libabsl_raw_hash_set.so.2508.0.0",
+      "sha256": "40e5614650659cb1f33d79da2c32f8c66935f27a76b8de421a68fcb2b2b01f44"
+    },
+    {
+      "bytes": 17736,
+      "path": "ortools/.libs/libabsl_raw_logging_internal.so.2508.0.0",
+      "sha256": "7d65179cf75277e208462d2e532933097924c6223b1c0f8031fafe3271bfdd00"
+    },
+    {
+      "bytes": 16112,
+      "path": "ortools/.libs/libabsl_spinlock_wait.so.2508.0.0",
+      "sha256": "56d4a2c9dc4c2590d3846ef06888586f0e3898f7cf5713a13cc47255a6e71b1c"
+    },
+    {
+      "bytes": 21488,
+      "path": "ortools/.libs/libabsl_stacktrace.so.2508.0.0",
+      "sha256": "c69e2be6743da92472801ef0961731b461552503e33e5c1cc7114fee27dad0cf"
+    },
+    {
+      "bytes": 56392,
+      "path": "ortools/.libs/libabsl_status.so.2508.0.0",
+      "sha256": "73d08e43e51fc3cd5bdc18f32cb23f898c2dc7fe9fc88e396ec18d378568a0da"
+    },
+    {
+      "bytes": 23704,
+      "path": "ortools/.libs/libabsl_statusor.so.2508.0.0",
+      "sha256": "e3935801a15452751ab89786514df8b3fbf348515271e836793e551292ec156f"
+    },
+    {
+      "bytes": 148296,
+      "path": "ortools/.libs/libabsl_str_format_internal.so.2508.0.0",
+      "sha256": "5a86f649ebf4baad79ed221c8a5524de1a13384534133fbd3d2c75542af29692"
+    },
+    {
+      "bytes": 17064,
+      "path": "ortools/.libs/libabsl_strerror.so.2508.0.0",
+      "sha256": "8a3d601f706417bca0af06815de881c5d9aaacc01ae0c2ecd138a23879f3b9f3"
+    },
+    {
+      "bytes": 15440,
+      "path": "ortools/.libs/libabsl_string_view.so.2508.0.0",
+      "sha256": "6e5bb04d49f0873955f69ddd6b5383b6e2d97b1d825357c7d6fd60f2477e30d3"
+    },
+    {
+      "bytes": 177056,
+      "path": "ortools/.libs/libabsl_strings.so.2508.0.0",
+      "sha256": "8527cde2586b1a60ef46976371357cc7747f35188b150de4456340592d0a9116"
+    },
+    {
+      "bytes": 23728,
+      "path": "ortools/.libs/libabsl_strings_internal.so.2508.0.0",
+      "sha256": "37f21a8913f475105e50d20c07ba97673a0ac4bf03a2cff75727eb94bb735ebf"
+    },
+    {
+      "bytes": 44040,
+      "path": "ortools/.libs/libabsl_symbolize.so.2508.0.0",
+      "sha256": "91297fd6e466bee85ac17a7907f413c97b56118d2978bee038373130e29be033"
+    },
+    {
+      "bytes": 75400,
+      "path": "ortools/.libs/libabsl_synchronization.so.2508.0.0",
+      "sha256": "dbcc802c14752ef291cb054b5df3f6625c4ec4c95436b884f91b9d1af54e87ce"
+    },
+    {
+      "bytes": 25592,
+      "path": "ortools/.libs/libabsl_throw_delegate.so.2508.0.0",
+      "sha256": "7938bcdccd693d325d5cf3218ec51d216c0515fe0d16ff0a613978e4fa1ecb2c"
+    },
+    {
+      "bytes": 110680,
+      "path": "ortools/.libs/libabsl_time.so.2508.0.0",
+      "sha256": "d82031d83996d1bc8805b164329b86e7fbb2977617337faa4e2ad846e7435eb6"
+    },
+    {
+      "bytes": 156728,
+      "path": "ortools/.libs/libabsl_time_zone.so.2508.0.0",
+      "sha256": "9da99ca5a3d8b4312950cfbdf41777d2b54cdc05622c3457b17eb945d62f52b9"
+    },
+    {
+      "bytes": 15800,
+      "path": "ortools/.libs/libabsl_tracing_internal.so.2508.0.0",
+      "sha256": "514f99cd1c62526bf95e93afc4af1ea6be6508633808dd2e2c6c96653460bfff"
+    },
+    {
+      "bytes": 15816,
+      "path": "ortools/.libs/libabsl_utf8_for_code_point.so.2508.0.0",
+      "sha256": "50c8f3c8923fb8cfc3aeda6beeddf301c0458c6a5a040d45280c4ddeec063d35"
+    },
+    {
+      "bytes": 37280,
+      "path": "ortools/.libs/libabsl_vlog_config_internal.so.2508.0.0",
+      "sha256": "3b672700fed89a9cfe0167fbbc1248bd7739ce99687adc908e90083d4f1a04d8"
+    },
+    {
+      "bytes": 103888,
+      "path": "ortools/.libs/libbz2.so.1",
+      "sha256": "a3fcfee6efa9db9e9c29a9ac0d23873c0cd9f2e785d578eddea0a523d11fd781"
+    },
+    {
+      "bytes": 5206408,
+      "path": "ortools/.libs/libhighs.so.1",
+      "sha256": "f1950bebd88b271821c7924527021b738a2a6c1cd4516cf97463a0f5e8f82973"
+    },
+    {
+      "bytes": 33175344,
+      "path": "ortools/.libs/libortools.so.9",
+      "sha256": "5190e6d7e163ac2975abb9d582b6d405396621f8a15f2ac7c3de3d50d6276887"
+    },
+    {
+      "bytes": 4215768,
+      "path": "ortools/.libs/libprotobuf.so.33.1.0",
+      "sha256": "6686e3ef64b47c93e990335672d9e62028c7f471efcfbb0520836e9054561da0"
+    },
+    {
+      "bytes": 592216,
+      "path": "ortools/.libs/libre2.so.11",
+      "sha256": "cab89b5bbe3f27ce9596f2676645c6b00fe5b1ef9cd98f2d08984cddb316a56c"
+    },
+    {
+      "bytes": 13804440,
+      "path": "ortools/.libs/libscip.so.10.0",
+      "sha256": "b574f5d16450a97c4a5a8d7f0584c8bfc0c9e42e9e2a00871200474cf235a119"
+    },
+    {
+      "bytes": 22009,
+      "path": "ortools/.libs/libutf8_validity.so.33.1.0",
+      "sha256": "cfa54ab5a0e54c294a4e0719c49aa75c1c0ff7f7df0ef4aece836d76f936e5fb"
+    },
+    {
+      "bytes": 129520,
+      "path": "ortools/.libs/libz.so.1",
+      "sha256": "04732421a545f37615865d44a17cc34c018d5c53565e7412e6e9e06b4eb4a57f"
+    },
+    {
+      "bytes": 220848,
+      "path": "ortools/algorithms/python/knapsack_solver.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "67388724e80ceea8a72d0e65b1a96d56354b5a522bd31980c7b358279d6272e0"
+    },
+    {
+      "bytes": 2131504,
+      "path": "ortools/constraint_solver/_pywrapcp.so",
+      "sha256": "dba16e4c1ad6a98cfb30f52fb403a07271769615c4749729adf06bd0ae0b2414"
+    },
+    {
+      "bytes": 229040,
+      "path": "ortools/graph/python/linear_sum_assignment.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "5effba4b0a95d7849212e64666cb9c20db5f23b5010875e1fd7b342ce12b8dd9"
+    },
+    {
+      "bytes": 249552,
+      "path": "ortools/graph/python/max_flow.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "c9cde3e877ad362c45fa9c3728d812ca9ce645430186a5b0b6383ef409343f00"
+    },
+    {
+      "bytes": 249520,
+      "path": "ortools/graph/python/min_cost_flow.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "baee5c42a56d1259c23c943987fff782d1dddba2bc4bfcbf8c11e609d8aba297"
+    },
+    {
+      "bytes": 179864,
+      "path": "ortools/init/python/init.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "e10ea7b5947ae1022e3e3d402ef4ff8afcce3aadab36a41461bf6c752454c304"
+    },
+    {
+      "bytes": 223352,
+      "path": "ortools/linear_solver/_pywraplp.so",
+      "sha256": "624d702b54816faad8035b4c8ec2d341f1e366427c31237ee27b6570e2d32bfd"
+    },
+    {
+      "bytes": 594544,
+      "path": "ortools/linear_solver/python/model_builder_helper.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "4cb5b78a23d4dbc26a59f46b91db2863f29230ae968d62ed60491665cfa12b4b"
+    },
+    {
+      "bytes": 291152,
+      "path": "ortools/math_opt/core/python/solver.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "9846136d4587a8f36670ef3f2203fa499a58494beca5bb9a332ba151267886ac"
+    },
+    {
+      "bytes": 635312,
+      "path": "ortools/math_opt/elemental/python/cpp_elemental.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "b4ced6d7d93fb0a1eb6e39250a36c797ca6c3da028a95b21c4bcb1ae8201900d"
+    },
+    {
+      "bytes": 179984,
+      "path": "ortools/math_opt/io/python/mps_converter.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "38c9b5998148fb4fa628889f9533c1db93a57f5b6cf2047dcda0f392bb314d33"
+    },
+    {
+      "bytes": 307376,
+      "path": "ortools/pdlp/python/pdlp.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "8649776bbe1afd8224991b19f554684dd1d0cb03366d3886644a7c1777260b70"
+    },
+    {
+      "bytes": 2849136,
+      "path": "ortools/sat/python/cp_model_helper.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "5e82da893145e1eecc67bc87ec4120c7af38e1a7e4ed0eadfc39c713bb8ed735"
+    },
+    {
+      "bytes": 204624,
+      "path": "ortools/scheduling/python/rcpsp.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "7e8448164080f4ccdfd03b0f2d34f76aa0a16670f7210a78ac4b019c211543f7"
+    },
+    {
+      "bytes": 491760,
+      "path": "ortools/set_cover/python/set_cover.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "424d9f4e96170e713b588610fb3a6a5f845bd4f8cfeec48e8b43e4d52435695a"
+    },
+    {
+      "bytes": 175760,
+      "path": "ortools/util/python/pybind_solve_interrupter.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "571b21165e84bd094d09352c28dd81f233df007f2cf8770dff7823632cdcb0bb"
+    },
+    {
+      "bytes": 188048,
+      "path": "ortools/util/python/sorted_interval_list.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "cacf2be57262422fdf271c78ef3a64b6574ce007d419c830aac3ed2f61102d66"
+    },
+    {
+      "bytes": 22437848,
+      "path": "z3/lib/libz3.so",
+      "sha256": "905314d1e5890ab9bc898a1f48f2a92cab81fd9b65a81b19f5e26be59e4247fc"
+    },
+    {
+      "bytes": 22437848,
+      "path": "z3/lib/libz3.so.4.15",
+      "sha256": "905314d1e5890ab9bc898a1f48f2a92cab81fd9b65a81b19f5e26be59e4247fc"
+    }
+  ],
+  "layered_audit": "supply_chain/native_component_audit.json",
+  "native_file_count": 118,
+  "note": "第 11 轮修正：包含带版本后缀的 .so.*，补回 OR-Tools .libs 随附库。文件级清单 PASS，但二进制内部静态链接的第三方组件与许可证无法从文件清单推断，仍标 UNVERIFIED；分层证据见 native_component_audit.json，分发前须由上游 SBOM/许可证审计确认",
+  "ortools_dotlibs_bytes": 69188233,
+  "ortools_dotlibs_count": 99,
+  "scanned_packages": [
+    "ortools",
+    "z3"
+  ],
+  "site_packages_path": "EXCLUDED_FOR_REPRODUCIBILITY",
+  "third_party_license_status": "UNVERIFIED",
+  "vendored": {
+    "build_recipe": "third_party/souffle/BUILD.md",
+    "component": "souffle 2.5 (vendored userland build)",
+    "embedded_third_party_components_inventory": false,
+    "files": [
+      {
+        "bytes": 5174,
+        "path": "third_party/souffle/BUILD.md",
+        "sha256": "3be749cafae4439a9886101377ead71bfdd7f79af2d7904084f85d060abcde2d"
+      },
+      {
+        "bytes": 322,
+        "path": "third_party/souffle/SHA256SUMS",
+        "sha256": "92241d3c60930a9e28f6aabf7122f3b070c48c2ecfb98d4dc21b32f090cdbfd2"
+      },
+      {
+        "bytes": 14488,
+        "path": "third_party/souffle/bin/mcpp",
+        "sha256": "d603cce7b93a91b4e49e65703a4fab9b91be12accc06ee8cc1becfa25358afd0"
+      },
+      {
+        "bytes": 17465592,
+        "path": "third_party/souffle/bin/souffle",
+        "sha256": "ae6730cb026459b828cb84495fcfc040c5c24d12d3028c33f95e21f512255a8c"
+      },
+      {
+        "bytes": 150936,
+        "path": "third_party/souffle/lib/libmcpp.so.0",
+        "sha256": "a39deca891b1e6d50a61edff3f839ca4cf7d6470fe1c9d767f614dc2e5dd99aa"
+      },
+      {
+        "bytes": 18680,
+        "path": "third_party/souffle/lib/libsigsegv.so.2",
+        "sha256": "8762f5d6ce036f2ccc6afe676533627d8fc7aedfe018ec512d918eec58a1c8b6"
+      },
+      {
+        "bytes": 2439,
+        "path": "third_party/souffle/official_ppa_evidence/InRelease",
+        "sha256": "7b0ba6e96971e5a48a5d253f29b7bbdf387cee8c9f0d2d71bdf0e569f4ad16d9"
+      },
+      {
+        "bytes": 8327,
+        "path": "third_party/souffle/official_ppa_evidence/Packages",
+        "sha256": "4142e901325267b92ef98463e8f0a9e8b9017b0150f40b50048a45097149e01f"
+      },
+      {
+        "bytes": 2359,
+        "path": "third_party/souffle/official_ppa_evidence/Packages.gz",
+        "sha256": "7a9072c6f200f4b8614ee36de92681d8a0832478e2e726ac9005e4cba934fa26"
+      },
+      {
+        "bytes": 1557,
+        "path": "third_party/souffle/official_ppa_evidence/Release",
+        "sha256": "5dd31f61f736cb4e39ad889ab4111aeb5b49ada3f335dd96f50d0732d2d244ba"
+      },
+      {
+        "bytes": 833,
+        "path": "third_party/souffle/official_ppa_evidence/Release.gpg",
+        "sha256": "ca3c4c7f401e79fb6624e3620341dd996f7810cef5df871dd134ecbbe5cabbca"
+      },
+      {
+        "bytes": 466,
+        "path": "third_party/souffle/official_ppa_evidence/SHA256SUMS",
+        "sha256": "bc1b92122a65176e86fb0a16049447e6dc4a219586f745066db0b97f4c31700a"
+      },
+      {
+        "bytes": 1185,
+        "path": "third_party/souffle/official_ppa_evidence/VERIFICATION.json",
+        "sha256": "b25d896f91b2432b87406f28c9bcc8e9554bf54726db2b0bae997bd81c95a750"
+      },
+      {
+        "bytes": 2265,
+        "path": "third_party/souffle/official_ppa_evidence/souffle-key.public",
+        "sha256": "d86fbd7d581c267d8d4b6407f10656fa2bdc06dfa37611e600bdcdfc8e977903"
+      }
+    ],
+    "license": "UPL-1.0",
+    "official_binary_differential": "third_party/souffle_official_release/official_binary_differential.json",
+    "official_release_evidence": "third_party/souffle_official_release/VERIFICATION.json",
+    "official_release_sha512": "VERIFIED（第 14 轮人工取得）：third_party/souffle_official_release/sha512sum.txt 经 sha512sum -c 6/6 OK；7 资产字节与双源清单一致。沙盒自身访问 release-assets 域仍 403，见该目录 README.md",
+    "source": "official tag tarball 5d009ad6c74ccec10207d865c059716afac625759bff7c8070e529bd80385067"
+  }
+}

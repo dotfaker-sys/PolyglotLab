@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "polyglotlab/result-envelope/1.0",
+  "title": "Result Envelope v1.0 (5.3 / 40.2)",
+  "type": "object",
+  "required": ["run_id", "problem_id", "problem_hash", "backend", "status", "solution",
+               "objective", "metrics", "verification", "seed", "parameters", "schema_version"],
+  "properties": {
+    "run_id": {"type": "string"},
+    "problem_id": {"type": "string"},
+    "problem_hash": {"type": "string"},
+    "backend": {"type": "object", "required": ["id", "version"]},
+    "status": {"enum": ["SAT", "UNSAT", "OPTIMAL", "FEASIBLE", "UNKNOWN", "TIMEOUT", "ERROR", "UNSUPPORTED"]},
+    "solution": {"type": ["object", "null"]},
+    "objective": {"type": ["number", "null"]},
+    "metrics": {"type": "object"},
+    "verification": {"type": "object"},
+    "seed": {"type": "integer"},
+    "parameters": {"type": "object"},
+    "schema_version": {"const": "result-envelope/1.0"},
+    "logs_path": {"type": ["string", "null"]},
+    "raw_result_ref": {"type": ["string", "null"]},
+    "diagnostics": {"type": "array"}
+  }
+}

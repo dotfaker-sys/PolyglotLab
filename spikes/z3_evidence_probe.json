@@ -1,0 +1,22 @@
+{
+  "z3_module_path": "/var/lib/yb-home/.local/lib/python3.12/site-packages/z3/z3.py",
+  "class Solver": [7043],
+  "def Int(": [3337],
+  "def Ints(": [3350],
+  "def Distinct(": [1451],
+  "def check(": [7248, 8199],
+  "def model(": [7277, 8212],
+  "def set(": [5560, 7073, 7645, 8080, 11718],
+  "def reason_unknown(": [7505, 7861, 8208],
+  "def get_version_string": [91],
+  "z3_core_version": "4.15.3",
+  "timeout_check": "unknown",
+  "reason_unknown": "timeout",
+  "sat_check": "sat",
+  "model_values": {"b": 0, "a": 1},
+  "package_version": "4.15.3.0",
+  "license_meta": "MIT License",
+  "home_page": "https://github.com/Z3Prover/z3",
+  "environment": {"python": "3.12.12", "platform": "Linux-6.6.69 x86_64 glibc2.35", "pytest": "9.0.1"},
+  "evidence_grade": "A2(dispensed source) + local spike; upstream commit NOT verified"
+}

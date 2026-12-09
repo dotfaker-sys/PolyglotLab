@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "problem_id": "map-coloring-001",
+  "family": "graph-coloring",
+  "mode": "decision",
+  "colors": 3,
+  "nodes": ["A", "B", "C"],
+  "edges": [["A", "B"], ["B", "C"], ["C", "A"]],
+  "seed": 20261207
+}

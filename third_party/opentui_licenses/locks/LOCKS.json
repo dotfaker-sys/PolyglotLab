@@ -1,0 +1,19 @@
+{
+  "files": {
+    "bun.lock": {
+      "bytes": 196203,
+      "saved_as": "locks/bun.lock",
+      "sha256": "c557e96af4dc30a3a1a90960de36a5717e55b0668fbbfe629405a7201e25abda"
+    },
+    "packages/rust/Cargo.lock": {
+      "bytes": 50055,
+      "saved_as": "locks/packages__rust__Cargo.lock",
+      "sha256": "97f37fee7e0d72769d055ccac62fcfbd6124badbd6d0c9058b0c1c449dd6d573"
+    }
+  },
+  "note": "按建议定位 TypeScript 侧 bun.lock 与 Rust 侧 Cargo.lock；cargo deny / cargo about 生成 SBOM 未开展（TUI 未接入，G4–G6 未做）",
+  "repo_tarball_bytes": 37782165,
+  "repo_tarball_sha256": "bf1cf916270bf1e2f14246560e3ea9dd5917a1c28173caa629bf1371c45f369d",
+  "source_tag": "v0.9.17",
+  "source_url": "https://codeload.github.com/anomalyco/opentui/tar.gz/refs/tags/v0.9.17"
+}

@@ -1,0 +1,370 @@
+"""polyglot CLI（7.1 / 9 第 6 周）：无 TTY 可运行，缺后端不崩溃。"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+from . import capability
+from .adapters import FAMILY_BACKENDS, get_adapter
+from .adapters import souffle_adapter as _souffle_adapter
+from .adapters.base import BudgetExceeded, RunConfig
+from .contracts import (
+    EvidenceLevel,
+    ProblemValidationError,
+    ResultStatus,
+    SolverResult,
+    VerificationReport,
+    jsonl_envelope,
+)
+from .diff import compare_all, compare_reachability, minimize_counterexample
+from .env import environment_fingerprint
+from .experiment import SQLiteStore, create_bundle, verify_bundle
+from .frontend import load_problem, load_reachability_problem
+from .ir import build_ir, build_reachability_ir
+from .report import render_report
+from .verifier import verify_reachability_result, verify_result
+from .worker import (
+    COMPLETED,
+    PROTOCOL_VERSION,
+    ArtifactStore,
+    WorkerRunner,
+    encode,
+    last_result,
+)
+
+DEFAULT_OUT = "runs_workspace"
+DEFAULT_BACKENDS = tuple(FAMILY_BACKENDS["graph-coloring"])
+REACH_BACKENDS = tuple(FAMILY_BACKENDS["reachability"])
+
+
+def _timed(fn, timings, key):
+    t0 = time.perf_counter()
+    try:
+        return fn()
+    finally:
+        # 即使后端抛 BudgetExceeded 也要记录阶段耗时，避免后续 KeyError
+        timings[key] = round((time.perf_counter() - t0) * 1000.0, 3)
+
+
+def _execute(problem_path: str, backend_id: str, config: RunConfig, out_root: str,
+             *, loader, builder, verifier, ir_relpath: str) -> dict:
+    """通用管线：解析→IR→能力路由→lowering→执行→独立验证→Bundle→报告。"""
+    timings: dict = {}
+    t_total = time.perf_counter()
+    problem = _timed(lambda: loader(problem_path), timings, "parse")
+    ir = _timed(lambda: builder(problem), timings, "ir_build")
+
+    cap_ok, cap_reason = _timed(lambda: capability.check(backend_id, ir), timings, "capability_check")
+    adapter = get_adapter(backend_id)
+    health_ok, health_reason = adapter.health_check()
+    if not cap_ok or not health_ok:
+        reason = cap_reason if not cap_ok else health_reason
+        result = SolverResult(
+            run_id=f"run-{uuid.uuid4().hex[:12]}", problem_id=ir.problem_id,
+            problem_hash=ir.problem_hash, backend={"id": backend_id, "version": "UNVERIFIED"},
+            status=ResultStatus.UNSUPPORTED, solution=None, objective=None,
+            metrics={"enforcement": "evidence-gate"}, verification={"status": "NOT_APPLICABLE"},
+            seed=config.seed, parameters=config.to_dict(),
+            diagnostics=[{"diagnostic_id": "C001", "stage": "capability", "severity": "ERROR",
+                          "message": reason}],
+        )
+        verification = VerificationReport("NOT_APPLICABLE", "no-execution", EvidenceLevel.UNVERIFIED,
+                                          {"reason": reason}, ["未执行后端，不产出科学结论"])
+        lowering = {"note": "capability gate rejected", "reason": reason}
+    else:
+        ok, why = adapter.validate_capability(ir)
+        if not ok:
+            raise RuntimeError(f"adapter capability mismatch: {why}")
+        lowered = _timed(lambda: adapter.lower(ir, config), timings, "lowering")
+        try:
+            result = _timed(lambda: adapter.run(lowered, config), timings, "solver")
+        except BudgetExceeded as exc:
+            # 预算耗尽 ≠ UNSAT（白皮书 6.3 / BudgetExceeded 纪律）
+            result = SolverResult(
+                run_id=f"run-{uuid.uuid4().hex[:12]}", problem_id=ir.problem_id,
+                problem_hash=ir.problem_hash,
+                backend={"id": backend_id, "version": adapter.version},
+                status=ResultStatus.TIMEOUT, solution=None, objective=None,
+                metrics={"enforcement": "algorithmic-budget", "budget_reason": str(exc)},
+                verification={"status": "NOT_APPLICABLE"},
+                seed=config.seed, parameters=config.to_dict(),
+                diagnostics=[{"diagnostic_id": "B001", "stage": "solver", "severity": "WARNING",
+                              "message": str(exc)}],
+            )
+        timings["solver"] = result.metrics.get("solver_wall_time_ms", timings["solver"])
+        verification = _timed(lambda: verifier(ir, result), timings, "validation")
+        result.verification = verification.to_dict()
+        lowering = lowered.to_dict()
+        try:
+            adapter.cleanup()
+        except Exception:  # noqa: BLE001, S110 - 容错降级：后端/证据不可用时返回明确状态而非崩溃（8.3 证据门禁约定）；有意忽略：探测失败即视为该能力不可用，不改变主流程
+            pass
+
+    env = environment_fingerprint()
+    stdout_log = json.dumps(jsonl_envelope(
+        "event.completed", {"run_id": result.run_id, "status": result.status.value},
+        task_id=result.run_id, message_id=str(uuid.uuid4()),
+        timestamp=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    ), ensure_ascii=False) + "\n"
+    stderr_log = "".join(f"[{d.get('stage')}] {d.get('message')}\n" for d in result.diagnostics) or "(empty)\n"
+
+    store = SQLiteStore(os.path.join(out_root, "experiments.sqlite3"))
+    env["storage_mode"] = store.mode
+    env["storage_note"] = store.fallback_reason or "SQLite 事务索引可用"
+
+    ctx = {"result": result.to_dict(), "verification": verification.to_dict(),
+           "ir": ir.to_dict(), "stage_timings": timings, "environment": env,
+           "comparison": None}
+    report_md = render_report(ctx)
+    timings["serialization"] = 0.0
+    bundle_path, manifest = create_bundle(
+        out_root, problem=problem, ir=ir, result=result, verification=verification,
+        config=config.to_dict(), stage_timings=timings, environment=env,
+        lowering=lowering, stdout_log=stdout_log, stderr_log=stderr_log, report_md=report_md,
+        ir_relpath=ir_relpath,
+    )
+    timings["serialization"] = round((time.perf_counter() - t_total) * 1000.0
+                                     - sum(v for k, v in timings.items() if k != "serialization"), 3)
+    store.insert(result, verification, bundle_path)
+    store.close()
+    return {"bundle_path": bundle_path, "result": result, "verification": verification,
+            "manifest": manifest, "report_md": report_md, "ir": ir,
+            "storage_mode": store.mode, "storage_note": env["storage_note"]}
+
+
+def execute(problem_path: str, backend_id: str, config: RunConfig,
+            out_root: str = DEFAULT_OUT) -> dict:
+    return _execute(problem_path, backend_id, config, out_root,
+                    loader=load_problem, builder=build_ir, verifier=verify_result,
+                    ir_relpath="ir/graph_ir.json")
+
+
+def execute_reach(problem_path: str, backend_id: str, config: RunConfig,
+                  out_root: str = DEFAULT_OUT) -> dict:
+    return _execute(problem_path, backend_id, config, out_root,
+                    loader=load_reachability_problem, builder=build_reachability_ir,
+                    verifier=verify_reachability_result,
+                    ir_relpath="ir/reachability_ir.json")
+
+
+def _compare_record(problem_path, config, out_root, backends, executor, compare_fn) -> dict:
+    runs = [executor(problem_path, b, config, out_root) for b in backends]
+    ir = runs[0]["ir"]
+    results = [r["result"] for r in runs]
+    cmp = compare_all(ir, results, compare_fn=compare_fn)
+    cid = f"cmp-{uuid.uuid4().hex[:12]}"
+    path = os.path.join(out_root, "comparisons")
+    os.makedirs(path, exist_ok=True)
+    record = {
+        "comparison_id": cid, "problem_hash": ir.problem_hash,
+        "family": ir.domain_name,
+        "runs": [{"backend": r["result"].backend.get("id"),
+                  "run_id": r["result"].run_id, "bundle": r["bundle_path"]} for r in runs],
+        "comparison": cmp,
+        "note": "差分比较的是共同问题契约下的语义一致性，不是性能排名；单路径不构成差分验收",
+    }
+    with open(os.path.join(path, f"{cid}.json"), "w", encoding="utf-8") as f:
+        json.dump(record, f, ensure_ascii=False, indent=2)
+    if cmp["comparable"] and cmp["agreement"] is False:
+        def pred(ir2):
+            rr = []
+            for b in backends:
+                a = get_adapter(b)
+                rr.append(a.run(a.lower(ir2, config), config))
+            return compare_all(ir2, rr, compare_fn=compare_fn)["agreement"] is False
+        min_ir, rounds = minimize_counterexample(ir, pred)
+        with open(os.path.join(path, f"{cid}.counterexample.json"), "w", encoding="utf-8") as f:
+            json.dump({"minimized_edges": [list(e) for e in min_ir.edges],
+                       "rounds": rounds, "status": "DISCOVERED-not-triaged",
+                       "backends": backends}, f, ensure_ascii=False, indent=2)
+    return {"comparison": cmp, "comparison_id": cid,
+            "bundles": [r["bundle_path"] for r in runs],
+            "bundle_a": runs[0]["bundle_path"],
+            "bundle_b": runs[1]["bundle_path"] if len(runs) > 1 else None}
+
+
+def cmd_compare(problem_path: str, config: RunConfig, out_root: str,
+                backends: list[str] | None = None) -> dict:
+    """图着色三路径差分（26 章 P1）。"""
+    return _compare_record(problem_path, config, out_root,
+                           list(backends or DEFAULT_BACKENDS), execute, None)
+
+
+def cmd_compare_reach(problem_path: str, config: RunConfig, out_root: str,
+                      backends: list[str] | None = None) -> dict:
+    """关系可达性差分。当前仅 Native BFS 通过 G3，默认单路径 → 明确不构成验收。"""
+    return _compare_record(problem_path, config, out_root,
+                           list(backends or REACH_BACKENDS), execute_reach, compare_reachability)
+
+
+def cmd_worker_run(problem_path: str, config: RunConfig, out_root: str) -> dict:
+    """阶段 I 验收：真实 JSONL 跨进程往返 + 资源观测 + Artifact 原子提交。
+
+    一个 Worker 里连发两条 request（echo 协议自测 + souffle 真实求解），
+    验证 seq 递增、done 终帧、结果帧解析；事件流与原始输出落为不可变快照。
+    """
+    prob = load_reachability_problem(problem_path)
+    ir = build_reachability_ir(prob)
+    cap_ok, cap_reason = capability.check("souffle", ir)
+    health_ok, health_reason = get_adapter("souffle").health_check()
+    if not cap_ok or not health_ok:
+        return {"status": "UNSUPPORTED",
+                "reason": cap_reason if not cap_ok else health_reason}
+
+    model = get_adapter("souffle").lower(ir, config)
+    program = model.metadata["datalog_program"]
+    tp = _souffle_adapter.TP
+
+    requests = [
+        {"op": "echo", "payload": "protocol-smoke"},
+        {"op": "souffle", "program": program, "exe": _souffle_adapter._exe(),
+         "env_patch": {"LD_LIBRARY_PATH": os.path.join(tp, "lib"),
+                       "PATH": os.path.join(tp, "bin")}},
+    ]
+    runner = WorkerRunner(worker_id=f"cli-{uuid.uuid4().hex[:8]}",
+                          requests=requests, timeout_ms=config.timeout_ms)
+    outcome = runner.run()
+
+    store = ArtifactStore(os.path.join(out_root, "worker_artifacts"))
+    run_id = f"worker-{uuid.uuid4().hex[:12]}"
+    events_jsonl = "".join(encode(e) for e in outcome.events)
+    result_frame = last_result(outcome.events)
+    commit = store.commit(run_id, {
+        "worker/events.jsonl": events_jsonl,
+        "worker/outcome.json": outcome.to_dict(),
+        "worker/stdout.log": outcome.stdout,
+        "worker/stderr.log": outcome.stderr,
+        "worker/requests.json": requests,
+    }, metadata={"problem_id": ir.problem_id,
+                 "worker_protocol": PROTOCOL_VERSION,
+                 "backend": "souffle", "runner_status": outcome.status})
+    verification = store.verify(run_id)
+
+    return {
+        "status": "PASS" if (outcome.status == COMPLETED and verification["status"] == "PASS"
+                             and result_frame is not None and not outcome.protocol_errors)
+                  else "FAIL",
+        "runner": outcome.to_dict(),
+        "result_frame": ({"op": result_frame["op"], "exit_code": result_frame["exit_code"],
+                          "stdout_bytes": len(result_frame["stdout"].encode("utf-8"))}
+                         if result_frame else None),
+        "artifact": {"run_id": run_id, "path": commit["path"],
+                     "files": commit["file_count"], "verify": verification},
+    }
+
+
+def main(argv=None) -> int:
+    ir: Any  # 两个问题族共用同一 CLI 入口；IR 形状由各问题族契约定义
+    p = argparse.ArgumentParser(prog="polyglot", description="PolyglotLab v1.7 first slice")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("doctor")
+    pv = sub.add_parser("validate"); pv.add_argument("problem_file")
+    pc = sub.add_parser("compile"); pc.add_argument("problem_file")
+    pr = sub.add_parser("run")
+    pr.add_argument("problem_file"); pr.add_argument("--backend", default="native-dfs",
+                                                     choices=list(DEFAULT_BACKENDS))
+    pr.add_argument("--seed", type=int, default=20261207)
+    pr.add_argument("--timeout-ms", type=int, default=5000)
+    pr.add_argument("--out", default=DEFAULT_OUT)
+    pcm = sub.add_parser("compare"); pcm.add_argument("problem_file")
+    pcm.add_argument("--seed", type=int, default=20261207)
+    pcm.add_argument("--timeout-ms", type=int, default=5000)
+    pcm.add_argument("--out", default=DEFAULT_OUT)
+    pve = sub.add_parser("verify"); pve.add_argument("bundle_dir")
+    prf = sub.add_parser("refs"); prf.add_argument("backend", nargs="?", default="z3")
+
+    # 第二个问题族
+    prv = sub.add_parser("reach-validate"); prv.add_argument("problem_file")
+    prc = sub.add_parser("reach-compile"); prc.add_argument("problem_file")
+    prr = sub.add_parser("reach-run")
+    prr.add_argument("problem_file"); prr.add_argument("--backend", default="native-bfs",
+                                                       choices=list(FAMILY_BACKENDS["reachability"]))
+    prr.add_argument("--seed", type=int, default=20261207)
+    prr.add_argument("--timeout-ms", type=int, default=5000)
+    prr.add_argument("--out", default=DEFAULT_OUT)
+    prcm = sub.add_parser("reach-compare"); prcm.add_argument("problem_file")
+    prcm.add_argument("--seed", type=int, default=20261207)
+    prcm.add_argument("--timeout-ms", type=int, default=5000)
+    prcm.add_argument("--out", default=DEFAULT_OUT)
+    # 阶段 I 工作包
+    pwr = sub.add_parser("worker-run"); pwr.add_argument("problem_file")
+    pwr.add_argument("--seed", type=int, default=20261207)
+    pwr.add_argument("--timeout-ms", type=int, default=5000)
+    pwr.add_argument("--out", default=DEFAULT_OUT)
+    args = p.parse_args(argv)
+
+    try:
+        if args.cmd == "doctor":
+            print(json.dumps({"environment": environment_fingerprint(),
+                              "capability_registry": capability.REGISTRY,
+                              "family_backends": FAMILY_BACKENDS,
+                              "backend_health": {b: get_adapter(b).health_check()
+                                                 for b in capability.REGISTRY},
+                              "evidence_cards": ["backend-references/z3.yaml",
+                                                 "backend-references/ortools.yaml",
+                                                 "backend-references/souffle.yaml"]},
+                             ensure_ascii=False, indent=2))
+        elif args.cmd == "validate":
+            prob = load_problem(args.problem_file)
+            print(json.dumps({"status": "PASS", "problem": prob.to_dict()}, ensure_ascii=False, indent=2))
+        elif args.cmd == "compile":
+            ir = build_ir(load_problem(args.problem_file))
+            print(json.dumps(ir.to_dict(), ensure_ascii=False, indent=2))
+        elif args.cmd in ("run", "compare", "reach-run", "reach-compare"):
+            cfg = RunConfig(seed=args.seed, timeout_ms=args.timeout_ms)
+            if args.cmd == "run":
+                out = execute(args.problem_file, args.backend, cfg, args.out)
+                print(json.dumps({"run_id": out["result"].run_id,
+                                  "status": out["result"].status.value,
+                                  "verification": out["verification"].to_dict(),
+                                  "bundle": out["bundle_path"]}, ensure_ascii=False, indent=2))
+            elif args.cmd == "compare":
+                out = cmd_compare(args.problem_file, cfg, args.out)
+                print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+            elif args.cmd == "reach-run":
+                out = execute_reach(args.problem_file, args.backend, cfg, args.out)
+                print(json.dumps({"run_id": out["result"].run_id,
+                                  "status": out["result"].status.value,
+                                  "verification": out["verification"].to_dict(),
+                                  "diagnostics": out["result"].diagnostics,
+                                  "bundle": out["bundle_path"]}, ensure_ascii=False, indent=2))
+            else:
+                out = cmd_compare_reach(args.problem_file, cfg, args.out)
+                print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+        elif args.cmd == "worker-run":
+            out = cmd_worker_run(args.problem_file,
+                                 RunConfig(seed=args.seed, timeout_ms=args.timeout_ms),
+                                 args.out)
+            print(json.dumps(out, ensure_ascii=False, indent=2))
+        elif args.cmd == "reach-validate":
+            prob = load_reachability_problem(args.problem_file)
+            print(json.dumps({"status": "PASS", "problem": prob.to_dict()}, ensure_ascii=False, indent=2))
+        elif args.cmd == "reach-compile":
+            ir = build_reachability_ir(load_reachability_problem(args.problem_file))
+            print(json.dumps(ir.to_dict(), ensure_ascii=False, indent=2))
+        elif args.cmd == "verify":
+            print(json.dumps(verify_bundle(args.bundle_dir), ensure_ascii=False, indent=2))
+        elif args.cmd == "refs":
+            card = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+                                "backend-references", f"{args.backend}.yaml")
+            print(Path(card).read_text(encoding="utf-8") if os.path.isfile(card)
+                  else f"Evidence Card not found: {card}")
+    except ProblemValidationError as exc:
+        print(json.dumps({"status": "INVALID_INPUT", "diagnostics": exc.diagnostics},
+                         ensure_ascii=False, indent=2), file=sys.stderr)
+        return 2
+    except Exception as exc:  # noqa: BLE001 - 容错降级：后端/证据不可用时返回明确状态而非崩溃（8.3 证据门禁约定）
+        print(json.dumps({"status": "ERROR", "message": repr(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

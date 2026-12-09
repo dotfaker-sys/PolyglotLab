@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "problem_id": "isolated-3",
+  "family": "graph-coloring",
+  "mode": "decision",
+  "colors": 2,
+  "nodes": ["p", "q", "r"],
+  "edges": [["p", "q"]],
+  "seed": 20261207
+}

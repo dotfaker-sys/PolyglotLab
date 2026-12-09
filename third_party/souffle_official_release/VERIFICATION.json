@@ -1,0 +1,126 @@
+{
+  "all_bytes_match_dual_source": true,
+  "all_sha512_official_match": true,
+  "component": "Soufflé 2.5 GitHub release 全套 7 资产",
+  "deb_control_extracts": {
+    "control": {
+      "asset_id": null,
+      "bytes": 497,
+      "bytes_match": false,
+      "expected_bytes_from_dual_source": null,
+      "official_sha512": null,
+      "sha256": "cae642e436fbfbb439d0828d25e1e759154245029f65e647c0f639ae6f87dd36",
+      "sha512": "d13e0d053b0d2dee4e46382656ba2eba4832a5c0f9bbfb718f5c0ab29afe1b0a503d324100c4d30364f3076a8372da485e6a2b0e000f7fb3ae6323936df70166",
+      "sha512sum_c": "MISSING"
+    },
+    "copyright": {
+      "asset_id": null,
+      "bytes": 1913,
+      "bytes_match": false,
+      "expected_bytes_from_dual_source": null,
+      "official_sha512": null,
+      "sha256": "e37982495b854b5ee789038c6bb5fe54d0834cc31cb62fe7284b073285d1855e",
+      "sha512": "0920ca3ec52b93442d6e472a31d59685064488e1b262b4e8189d089f83bc64a935c70865aefef24119d9c3a0b1fb7df8372777a5571933bfc5d82a8390d5a0d8",
+      "sha512sum_c": "MISSING"
+    }
+  },
+  "files": {
+    "sha512sum.txt": {
+      "asset_id": 240325973,
+      "bytes": 1022,
+      "bytes_match": true,
+      "expected_bytes_from_dual_source": 1022,
+      "official_sha512": null,
+      "sha256": "c0b06f97242944623c7944209a98df5d161ba2b29c6f35282a2b60eedd3b36a7",
+      "sha512": "ab7c0818d9d593fa674605e4a31dcd70e30b73d4c3a4bd417da31c570faf1900380f3861cb79d3fe904b5c93835d673614a2ba2d1f18f9ee3c79d1d8552756f9",
+      "sha512sum_c": "NOT_IN_SUMS"
+    },
+    "x86_64-fedora-39-souffle-2.5-Linux.rpm": {
+      "asset_id": 240325976,
+      "bytes": 3060271,
+      "bytes_match": true,
+      "expected_bytes_from_dual_source": 3060271,
+      "official_sha512": "981e32da4291fe352c973f238cb202bc1ab526f3dc5c7235455ebe720b952283a90e4e0c1ae30731463ccd2e24b6d1c6703513b7e24428cc8c421b024c9018d2",
+      "sha256": "73143d6cd2295c5459f12edef031f0e632d0102f5206a453ee6ce417c1daf80d",
+      "sha512": "981e32da4291fe352c973f238cb202bc1ab526f3dc5c7235455ebe720b952283a90e4e0c1ae30731463ccd2e24b6d1c6703513b7e24428cc8c421b024c9018d2",
+      "sha512sum_c": "OK"
+    },
+    "x86_64-fedora-40-souffle-2.5-Linux.rpm": {
+      "asset_id": 240325979,
+      "bytes": 3126116,
+      "bytes_match": true,
+      "expected_bytes_from_dual_source": 3126116,
+      "official_sha512": "cecdb35986ce6c7ad2f45d21541344e07eaab42aa4d794ba07a25f9dd021c88bbc4827c9a4494a531e4ecba32dfc1300b07baa025a6f3a9536d28da15c51cd8a",
+      "sha256": "3369c90b982f8e2872c2288dda5d8747308b2207902a03cb22db595a97eb7798",
+      "sha512": "cecdb35986ce6c7ad2f45d21541344e07eaab42aa4d794ba07a25f9dd021c88bbc4827c9a4494a531e4ecba32dfc1300b07baa025a6f3a9536d28da15c51cd8a",
+      "sha512sum_c": "OK"
+    },
+    "x86_64-fedora-41-souffle-2.5-Linux.rpm": {
+      "asset_id": 240325978,
+      "bytes": 3144628,
+      "bytes_match": true,
+      "expected_bytes_from_dual_source": 3144628,
+      "official_sha512": "1c3953af2e58eea34f9d402f0052c93bc688fc2133b93aae30fd9ca98533bf88f7ee94ef21c18ce1d3a0b816c169e404988bc7e417883338e5d935df82ab1843",
+      "sha256": "19c9199711b05eb6702d745f734a0585a94d48d9c2310f781711da0db749b72a",
+      "sha512": "1c3953af2e58eea34f9d402f0052c93bc688fc2133b93aae30fd9ca98533bf88f7ee94ef21c18ce1d3a0b816c169e404988bc7e417883338e5d935df82ab1843",
+      "sha512sum_c": "OK"
+    },
+    "x86_64-oraclelinux-9-souffle-2.5-Linux.rpm": {
+      "asset_id": 240325975,
+      "bytes": 3066712,
+      "bytes_match": true,
+      "expected_bytes_from_dual_source": 3066712,
+      "official_sha512": "26ba34907f0c6db2e75dac2176c47eb128682e1d3fd334d58bff6aa33d55d35a95bea7641de46a8dd3e191d4e57c66e1ec449cf3e105f295824af837899c863e",
+      "sha256": "08db4242aa7008647e5737403ff0833f7108fffaf6df51688c869419197de13f",
+      "sha512": "26ba34907f0c6db2e75dac2176c47eb128682e1d3fd334d58bff6aa33d55d35a95bea7641de46a8dd3e191d4e57c66e1ec449cf3e105f295824af837899c863e",
+      "sha512sum_c": "OK"
+    },
+    "x86_64-ubuntu-2204-souffle-2.5-Linux.deb": {
+      "asset_id": 240325974,
+      "bytes": 4662682,
+      "bytes_match": true,
+      "expected_bytes_from_dual_source": 4662682,
+      "official_sha512": "c21e2f8153c140499f5b2aa30a148dddec7be5663e36071466cdc225a6682f9fe699b939241c7c28258ee96d1e2c2fe5585e9e8e6b74fb20172f06d2b40774da",
+      "sha256": "7543cd52d6f3a90e4854a3a43123121ff8863e0810752a3586d22c8fb583a6fb",
+      "sha512": "c21e2f8153c140499f5b2aa30a148dddec7be5663e36071466cdc225a6682f9fe699b939241c7c28258ee96d1e2c2fe5585e9e8e6b74fb20172f06d2b40774da",
+      "sha512sum_c": "OK"
+    },
+    "x86_64-ubuntu-2404-souffle-2.5-Linux.deb": {
+      "asset_id": 240325977,
+      "bytes": 4759908,
+      "bytes_match": true,
+      "expected_bytes_from_dual_source": 4759908,
+      "official_sha512": "6b86e554f6aa5abf8a8b55d8312ae37c0957c5bd6c9edeea89246db9406f645ec5e600b84fe6636b1c163da556f0da6c3d2dad46c1083413f2fcf4f95b9ac62c",
+      "sha256": "c7e9dd1349506bbb23c4dcf89e87396198006235f79b1cc516c0a2b67ac067bc",
+      "sha512": "6b86e554f6aa5abf8a8b55d8312ae37c0957c5bd6c9edeea89246db9406f645ec5e600b84fe6636b1c163da556f0da6c3d2dad46c1083413f2fcf4f95b9ac62c",
+      "sha512sum_c": "OK"
+    }
+  },
+  "files_count": 7,
+  "honest_boundary": "拿到官方 release 制品不等于「跨机器字节级可复现构建」：官方 deb 内 souffle 与工程内 vendored userland 编译产物是不同构建、不同字节，不因取得 deb 而变得字节一致。L5 静态链接组件清单仍 UNVERIFIED。",
+  "note": "7 个资产全部到手：字节数与第五/七轮双源清单逐项一致；sha512sum -c 6/6 OK；官方 asset API digest=None，故 sha512sum.txt 为唯一官方校验值出处。这是独立于源码 tarball 与官方 PPA 签名链之外的第三条官方信任证据。",
+  "prior_evidence": {
+    "api_digest": "None（该 release 未提供 API 级 SHA-256；sha512sum.txt 是官方校验值唯一出处）",
+    "asset_list": "api.github.com/releases/tags/2.5 + github.com/.../expanded_assets/2.5 双源一致",
+    "record": "docs/官方制品获取尝试记录.md §3.1 / docs/第五轮_官方制品多路径复核.md"
+  },
+  "schema": "polyglotlab-official-release-verification/1.0",
+  "sha512sum_txt": {
+    "all_six_ok": true,
+    "bytes": 1022,
+    "lines": 6,
+    "sha256": "c0b06f97242944623c7944209a98df5d161ba2b29c6f35282a2b60eedd3b36a7",
+    "sha512": "ab7c0818d9d593fa674605e4a31dcd70e30b73d4c3a4bd417da31c570faf1900380f3861cb79d3fe904b5c93835d673614a2ba2d1f18f9ee3c79d1d8552756f9",
+    "verification_command": "sha512sum -c sha512sum.txt",
+    "verification_exit": 0
+  },
+  "source": {
+    "method": "人工取得（沙盒 release-assets 域 403），经 /data/inputs/Downloads.zip 交付",
+    "official_url_prefix": "https://github.com/souffle-lang/souffle/releases/download/2.5/",
+    "zip_bytes": 21635829,
+    "zip_integrity": "unzip -t: No errors detected",
+    "zip_path": "/data/inputs/Downloads.zip",
+    "zip_sha256": "33d5f0103a2392f549c485f5178238c13092f7e72ca363f02de4b5327bb093c5"
+  },
+  "status": "VERIFIED"
+}

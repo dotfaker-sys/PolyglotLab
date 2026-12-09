@@ -1,0 +1,11 @@
+Architecture: amd64
+Depends: g++ (>= 8), libffi-dev, libncurses5-dev, libsqlite3-dev, mcpp, zlib1g-dev, python3, libc6 (>= 2.34), libffi8 (>= 3.4), libgcc-s1 (>= 3.0), libgomp1 (>= 6), libncurses6 (>= 6), libsqlite3-0 (>= 3.6.0), libstdc++6 (>= 11), libtinfo6 (>= 6), zlib1g (>= 1:1.1.4)
+Description: A Datalog Compiler
+ Souffle - A Datalog Compiler
+Maintainer: Bernhard Scholz <bernhard.scholz@sydney.edu.au>
+Package: souffle
+Priority: optional
+Section: devel
+Version: 2.5
+Installed-Size: 20022
+

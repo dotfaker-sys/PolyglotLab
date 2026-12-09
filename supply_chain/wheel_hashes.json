@@ -1,0 +1,275 @@
+{
+  "batch_download_exit": 0,
+  "coverage": {
+    "components": 29,
+    "full_transitive_wheel_hashes": true,
+    "verified": 29
+  },
+  "generated_by": "tools/g6_release.py · pip download --no-deps --only-binary=:all:",
+  "individual_errors": {},
+  "note": "哈希来自本次从 PyPI 下载的对应版本发行包；不保证与本机 site-packages 中已安装文件的字节完全一致（平台 wheel 可能不同）",
+  "records": [
+    {
+      "bytes": 137673,
+      "name": "absl-py",
+      "reason": null,
+      "sha256": "721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8",
+      "status": "VERIFIED",
+      "version": "2.5.1",
+      "wheel": "absl_py-2.5.1-py3-none-any.whl"
+    },
+    {
+      "bytes": 67548,
+      "name": "attrs",
+      "reason": null,
+      "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+      "status": "VERIFIED",
+      "version": "26.1.0",
+      "wheel": "attrs-26.1.0-py3-none-any.whl"
+    },
+    {
+      "bytes": 221822,
+      "name": "cffi",
+      "reason": null,
+      "sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+      "status": "VERIFIED",
+      "version": "2.1.1",
+      "wheel": "cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+      "bytes": 4752576,
+      "name": "cryptography",
+      "reason": null,
+      "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "status": "VERIFIED",
+      "version": "50.0.2",
+      "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl"
+    },
+    {
+      "bytes": 535691,
+      "name": "hypothesis",
+      "reason": null,
+      "sha256": "bacb28721d1d3c1fd0b7bed82723f716635875a755726ab3f6e5f60cea6c1b4d",
+      "status": "VERIFIED",
+      "version": "6.148.0",
+      "wheel": "hypothesis-6.148.0-py3-none-any.whl"
+    },
+    {
+      "bytes": 5000,
+      "name": "immutabledict",
+      "reason": null,
+      "sha256": "c9facdc0ff30fdb8e35bd16532026cac472a549e182c94fa201b51b25e4bf7bf",
+      "status": "VERIFIED",
+      "version": "4.3.1",
+      "wheel": "immutabledict-4.3.1-py3-none-any.whl"
+    },
+    {
+      "bytes": 7552,
+      "name": "iniconfig",
+      "reason": null,
+      "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+      "status": "VERIFIED",
+      "version": "2.3.1",
+      "wheel": "iniconfig-2.3.1-py3-none-any.whl"
+    },
+    {
+      "bytes": 90630,
+      "name": "jsonschema",
+      "reason": null,
+      "sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+      "status": "VERIFIED",
+      "version": "4.26.0",
+      "wheel": "jsonschema-4.26.0-py3-none-any.whl"
+    },
+    {
+      "bytes": 18437,
+      "name": "jsonschema-specifications",
+      "reason": null,
+      "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe",
+      "status": "VERIFIED",
+      "version": "2025.9.1",
+      "wheel": "jsonschema_specifications-2025.9.1-py3-none-any.whl"
+    },
+    {
+      "bytes": 113151,
+      "name": "lark",
+      "reason": null,
+      "sha256": "c629b661023a014c37da873b4ff58a817398d12635d3bbb2c5a03be7fe5d1e12",
+      "status": "VERIFIED",
+      "version": "1.3.1",
+      "wheel": "lark-1.3.1-py3-none-any.whl"
+    },
+    {
+      "bytes": 2142205,
+      "name": "networkx",
+      "reason": null,
+      "sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+      "status": "VERIFIED",
+      "version": "3.7",
+      "wheel": "networkx-3.7-py3-none-any.whl"
+    },
+    {
+      "bytes": 15720599,
+      "name": "numpy",
+      "reason": null,
+      "sha256": "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507",
+      "status": "VERIFIED",
+      "version": "2.5.5",
+      "wheel": "numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "bytes": 29838435,
+      "name": "ortools",
+      "reason": null,
+      "sha256": "033836c0eb33bc72697a299e0caedbb25fc9d1cee0b13832d69cb30405f57b3e",
+      "status": "VERIFIED",
+      "version": "9.15.6755",
+      "wheel": "ortools-9.15.6755-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "bytes": 140049,
+      "name": "packaging",
+      "reason": null,
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "status": "VERIFIED",
+      "version": "26.4",
+      "wheel": "packaging-26.4-py3-none-any.whl"
+    },
+    {
+      "bytes": 12029019,
+      "name": "pandas",
+      "reason": null,
+      "sha256": "fd9db4e343bdea7949c1daa8c532839ebf3ab00176b435b51cd8528af1e3d045",
+      "status": "VERIFIED",
+      "version": "3.1.2",
+      "wheel": "pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "bytes": 27082,
+      "name": "pluggy",
+      "reason": null,
+      "sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+      "status": "VERIFIED",
+      "version": "1.7.0",
+      "wheel": "pluggy-1.7.0-py3-none-any.whl"
+    },
+    {
+      "bytes": 323436,
+      "name": "protobuf",
+      "reason": null,
+      "sha256": "e9db7e292e0ab79dd108d7f1a94fe31601ce1ee3f7b79e0692043423020b0593",
+      "status": "VERIFIED",
+      "version": "6.33.6",
+      "wheel": "protobuf-6.33.6-cp39-abi3-manylinux2014_x86_64.whl"
+    },
+    {
+      "bytes": 155560,
+      "name": "psutil",
+      "reason": null,
+      "sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9",
+      "status": "VERIFIED",
+      "version": "7.2.2",
+      "wheel": "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "bytes": 62600,
+      "name": "pycparser",
+      "reason": null,
+      "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+      "status": "VERIFIED",
+      "version": "3.12",
+      "wheel": "pycparser-3.12-py3-none-any.whl"
+    },
+    {
+      "bytes": 1250147,
+      "name": "Pygments",
+      "reason": null,
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "status": "VERIFIED",
+      "version": "2.21.0",
+      "wheel": "pygments-2.21.0-py3-none-any.whl"
+    },
+    {
+      "bytes": 373668,
+      "name": "pytest",
+      "reason": null,
+      "sha256": "67be0030d194df2dfa7b556f2e56fb3c3315bd5c8822c6951162b92b32ce7dad",
+      "status": "VERIFIED",
+      "version": "9.0.1",
+      "wheel": "pytest-9.0.1-py3-none-any.whl"
+    },
+    {
+      "bytes": 92853,
+      "name": "python-dateutil",
+      "reason": null,
+      "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+      "status": "VERIFIED",
+      "version": "4.0.0",
+      "wheel": "python_dateutil-4.0.0-py3-none-any.whl"
+    },
+    {
+      "bytes": 849249,
+      "name": "PyYAML",
+      "reason": null,
+      "sha256": "93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0",
+      "status": "VERIFIED",
+      "version": "6.0.4",
+      "wheel": "pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "bytes": 26766,
+      "name": "referencing",
+      "reason": null,
+      "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231",
+      "status": "VERIFIED",
+      "version": "0.37.0",
+      "wheel": "referencing-0.37.0-py3-none-any.whl"
+    },
+    {
+      "bytes": 371261,
+      "name": "rpds-py",
+      "reason": null,
+      "sha256": "addeda51556dac7c1a2f14cda62db8b621cd12afba3091d03a96c72932387eab",
+      "status": "VERIFIED",
+      "version": "2026.9.1",
+      "wheel": "rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+    },
+    {
+      "bytes": 29575,
+      "name": "sortedcontainers",
+      "reason": null,
+      "sha256": "a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0",
+      "status": "VERIFIED",
+      "version": "2.4.0",
+      "wheel": "sortedcontainers-2.4.0-py2.py3-none-any.whl"
+    },
+    {
+      "bytes": 45571,
+      "name": "typing_extensions",
+      "reason": null,
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "status": "VERIFIED",
+      "version": "4.16.0",
+      "wheel": "typing_extensions-4.16.0-py3-none-any.whl"
+    },
+    {
+      "bytes": 348210,
+      "name": "tzdata",
+      "reason": null,
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+      "status": "VERIFIED",
+      "version": "2026.6",
+      "wheel": "tzdata-2026.6-py2.py3-none-any.whl"
+    },
+    {
+      "bytes": 29056003,
+      "name": "z3-solver",
+      "reason": null,
+      "sha256": "a9afd9ceb290482097474d43f08415bcc1874f433189d1449f6c1508e9c68384",
+      "status": "VERIFIED",
+      "version": "4.15.3.0",
+      "wheel": "z3_solver-4.15.3.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+    }
+  ],
+  "source": "PyPI（真实下载文件）"
+}

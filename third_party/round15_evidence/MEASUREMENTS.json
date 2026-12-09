@@ -1,0 +1,197 @@
+{
+  "attribution_correction": {
+    "adopted_principle": "proot 只负责进入执行；一切批量 I/O（解包、拷源码、做快照）放宿主侧，且镜像与目录都放本地盘（overlay2），避开 virtiofs/网络盘",
+    "claim_from_user": "解包慢的主因很可能就是 proot，guest 里每次 open/stat/chmod/mkdir 都要陷入 ptrace 停顿，ubuntu-base 三万多小文件乘出十几万次截停",
+    "evidence": [
+      "上一轮终止的进程是 `tar -xzf ubuntu-base-24.04... -C <workspace>/ubuntu2404_rootfs`，宿主侧直接执行，命令里没有任何 proot",
+      "本轮 A/B/C 三组也全部是宿主侧纯 tar / bsdtar，无 proot",
+      "A 组 150.2s 只解出 584 文件，报错 `tar: usr/bin/perl5.38.2: Cannot hard link to 'usr/bin/perl': Function not implemented`",
+      "B 组同一条 tar 命令只换成 overlay2 目标，1.2s 解完 2554 文件 rc=0"
+    ],
+    "honest_note": "假设的『宿主侧纯 tar 秒级到十几秒级』完全成立；1.2s / 0.6s 实测印证。归因改的是原因，不是结论",
+    "real_root_cause": "virtiofs 不支持 hard link（叠加 utime EPERM），ubuntu-base 含大量硬链接，每个失败重试乘上小文件量导致卡死；不是 ptrace 税",
+    "verdict": "对本沙盒该次事件不成立，但工程原则正确且有用"
+  },
+  "date": "2026-12-08",
+  "independent_2404_userland": {
+    "boundary": "仅 userland 维度；proot/bwrap 永远共享宿主内核，跨内核维度未覆盖",
+    "failed_first_attempt_note": "首轮用 -D-（输出到 stdout）导致无 reachable.csv；改 -D <绝对目录> 后复跑通过，脚本参数问题，不是二进制缺陷",
+    "g3_cases": [
+      {
+        "case": "sat",
+        "exit": 0,
+        "rows": 6
+      },
+      {
+        "case": "unsat",
+        "exit": 0,
+        "rows": 3
+      },
+      {
+        "case": "error",
+        "diagnostic": "Error: Undefined type in attribute x:NoSuchType",
+        "exit": 1
+      }
+    ],
+    "ldd_after_patch": "11/11 依赖全部 => /lib/x86_64-linux-gnu/...，无 not found",
+    "libs_added_host_side": [
+      {
+        "bytes": 147370,
+        "deb": "libgomp1_14-20240412-0ubuntu1_amd64.deb"
+      },
+      {
+        "bytes": 111902,
+        "deb": "libncurses6_6.4+20240113-1ubuntu2_amd64.deb"
+      },
+      {
+        "bytes": 700866,
+        "deb": "libsqlite3-0_3.45.1-1ubuntu2_amd64.deb"
+      }
+    ],
+    "missing_libs_in_base": [
+      "libgomp.so.1",
+      "libncurses.so.6",
+      "libsqlite3.so.0"
+    ],
+    "official_binary": {
+      "bytes": 18557448,
+      "path": "<workspace>/user_downloads/official_root_2404/usr/bin/souffle",
+      "sha256": "e8e4d8bff0b8377d2d42ae30886121a61061ec0c8bb948f1f5129e09aecfa9a1",
+      "version_output": "Version: 2.5 (2.5)",
+      "version_rc": 0
+    },
+    "resolves_open_question": "第 14 轮 open_questions 里的『独立 24.04 rootfs 运行验证未开展』",
+    "rootfs": "Ubuntu 24.04 LTS (ubuntu-base-24.04-base-amd64)",
+    "shared_host_kernel": "6.6.69-cube.guest.3.3.1.2-gb0027f4cd117",
+    "status": "PASS",
+    "three_way_differential": {
+      "counterparts": [
+        "vendored userland build",
+        "官方 ubuntu-2204 deb",
+        "官方 ubuntu-2404 deb（独立 24.04 userland）"
+      ],
+      "error_nonzero_with_diagnostic": true,
+      "sat_identical": true,
+      "unsat_identical": true
+    }
+  },
+  "proot_probe": {
+    "conclusion": "本沙盒 proot 无法 exec 客户程序；外部提供的 -0/-r/-b 语义由 bwrap 等价参数承载并实测通过",
+    "equivalent_in_use": "bwrap --unshare-user --uid 0 --gid 0 --bind <rfs> / --dev /dev --proc /proc",
+    "equivalent_verified": true,
+    "exec_bin_echo": {
+      "output": "proot info: pid ...: terminated with signal 31",
+      "rc": 255,
+      "signal": "SIGSYS"
+    },
+    "exec_with_rootfs": {
+      "cmd": "proot -0 -r /tmp/rfs_overlay /bin/echo proot_in_rfs",
+      "rc": 255,
+      "signal": "SIGSYS"
+    },
+    "package": "proot_5.1.0-1.3_amd64.deb (Ubuntu jammy universe)",
+    "root_cause": "宿主 seccomp 拦 ptrace；与第六轮结论一致",
+    "runtime_dep": "libtalloc2_2.3.3-2build1_amd64.deb（用户态解包补 LD_LIBRARY_PATH）",
+    "version_probe": "PASS · proot 5.1.0"
+  },
+  "qemu_kernel_dimension": {
+    "division_of_labor": "proot/bwrap 管 userland 维度（官方 deb 能否跑、regen 物是否一致），qemu 管内核维度；两头共用宿主侧带 SHA-256 留痕的金目录，每次从金目录 reflink 出一份，输出落 /out 并附 manifest",
+    "mkfs_ext4_d": {
+      "debugfs_without_mount": "PASS · ls -l /etc 可读，属主 1000/1000",
+      "elapsed_s": 0.7,
+      "image_bytes": 536870912,
+      "mke2fs_version": "1.46.5",
+      "prerequisite": "必须先 truncate -s 512M 创建镜像文件；直接 mkfs.ext4 -d DIR -F FILE 报『file does not exist and no size was specified』",
+      "setuid_note": "非 root 解包后 su/passwd 为 -rwxr-xr-x，setuid 位已丢；只当测试盘，不当发行盘",
+      "sha256": "a01fc5a42f61b7dcb7b441e6fbd2bbaecc6fbecccea601da09d1ac083bced15f",
+      "supported": true
+    },
+    "prerequisites": {
+      "/boot/initrd.img-*": "MISSING",
+      "/boot/vmlinuz-*": "MISSING（本沙盒是容器，没有宿主 /boot；记录的『现成第一个跨内核数据点』在此不成立）",
+      "/dev/kvm": "MISSING（只能 TCG）",
+      "qemu-system-x86_64": "MISSING"
+    },
+    "regen_cross_kernel": "NOT_EXECUTED",
+    "verdict": "镜像制备这半段可行且已留痕；qemu 启动内核这半段四项前置全缺，跨内核维度仍是外部条件"
+  },
+  "sbom_inputs": {
+    "opentui": {
+      "all_hashes_match_round9_inventory": true,
+      "cargo_deny_about": "NOT_EXECUTED（TUI 未接入，G4–G6 未做）",
+      "embedded_license_files_extracted": 16,
+      "integration_status": "G3_SPIKE_PASS_NOT_INTEGRATED（未变）",
+      "lock_source": "codeload.github.com/anomalyco/opentui/tar.gz/refs/tags/v0.9.17",
+      "locks_located": [
+        "bun.lock (196203 B)",
+        "packages/rust/Cargo.lock (50055 B)"
+      ],
+      "notable": [
+        "FFMPEG-SOURCE.md（LGPL 源码获取方式）",
+        "PATENTS-LIBWEBP（专利授权文本）",
+        "LICENSE-FFMPEG",
+        "LICENSE-LLVM"
+      ],
+      "spdx_status": "REQUIRES_MANUAL_REVIEW（全部）",
+      "tarball_sha256_match_round9": true
+    },
+    "or_tools": {
+      "auto_spdx_abandoned_because": "实测纯文本规则会把 zlib LICENSE 误标成 PROPRIETARY-OR-ACADEMIC；EPL 版本/BSD 变体/商业学术许可必须人工与法律复核",
+      "cache_replay_note": "无缓存时同一脚本两次运行分别取回 12/19 与 11/19（上游域偶发限流）；curl wrapper 自带 --retry 3 使失败项耗时 200+s。改缓存重放后 2.8s、13/19、每次一致，http=200 是首次实测观察值并标 evidence_mode。",
+      "cyclonedx_bom_pypi": "9.0.2 可查但未安装（本机已有自研 CycloneDX 1.6 导出）",
+      "declared_dependencies": 19,
+      "dependencies_txt_bytes": 348,
+      "dependencies_txt_sha256": "see third_party/ortools_upstream/upstream_license_inventory.json",
+      "dependencies_txt_url": "https://raw.githubusercontent.com/google/or-tools/v9.15/Dependencies.txt",
+      "fetch_mode": "CACHE_REPLAY（默认，确定性；--refresh 联网）",
+      "grype": "MISSING",
+      "l5_status": "UNVERIFIED（未变）",
+      "license_texts_fetched": 13,
+      "not_fetched": 6,
+      "spdx_status": "REQUIRES_MANUAL_REVIEW（全部）",
+      "syft": "MISSING",
+      "trivy": "MISSING"
+    },
+    "why_tools_do_not_solve_l5": "Syft/Trivy 扫 ELF 只能给出 NEEDED 动态依赖与包元数据；静态链接进 .so 的 abseil/protobuf/re2/COIN-OR 没有独立文件可枚举。L2 已实测 116 个 NEEDED，L5 仍需上游静态链接清单或逐符号/逐段审计"
+  },
+  "schema": "polyglotlab-round15-measurements/1.0",
+  "trigger": "审查发现解包慢的主因很可能是 proot 的 ptrace 税，并给出宿主侧解包 / proot 正确进入姿势 / qemu 跨内核分工方案",
+  "unpack_benchmark": {
+    "cases": [
+      {
+        "cmd": "tar -xzmf ... -C <workspace>/rfs_virtio",
+        "elapsed_s": 150.2,
+        "error": "Cannot hard link ... Function not implemented",
+        "files": 584,
+        "fs": "virtiofs",
+        "id": "A",
+        "proot": false,
+        "rc": 124
+      },
+      {
+        "cmd": "tar -xzmf ... -C /tmp/rfs_overlay",
+        "elapsed_s": 1.2,
+        "error": null,
+        "files": 2554,
+        "fs": "overlay2",
+        "id": "B",
+        "proot": false,
+        "rc": 0
+      },
+      {
+        "cmd": "bsdtar -xzf ... -C /tmp/rfs_bsdtar",
+        "elapsed_s": 0.6,
+        "error": null,
+        "files": 2554,
+        "fs": "overlay2",
+        "id": "C",
+        "proot": false,
+        "rc": 0
+      }
+    ],
+    "image": "ubuntu-base-24.04-base-amd64.tar.gz",
+    "image_bytes": 29109290,
+    "image_sha256": "a4858063fb550eb4f6de23f73ebaf04d161040f1c787c34a260e0e64d2bebcee",
+    "image_sha256_verified": true
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "boundary": "独立 24.04 userland（bwrap），仍共享宿主内核 6.6.69；跨内核维度未覆盖",
+  "cases": {
+    "error": {
+      "exit": 1,
+      "row_count": null,
+      "rows": null,
+      "stderr_head": "Error: Undefined type in attribute x:NoSuchType in file case.dl at line 1\n.decl broken(x: NoSuchType)\n----------------^-----------\n1 errors generated, evaluation aborted\n"
+    },
+    "sat": {
+      "exit": 0,
+      "row_count": 6,
+      "rows": [
+        "s\ts",
+        "s\tt",
+        "s\tu",
+        "t\tt",
+        "t\tu",
+        "u\tu"
+      ],
+      "stderr_head": ""
+    },
+    "unsat": {
+      "exit": 0,
+      "row_count": 3,
+      "rows": [
+        "a\ta",
+        "a\tb",
+        "b\tb"
+      ],
+      "stderr_head": ""
+    }
+  },
+  "error_nonzero_with_diagnostic": true,
+  "status": "PASS_IN_INDEPENDENT_2404_USERLAND",
+  "three_way_sat_identical": true,
+  "three_way_unsat_identical": true
+}

@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------------------
+# PolyglotLab 工程仓库忽略规则
+# 注意：本工作区是 virtiofs，所有文件呈现 0o777；仓库已设 core.filemode=false，
+#       否则 git 会把全部 100+ 文件误判为 mode 变更（对应 ruff EXE002 伪告警）。
+# ---------------------------------------------------------------------------
+
+# 【安全】本地自签名 Ed25519 私钥，绝不可入库（g6_release 也已把它排除出制品）
+supply_chain/demo_signing_key.pem
+
+# 缓存 / 字节码 / 运行时目录
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+demo_runs/
+demo_runs_4/
+runs_workspace/
+
+# 发布派生物：由 tools/g6_release.py 确定性生成，避免生成物与源码竞态
+# （证据 JSON 如 l0_static_check.json / l5_input_inventory.json / cyclonedx.json
+#  是验收留痕，仍入库；这里只排除每次生成都会重写的清单与说明）
+supply_chain/SHA256SUMS
+supply_chain/SHA256SUMS.sig
+supply_chain/signing_public_key.pem
+supply_chain/RELEASE.md
+supply_chain/VERIFY.md
+supply_chain/SBOM.md
+supply_chain/NOTICE.md
+supply_chain/native_component_audit.md
+supply_chain/release_manifest.json
+PolyglotLab_release.zip
+*.sig

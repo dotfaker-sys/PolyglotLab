@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "polyglotlab"
+version = "0.1.0"
+description = "PolyglotLab v1.7 first slice: graph-coloring Native DFS + Z3, independent validation, reproducible bundles"
+requires-python = ">=3.11"
+# 只有通过 G2 Evidence Card + G3 最小 spike 的依赖才允许进入主依赖。
+# z3-solver==4.15.3.0：spike PASS（2026-12-08，见 backend-references/z3.yaml）。
+# PyPI 当前最新 5.5.0.0 尚未完成源码/测试核验，升级须重跑 G2-G6。
+# ortools==9.15.6755：第二批按验收接入；G2/G3 spike PASS（见 backend-references/ortools.yaml）。
+dependencies = ["z3-solver==4.15.3.0", "ortools==9.15.6755"]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.0.1",
+  "hypothesis==6.148.0",
+]
+
+[project.scripts]
+polyglot = "polyglotlab.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.setuptools.packages.find]
+where = ["src"]

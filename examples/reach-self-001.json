@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "problem_id": "reach-self-001",
+  "family": "reachability",
+  "mode": "decision",
+  "nodes": ["s", "a"],
+  "edges": [["s", "a"]],
+  "source": "s",
+  "target": "s",
+  "seed": 20261207
+}

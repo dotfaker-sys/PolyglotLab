@@ -1,0 +1,924 @@
+{
+  "annotations": [
+    {
+      "text": "SPDX 标 INFERRED 的组件须发布前人工复核；原生二进制分层审计见 native_component_audit.json：L1 文件清单/L2 动态依赖 PASS，L3 字符串线索 PARTIAL，L5 静态链接内嵌组件许可证仍 UNVERIFIED"
+    }
+  ],
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "pkg:pypi/absl-py@2.5.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "absl-py",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/absl-py@2.5.1",
+      "type": "library",
+      "version": "2.5.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/attrs@26.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "attrs",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/attrs@26.1.0",
+      "type": "library",
+      "version": "26.1.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/cffi@2.1.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT-0"
+          }
+        }
+      ],
+      "name": "cffi",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/cffi@2.1.1",
+      "type": "library",
+      "version": "2.1.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/cryptography@50.0.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0 OR BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "cryptography",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/cryptography@50.0.2",
+      "type": "library",
+      "version": "50.0.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/hypothesis@6.148.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
+      "name": "hypothesis",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/hypothesis@6.148.0",
+      "type": "library",
+      "version": "6.148.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/immutabledict@4.3.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "immutabledict",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/immutabledict@4.3.1",
+      "type": "library",
+      "version": "4.3.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/iniconfig@2.3.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "iniconfig",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/iniconfig@2.3.1",
+      "type": "library",
+      "version": "2.3.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/jsonschema@4.26.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "jsonschema",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/jsonschema@4.26.0",
+      "type": "library",
+      "version": "4.26.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/jsonschema-specifications@2025.9.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "jsonschema-specifications",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/jsonschema-specifications@2025.9.1",
+      "type": "library",
+      "version": "2025.9.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/lark@1.3.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "lark",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "INFERRED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-text/Classifier"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/lark@1.3.1",
+      "type": "library",
+      "version": "1.3.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/networkx@3.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "networkx",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/networkx@3.7",
+      "type": "library",
+      "version": "3.7"
+    },
+    {
+      "bom-ref": "pkg:pypi/numpy@2.5.5",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+          }
+        }
+      ],
+      "name": "numpy",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/numpy@2.5.5",
+      "type": "library",
+      "version": "2.5.5"
+    },
+    {
+      "bom-ref": "pkg:pypi/ortools@9.15.6755",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "ortools",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "INFERRED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-text/Classifier"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/ortools@9.15.6755",
+      "type": "library",
+      "version": "9.15.6755"
+    },
+    {
+      "bom-ref": "pkg:pypi/packaging@26.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0 OR BSD-2-Clause"
+          }
+        }
+      ],
+      "name": "packaging",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/packaging@26.4",
+      "type": "library",
+      "version": "26.4"
+    },
+    {
+      "bom-ref": "pkg:pypi/pandas@3.1.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "pandas",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/pandas@3.1.2",
+      "type": "library",
+      "version": "3.1.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/pluggy@1.7.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pluggy",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "INFERRED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-text/Classifier"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/pluggy@1.7.0",
+      "type": "library",
+      "version": "1.7.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/protobuf@6.33.6",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "protobuf",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "INFERRED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-text/Classifier"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/protobuf@6.33.6",
+      "type": "library",
+      "version": "6.33.6"
+    },
+    {
+      "bom-ref": "pkg:pypi/psutil@7.2.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "psutil",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "INFERRED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-text/Classifier"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/psutil@7.2.2",
+      "type": "library",
+      "version": "7.2.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/pycparser@3.12",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "pycparser",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/pycparser@3.12",
+      "type": "library",
+      "version": "3.12"
+    },
+    {
+      "bom-ref": "pkg:pypi/pygments@2.21.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "name": "Pygments",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/pygments@2.21.0",
+      "type": "library",
+      "version": "2.21.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/pytest@9.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pytest",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/pytest@9.0.1",
+      "type": "library",
+      "version": "9.0.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/python-dateutil@4.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "python-dateutil",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/python-dateutil@4.0.0",
+      "type": "library",
+      "version": "4.0.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/pyyaml@6.0.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "PyYAML",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "INFERRED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-text/Classifier"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/pyyaml@6.0.4",
+      "type": "library",
+      "version": "6.0.4"
+    },
+    {
+      "bom-ref": "pkg:pypi/referencing@0.37.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "referencing",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/referencing@0.37.0",
+      "type": "library",
+      "version": "0.37.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/rpds-py@2026.9.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "rpds-py",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/rpds-py@2026.9.1",
+      "type": "library",
+      "version": "2026.9.1"
+    },
+    {
+      "bom-ref": "pkg:pypi/sortedcontainers@2.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "sortedcontainers",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "INFERRED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-text/Classifier"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/sortedcontainers@2.4.0",
+      "type": "library",
+      "version": "2.4.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/typing-extensions@4.16.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "PSF-2.0"
+          }
+        }
+      ],
+      "name": "typing_extensions",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/typing-extensions@4.16.0",
+      "type": "library",
+      "version": "4.16.0"
+    },
+    {
+      "bom-ref": "pkg:pypi/tzdata@2026.6",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "tzdata",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "INFERRED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-text/Classifier"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/tzdata@2026.6",
+      "type": "library",
+      "version": "2026.6"
+    },
+    {
+      "bom-ref": "pkg:pypi/z3-solver@4.15.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "z3-solver",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "INFERRED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-text/Classifier"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/z3-solver@4.15.3.0",
+      "type": "library",
+      "version": "4.15.3.0"
+    },
+    {
+      "bom-ref": "pkg:generic/souffle@2.5",
+      "licenses": [
+        {
+          "license": {
+            "id": "UPL-1.0"
+          }
+        }
+      ],
+      "name": "souffle",
+      "properties": [
+        {
+          "name": "polyglotlab:distribution",
+          "value": "vendored-userland-build"
+        },
+        {
+          "name": "polyglotlab:source",
+          "value": "official tag tarball 5d009ad6c74ccec10207d865c059716afac625759bff7c8070e529bd80385067"
+        },
+        {
+          "name": "polyglotlab:official_release_sha512",
+          "value": "VERIFIED（第 14 轮人工取得）：third_party/souffle_official_release/sha512sum.txt 经 sha512sum -c 6/6 OK；7 资产字节与双源清单一致。沙盒自身访问 release-assets 域仍 403，见该目录 README.md"
+        }
+      ],
+      "purl": "pkg:generic/souffle@2.5",
+      "type": "library",
+      "version": "2.5"
+    }
+  ],
+  "externalReferences": [
+    {
+      "comment": "根依赖发行源",
+      "type": "distribution",
+      "url": "https://pypi.org/"
+    }
+  ],
+  "formulation": [
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bacb28721d1d3c1fd0b7bed82723f716635875a755726ab3f6e5f60cea6c1b4d"
+        }
+      ],
+      "name": "hypothesis-6.148.0-py3-none-any.whl",
+      "type": "file"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "033836c0eb33bc72697a299e0caedbb25fc9d1cee0b13832d69cb30405f57b3e"
+        }
+      ],
+      "name": "ortools-9.15.6755-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "type": "file"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "67be0030d194df2dfa7b556f2e56fb3c3315bd5c8822c6951162b92b32ce7dad"
+        }
+      ],
+      "name": "pytest-9.0.1-py3-none-any.whl",
+      "type": "file"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a9afd9ceb290482097474d43f08415bcc1874f433189d1449f6c1508e9c68384"
+        }
+      ],
+      "name": "z3_solver-4.15.3.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "type": "file"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "pkg:generic/polyglotlab@0.1.0",
+      "name": "PolyglotLab",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    "properties": [
+      {
+        "name": "polyglotlab:sbom_coverage",
+        "value": "python-distribution-metadata + pinned-root-wheels"
+      }
+    ],
+    "timestamp": "2026-12-08T00:00:00Z",
+    "tools": [
+      {
+        "name": "tools/g6_release.py",
+        "vendor": "PolyglotLab",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "serialNumber": "urn:uuid:a7c4b5d6-cd78-9b92-9fc9-3476e86c4903",
+  "specVersion": "1.6",
+  "version": 1
+}

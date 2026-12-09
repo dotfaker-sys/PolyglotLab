@@ -1,0 +1,38 @@
+"""Backend Adapters：统一生命周期，各自语义边界（4.3 / 5.2）。"""
+from .base import (
+    BackendAdapter as BackendAdapter,
+)
+from .base import (
+    BudgetExceeded as BudgetExceeded,
+)
+from .base import (
+    LoweredModel as LoweredModel,
+)
+from .base import (
+    RunConfig as RunConfig,
+)
+from .native_bfs import NativeBFSAdapter
+from .native_dfs import NativeDFSAdapter
+from .ortools_adapter import ORToolsAdapter
+from .souffle_adapter import SouffleAdapter
+from .z3_adapter import Z3Adapter
+
+ADAPTERS = {
+    "native-dfs": NativeDFSAdapter,
+    "z3": Z3Adapter,
+    "ortools": ORToolsAdapter,
+    "native-bfs": NativeBFSAdapter,
+    "souffle": SouffleAdapter,
+}
+
+# 按问题族分组；只有证据状态通过 G3 的后端才能出现在执行组里
+FAMILY_BACKENDS = {
+    "graph-coloring": ("native-dfs", "z3", "ortools"),
+    "reachability": ("native-bfs", "souffle"),
+}
+
+
+def get_adapter(backend_id: str) -> BackendAdapter:
+    if backend_id not in ADAPTERS:
+        raise KeyError(f"backend not registered: {backend_id}")
+    return ADAPTERS[backend_id]()  # type: ignore[abstract]  # 注册项均为具体子类

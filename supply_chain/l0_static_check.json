@@ -1,0 +1,433 @@
+{
+  "baseline_round16": {
+    "honest_boundary": [
+      "L0 只是建立基线，**未接入发布门禁**：ruff 213 项、mypy 27 项一项都没整改，不标 PASS、不阻断制品生成。",
+      "ruff 0.17.6 启用 408 条规则，工程内无 [tool.ruff] 配置；换版本或换机器规则集可能不同，数字只对本次实测成立。",
+      "mypy --ignore-missing-imports 只是压掉第三方缺 stub 的噪音；实测仍报 1 处 import-untyped（PyYAML），如实计入 27。",
+      "mypy 2.4.1 崩溃是工具/文件系统兼容问题，不是项目代码错误；基线以 1.18.2 为准，不拿崩溃冒充 0 错误。",
+      "L0 工具装在独立 target，不进运行时依赖锁与 SBOM；本轮不改变 requirements.lock.txt。",
+      "L5 静态链接组件清单、跨内核字节级可复现、正式发布信任链、TUI/DSL 接入、L6 性能结论全部未变。",
+      "汇总 JSON 已移除本机绝对路径，保持第十二轮建立的「供应链证据无环境相关输入」不变式。",
+      "公开版清洗本机路径后，字节数与 SHA-256 同步重算；条目数 213 与结论不变。"
+    ],
+    "mypy": {
+      "errors": 27,
+      "evidence": "spikes/l0/mypy_1.18.2.txt",
+      "evidence_sha256": "8ec1046e66f46f5c7db8816123e8987424e227c345ef3606eff6f1b70c16e200",
+      "files_with_errors": 10,
+      "fixed": 0,
+      "source_files_checked": 23,
+      "version": "1.18.2"
+    },
+    "mypy_2_4_1": {
+      "cache_dir_overlay2_errors": 26,
+      "cache_dir_overlay2_result": "PASS",
+      "cache_dir_overlay2_tail": "Found 26 errors in 10 files (checked 23 source files)",
+      "crash_reason": "sqlite3.OperationalError: disk I/O error（mypy metastore 用 SQLite 写缓存；virtiofs 不支持写事务）",
+      "install_target": "独立开发目标目录（不进运行时锁与 SBOM）",
+      "note": "与本工程此前 SQLite 写事务降级 JSONL_FALLBACK 是同一文件系统限制；不使用 2.4.1 作为基线",
+      "status": "PASS_WITH_CACHE_DIR_WORKAROUND",
+      "version": "2.4.1 (compiled: yes)",
+      "workarounds_tried": [
+        "--no-incremental（仍 create_metastore → 同样崩溃）",
+        "--cache-dir=<overlay2 本地盘>（成功：26 errors in 10 files，checked 23）"
+      ]
+    },
+    "preservation_note": "第 16 轮的 5 份原始输出原样保留，不改写历史结论；test_l0_static.py 继续校验其哈希",
+    "raw_evidence": {
+      "mypy_1.18.2.txt": {
+        "bytes": 4779,
+        "sha256": "8ec1046e66f46f5c7db8816123e8987424e227c345ef3606eff6f1b70c16e200"
+      },
+      "mypy_2.4.1_cachedir_overlay2.txt": {
+        "bytes": 4380,
+        "sha256": "9e29001c8da602f9a6689b83d5ef80d4a8d3eceb3accbd1bd2e60532bd802d96"
+      },
+      "mypy_2.4.1_crash.txt": {
+        "bytes": 347,
+        "sha256": "c55cf55aaf457a1145674f7137a820306af08777e4850b3d2af447a053066962"
+      },
+      "mypy_2.4.1_noincremental.txt": {
+        "bytes": 347,
+        "sha256": "c55cf55aaf457a1145674f7137a820306af08777e4850b3d2af447a053066962"
+      },
+      "ruff_0.17.6.json": {
+        "bytes": 141058,
+        "sha256": "49cf82413135d747432b1ca5c5ce415c342410c6b532f7f0e111bb91de331877"
+      }
+    },
+    "ruff": {
+      "by_file_top": [
+        [
+          "tools/native_audit.py",
+          18
+        ],
+        [
+          "tests/test_g6_release.py",
+          14
+        ],
+        [
+          "tools/fetch_upstream_licenses.py",
+          10
+        ],
+        [
+          "tools/g6_release.py",
+          10
+        ],
+        [
+          "tests/test_ortools.py",
+          9
+        ],
+        [
+          "tools/extract_opentui_licenses.py",
+          9
+        ],
+        [
+          "tests/test_lark_token_spike.py",
+          8
+        ],
+        [
+          "tests/test_official_release.py",
+          8
+        ],
+        [
+          "tests/test_reachability.py",
+          8
+        ],
+        [
+          "tools/sbom.py",
+          8
+        ]
+      ],
+      "by_rule_top": [
+        [
+          "SIM115",
+          56
+        ],
+        [
+          "EXE002",
+          46
+        ],
+        [
+          "BLE001",
+          26
+        ],
+        [
+          "ISC004",
+          19
+        ],
+        [
+          "I001",
+          16
+        ],
+        [
+          "PLW1510",
+          13
+        ],
+        [
+          "F401",
+          12
+        ],
+        [
+          "S110",
+          4
+        ],
+        [
+          "F841",
+          3
+        ],
+        [
+          "UP017",
+          3
+        ],
+        [
+          "RUF100",
+          3
+        ],
+        [
+          "UP035",
+          2
+        ]
+      ],
+      "enabled_rules": 408,
+      "evidence": "spikes/l0/ruff_0.17.6.json",
+      "evidence_sha256": "ca9384e4c117f78da5b3a92a393659e52e8b140521ee71bd69fce9c9f930c63b",
+      "findings": 213,
+      "fixed": 0,
+      "version": "0.17.6"
+    },
+    "status": "BASELINE_ONLY_NOT_GATED"
+  },
+  "current": {
+    "mypy_1_18_2": {
+      "command": "python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes",
+      "errors": 0,
+      "evidence": "spikes/l0/mypy_1.18.2_final.txt",
+      "evidence_bytes": 900,
+      "evidence_sha256": "810bbca176c48076caed529fb0d3615d68f154ab06d71ceb91a59449e74b17d7",
+      "exit_code": 0,
+      "source_files_checked": 24,
+      "tail": "Success: no issues found in 24 source files",
+      "version": "1.18.2 (compiled: yes)"
+    },
+    "ruff": {
+      "command": "ruff check src tools tests spikes --ignore EXE002 --output-format=json",
+      "enabled_rules": 408,
+      "evidence": "spikes/l0/ruff_0.17.6_final.json",
+      "evidence_bytes": 2,
+      "evidence_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "exit_code": 0,
+      "findings": 0,
+      "version": "0.17.6"
+    },
+    "ruff_full_including_EXE002": {
+      "codes": {
+        "EXE002": 52
+      },
+      "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
+      "evidence_sha256": "85c0ccb95ae7e77de3687cd7023a51fd2ee460e95ef8fb0b33eff360dd4762f9",
+      "findings": 52
+    },
+    "source_tree_files": 52,
+    "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
+    "source_tree_sha256": "ff1a73b4aade3730146261af202e04af27d3b742f5285c10a6a63ca09ebe6077"
+  },
+  "date": "2026-12-08",
+  "evidence_sync_fix": {
+    "discovered_at": "第 17 轮收尾，环境重置后按固定口径重跑",
+    "fix": [
+      "把 15 例新测试代码纳入同一口径：pathlib 等价改写、itertools.pairwise、去掉无用 noqa、清理重复导入",
+      "重跑固定口径：gated 0 findings、full 47 项全为 EXE002；两份最终证据重新落盘",
+      "门禁增加源码树聚合指纹（src/tools/tests/spikes 下所有 .py 的相对路径+内容），与证据一并锁定；源码树与证据不一致即拒绝生成制品",
+      "回归增加断言：完整口径证据哈希自洽、源码树指纹存在、篡改指纹必须被拒"
+    ],
+    "lesson": "证据必须在所有源码定稿之后落盘；门禁需同时锁定『证据』与『生成证据时的源码树』",
+    "mypy_evidence_unchanged": "mypy 只检查 src/polyglotlab，本轮未改 src，证据字节与哈希未变",
+    "problem": "上一轮先落盘 ruff 最终证据（gated []、full 47），之后才把 tests/test_l0_static.py 从 8 例重写为 15 例；新增测试代码里的 open() 一次性读取、zip 连续对、无用 noqa 又引入 10 项告警（SIM115 8 / RUF007 1 / RUF100 1），造成『证据显示 0 findings、源码实际 10 findings』的脱节",
+    "ruff_full_evidence_byte_change": "47 项 EXE002 的集合、顺序、位置、消息完全一致；字节差异仅来自 ruff 输出中 tests/test_l0_static.py 对应的 noqa_row 由 9 变 8（文件头部行数变化），不是新增告警",
+    "why_offline_gate_missed_it": "check_l0_gate() 当时只校验证据文件哈希，证据与源码是否同步不在校验范围；离线证据门禁天然无法发现落盘之后的源码改动"
+  },
+  "exe002_environment_finding": {
+    "all_permission_modes": [
+      "0o777"
+    ],
+    "cause": "virtiofs 挂载把工程内 .py 一律呈现为 0o777；制品由 g6_release 固定权限，不携带该位",
+    "count": 52,
+    "decision": "从门禁口径以 --ignore EXE002 排除，附证据留痕；不改 52 个文件权限、不改规则集（408 条未变）、不靠缩小规则集刷零",
+    "enabled_rules_unchanged": 408,
+    "evidence": "spikes/l0/exe002_environment_analysis.json",
+    "official_meaning": "可执行 .py 文件缺少 shebang（ruff rule EXE002）",
+    "round16_report_correction": "第 16 轮报告误写成「文件带 shebang 但不可执行」（那是 EXE001），本轮更正",
+    "round18_note": "第 18 轮新增 src/polyglotlab/checksums.py 与 tests/test_checksum_hardening.py 两个 .py，virtiofs 同样呈现为 0o777，故完整口径由 47 项变为 49 项；集合仍全为 EXE002，无新增代码告警",
+    "round19_note": "第 19 轮新增 tools/build_l5_inputs.py 与 tests/test_l5_inputs.py 两个 .py，完整口径由 49 项变为 51 项；集合仍全为 EXE002，gated 口径 0 findings 不变",
+    "round20_note": "第 20 轮新增 tests/test_round20.py 一个 .py，完整口径 51→52；集合仍全为 EXE002，gated 0 findings 不变。本轮环境再次重置，按锁文件重装依赖后固定口径结果完全复现"
+  },
+  "fixed_measurement_mouth": {
+    "mypy": "mypy 1.18.2，python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes --cache-dir=<本地盘>；PYTHONPATH 含 types-PyYAML 6.0.12.20261206 stub（开发期工具，不进运行时锁）",
+    "note": "换工具版本 / 换规则集 / 换文件系统，数字不可直接比较；口径随证据一起锁定",
+    "ruff": "ruff 0.17.6，408 条启用规则，工程内无 [tool.ruff] 段；命令 ruff check src tools tests spikes --ignore EXE002 --output-format=json"
+  },
+  "gate_definition": "g6_release.py 生成制品前校验本文件的 current 段：ruff findings==0、mypy errors==0、两份最终证据的 SHA-256 与落盘文件一致，且 src/tools/tests/spikes 下所有 .py 的聚合指纹与证据生成时一致；任一不满足即拒绝生成。门禁使用**离线证据**，不现场调用 ruff/mypy——L0 工具不进运行时依赖锁，也不让制品生成依赖本机工具路径（第十二轮不变式）。源码树指纹用于堵住「证据落盘之后又改源码」这类脱节。",
+  "honest_boundary": [
+    "门禁口径固定为 ruff 0.17.6 / 408 规则 / --ignore EXE002 与 mypy 1.18.2 + types-PyYAML stub；换版本、换规则集、换文件系统数字不可直接比较",
+    "EXE002 52 项（第 18/19/20 轮共新增 5 个 .py，47→49→51→52）是环境相关伪告警，以命令行显式排除并留证；不是修复，也不靠缩小规则集把数字刷成 0",
+    "26 行 noqa 是文档化抑制而非缺陷修复，逐行附理由；不批量关闭规则",
+    "门禁使用离线证据哈希校验，不现场调用 L0 工具；L0 工具不进 requirements.lock.txt 与 SBOM",
+    "第 16 轮 5 份原始基线输出原样保留，历史结论不改写；mypy 2.4.1 崩溃仍如实留案",
+    "L5 静态链接组件清单与 SPDX、跨机器/跨内核字节级可复现（regen_cross_kernel=NOT_EXECUTED）、正式发布信任链、TUI/DSL 的 G4–G6、L6 性能结论、Benchmark holdout=0、SQLite JSONL_FALLBACK 全部未变",
+    "第 17 轮收尾如实记录并修复一次证据与源码脱节：证据须在所有源码定稿后落盘，门禁同时锁定证据哈希与源码树指纹；完整口径证据字节变化仅因 noqa_row 从 9 变 8"
+  ],
+  "next_step": "保持门禁；任何 .py 改动或 L0 工具/规则集升级，须重跑固定口径、更新最终证据哈希与 source_tree_sha256，否则 g6_release 拒绝生成制品",
+  "overall_status": "GATED_ZERO_FINDINGS",
+  "paths_removed_for_reproducibility": true,
+  "remediation_round17": {
+    "batches": [
+      {
+        "after_excluding_EXE002": 135,
+        "before_excluding_EXE002": 169,
+        "id": "batch1_safe_autofix",
+        "scope": "I001 / F401 / UP035 / UP017 / RUF100 / F841 等 safe fixes",
+        "semantic_change": false,
+        "verification": "diff 全为 import 重排；compileall PASS"
+      },
+      {
+        "after_excluding_EXE002": 78,
+        "before_excluding_EXE002": 135,
+        "id": "batch2_SIM115_pathlib",
+        "scope": "58 处 open() 一次性读取 → pathlib.Path.read_text/read_bytes（AST 精确定位，语义等价）",
+        "semantic_change": false,
+        "verification": "ast 重写 + 每文件 ast.parse 复验 + compileall PASS；1 处 tarfile.open 后续批次改为 with"
+      },
+      {
+        "after_excluding_EXE002": 50,
+        "before_excluding_EXE002": 78,
+        "id": "batch3_unsafe_autofix",
+        "scope": "ISC004 / RUF015 / C401 / PIE810 等 unsafe fixes",
+        "semantic_change": false,
+        "verification": "compileall PASS；ruff 自动修复为显式 + / 等价表达式"
+      },
+      {
+        "after_excluding_EXE002": 0,
+        "before_excluding_EXE002": 50,
+        "id": "batch4_suppression_and_semantics",
+        "scope": "PLW1510 显式 check=False；BLE001/S110/S112 文档化 noqa；PLC0206/RUF034/SIM115/F401 逐项修正",
+        "semantic_change": false,
+        "verification": "compileall PASS；ruff ignore EXE002 口径 0 findings"
+      }
+    ],
+    "mypy_fixes": {
+      "after": 0,
+      "before": 27,
+      "categories": [
+        "契约层 IR 用 Any（白皮书 5.1「不做万能 IR」），消除 5 个 adapter 的 override 反噬",
+        "frontend dict.get 结果显式 cast（前面已有 isinstance 校验）",
+        "z3/souffle/native_bfs 的 solution / path / prev 联合类型与独立变量",
+        "experiment.conn 可空 + 访问前 assert（运行时也有防御价值）",
+        "ir.py edges 显式构造二元组；native_dfs.adj 显式注解",
+        "ortools.cp_model 声明 Any；adapters/__init__ 运行时注册具体子类的 abstract 标注",
+        "types-PyYAML stub 装入开发期 target，消除 import-untyped"
+      ],
+      "semantic_change": false,
+      "verification": "Success: no issues found in 23 source files"
+    },
+    "reproduced_baseline": {
+      "mypy_errors": 27,
+      "ruff_findings_excluding_EXE002": 169,
+      "ruff_findings_including_EXE002": 216
+    },
+    "starting_point_note": "本轮环境重置后按同一口径复现得 ruff 216 项（历史记录 213）。差 3 项来源：新增 test_l0_static.py 自身带来 EXE002 1 项 + SIM115 2 项，g6_release.py 因文档增行导致 4 处 SIM115 行号位移；按本轮重跑的 216 作为整改起点，不假装与历史数字完全一致",
+    "status": "COMPLETE",
+    "suppression_accounting": {
+      "codes": [
+        "BLE001",
+        "S110",
+        "S112"
+      ],
+      "honest_note": "这 26 行是**文档化抑制**，不是缺陷修复；逐行附 noqa 理由，不隐藏、不批量关闭规则",
+      "noqa_lines_added": 26,
+      "reason": "证据门禁/能力探测的有意容错：后端缺失或单条元数据不可读时必须降级为明确状态，不能崩溃或中断整批"
+    },
+    "total_edits_note": "全部为类型注解、显式 cast、noqa 标注、等价表达式改写；未改任何求解逻辑、状态映射、验证器或 Bundle 结构"
+  },
+  "round18_hardening": {
+    "date": "2026-12-08",
+    "findings": [
+      {
+        "fix": "新增 src/polyglotlab/checksums.py 统一规则：64 位 hex 校验、is_safe_rel 拒绝绝对/父级/反斜杠/空/NUL、ChecksumLineError 带稳定 reason；三处调用方把异常转成明确 FAIL（MALFORMED_LINE / MALFORMED_HASH / UNSAFE_PATH）",
+        "id": "CHK-1",
+        "independent_copy": "tools/verify_release.py 保持不 import src 的可重放性，内置同规则副本；tests/test_checksum_hardening.py 对同输入逐项比对两套实现，防止规则漂移",
+        "problem": "三处清单解析（experiment.verify_bundle / ArtifactStore.verify / tools/verify_release.py）裸用 line.split('  ', 1) 后直接 os.path.join；畸形行抛 ValueError 让校验器崩溃，绝对路径或含 .. 的 rel 会越界读到清单范围之外的文件",
+        "severity": "高"
+      },
+      {
+        "fix": "改为显式 isinstance 分支，并把公钥加载、base64 解码、验签整体包进具体异常元组",
+        "id": "CHK-2",
+        "problem": "verify_release.py 用 assert isinstance(pub, Ed25519PublicKey)，python -O 会剥离；损坏公钥 / 非法 base64 未被捕获会让校验器崩溃",
+        "severity": "中"
+      },
+      {
+        "fix": "改为显式 TypeError，附实际类型名",
+        "id": "CHK-3",
+        "problem": "verifier.independent_reachability_status 用 assert 做契约守卫，python -O 下错误 IR 会静默误判",
+        "severity": "中"
+      },
+      {
+        "fix": "改为 with open(...)；回归用 mock_open 断言 __exit__ 被调用",
+        "id": "CHK-4",
+        "problem": "SQLiteStore.count() 在 JSONL_FALLBACK 模式下 sum(1 for _ in open(...)) 未显式关闭句柄",
+        "severity": "低"
+      }
+    ],
+    "note": "全部为校验器防御性加固与资源句柄修正，未改任何求解逻辑、状态映射、独立验证器算法或 Bundle 结构",
+    "regression": "tests/test_checksum_hardening.py 共 47 例（参数化展开），含两套实现同规则比对、正常提交不回归、损坏签名材料不崩溃、越界路径不进入文件读取",
+    "semantic_change": false,
+    "static_check_after_change": {
+      "evidence_regenerated": [
+        "spikes/l0/ruff_0.17.6_final.json",
+        "spikes/l0/ruff_0.17.6_final_full.json",
+        "spikes/l0/mypy_1.18.2_final.txt",
+        "spikes/l0/exe002_environment_analysis.json"
+      ],
+      "mypy": "Success: no issues found in 24 source files（新增 checksums.py）",
+      "ruff_full": "49 项全为 EXE002（新增 2 个 .py，上一轮 47）",
+      "ruff_gated": "0 findings（exit 0）",
+      "source_tree_fingerprint": "2c986e26afd4dcbf7d7dde0619d25aaba381056c6b8bdd1f2b34b635bafb2155",
+      "source_tree_py_files": 49
+    },
+    "status": "COMPLETE",
+    "trigger": "任务要求「把能做的先做完，还有代码严谨度」；对校验路径做一轮真实审查"
+  },
+  "round19_inputs": {
+    "date": "2026-12-08",
+    "l5_input_inventory": {
+      "all_spdx": "REQUIRES_MANUAL_REVIEW",
+      "file": "supply_chain/l5_input_inventory.json",
+      "generator": "tools/build_l5_inputs.py",
+      "hard_fact": "Cargo.lock 不含 license 字段；cargo deny/about 需联网拉 crate 元数据，本环境未跑，故 204 个 crate 不填任何 license",
+      "l5_status": "UNVERIFIED",
+      "not_sbom": true,
+      "status": "INPUT_INVENTORY_ONLY",
+      "totals": {
+        "bun_packages": 749,
+        "cargo_packages": 204,
+        "opentui_license_files": 16,
+        "ortools_declared": 19,
+        "ortools_license_texts": 13,
+        "review_entries": 988
+      }
+    },
+    "note": "新增的是输入台账生成脚本与回归测试，未改任何求解逻辑、状态映射、独立验证器算法或 Bundle 结构",
+    "repro_recheck": {
+      "all_same": true,
+      "baseline_sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+      "convergence_3x": true,
+      "evidence": "spikes/round19_repro_matrix.json",
+      "groups": 10,
+      "honest_boundary": [
+        "证明的是同一内核 / 同一 glibc 下的本机分层可复现；不是跨机器、跨内核、跨架构",
+        "跨真实机器 / 跨内核字节级可复现仍 UNVERIFIED（regen_cross_kernel=NOT_EXECUTED）",
+        "基准哈希是扰动实验进行时的工程快照；后续文档入包会改变输入，以 SHA256SUMS 为准",
+        "环境扰动组不改源码树，故 L0 门禁的源码树指纹仍 PASS"
+      ],
+      "result": "PASS（10 组：连续 3 次收敛 + A–G 七组扰动，全部字节一致且 step_rc 全 0）",
+      "scope": "第 18/19 轮新增 4 个 .py、改动 g6_release/verify_release/experiment/artifacts/verifier 之后，按第 12 轮同口径复验本机分层可复现性"
+    },
+    "semantic_change": false,
+    "static_check_after_change": {
+      "evidence_regenerated": [
+        "spikes/l0/ruff_0.17.6_final.json",
+        "spikes/l0/ruff_0.17.6_final_full.json",
+        "spikes/l0/mypy_1.18.2_final.txt",
+        "spikes/l0/exe002_environment_analysis.json"
+      ],
+      "mypy": "Success: no issues found in 24 source files（mypy 只查 src/polyglotlab，新增文件在 tools/tests）",
+      "ruff_full": "51 项全为 EXE002（第 18/19 轮共新增 4 个 .py，47→49→51，无新增代码告警）",
+      "ruff_gated": "0 findings（exit 0）",
+      "source_tree_fingerprint": "fa3c4deb66402e6838ae9cb346c8337264206c6491efb911eeee82889b25ba18",
+      "source_tree_py_files": 51
+    },
+    "status": "COMPLETE",
+    "trigger": "第 15 轮外部建议里 bun.lock / Cargo.lock 当时只取回未解析；第 18 轮改了源码但第 12 轮的 7 组扰动未复验"
+  },
+  "round20_self_download": {
+    "cross_kernel": "PASS（宿主 6.6.69 → guest 6.8.0-155，TCG 无 KVM，initrd /init 执行并 poweroff）",
+    "date": "2026-12-09",
+    "evidence": "spikes/round20_self_download_evidence.json",
+    "node_runtime": "RUNTIME_UNSUPPORTED（engines 满足但 FFI 未实现；负例假通过留案）",
+    "regression": "tests/test_round20.py 9 例（下载证据自洽、Node 负面结论、两个陷阱、跨内核边界）",
+    "semantic_change": false,
+    "static_check_after_change": {
+      "mypy": "Success: no issues found in 24 source files",
+      "note": "本轮环境再次重置，按锁文件重装后固定口径完全复现；这本身也是可复现性第一层的一次真实验证；收尾修正一处回归断言措辞后再次重跑，结果不变",
+      "ruff_full": "52 项全为 EXE002（51→52，无新增代码告警）",
+      "ruff_gated": "0 findings（exit 0）",
+      "source_tree_fingerprint": "ff1a73b4aade3730146261af202e04af27d3b742f5285c10a6a63ca09ebe6077",
+      "source_tree_py_files": 52
+    },
+    "status": "COMPLETE",
+    "still_open": "regen_cross_kernel=NOT_EXECUTED；跨真实机器/跨架构仍 UNVERIFIED",
+    "trigger": "评审意见『使用方能拿到，你就程序自行取得』；兑现两条本机支线"
+  },
+  "schema": "polyglotlab-l0-static-check/2.0",
+  "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"
+}

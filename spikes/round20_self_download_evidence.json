@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-09",
+  "download_totals": {
+    "bytes": 128425033,
+    "files": 18
+  },
+  "downloads": [
+    {
+      "bytes": 33395380,
+      "file": "node-v26.4.0-linux-x64.tar.xz",
+      "role": "Node 26.4.0 官方发行副本（G3 运行时验证）",
+      "sha256": "5c4286dcd5bbd5acb1ccc7eb0e088bd5eb1e3affad671ee9364004f8f6a4a431",
+      "url": "https://mirrors.cloud.tencent.com/nodejs-release/v26.4.0/node-v26.4.0-linux-x64.tar.xz"
+    },
+    {
+      "bytes": 2943,
+      "file": "SHASUMS256.txt",
+      "role": "同源官方校验清单",
+      "sha256": "31d23331b81fea523f12c238f32dad52f59a2bca95453a154d4ad3708a07b436",
+      "url": "https://mirrors.cloud.tencent.com/nodejs-release/v26.4.0/SHASUMS256.txt"
+    },
+    {
+      "bytes": 12941948,
+      "file": "qemu-system-x86.deb",
+      "role": "qemu 9.2.1（需 GLIBC_2.38，宿主不满足，弃用）",
+      "sha256": "0a6c3fc9829d3d76dfc57b4d51bb730dbf5d1a3213ec4203cc44dabed1f4b05d",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/q/qemu/qemu-system-x86_9.2.1+ds-1ubuntu5.2_amd64.deb"
+    },
+    {
+      "bytes": 11216874,
+      "file": "qemu-system-x86-jammy.deb",
+      "role": "qemu 8.2.2（仍需 GLIBC_2.38，弃用）",
+      "sha256": "bb68e70dd706a929e517d6439a4b330728f4e48aec5a100a8d6fd8eebf102a9e",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/q/qemu/qemu-system-x86_8.2.2+ds-0ubuntu1.20_amd64.deb"
+    },
+    {
+      "bytes": 10072524,
+      "file": "qemu-6.2.deb",
+      "role": "qemu 6.2.0（宿主 glibc 2.35 可跑，最终采用）",
+      "sha256": "08a1cabe7abac5bf81f2af7b6013ae2a0b7ffada0a8f42af56edf1fc413f5e39",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/q/qemu/qemu-system-x86_6.2%2bdfsg-2ubuntu6.32_amd64.deb"
+    },
+    {
+      "bytes": 15390912,
+      "file": "linux-image-unsigned-6.8.0-155-generic_6.8.0-155.155_amd64.deb",
+      "role": "guest 内核 vmlinuz 6.8.0-155-generic",
+      "sha256": "37142e8a90eeaca30d0b1c8ffe53ea6996be0d676772e9b618da7a4adb18262f",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/l/linux/linux-image-unsigned-6.8.0-155-generic_6.8.0-155.155_amd64.deb"
+    },
+    {
+      "bytes": 39321792,
+      "file": "linux-modules-6.8.0-155-generic_6.8.0-155.155_amd64.deb",
+      "role": "内核模块（备后续 rootfs 用）",
+      "sha256": "724188657b98fa17f6d7119d19bacdc51128865e01434a7578255f8a92d0fee8",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/l/linux/linux-modules-6.8.0-155-generic_6.8.0-155.155_amd64.deb"
+    },
+    {
+      "bytes": 1031300,
+      "file": "busybox-static_1.37.0-7ubuntu1.2_amd64.deb",
+      "role": "initrd 静态 busybox",
+      "sha256": "5098dd6aa404c3218784dc06062f168d1b7d42068279d9f11be9bad677c3e7ce",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/b/busybox/busybox-static_1.37.0-7ubuntu1.2_amd64.deb"
+    },
+    {
+      "bytes": 81392,
+      "file": "lib1.deb",
+      "role": "qemu 运行期依赖 libpmem1",
+      "sha256": "6824ba30ec4bc8a84ab81a3cd3332666db4570031ab276f3e169dead28a98a93",
+      "url": "jammy main/updates Packages 索引解析"
+    },
+    {
+      "bytes": 20034,
+      "file": "lib2.deb",
+      "role": "qemu 运行期依赖 libfdt1",
+      "sha256": "1738b8661a24aa1679bdf2fb7e60976260dec99372735c8764f37ebfaad36518",
+      "url": "jammy main/updates Packages 索引解析"
+    },
+    {
+      "bytes": 71226,
+      "file": "lib3.deb",
+      "role": "qemu 运行期依赖 librdmacm1",
+      "sha256": "0d842f1cb86345b8611153a448b3253fd490e7fa88c436055ef8af2f715b792f",
+      "url": "jammy main/updates Packages 索引解析"
+    },
+    {
+      "bytes": 69304,
+      "file": "lib4.deb",
+      "role": "qemu 运行期依赖 libibverbs1",
+      "sha256": "4926967621a9be88934d012f3cf5a1cb52a1ea0a99fd13b0f0a6fe27891e35dc",
+      "url": "jammy main/updates Packages 索引解析"
+    },
+    {
+      "bytes": 10348,
+      "file": "lib5.deb",
+      "role": "qemu 运行期依赖 liburing2",
+      "sha256": "f6e9bdf50c9683cd9a74ad92d51dde085f40baf0a5fcd8a56fc68425c1bd3c5f",
+      "url": "jammy main/updates Packages 索引解析"
+    },
+    {
+      "bytes": 7176,
+      "file": "lib6.deb",
+      "role": "qemu 运行期依赖 libaio1",
+      "sha256": "2dcfe0b49d7cccfbf1bd6a3f627cf44bea9f51fb32f7e0e552a0df75698e0d27",
+      "url": "jammy main/updates Packages 索引解析"
+    },
+    {
+      "bytes": 2049076,
+      "file": "qd21.deb",
+      "role": "qemu-system-common：含 accel-tcg-x86_64.so（解决 TCG abort）",
+      "sha256": "d3e09e9a0140b5b12c8f2a19af6d11a4d52b72e3423c9555ae3ecd631389e36d",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/q/qemu/qemu-system-common_6.2+dfsg-2ubuntu6.32_amd64.deb"
+    },
+    {
+      "bytes": 1430040,
+      "file": "qd22.deb",
+      "role": "qemu-system-data：含 bios-microvm.bin / keymaps",
+      "sha256": "611e16b4931cbdaea79f1388e3ef79971625bbd7756c370fc1d0c323875134ba",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/q/qemu/qemu-system-data_6.2+dfsg-2ubuntu6.32_all.deb"
+    },
+    {
+      "bytes": 174072,
+      "file": "seabios.deb",
+      "role": "seabios：bios-256k.bin（标准 pc 备用）",
+      "sha256": "e9dee06c8f2c60c95012ec7c6b1b8e099c2aa2e9214760eba271242221decbd1",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/s/seabios/seabios_1.15.0-1_all.deb"
+    },
+    {
+      "bytes": 1138692,
+      "file": "pl_initrd.gz",
+      "role": "本轮自造最小 initrd（busybox + /init，无需 root）",
+      "sha256": "e13c61e84a8fba16404902cc01631c6879ed1e899c01ccec46c2a02badd1c2db",
+      "url": "SELF_BUILT"
+    }
+  ],
+  "honest_boundary": [
+    "regen_cross_kernel 仍 NOT_EXECUTED：guest 内未放置 Python/依赖/工程源码，未重生成制品，未比对 SHA-256",
+    "跨真实机器 / 跨架构字节级可复现构建仍 UNVERIFIED",
+    "本轮未在 guest 内跑 Soufflé 或任何求解器；只验证了内核启动 + initrd init 执行",
+    "L5、正式发布信任链、TUI/DSL 的 G4–G6、L6 性能结论、Benchmark holdout=0、SQLite JSONL_FALLBACK 全部未变",
+    "TUI Evidence Card 状态仍 G3_SPIKE_PASS_NOT_INTEGRATED；Node 路径结论是负面证据，不是接入",
+    "所有下载物在临时工作区，未污染工程目录；制品只纳入证据 JSON 与日志"
+  ],
+  "round": 20,
+  "schema": "polyglotlab-self-download-round20/1.0",
+  "source_policy": {
+    "direct_blocked": [
+      "nodejs.org/dist → 403 policy_default_denied",
+      "npmmirror / aliyun node 镜像 → 403",
+      "index.crates.io / static.crates.io / static.rust-lang.org → 403",
+      "registry.npmjs.org → 403"
+    ],
+    "note": "全部自行下载，由程序自行取得；Node tarball 与同源 SHASUMS256.txt 逐字比对通过",
+    "used": [
+      "mirrors.cloud.tencent.com/nodejs-release（官方 Node 发行副本）",
+      "mirrors.cloud.tencent.com/ubuntu/pool（Ubuntu 官方 deb）",
+      "mirrors.cloud.tencent.com/ubuntu/dists/jammy{,-updates}/Packages.gz（精确依赖解析）"
+    ]
+  },
+  "status": "PARTIAL_ADVANCE",
+  "stream_a_node_runtime": {
+    "evidence": "spikes/opentui_spike/node26_g3_result.json",
+    "summary": "自行下载 Node v26.4.0 后实测：engines.node >=26.4.0 满足，但 createTestRenderer 抛 OpenTUI native FFI is not available for this runtime yet；源码级证据 chunk-node-0d21k9fy.js:2771/2797；Bun 1.4.0 对照仍 PASS",
+    "traps": [
+      "engines 满足 ≠ 运行时可用",
+      "负例 exit 2 是 FFI 不可用导致的假通过，不计 G3 错误态验收"
+    ],
+    "verdict": "RUNTIME_UNSUPPORTED"
+  },
+  "stream_b_cross_kernel": {
+    "accel": "TCG（/dev/kvm 不存在，未用 KVM）",
+    "attempts": "8 组参数对照（accel/machine/cpu/-S/serial 组合）均定位到同一模块缺失根因",
+    "boot_log": "spikes/round20_cross_kernel_boot.log",
+    "guest_kernel": "6.8.0-155-generic (Ubuntu 6.8.12)",
+    "host_kernel": "6.6.69-cube.guest.3.3.1.2-gb0027f4cd117",
+    "initrd_init_executed": "PASS",
+    "kernel_boot": "PASS",
+    "machine": "microvm + bios-microvm.bin",
+    "marker_lines": {
+      "Linux (none) 6.8.0-155-generic": "Linux (none) 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux",
+      "Linux version 6.8.0-155-generic": "[    0.000000] Linux version 6.8.0-155-generic (buildd@lcy02-amd64-014) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 (Ubuntu 6.8.0-155.155-generic 6.8.12)",
+      "MARKER_END": "=== MARKER_END ===",
+      "POLYGLOTLAB_CROSS_KERNEL_BOOT_MARKER": "=== POLYGLOTLAB_CROSS_KERNEL_BOOT_MARKER ===",
+      "Run /init as init process": "[    1.895525] Run /init as init process",
+      "reboot: Power down": "[    2.061843] reboot: Power down"
+    },
+    "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+    "qemu_exit_code": 0,
+    "troubleshooting": [
+      {
+        "result": "GLIBC_2.38 不满足（宿主 glibc 2.35），弃用",
+        "step": "qemu 9.2.1 / 8.2.2 用户态解包"
+      },
+      {
+        "result": "缺 6 个 .so；从 jammy Packages 索引精确取 8 个依赖补齐全",
+        "step": "qemu 6.2.0 jammy 版"
+      },
+      {
+        "result": "abort：accel_init_ops_interfaces: assertion failed (ops != NULL)",
+        "step": "首次 TCG 启动"
+      },
+      {
+        "result": "qemu-system-common 未解包，缺 accel-tcg-x86_64.so 动态模块；补齐后 abort 消失",
+        "step": "根因"
+      },
+      {
+        "result": "could not load PC BIOS 'bios-256k.bin'；改用 microvm + qemu-system-data 里的 bios-microvm.bin 解决",
+        "step": "第二个卡点"
+      },
+      {
+        "result": "此前『不带 kernel + -monitor stdio 未 abort』是命令行解析阶段就退出，根本没走到 accel 初始化；与 Node 负例同类假象，不计入结论",
+        "step": "假通过排查"
+      }
+    ]
+  },
+  "trigger": "任务要求『使用方能拿到，你就程序自行取得』；兑现上一轮承诺的两条本机支线",
+  "verdict": "跨内核 guest 启动从 NOT_EXECUTED 推进到 PASS：宿主 6.6.69 → guest 6.8.0-155，TCG 无 KVM，initrd /init 执行并正常 poweroff。"
+}

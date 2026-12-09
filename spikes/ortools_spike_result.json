@@ -1,0 +1,52 @@
+{
+  "spike": "ortools-cp-sat-graph-coloring",
+  "package_version": "9.15.6755",
+  "evidence": {
+    "new_int_var": true,
+    "add": true,
+    "solve": true,
+    "value": true
+  },
+  "sat_case": {
+    "status": "OPTIMAL",
+    "raw_status": 4,
+    "has_value_method": true,
+    "has_wall_time": true,
+    "solution": [
+      1,
+      2,
+      0
+    ],
+    "wall_time": 0.007856
+  },
+  "infeasible_case": {
+    "status": "INFEASIBLE",
+    "raw_status": 3,
+    "has_value_method": true,
+    "has_wall_time": true,
+    "wall_time": 0.000457
+  },
+  "time_limit_0.0": {
+    "status": "UNKNOWN",
+    "raw_status": 0,
+    "has_value_method": true,
+    "has_wall_time": true,
+    "wall_time": 8.9e-05
+  },
+  "time_limit_0.001": {
+    "status": "UNKNOWN",
+    "raw_status": 0,
+    "has_value_method": true,
+    "has_wall_time": true,
+    "wall_time": 0.002713
+  },
+  "status_constants": {
+    "OPTIMAL": 4,
+    "FEASIBLE": 2,
+    "INFEASIBLE": 3,
+    "UNKNOWN": 0,
+    "MODEL_INVALID": 1
+  },
+  "semantic_note": "无目标函数的纯可行性模型：CP-SAT 可能返回 OPTIMAL，其含义是模型求解完成，不是图着色 min_colors 最优性证明；PolyglotLab 必须映射为 SAT 并保留 raw_status，不得升级为 V3/OPTIMAL",
+  "status": "PASS"
+}

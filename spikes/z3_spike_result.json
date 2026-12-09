@@ -1,0 +1,11 @@
+{
+  "python": "3.12.12",
+  "platform": "Linux-6.6.69-cube.bm.guest.005.x-g039db8913c80-x86_64-with-glibc2.35",
+  "z3_import": "PASS",
+  "z3_version": "4.15.3",
+  "solver_check": "sat",
+  "model": {"y": 1, "x": 4},
+  "unsat_check": "unsat",
+  "spike": "PASS",
+  "pytest_version": "9.0.1"
+}

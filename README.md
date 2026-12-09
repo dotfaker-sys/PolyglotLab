@@ -1,0 +1,82 @@
+# PolyglotLab · 施工启动仓库（v1.7 首个切片）
+
+> 状态：设计规格的**施工启动**，不是已完成产品。本仓库仅实现《PolyglotLab 白皮书 v1.7》
+> 「修订基线」裁定的首个闭环；实现状态以本仓库代码、`pytest` 结果和可重放 Experiment Bundle 为准。
+
+## 本轮已经落地
+
+- **问题族一 · 图着色**：Native DFS + Z3 + OR-Tools CP-SAT 三条执行路径，三路径差分、100 实例回归
+- **问题族二 · 关系可达性**：独立语义契约、Native BFS、Floyd–Warshall 独立验证器、
+  **Soufflé 2.5 真实 Datalog 执行**、双路径差分、100 个随机有向图一致、可重放 Bundle
+- **Soufflé 从 UNVERIFIED 转正**：官方 release 资产被出网策略拒绝，改从官方 tag 源码 +
+  Ubuntu 镜像在用户态编译出可执行文件；G3 安装/运行/读结果/错误态四项全过，G4/G5 通过
+- 独立验证器不复用后端 lowering；SAT 标 V1，UNSAT 须独立佐证才标 V4
+- Experiment Bundle（原子提交 + SHA-256 校验）、元数据索引、Markdown 报告
+- G6 供应链：精确版本锁 + 全闭包 wheel SHA-256 + CycloneDX 1.6 SBOM + 原生/vendored 二进制清单 +
+  确定性制品 + SHA256SUMS + Ed25519 演示签名 + NOTICE
+- **阶段 I 工作包**：`worker-protocol/1.0` JSONL 协议、进程组生命周期与超时收割、
+  psutil 资源观测（缺失诚实降级）、Artifact 原子提交与篡改检测；
+  Soufflé Adapter 已切到统一 Worker Runner，双路径差分未回退
+- **L0 门禁已接入**：ruff 0.17.6（408 规则，`--ignore EXE002`）0 项、mypy 1.18.2 0 项 / 24 文件，状态 `GATED_ZERO_FINDINGS`；`check_l0_gate()` 用离线证据哈希校验，不现场调工具。第 16 轮基线（213/27）与 5 份原始输出原样保留；52 项 EXE002 是 virtiofs `0o777` 环境伪告警（第 18/19/20 轮共新增 5 个 .py，47→49→51→52），显式排除并留证；26 行 noqa 为逐行附理由的文档化抑制；门禁同时锁定证据哈希与源码树指纹，源码树与证据不一致即拒绝打包（第 17 轮收尾加固）
+- **归因修正 + 独立 userland 验证**：解包慢不是 proot 的锅（virtiofs 不支持 hard link，
+  换 overlay2 从 150 s → 1.2 s）；官方 2404 二进制在独立 Ubuntu 24.04 userland 内
+  G3 四项 + 三方差分 PASS。跨内核维度仍 UNVERIFIED（qemu 四项前置全缺）
+- **SBOM 输入补齐**：OR-Tools `Dependencies.txt` + 13 份上游 LICENSE、
+  OpenTUI 16 份内嵌许可原文 + 2 份 lock；自动 SPDX 判定实测不可靠已废弃，
+  全部 `REQUIRES_MANUAL_REVIEW`，L5 仍 UNVERIFIED
+- **官方 2.5 release 校验链 VERIFIED**：人工取得全套 7 资产，`sha512sum -c` 6/6 OK、
+  字节与双源清单逐项一致；官方 deb 二进制与 vendored 构建行为差分 PASS。
+  **不替换运行期二进制**，跨机器字节级可复现仍 UNVERIFIED
+- **本机可复现性第一层 PASS**：锁文件自足、证据无绝对路径泄漏、
+  7 组环境扰动（含从零重装到第三依赖路径）制品字节一致；跨真实机器仍 UNVERIFIED
+- **G6 原生二进制分层审计**：`native_inventory.json` 含 118 个 wheel 原生文件
+  （含 OR-Tools `.libs/` 99 个带版本后缀库）与 4 个 vendored 二进制；
+  `native_component_audit.json` 分五层，L5 静态链接组件许可证仍 UNVERIFIED
+- 稳定 CLI（无 TTY 可运行，含 `worker-run`）、Evidence Card ×5（含 OpenTUI / Lark 两张 G3 未接入卡）、测试金字塔 L1–L5 用例
+
+> ⚠️ 状态语义一：CP-SAT 在无目标模型上返回的 `OPTIMAL` 只表示模型求解完成，
+> **不等于**图着色最小色数最优性证明。本平台一律映射为 `SAT`，绝不升级为 `OPTIMAL`。
+>
+> ⚠️ 状态语义二：Soufflé 输出的是**可达关系集合**，不是路径见证。平台侧用确定性 BFS
+> 把结果补成契约要求的 `path`，并在 `solution` 中标注 `witness_source`，不伪装成后端求解结果。
+>
+> ⚠️ 供应链边界：Soufflé 是工程内自带的用户态编译二进制，不是官方 release `.deb`；
+> 官方 `sha512sum.txt` 未取得、二进制内嵌第三方组件清单与跨机器可复现构建仍 **UNVERIFIED**。
+
+## 明确未开工（按 v1.7 基线后移）
+
+clingo、egglog、DuckDB/Parquet、OpenTUI/TUI、Lark DSL 与 Token Explorer（G3 核验完成、未接入）、插件 SDK、
+六层缓存、工作站级调度、NUMA、多用户服务、科学计算扩展、L6 性能/扩展性测试、
+二进制内嵌第三方组件审计、跨机器可复现构建与正式发布信任链（KMS/硬件密钥）。
+历史章节与图片中出现的这些组件属于中长期路线，不代表当前版本。
+
+## 运行
+
+```bash
+# 供应链与发布门禁（先跑一次）
+python tools/sbom.py
+python tools/generate_benchmark_manifest.py
+python tools/g6_release.py
+python tools/verify_release.py
+
+PYTHONPATH=src python -m polyglotlab.cli doctor
+PYTHONPATH=src python -m polyglotlab.cli compare examples/map-coloring-001.json
+PYTHONPATH=src python -m polyglotlab.cli reach-run examples/reach-chain-001.json --backend souffle
+PYTHONPATH=src python -m polyglotlab.cli reach-compare examples/reach-chain-001.json
+PYTHONPATH=src python -m polyglotlab.cli refs souffle
+PYTHONPATH=src python -m polyglotlab.cli worker-run examples/reach-chain-001.json
+PYTHONPATH=src python spikes/souffle_install_spike.py
+PYTHONPATH=src python -m pytest
+```
+
+> 施工沙盒的 user site-packages 会在会话间重置；若 `python -m pytest` 提示缺包，
+> 按 `requirements.lock.txt` 重装精确版本即可（已验证重装后全量回归仍通过）。
+
+## 门禁
+
+`AGENTS.md` 写入 Research First 提示模板；`backend-references/*.yaml` 为各后端的 Evidence Card；
+`spikes/` 保存最小 spike 与真实运行日志。任何新后端必须通过 G0–G6 才可写入主依赖锁文件；
+G3 未通过时按基线三延长周期，不压缩验收、不伪造多路径结论。
+- **第 18 轮代码严谨度**：新增 `src/polyglotlab/checksums.py` 统一三处校验清单（Bundle / Artifact / 独立验签）的行解析与路径安全；畸形行、绝对路径、`..`、非法哈希一律明确 FAIL 而非崩溃或越界读文件。修正 `assert` 守卫与 JSONL 句柄泄漏。独立验签脚本保持不依赖运行时锁，靠回归测试守住两套实现同规则。
+- **第 19 轮 L5 输入台账**：`tools/build_l5_inputs.py` 把 OR-Tools 19 项版本声明、13 份上游 LICENSE、`bun.lock` 749 包、`Cargo.lock` 204 crate、OpenTUI 16 份内嵌许可原文结构化为 **988 条**逐项可复核台账，一律 `REQUIRES_MANUAL_REVIEW`。`Cargo.lock` 不含 license 字段、cargo deny/about 未跑，故不填任何许可证；**L5 仍 UNVERIFIED**。另在新快照上按第 12 轮口径复验 10 组环境扰动，全 SAME。
+- **第 20 轮自行下载**：18 文件 / 122.5 MB 全部自行取得（由程序自行取得）。Node v26.4.0 路径实测为 `RUNTIME_UNSUPPORTED`（engines 满足但 FFI 未实现，负例假通过留案）；qemu 6.2.0 TCG 成功启动 **6.8.0-155-generic** guest（宿主 6.6.69），跨内核 guest 启动 PASS。`regen_cross_kernel` 仍 `NOT_EXECUTED`。详见 `docs/第二十轮_自行下载与跨内核启动.md`。

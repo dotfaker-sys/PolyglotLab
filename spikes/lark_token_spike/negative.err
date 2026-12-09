@@ -1,0 +1,9 @@
+{
+  "spike": "negative",
+  "status": "EXPECTED_FAILURE",
+  "exception": "UnexpectedCharacters",
+  "line": 2,
+  "column": 6,
+  "positioned": true,
+  "message_head": "No terminal matches '?' in the current parser context, at line 2 col 6"
+}

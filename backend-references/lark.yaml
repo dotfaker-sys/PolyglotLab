@@ -1,0 +1,106 @@
+# Lark DSL / Token 溯源 · Evidence Card（G0–G3 已完成，G4–G6 未开工）
+# 按《PolyglotLab 白皮书 v1.7》基线四：Lark DSL 与 Token Explorer 属后移项。
+# 本卡只记录版本核验与最小 spike，不代表已接入主 CLI / 主依赖锁，
+# 也不发布任何性能结论（L6 未开展）。
+
+backend_id: lark-dsl-token-provenance
+candidate_kind: PARSER_AND_TOKEN_PROVENANCE
+status: G3_SPIKE_PASS_NOT_INTEGRATED
+
+g0_identification:
+  package: lark
+  upstream: "https://github.com/lark-parser/lark"
+  official_docs: "https://lark-parser.readthedocs.io/"
+  pinned_version: "1.3.1"
+  latest_stable_in_index: "1.3.1"
+  stable_versions_in_simple_index: 20
+  requires_python: ">=3.8（本机 CPython 3.12.12 → PASS）"
+  name_resolution_finding: "G0 关键裁定：包名不是 lark-parser"
+  deprecated_package:
+    name: lark-parser
+    last_version: "0.12.0 (2021-08-30)"
+    risk: "两个发行包共用 import 名 `lark`；实测装 lark-parser==0.12.0 后 import lark.__version__ == 0.12.0"
+    ruling: "锁定 lark==1.3.1；禁止在依赖里写 lark-parser"
+  registry_used: "https://mirrors.cloud.tencent.com/pypi/simple/lark/ (HTTP 200, PEP 503 索引)"
+  blocked:
+    - "pypi.org/pypi/lark/json → 403 policy_default_denied"
+    - "腾讯镜像 /pypi/web/json/lark → 404（JSON 端点不存在，改用 simple 索引的 #sha256 fragment）"
+  version_pinning: "精确版本 lark==1.3.1 + wheel/sdist 双 SHA-256 实测比对，不用浮动范围"
+
+g1_license:
+  declared: "MIT (METADATA License + Classifier: License :: OSI Approved :: MIT License)"
+  wheel_LICENSE_sha256: "2eee60f52d4e11357bf89e72b034d050e285e47fda1361e5662fb322ee27d771"
+  github_master_LICENSE_sha256: "2eee60f52d4e11357bf89e72b034d050e285e47fda1361e5662fb322ee27d771"
+  match: true
+  copyright: "Copyright © 2017 Erez Shinan"
+  runtime_dependencies:
+    required: []
+    optional_extras: ["regex", "nearley (js2py)", "atomic-cache (atomicwrites)", "interegular"]
+    note: "核心 wheel 无强制传递依赖；SBOM 闭包为单组件。启用任一 extra 必须重新审计。"
+
+g2_api_verification:
+  source: "pinned wheel 内源码 + 官方文档（不靠二手博客）"
+  verified_symbols:
+    - "lark.__version__ == '1.3.1'  # lark/__init__.py:17"
+    - "class Token(str)  # lark/lexer.py:142"
+    - "Token.__slots__ = ('type','start_pos','value','line','column','end_line','end_column','end_pos')  # :161"
+    - "Token.new_borrow_pos / Token.update  # :228/:253"
+    - "Token(type, value, start_pos, line, column, ...) 由 BasicLexer.next_token 构造  # :631"
+    - "propagate_positions 选项  # lark/lark.py:56, :182, :489"
+    - "class PropagatePositions  # lark/parse_tree_builder.py:28"
+    - "UnexpectedInput / UnexpectedToken / UnexpectedCharacters 带 line/column"
+  deprecation_note: "Token 构造里 `type_` 已废弃（DeprecationWarning），应使用 `type`"
+  two_layer_provenance:
+    token_level:
+      source: "BasicLexer.next_token（lexer.py:631）直接写入位置"
+      controlled_by_propagate_positions: false
+      always_positioned: true
+    rule_level:
+      source: "PropagatePositions 填 Tree.meta（parse_tree_builder.py:28）"
+      controlled_by_propagate_positions: true
+      when_off: "meta.empty == True 且对象无 line 属性"
+    ruling: "Token 级与规则级是两层溯源，不能混为一谈；初版假设『关掉就没有位置』已被实测推翻"
+  initial_hypothesis_falsified: "spike 初版假定 propagate_positions=False 会让 Token 失去位置 → 实测 FAIL；查源码定位后修正判定，保留该记录而非涂改"
+
+g3_spike:
+  record: "spikes/lark_token_spike/"
+  install:
+    command: "pip install --index-url <腾讯 PyPI 镜像> --target ./deps --no-deps lark==1.3.1"
+    result: "PASS：单包安装，无传递依赖；import lark.__version__ == 1.3.1"
+    integrity_check: "wheel 113,151 B 与 sdist 382,732 B 的 SHA-256 均与 simple 索引 #sha256 fragment 逐字一致"
+  run:
+    result: "PASS：mini reachability DSL（`edge s -> t`）LALR 解析成功，8 个 Token"
+  read_result:
+    result: "PASS：溯源链不是只看字段，而是 SOURCE[start_pos:end_pos] == str(token) 逐项回验"
+    independent_cross_check: "用 text[:start_pos] 的换行计数 + 末换行偏移独立重算 line/column，8/8 全部一致"
+    assertions: "slice_matches / line_col_match / span_matches 全部 True，0 violations"
+    two_layer_validation: "Token 级始终带位置；Tree.meta 在 propagate_positions=True 时 empty=False/line=2/start_pos=41/end_pos=64，关闭时 empty=True 且无 line 属性"
+  error_state:
+    result: "PASS：negative.py 传 `edge ?? -> u` → UnexpectedCharacters，line=2/column=6，exit 2"
+    discipline: "解析失败绝不静默当空结果；带位置、非零退出，上层可显式映射为 ERROR"
+  verdict: "G3 四项（安装/运行/读结果/错误态）全 PASS；但未进入 G4 执行 Adapter"
+
+artifact_integrity:
+  wheel_bytes: 113151
+  wheel_sha256: "c629b661023a014c37da873b4ff58a817398d12635d3bbb2c5a03be7fe5d1e12"
+  sdist_bytes: 382732
+  sdist_sha256: "b426a7a6d6d53189d318f2b6236ab5d6429eaf09259f1ca33eb716eed10d2905"
+  full_record: "spikes/lark_token_spike/artifact_integrity.json"
+  note: "wheel/sdist 本体不入库（共约 0.5 MB），只留哈希与可复现 URL"
+
+not_started:
+  - "G4 执行 Adapter：未把 DSL 解析器接入 src/polyglotlab/frontend.py、cli.py 或任何求解管线"
+  - "未定义 PolyglotLab 正式 DSL 文法（spike 里的 mini 语法只是验证 Token 溯源，不是产品语言）"
+  - "未实现 Token Explorer / 图 6 Token 溯源链的持久化与 Bundle 内嵌"
+  - "G5 差分验收：解析器不是求解后端，不适用差分；未做"
+  - "G6 供应链：未纳入 requirements.lock.txt / CycloneDX SBOM / release 依赖闭包"
+  - "未验证 Earley / CYK / contextual lexer / 独立语法生成器（只测了 LALR + standard lexer）"
+  - "未测 ambiguity='explicit'、standalone parser 生成、Nearley 导入等可选能力"
+  - "L6 性能/扩展性测试：未开展，不发布任何性能结论"
+
+honest_boundary: |
+  本卡证明的是「包名解析正确、精确版本可取得且完整性可核、许可证一致、
+  Token 溯源可从源文本逐项回验、错误态可定位」，不是「DSL 已接入平台」。
+  按 v1.7 基线四，Lark DSL 与 Token Explorer 仍是后移项。
+  下一步若要真正接入，必须定义正式文法、重跑 G4–G6、把 Token 溯源记录写进
+  Experiment Bundle，并对可选 extras 重新做供应链审计。
