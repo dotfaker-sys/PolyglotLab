@@ -1,0 +1,4 @@
+d603cce7b93a91b4e49e65703a4fab9b91be12accc06ee8cc1becfa25358afd0  bin/mcpp
+ae6730cb026459b828cb84495fcfc040c5c24d12d3028c33f95e21f512255a8c  bin/souffle
+a39deca891b1e6d50a61edff3f839ca4cf7d6470fe1c9d767f614dc2e5dd99aa  lib/libmcpp.so.0
+8762f5d6ce036f2ccc6afe676533627d8fc7aedfe018ec512d918eec58a1c8b6  lib/libsigsegv.so.2

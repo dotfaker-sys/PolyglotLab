@@ -1,0 +1,124 @@
+{
+  "component": "@opentui/core + @opentui/core-linux-x64",
+  "pinned_version": "0.9.17",
+  "registry": "https://mirrors.cloud.tencent.com/npm/ (放行域；registry.npmjs.org / npmmirror.com 均 403)",
+  "registry_metadata_bytes": 1585976,
+  "core": {
+    "tarball_bytes": 3008698,
+    "sha1": "384d35bf385b86e2e0589256ec31622062162361",
+    "sha256": "db8087ae2acb722b1108ea29be880b011bd3ee449673a6f454d8b4384953b18b",
+    "sha512_integrity": "sha512-utniPS7Qs+ObLycIvEltkGzCulV7JOcHOAVEEcRPdxt2qVVqZe5JlIi58lfKPf1hPF3NIPrmpQ1VUKv2o0wCoA==",
+    "declared_license": "MIT",
+    "license_sha256": "d9c397a5dc5ac77a2a08fc967ea06a65317a4b5b8de48f6f732ffcb21737e3d2",
+    "github_main_LICENSE_sha256": "d9c397a5dc5ac77a2a08fc967ea06a65317a4b5b8de48f6f732ffcb21737e3d2",
+    "license_match": true
+  },
+  "platform_package": {
+    "tarball_bytes": 3643276,
+    "sha1": "e7c247310b51123ea46876fe274632ff2fc2d07c",
+    "sha256": "88e8027cc930693c7188a564fbd3ac9a0b534c4f82ee5c127bc3cee2909a0d84",
+    "sha512_integrity": "sha512-2jzIAeVdRPQdbflHalt1fTA/p69CWgwwpWNGEeg/LGnDtfIyzIH12hGaPZzHaQZWjW61LfCdM7VjFpVeuTCnKg==",
+    "declared_license": "MIT AND LGPL-2.1-or-later",
+    "native_library": "libopentui.so (8.6 MB, 预编译；无需本机 Zig)",
+    "embedded_license_files": 16
+  },
+  "embedded_license_inventory": [
+    {
+      "file": "AUTHORS-LIBWEBP",
+      "bytes": 3279,
+      "sha256": "f251be89fd442bd9d701360730aea163cc8e2076ff03528f59267dc2c4f8b60a",
+      "first_line": "Contributors:"
+    },
+    {
+      "file": "FFMPEG-SOURCE.md",
+      "bytes": 2155,
+      "sha256": "aac99b4cb876a54b3e17234dcbd186bd54289f84457205776f0f3040c28fd023",
+      "first_line": "# FFmpeg"
+    },
+    {
+      "file": "LICENSE",
+      "bytes": 1063,
+      "sha256": "d9c397a5dc5ac77a2a08fc967ea06a65317a4b5b8de48f6f732ffcb21737e3d2",
+      "first_line": "MIT License"
+    },
+    {
+      "file": "LICENSE-FFMPEG",
+      "bytes": 26517,
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30",
+      "first_line": "                  GNU LESSER GENERAL PUBLIC LICENSE"
+    },
+    {
+      "file": "LICENSE-GDTOA",
+      "bytes": 1218,
+      "sha256": "f3bc00540535c0167032fcf3d2e4bda2221274a76c63c2b1ca8c2822d148b883",
+      "first_line": "The gdtoa number conversion code in MinGW-w64's runtime (mingw-w64-crt/gdtoa), which OpenT"
+    },
+    {
+      "file": "LICENSE-GHOSTTY",
+      "bytes": 5831,
+      "sha256": "e3c017838d3f532f52fc2361ffd5528fd0d7dc158ea34e0f169d40185845c920",
+      "first_line": "MIT License"
+    },
+    {
+      "file": "LICENSE-LCMS2",
+      "bytes": 1080,
+      "sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31",
+      "first_line": "MIT License"
+    },
+    {
+      "file": "LICENSE-LIBWEBP",
+      "bytes": 1496,
+      "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+      "first_line": "Copyright (c) 2010, Google Inc. All rights reserved."
+    },
+    {
+      "file": "LICENSE-LLVM",
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "first_line": "=============================================================================="
+    },
+    {
+      "file": "LICENSE-MINGW-W64",
+      "bytes": 2326,
+      "sha256": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
+      "first_line": "With exception of certain parts that are prominently marked as being"
+    },
+    {
+      "file": "LICENSE-STB",
+      "bytes": 2510,
+      "sha256": "bebfe904b14301657e4e5d655c811d51fd31b97c455b9cc2d8600d6bac6cff63",
+      "first_line": "This software is available under 2 licenses -- choose whichever you prefer."
+    },
+    {
+      "file": "LICENSE-WUFFS",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "first_line": ""
+    },
+    {
+      "file": "LICENSE-YOGA",
+      "bytes": 1086,
+      "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85",
+      "first_line": "MIT License"
+    },
+    {
+      "file": "LICENSE-ZIG",
+      "bytes": 1080,
+      "sha256": "5c537d6853e005298a285d508cff9ac7192cea23576c840d485b2b586a7ff177",
+      "first_line": "The MIT License (Expat)"
+    },
+    {
+      "file": "LICENSE-ZLIB",
+      "bytes": 1002,
+      "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+      "first_line": "Copyright notice:"
+    },
+    {
+      "file": "PATENTS-LIBWEBP",
+      "bytes": 1436,
+      "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+      "first_line": "Additional IP Rights Grant (Patents)"
+    }
+  ],
+  "note": "平台包许可证与 core 不同，且内嵌 12 份第三方许可证；G6 供应链审计必须逐项复核，不可用「MIT」一句带过。"
+}

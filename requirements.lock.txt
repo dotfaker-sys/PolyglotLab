@@ -1,0 +1,78 @@
+# PolyglotLab v1.7 · 依赖锁定（G6）
+# 核验日期：2026-12-08 · Python 3.12.12 · Linux x86_64 / glibc 2.35
+# 规则：未通过 G2 Evidence Card + G3 最小 spike 的组件不得进入主依赖锁文件（v1.7 基线三）。
+# 根依赖 wheel SHA-256 见 spikes/wheel_sha256.json；全元数据闭包 wheel 哈希见 supply_chain/wheel_hashes.json。
+
+# ── 核心必需（运行期，均通过 G3） ──────────────────────────────
+z3-solver==4.15.3.0      # MIT · Evidence Card: backend-references/z3.yaml · spike PASS
+#   wheel z3_solver-4.15.3.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+#   sha256 a9afd9ceb290482097474d43f08415bcc1874f433189d1449f6c1508e9c68384
+
+ortools==9.15.6755        # Apache-2.0 · Evidence Card: backend-references/ortools.yaml · spike PASS
+#   wheel ortools-9.15.6755-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+#   sha256 033836c0eb33bc72697a299e0caedbb25fc9d1cee0b13832d69cb30405f57b3e
+#   声明传递依赖：absl-py>=2.0.0, numpy>=2.0.2, pandas>=2.0.0,
+#                 protobuf<6.34,>=6.33.1, typing-extensions>=4.12, immutabledict>=3.0.0
+
+# ── 测试与开发辅助（通过安装 spike） ────────────────────────────
+pytest==9.0.1             # MIT · wheel sha256 67be0030d194df2dfa7b556f2e56fb3c3315bd5c8822c6951162b92b32ce7dad
+hypothesis==6.148.0       # MPL-2.0 · wheel sha256 bacb28721d1d3c1fd0b7bed82723f716635875a755726ab3f6e5f60cea6c1b4d
+
+# ── 环境重建辅助（第 12 轮补齐） ────────────────────────────────
+# 这 5 个包此前**实际在用、却没写进锁文件**，导致 `pip install -r` 无法重建
+# 出与施工环境一致的依赖集合：本机得额外手工传参，环境一变制品就漂移。
+# 现全部精确锁定。它们都不是求解器运行期依赖：
+#   - psutil：Worker Runner 的可选资源观测依赖；缺失时降级为 DEGRADED_*，不伪造数值
+#   - lark：DSL/Token G3 spike 与回归测试用；**未接入运行时 frontend/CLI**
+#           （Evidence Card 状态 G3_SPIKE_PASS_NOT_INTEGRATED）
+#   - networkx / jsonschema / PyYAML：测试与文档校验辅助
+psutil==7.2.2             # BSD-3-Clause · Worker 资源采样（可选，缺失即降级）
+networkx==3.7             # BSD-3-Clause · 图结构测试辅助
+jsonschema==4.26.0        # MIT · Schema 资产校验
+PyYAML==6.0.4             # MIT · YAML 输入与 Evidence Card 校验
+lark==1.3.1               # MIT · DSL/Token G3 spike（backend-references/lark.yaml）
+
+# 从零重建命令（第 12 轮实测：重装后制品字节一致）：
+#   python3 -m pip install --target <DEPS_DIR> -r requirements.lock.txt
+#   PYTHONPATH=<DEPS_DIR> python3 tools/sbom.py
+#   PYTHONPATH=<DEPS_DIR> python3 tools/native_audit.py
+#   PYTHONPATH=<DEPS_DIR> python3 tools/g6_release.py
+
+# ── 发布工具直接依赖（tools/sbom.py 与 tools/g6_release.py） ────
+# 不参与求解器运行，但必须进入 SBOM，否则供应链闭包不完整（45.2）。
+cryptography==50.0.2      # Ed25519 签名与校验 · 本机实测版本
+packaging==26.4           # 依赖声明解析 · 本机实测版本
+
+# ── 明确未进入锁文件 ───────────────────────────────────────────
+# Soufflé 2.5（UPL-1.0）：非 Python 包，作为 VENDORED_BINARY 纳入工程，不进 pip 锁。
+#   产物：third_party/souffle/{bin/souffle,bin/mcpp,lib/*.so} + SHA256SUMS + BUILD.md
+#   来源：官方 tag 2.5 源码 tarball（SHA-256 5d009ad6…）用户态编译，非官方 release .deb。
+#   G3：spikes/souffle_install_result.json → PASS（安装/运行/读结果/错误态四项全过）
+#   第 14 轮：官方 2.5 release 全套 7 资产由用户代下（沙盒访问该域仍 403），
+#     经 third_party/souffle_official_release/ 落盘，sha512sum -c 6/6 OK → VERIFIED。
+#     官方 deb 解出的二进制与 vendored 构建行为差分 PASS（SAT/UNSAT/错误态逐行一致）；
+#     但**不替换运行期二进制**：会改变已验证的 G4/G5 双路径差分基线。
+#     官方 ubuntu-2404 deb 二进制需 GLIBC_2.38，宿主 glibc 2.35 不兼容，仅文件级核验。
+#
+# clingo / egglog / DuckDB / Parquet / OpenTUI / Lark / cvc5 / PySAT / MiniZinc
+# → 后续候选，按验收接入；候选不等于依赖。
+
+# ── G6 供应链状态 ──────────────────────────────────────────────
+# 已完成：精确版本锁定、4 个根 wheel 真实 SHA-256、元数据闭包 SBOM、
+#         CycloneDX 1.6 标准导出、全闭包 wheel 哈希、NOTICE、
+#         原生二进制文件清单（第 11 轮修正：含 .so.*，118 个 wheel 文件 +
+#         4 个 vendored 二进制；旧版漏掉 OR-Tools .libs 内 99 个随附库）、
+#         原生二进制五层审计（L1 文件清单 / L2 动态依赖 PASS，
+#         L3 字符串线索 / L4 许可文本 PARTIAL，L5 静态链接清单仍 UNVERIFIED）、
+#         确定性制品 + SHA256SUMS + Ed25519 演示签名（tools/g6_release.py / verify_release.py）。
+# 第 12 轮：本机可复现性第一层 PASS —— 锁文件补齐 5 个重建必需辅助依赖、
+#         证据移除 site-packages 绝对路径、L4 扫描收窄到被审计包、
+#         sbom coverage 消除跨步骤状态依赖；7 组扰动 + 连续 3 次生成字节一致。
+# 仍未完成（诚实声明，见 supply_chain/RELEASE.md）：
+#   - 静态链接内嵌第三方组件完整清单与逐项 SPDX/法律复核
+#     （wheel 内无 THIRD_PARTY/NOTICE；Z3 wheel 甚至无 LICENSE 文件）
+#   - 跨真实机器 / 跨内核的字节级可复现构建（本环境无法验证）
+#   - 独立 rootfs / 不同 CPU 架构上的重生成验证
+#   - 正式发布信任链：演示签名是本地自签名 Ed25519，须改 KMS/硬件密钥与密钥轮换
+#   - SPDX 标 INFERRED 的组件需发布前人工复核
+#   - 升级任何锁定版本必须重跑 G2–G6

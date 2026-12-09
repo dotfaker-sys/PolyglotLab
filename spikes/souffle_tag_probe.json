@@ -1,0 +1,15 @@
+{
+  "component": "souffle tag 2.5 → commit",
+  "method": "api.github.com 两个独立端点交叉核对（放行域）",
+  "endpoints": [
+    "https://api.github.com/repos/souffle-lang/souffle/git/ref/tags/2.5",
+    "https://api.github.com/repos/souffle-lang/souffle/commits/2.5"
+  ],
+  "commit_sha": "5682a9f12e2668ecdd26348fe63cc508bc0fcf47",
+  "ref_object_type": "commit",
+  "commit_message_head": "chore: changelog for v2.5 (#2537)",
+  "commit_date": "2025-03-24T14:18:36Z",
+  "cross_check_match": true,
+  "note": "第 13 轮修正：此前写 UNVERIFIED 只因 releases/tags/2.5 的 target_commitish 是 \"master\"，误以为拿不到精确 commit；实际 git/ref/tags 与 commits 两个端点都能给出同一 sha。这不改变 release 资产域仍 403 的事实。",
+  "status": "VERIFIED_DUAL_API_SOURCE"
+}

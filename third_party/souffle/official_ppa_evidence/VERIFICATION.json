@@ -1,0 +1,24 @@
+{
+  "source_repo": "souffle-lang/ppa (GitHub 官方组织)",
+  "default_branch": "main",
+  "transport": "codeload.github.com (放行域) / raw.githubusercontent.com (放行域)",
+  "whole_repo_tarball": "souffle-lang/ppa @ main",
+  "whole_repo_tarball_bytes": 37631364,
+  "whole_repo_tarball_sha256_prefix": "403b0730789b3989242918b6",
+  "official_2_4_deb": {
+    "name": "ubuntu/pool/stable/x86_64-ubuntu-2004-souffle-2.4-Linux.deb",
+    "bytes": 4353302,
+    "sha256": "77faa0c0b8ca117932ff9e71f02fabfcf98c19166fe51042197cc7d3c37a3966",
+    "declared_in": "Packages (signed by InRelease/Release.gpg)",
+    "verified_match": true
+  },
+  "gpg": {
+    "key_id": "A319AEAB83D9859296F41980194B22AF03FAC2DD",
+    "signer": "Bot Souffle-Lang <souffle.lang.bot@gmail.com>",
+    "InRelease": "Good signature (gpgv exit 0)",
+    "Release.gpg_detached": "Good signature (gpg --verify exit 0)",
+    "trust_note": "签名有效但密钥未在本地信任网认证（[unknown]）；验证的是签名数学有效性，不等于建立发布信任根"
+  },
+  "scope": "官方 PPA 历史版本（最高 2.4）；官网明确 PPA 已停止维护，2.5 release assets 不在其中",
+  "not_2_5": true
+}

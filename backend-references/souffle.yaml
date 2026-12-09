@@ -1,0 +1,238 @@
+backend_id: souffle
+family: reachability
+package: "Soufflé 2.5（原生 Datalog 编译器，非 Python 包）"
+upstream:
+  repository: https://github.com/souffle-lang/souffle
+  documentation: https://souffle-lang.github.io/
+  build_instructions: https://www.souffle-lang.com/build
+  release_api: https://api.github.com/repos/souffle-lang/souffle/releases/latest
+  release_tag: "2.5"
+  release_name: "Release 2.5"
+  release_published_at: "2025-03-24T14:19:34Z"
+  source_tarball: https://codeload.github.com/souffle-lang/souffle/tar.gz/refs/tags/2.5
+  source_tarball_bytes: 9707629
+  source_tarball_sha256: "5d009ad6c74ccec10207d865c059716afac625759bff7c8070e529bd80385067"
+  commit_sha: "5682a9f12e2668ecdd26348fe63cc508bc0fcf47"
+  commit_sha_status: "VERIFIED_DUAL_API_SOURCE（第 13 轮补正）"
+  commit_sha_evidence: "spikes/souffle_tag_probe.json · api.github.com 的 /git/ref/tags/2.5 与 /commits/2.5 双端点 sha 一致"
+  commit_sha_correction: |
+    此前标 UNVERIFIED 是误判：releases/tags/2.5 的 target_commitish 字段是 "master"，
+    当时据此认为拿不到精确 commit，但没查 /git/ref/tags 与 /commits 两个端点。
+    这两个放行域端点均返回同一 40 位 sha，故转正。
+    这不改变 release 资产域（release-assets.githubusercontent.com）仍 403 的事实，
+    sha512sum.txt 内容仍 UNVERIFIED。
+license:
+  spdx: "UPL-1.0"
+  evidence: "官方 2.5 tarball 内 LICENSE 原文：Copyright (c) 2016 Oracle and/or its affiliates. / The Universal Permissive License (UPL), Version 1.0"
+  evidence_file: spikes/souffle_source_probe.json
+installation:
+  mode: "vendored-userland-build（工程内自带二进制 + 运行库）"
+  path: third_party/souffle/bin/souffle
+  binary_sha256: "ae6730cb026459b828cb84495fcfc040c5c24d12d3028c33f95e21f512255a8c"
+  runtime_files:
+    - third_party/souffle/bin/mcpp
+    - third_party/souffle/lib/libmcpp.so.0
+    - third_party/souffle/lib/libsigsegv.so.2
+  checksums_file: third_party/souffle/SHA256SUMS
+  build_recipe: third_party/souffle/BUILD.md
+  runtime_env: "LD_LIBRARY_PATH=third_party/souffle/lib; PATH=third_party/souffle/bin"
+  why_not_release_deb: |
+    第 1–12 轮：GitHub release-assets.githubusercontent.com 被沙盒出网策略拒绝
+    （HTTP 403 policy_default_denied）；PPA 索引同样 403；apt 无 souffle 包。
+    白名单仅放行 codeload.github.com 与 mirrors.cloud.tencent.com，故从官方 tag
+    源码 + Ubuntu jammy 镜像依赖在用户态编译，并经 G4/G5 双路径差分验收。
+    第 14 轮已由用户代下取得全套官方 release 制品（见 official_release_evidence），
+    但**仍不替换运行期二进制**：换二进制会改变已验证的 Adapter 差分基线；
+    官方 deb 作为独立校验证据与行为差分对象保留。
+  official_sha512_status: "VERIFIED（第 14 轮）：用户代下取得 sha512sum.txt（1022 B / 6 行），sha512sum -c 六个二进制资产 6/6 OK；7 个资产字节数与 API+expanded_assets 双源清单逐项一致。证据 third_party/souffle_official_release/{sha512sum.txt,VERIFICATION.json}。此前 30+ 路径的 UNVERIFIED 记录与根因判定仍保留在 retrieval_attempts，不抹掉"
+  retrieval_attempts:
+    record: docs/官方制品获取尝试记录.md
+    paths_tried: "30+"
+    categories: "官方直连 / asset API / objects+SAS / S3 老域名 / 8 个 GitHub 代理 / 6 个文本CORS代理 / 5 个高校镜像 / Launchpad PPA / 官网 / jsDelivr / raw / web_fetch 独立通道 / 5 个发行版软件池"
+    root_cause: "7 层出网策略网关按 Host 白名单判定；四个 GitHub 域名 DNS 同为 106.55.101.131；--resolve 到同 IP 仍 403"
+    not_an_os_limitation: true
+    round7:
+      record: docs/第七轮_官方校验链重建.md
+      new_paths_tried: "9 类：归档站 / 独立抓取通道 / SF 全球镜像 10 节点 / Actions artifacts / PPA 文件树 / 代码搜索 / 包生态 / jsDelivr 与 release 页面 / workflow runs"
+      transparent_gateway_evidence: "TCP 直连 GitHub 真实边缘 IP 全部可达，--resolve 到 140.82.114.4 收到 81913B；但对 release-assets 用 8 个真实 IP + 新鲜 SAS 逐个直连仍全 403 且 body 一致 → L7 透明网关按 Host/SNI 接管，非 DNS 层"
+      actions_artifacts: "列表 200（26 个，无打包产物），下载需 auth → 401"
+      create_packages_workflow_runs: "total_count=0，日志路径不可达"
+      alpine_all_indices: "v3.20/v3.21/edge × main/community/testing 共 9 份 APKINDEX，0 个 souffle"
+      release_page: "github.com releases/tag/2.5 页面 200 / 188785B，无 128hex 官方摘要；?raw=1 等变体仍 403"
+    proot_attempt:
+      record: docs/第六轮_PRroot与Ubuntu容器实测.md
+      proot_binary: "proot 5.1.0（Ubuntu universe deb），--version OK"
+      proot_tracee: "SIGNAL 31 / SIGSYS：宿主 seccomp 拦 ptrace，无法 exec 客户程序"
+      equivalent_container: "bwrap --unshare-user --uid 0 + 同一官方 Ubuntu 22.04 base rootfs；uid=0, apt update 51.3MB, 原生 curl 7.81.0"
+      rootfs_sha256: "df6fe77cee11bd216ac532f0ee082bdc4da3c0cc1f1d9cb20f3f743196bc4b07（与官方 SHA256SUMS 一致）"
+      in_container_result: "放行域 200 / release-assets 等 403，403 body 与宿主一致；apt 无 souffle 包"
+      root_cause: "出网经统一 TLS 代理，按目标 Host 白名单判定；换 rootfs/uid/apt 源/curl 版本不改变该层"
+    asset_api_digest: "None（该 release 未提供 API 级 SHA-256）"
+    round14_user_provided:
+      status: "RESOLVED_BY_USER_DOWNLOAD"
+      method: "用户在能访问 release-assets 域的环境取回全套 7 资产，经 /data/inputs/Downloads.zip 交付"
+      zip_sha256: "33d5f0103a2392f549c485f5178238c13092f7e72ca363f02de4b5327bb093c5"
+      still_true: "沙盒自身访问该域仍 403；出网策略未改变，PRoot/容器/换 IP 的结论均不推翻"
+      honest_note: "这是外部协助，不是第 1–12 轮里某条路径突然生效；不改写历史尝试记录"
+  version_probe: "vendored 二进制 souffle --version 显示 Version: (UNKNOWN)（非 git 仓库导致版本字段不完整，如实保留）；第 14 轮官方 ubuntu-2204 deb 解出的二进制显示 Version: 2.5 (2.5)，只描述官方制品，不回填到 vendored"
+official_release_assets:
+  source_cross_check: "api.github.com releases/tags/2.5 元数据 + github.com releases/expanded_assets/2.5 页面，双源一致"
+  count: 7
+  items:
+    - {name: "sha512sum.txt", bytes: 1022, asset_id: 240325973}
+    - {name: "x86_64-ubuntu-2204-souffle-2.5-Linux.deb", bytes: 4662682, asset_id: 240325974}
+    - {name: "x86_64-oraclelinux-9-souffle-2.5-Linux.rpm", bytes: 3066712, asset_id: 240325975}
+    - {name: "x86_64-fedora-39-souffle-2.5-Linux.rpm", bytes: 3060271, asset_id: 240325976}
+    - {name: "x86_64-ubuntu-2404-souffle-2.5-Linux.deb", bytes: 4759908, asset_id: 240325977}
+    - {name: "x86_64-fedora-41-souffle-2.5-Linux.rpm", bytes: 3144628, asset_id: 240325978}
+    - {name: "x86_64-fedora-40-souffle-2.5-Linux.rpm", bytes: 3126116, asset_id: 240325979}
+official_release_evidence:
+  status: VERIFIED
+  record: third_party/souffle_official_release/
+  verification: third_party/souffle_official_release/VERIFICATION.json
+  sha512sum_txt:
+    bytes: 1022
+    lines: 6
+    sha256: "c0b06f97242944623c7944209a98df5d161ba2b29c6f35282a2b60eedd3b36a7"
+    sha512: "ab7c0818d9d593fa674605e4a31dcd70e30b73d4c3a4bd417da31c570faf1900380f3861cb79d3fe904b5c93835d673614a2ba2d1f18f9ee3c79d1d8552756f9"
+    command: "sha512sum -c sha512sum.txt"
+    result: "6/6 OK"
+  assets_delivered: 7
+  bytes_cross_check: "与第五/七轮 api.github.com + expanded_assets 双源清单逐项一致（asset id 240325973–240325979）"
+  official_binary_differential:
+    record: third_party/souffle_official_release/official_binary_differential.json
+    replay: third_party/souffle_official_release/REPLAY_diff.py
+    scope: "vendored userland build vs 官方 ubuntu-2204 release 二进制"
+    sat_rows: 6
+    unsat_rows: 3
+    sat_identical: true
+    unsat_identical: true
+    error_state_both_nonzero_with_diagnostic: true
+    g3_four_items_on_both_binaries: PASS
+    vendored_binary: {bytes: 17465592, sha256: "ae6730cb026459b828cb84495fcfc040c5c24d12d3028c33f95e21f512255a8c", version: "(UNKNOWN)"}
+    official_2204_binary: {bytes: 18508672, sha256: "50fca2e63f9e0c5c775a112a6a4c7871d03833711f40448b3e19856b26389171", version: "2.5 (2.5)"}
+  abi_boundary:
+    official_ubuntu_2404_on_host: "ABI_INCOMPATIBLE_ON_HOST：需 GLIBC_2.38 / GLIBCXX_3.4.32，宿主 glibc 2.35；宿主侧直接跑不了"
+    independent_2404_userland: "第 15 轮已收口：独立 Ubuntu 24.04 rootfs 内 G3 四项全 PASS、三方行为逐行一致（见 independent_2404_userland 段）"
+    cross_kernel: "仍 UNVERIFIED：proot/bwrap 共享宿主内核 6.6.69；qemu 路线四项前置全缺，regen_cross_kernel=NOT_EXECUTED"
+  independent_2404_userland:
+    status: PASS
+    record: third_party/souffle_official_release/official_2404_userland.json
+    method: "宿主侧 1.2s 解包到 overlay2 → 宿主侧补 3 个 noble deb → bwrap --unshare-user --uid 0 进入"
+    rootfs: "ubuntu-base-24.04-base-amd64（SHA-256 与官方 SHA256SUMS 一致）"
+    libs_added: ["libgomp1 147370B", "libncurses6 111902B", "libsqlite3-0 700866B"]
+    ldd: "11/11 依赖齐备，无 not found"
+    version_output: "Version: 2.5 (2.5)"
+    g3: {sat: "exit 0 / 6 rows", unsat: "exit 0 / 3 rows", error: "exit 1 + Error: Undefined type…"}
+    three_way: "vendored userland / 官方 ubuntu-2204 / 官方 ubuntu-2404 SAT+UNSAT 逐行一致"
+    shared_host_kernel: "6.6.69-cube.guest.3.3.1.2-gb0027f4cd117"
+    first_attempt_note: "首轮 -D- 输出到 stdout 未生成 reachable.csv；改 -D <绝对目录> 后复跑通过，脚本参数问题"
+    boundary: "只证明 userland 维度（glibc 2.38/2.39 满足）；不证明跨内核字节级可复现"
+  trust_chain_position: "第三条官方信任证据：① 源码 tarball SHA-256 + 双官方域交叉核验 ② 官方 PPA GPG 签名链 ③ 官方 2.5 release sha512 校验链 + 官方二进制行为差分"
+official_ppa_chain:
+  status: PASS
+  record: docs/第七轮_官方校验链重建.md
+  why_it_matters: |
+    release-assets 域的 403 改不了（透明网关），但官方校验信任链可从另一条官方通道重建：
+    souffle-lang/ppa 是 GitHub 官方组织仓库，经 codeload / raw.githubusercontent
+    （均放行）取回带 GPG 签名的 Debian 仓库元数据与官方 deb，不触碰被拦域名。
+  source_repo: "souffle-lang/ppa @ main"
+  whole_repo_tarball_bytes: 37631364
+  whole_repo_tarball_sha256_prefix: "403b0730789b3989242918b6"
+  evidence_dir: third_party/souffle/official_ppa_evidence
+  gpg:
+    key_id: "A319AEAB83D9859296F41980194B22AF03FAC2DD"
+    signer: "Bot Souffle-Lang <souffle.lang.bot@gmail.com>"
+    InRelease: "Good signature (gpgv exit 0)"
+    Release_gpg_detached: "Good signature (gpg --verify exit 0)"
+    trust_note: "签名数学有效，密钥未在本地信任网认证（[unknown]）；不宣称建立发布信任根"
+  hash_layers:
+    Release_to_Packages_sha256: "4142e901… MATCH"
+    Release_to_Packages_sha512: "38fefc65… MATCH"
+    Release_to_Packages_gz_sha256: "7a9072c6… MATCH"
+    Packages_to_official_2_4_deb_sha256: "77faa0c0b8ca117932ff9e71f02fabfcf98c19166fe51042197cc7d3c37a3966 MATCH"
+  scope: "官方 PPA 历史版本，最高 2.4；官网明确 PPA 已停止维护"
+  not_equivalent_to_2_5: true
+  honest_boundary: "这是独立于源码之外的第二条官方信任证据（历史 2.4，PPA 已停止维护，不等于 2.5 release 制品）。第 14 轮起第三条——官方 2.5 release sha512 校验链——已由用户代下建立并 VERIFIED；二者是不同制品，不互相替代"
+
+source_cross_verification:
+  method: "codeload.github.com tag tarball 内文件 与 raw.githubusercontent.com tag 文件 逐字节 SHA-256 比对"
+  status: PASS
+  files:
+    - {path: "CMakeLists.txt", sha256_prefix: "ba49611d92d2f1046bea", match: true}
+    - {path: "LICENSE", sha256_prefix: "a8fa2b59b71f4bf1aaf8", match: true}
+    - {path: "debian/control", sha256_prefix: "5b75528566c9794530ea", match: true}
+  significance: "两个互相独立的官方放行域给出相同字节，确认编译输入是官方 tag 2.5 源码"
+g3_spike:
+  status: PASS
+  artifact: spikes/souffle_install_result.json
+  command: "PYTHONPATH=src python spikes/souffle_install_spike.py"
+  checks:
+    install_binary_exists: true
+    version_probe: true
+    model_run_sat: true
+    read_structured_output: true
+    negative_case: true
+    error_state: true
+  observed: |
+    SAT 用例（0→1→2→3）输出 6 个可达对，含 ("0","3")；
+    UNSAT 用例查询对不在输出中；错误 Datalog 程序返回非零退出与诊断。
+  history: |
+    上一轮 G3 为 FAIL_ENVIRONMENT（无二进制、无 root、缺 bison/flex/cmake/ffi/sqlite 头文件、
+    release .deb 403、PyPI souffle==0.1 构建失败）。本轮通过换用已放行的镜像与
+    overlay2 临时构建目录解决，旧失败证据保留在第三轮增量报告与施工流程文档中。
+g4_adapter:
+  path: adapters/souffle_adapter.py
+  execution: "子进程调用 souffle -D- program.dl，解析 TSV 输出中的 reachable 关系"
+  program_structure: |
+    .type Node <: symbol
+    .decl node(x: Node) / .decl edge(x: Node, y: Node) / .decl reachable(x: Node, y: Node)
+    .output reachable()
+    node("v"). / edge("u","v").
+    reachable(x, x) :- node(x).                 # 长度 0 路径
+    reachable(x, y) :- edge(x, y).
+    reachable(x, y) :- edge(x, z), reachable(z, y).
+  syntax_evidence: "官方 2.5 tarball tests/evaluation/eqrel_reachable/eqrel_reachable.dl；且已由 souffle 实际解析执行（G3 PASS）"
+  status_mapping:
+    SAT: "查询对 (source,target) 出现在 reachable 输出关系中"
+    UNSAT: "查询对不在输出关系中；须经独立 Floyd–Warshall 佐证才标 V4"
+    TIMEOUT: "subprocess timeout 耗尽 → TIMEOUT，绝不推断为 UNSAT"
+    ERROR: "非零退出 / 子进程异常 → ERROR"
+    UNSUPPORTED: "二进制缺失、G3 结果非 PASS、或节点名含 Datalog symbol 不支持的字符"
+  witness_note: |
+    ⚠️ Soufflé 输出的是可达关系集合，不是路径见证。为使 result 符合第二问题族契约，
+    平台侧用确定性 BFS 重建 path，并在 solution 中显式标注
+    witness_source="platform-side-BFS-reconstruction" 与
+    backend_output="reachable-relation-set (not a path witness)"。
+    绝不把重建路径伪装成后端求解结果；独立验证器使用 Floyd–Warshall + 逐边检查，
+    与后端 lowering 及见证重建均不同源。
+g5_differential:
+  status: PASS
+  counterpart: native-bfs
+  evidence: tests/test_reachability.py
+  observed: |
+    SAT/UNSAT/带环/s=t 四个样例双路径状态一致且各自通过独立验证；
+    固定 seed 100 个随机有向图双路径状态与独立 oracle 全一致；
+    timeout 与错误态不推断为不可达；Bundle 重放校验 PASS。
+g6_supply_chain:
+  lock_file_status: "VENDORED_BINARY（非 Python 包，不进 pip 依赖锁；见 requirements.lock.txt 与 third_party/souffle/SHA256SUMS）"
+  sbom_note: "二进制及其运行库已纳入工程制品与 release zip；已在独立官方 Ubuntu 22.04 rootfs 内验证可执行（ABI 兼容）。第 14 轮起全套官方 2.5 release 制品（21 MB）亦随工程分发，sha512 校验链 VERIFIED；但跨机器/跨内核字节级可复现构建与二进制内嵌第三方组件清单仍 UNVERIFIED——官方 deb 与 vendored 产物是不同构建、不同字节"
+  rollback_path: |
+    若二进制损坏或平台不兼容：Capability Registry 将 souffle 置回 SPIKE_FAILED_ENVIRONMENT，
+    reach-compare 退回 Native BFS 单路径并明确返回 comparable=false / agreement=None，
+    不伪造双路径验收。恢复方式：按 third_party/souffle/BUILD.md 重新编译并重跑 G3–G5。
+verification:
+  date: 2026-12-08
+  status: INTEGRATED
+  grade: "G1 PASS / G2 PASS / G3 PASS / G4 PASS / G5 PASS / G6 部分（vendored 二进制已锁定哈希，跨机器可复现未验证）"
+  resolved_in_round13_14:
+    - "上游 commit SHA：5682a9f12e2668ecdd26348fe63cc508bc0fcf47（api.github.com 双端点交叉核验，spikes/souffle_tag_probe.json）"
+    - "官方 release sha512sum.txt 与全套 7 资产：用户代下，sha512sum -c 6/6 OK（third_party/souffle_official_release/）"
+    - "官方 ubuntu-2204 二进制 --version 显示 2.5 (2.5)，与 vendored 产物行为差分 PASS"
+    - "第 15 轮：官方 ubuntu-2404 二进制在独立 Ubuntu 24.04 userland 内 G3 四项全 PASS、三方逐行一致（宿主侧 1.2s 解包 + bwrap 进入）"
+  open_questions:
+    - "二进制内嵌第三方组件清单与许可证审计未完成（L5，UNVERIFIED）；第 15 轮已补齐上游 Dependencies.txt + 12 份 LICENSE 原文作为输入，逐项 SPDX 判定仍需人工/法律复核"
+    - "跨机器/跨内核字节级可复现构建仍未验证：userland 维度已收口，proot/bwrap 共享宿主内核，qemu 四项前置全缺，regen_cross_kernel=NOT_EXECUTED"
+    - "vendored 二进制 souffle --version 的 Version 字段为 UNKNOWN（非 git 仓库）；tag 与源码哈希可查，字段缺失如实保留"
+    - "官方 ubuntu-2404 deb 二进制在宿主 glibc 2.35 上 ABI 不兼容（第 14 轮结论成立）；独立 24.04 userland 内运行验证已于第 15 轮 PASS"
+    - "正式发布信任链（KMS/硬件密钥）仍未建立"

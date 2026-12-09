@@ -1,0 +1,121 @@
+{
+  "abi_incompatible": {
+    "official_ubuntu_2404": {
+      "bytes": 18557448,
+      "exe": "/data/workspace/user_downloads/official_root_2404/usr/bin/souffle",
+      "host_glibc": "2.35 (Ubuntu 22.04)",
+      "reason": "/data/workspace/user_downloads/official_root_2404/usr/bin/souffle: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.38' not found (required by /data/workspace/user_downloads/official_root_2404/usr/bin/souffle)",
+      "required": "GLIBC_2.38 / GLIBCXX_3.4.32",
+      "sha256": "e8e4d8bff0b8377d2d42ae30886121a61061ec0c8bb948f1f5129e09aecfa9a1",
+      "status": "ABI_INCOMPATIBLE_ON_HOST",
+      "verification_scope": "仅文件级：deb 经 sha512sum -c OK、二进制 sha256/字节已记录；不参与宿主运行期 G3 与行为差分（由独立 Ubuntu 24.04 rootfs 另行验证）",
+      "version_exit": 1
+    }
+  },
+  "differential": {
+    "error_all_diagnostic": true,
+    "error_all_nonzero": true,
+    "sat_all_identical": true,
+    "sat_rows": [
+      "s\ts",
+      "s\tt",
+      "s\tu",
+      "t\tt",
+      "t\tu",
+      "u\tu"
+    ],
+    "scope": "vendored userland build vs 官方 ubuntu-2204 release 二进制",
+    "unsat_all_identical": true,
+    "unsat_rows": [
+      "a\ta",
+      "a\tb",
+      "b\tb"
+    ]
+  },
+  "environment_correction": "首轮官方 2204 exit=-6：PATH 里的 mcpp 找不到 libmcpp.so.0；补 LD_LIBRARY_PATH 后重跑。两个失败原因都是环境配置，不是二进制缺陷",
+  "exes": {
+    "official_ubuntu_2204": {
+      "bytes": 18508672,
+      "cases": {
+        "error": {
+          "exit": 1,
+          "row_count": null,
+          "rows": null,
+          "stderr_head": "Error: Undefined type in attribute x:NoSuchType in file case.dl at line 1\n.decl broken(x: NoSuchType)\n----------------^-----------\n1 errors generated, evaluation aborted\n"
+        },
+        "sat": {
+          "exit": 0,
+          "row_count": 6,
+          "rows": [
+            "s\ts",
+            "s\tt",
+            "s\tu",
+            "t\tt",
+            "t\tu",
+            "u\tu"
+          ],
+          "stderr_head": ""
+        },
+        "unsat": {
+          "exit": 0,
+          "row_count": 3,
+          "rows": [
+            "a\ta",
+            "a\tb",
+            "b\tb"
+          ],
+          "stderr_head": ""
+        }
+      },
+      "exe": "/data/workspace/user_downloads/official_root_2204/usr/bin/souffle",
+      "sha256": "50fca2e63f9e0c5c775a112a6a4c7871d03833711f40448b3e19856b26389171",
+      "version_exit": 0,
+      "version_line": "Version: 2.5 (2.5)"
+    },
+    "vendored_userland": {
+      "bytes": 17465592,
+      "cases": {
+        "error": {
+          "exit": 1,
+          "row_count": null,
+          "rows": null,
+          "stderr_head": "Error: Undefined type in attribute x:NoSuchType in file case.dl at line 1\n.decl broken(x: NoSuchType)\n----------------^-----------\n1 errors generated, evaluation aborted\n"
+        },
+        "sat": {
+          "exit": 0,
+          "row_count": 6,
+          "rows": [
+            "s\ts",
+            "s\tt",
+            "s\tu",
+            "t\tt",
+            "t\tu",
+            "u\tu"
+          ],
+          "stderr_head": ""
+        },
+        "unsat": {
+          "exit": 0,
+          "row_count": 3,
+          "rows": [
+            "a\ta",
+            "a\tb",
+            "b\tb"
+          ],
+          "stderr_head": ""
+        }
+      },
+      "exe": "/data/workspace/polyglotlab/third_party/souffle/bin/souffle",
+      "sha256": "ae6730cb026459b828cb84495fcfc040c5c24d12d3028c33f95e21f512255a8c",
+      "version_exit": 0,
+      "version_line": "Version:  (UNKNOWN)"
+    }
+  },
+  "g3": {
+    "error_state": true,
+    "install": true,
+    "read_result": true,
+    "run": true
+  },
+  "generated_by": "第 14 轮 · 官方 release 二进制差分（修正版）"
+}

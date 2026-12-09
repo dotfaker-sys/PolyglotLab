@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "problem_id": "reach-cycle-001",
+  "family": "reachability",
+  "mode": "decision",
+  "nodes": ["s", "a", "b", "t"],
+  "edges": [["s", "a"], ["a", "b"], ["b", "a"], ["b", "t"]],
+  "source": "s",
+  "target": "t",
+  "seed": 20261207
+}

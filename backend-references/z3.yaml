@@ -1,0 +1,48 @@
+backend_id: z3
+package: z3-solver
+upstream:
+  repository: https://github.com/Z3Prover/z3
+  documentation: https://z3prover.github.io/api/html/z3.html
+  pypi: https://pypi.org/project/z3-solver/
+  repository_evidence: "发行包 metadata Home-page 字段指向该仓库；上游 commit SHA 未核验"
+version_pin:
+  installed_version: 4.15.3.0
+  z3_core_version: 4.15.3
+  release_or_tag: "UNVERIFIED (未核验上游 tag 与 commit SHA)"
+  latest_pypi_at_verification: "5.5.0.0 (2026-12-05)"
+  selection_reason: "4.15.3.0 已在当前环境完成 G3 最小 spike；最新 5.5.0.0 尚未完成源码/测试核验，升级须重跑 G2-G6"
+  withdrawn_candidates: "5.5.0.0 / 5.4.1.0：未完成版本化源码与上游测试核验，不进入锁文件"
+api_evidence:
+  - symbol: "z3.Solver / Solver.add / Solver.check / Solver.model / Solver.set('timeout') / Solver.reason_unknown"
+    source_path: "发行包 z3/z3.py: class Solver L7043, def check L7248, def model L7277, def set L7073, def reason_unknown L7505"
+    docs_section: "https://z3prover.github.io/api/html/z3.z3.html (Python module z3.z3)"
+  - symbol: "z3.Int / z3.Ints / z3.Distinct / z3.get_version_string"
+    source_path: "发行包 z3/z3.py: def Int L3337, def Ints L3350, def Distinct L1451, def get_version_string L91"
+  - symbol: "ModelRef.decls() / IntNumRef.as_long()"
+    source_path: "发行包 z3/z3.py；本地最小 spike 已实际调用"
+  - symbol: "CheckSatResult: sat / unsat / unknown"
+    source_path: "本地最小 spike：sat、unsat、timeout→unknown(reason='timeout') 均实际观测"
+test_evidence:
+  - path: "spikes/z3_min_spike.py"
+    local_command: "PYTHONPATH=src python spikes/z3_min_spike.py"
+    observed: "PASS：sat 模型可读取；矛盾约束返回 unsat；timeout=1ms 返回 unknown 且 reason_unknown='timeout'"
+  - path: "spikes/z3_evidence_probe.json"
+    local_command: "见 construction/spikes/z3_evidence_probe.json 的真实输出"
+environment:
+  os: "Linux x86_64, glibc 2.35"
+  python: "3.12.12"
+  pytest: "9.0.1"
+  hypothesis: "6.148.0 (开发辅助，通过 spike)"
+license:
+  spdx: MIT
+  file: "发行包 metadata: License=MIT License；PyPI 页面 License: MIT License"
+  note: "最终发行须重新生成 SBOM 并核对传递依赖、二进制分发包与 NOTICE"
+verification:
+  date: 2026-12-08
+  status: PASS
+  grade: "G3 最小 spike 通过；A2 为发行包内源码，A3 为本地 spike，上游 commit SHA 未核验"
+  open_questions:
+    - "上游 tag / commit SHA 与 CI 测试路径未核验（标记 UNVERIFIED，不伪装成已确认）"
+    - "未核验 wheel 的跨平台完整性与 provenance 证明；仅当前 Linux x86_64 环境验证"
+    - "未导出 SMT 证明证书；Z3 UNSAT 必须经独立穷举 corroborate 才能标注 V4"
+  rollback_path: "若版本升级或平台不兼容：撤回 pyproject.toml 中 z3-solver 锁定，Z3 Adapter 返回 UNSUPPORTED，仅保留 Native DFS 单路径，不伪造双路径验收"

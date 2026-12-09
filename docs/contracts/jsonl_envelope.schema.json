@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "polyglotlab/jsonl-envelope/1.0",
+  "title": "JSONL envelope v1.0 (40.1)",
+  "type": "object",
+  "required": ["protocol_version", "message_type", "message_id", "timestamp", "schema_version", "payload"],
+  "properties": {
+    "protocol_version": {"const": "1.0"},
+    "message_type": {"type": "string"},
+    "message_id": {"type": "string"},
+    "task_id": {"type": ["string", "null"]},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "schema_version": {"type": "string"},
+    "payload": {"type": "object"},
+    "trace_id": {"type": ["string", "null"]}
+  }
+}

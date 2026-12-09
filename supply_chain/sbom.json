@@ -1,0 +1,662 @@
+{
+  "schema": "polyglotlab-sbom/1.0",
+  "generated_at": "2026-12-08",
+  "generator": "tools/sbom.py (importlib.metadata, offline)",
+  "roots": [
+    "z3-solver",
+    "ortools",
+    "pytest",
+    "hypothesis",
+    "psutil",
+    "networkx",
+    "jsonschema",
+    "PyYAML",
+    "lark",
+    "cryptography",
+    "packaging"
+  ],
+  "components": [
+    {
+      "name": "absl-py",
+      "version": "2.5.1",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "Apache-2.0",
+      "spdx": "Apache-2.0",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.10",
+      "home_page": null,
+      "author": "The Abseil Authors",
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "absl_py-2.5.1.dist-info/licenses/AUTHORS",
+        "absl_py-2.5.1.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "MIT",
+      "spdx": "MIT",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.9",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "attrs-26.1.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "MIT-0",
+      "spdx": "MIT-0",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.10",
+      "home_page": null,
+      "author": "Armin Rigo, Maciej Fijalkowski",
+      "maintainer": "Matt Davis, Matt Clay",
+      "declared_requires": [
+        "pycparser"
+      ],
+      "license_files": [
+        "cffi-2.1.1.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "cryptography",
+      "version": "50.0.2",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "Apache-2.0 OR BSD-3-Clause",
+      "spdx": "Apache-2.0 OR BSD-3-Clause",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.9, !=3.9.0, !=3.9.1",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [
+        "cffi"
+      ],
+      "license_files": [
+        "cryptography-50.0.2.dist-info/licenses/LICENSE",
+        "cryptography-50.0.2.dist-info/licenses/LICENSE.APACHE",
+        "cryptography-50.0.2.dist-info/licenses/LICENSE.BSD"
+      ]
+    },
+    {
+      "name": "hypothesis",
+      "version": "6.148.0",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "MPL-2.0",
+      "spdx": "MPL-2.0",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.10",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [
+        "sortedcontainers"
+      ],
+      "license_files": [
+        "hypothesis-6.148.0.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "immutabledict",
+      "version": "4.3.1",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "MIT",
+      "spdx": "MIT",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.8,<4.0",
+      "home_page": null,
+      "author": "Corentin Garcia",
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "immutabledict-4.3.1.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "MIT",
+      "spdx": "MIT",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.10",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "iniconfig-2.3.1.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "MIT",
+      "spdx": "MIT",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.10",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [
+        "attrs",
+        "jsonschema-specifications",
+        "referencing",
+        "rpds-py"
+      ],
+      "license_files": [
+        "jsonschema-4.26.0.dist-info/licenses/COPYING"
+      ]
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "MIT",
+      "spdx": "MIT",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.9",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [
+        "referencing"
+      ],
+      "license_files": [
+        "jsonschema_specifications-2025.9.1.dist-info/licenses/COPYING"
+      ]
+    },
+    {
+      "name": "lark",
+      "version": "1.3.1",
+      "status": "INSTALLED",
+      "license": "MIT",
+      "license_expression": null,
+      "spdx": "MIT",
+      "spdx_status": "INFERRED",
+      "spdx_source": "License-text/Classifier",
+      "requires_python": ">=3.8",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "lark-1.3.1.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "networkx",
+      "version": "3.7",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "BSD-3-Clause",
+      "spdx": "BSD-3-Clause",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": "!=3.14.1,>=3.12",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "networkx-3.7.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.5",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "spdx": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.12",
+      "home_page": null,
+      "author": "Travis E. Oliphant et al.",
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "numpy-2.5.5.dist-info/licenses/LICENSE.txt",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/src/highway/LICENSE",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE",
+        "numpy-2.5.5.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md",
+        "numpy-2.5.5.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+        "numpy-2.5.5.dist-info/licenses/numpy/ma/LICENSE"
+      ]
+    },
+    {
+      "name": "ortools",
+      "version": "9.15.6755",
+      "status": "INSTALLED",
+      "license": "Apache 2.0",
+      "license_expression": null,
+      "spdx": "Apache-2.0",
+      "spdx_status": "INFERRED",
+      "spdx_source": "License-text/Classifier",
+      "requires_python": ">= 3.9",
+      "home_page": "https://developers.google.com/optimization/",
+      "author": "Google LLC",
+      "maintainer": null,
+      "declared_requires": [
+        "absl-py",
+        "numpy",
+        "pandas",
+        "protobuf",
+        "typing-extensions",
+        "immutabledict"
+      ],
+      "license_files": [
+        "ortools-9.15.6755.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "Apache-2.0 OR BSD-2-Clause",
+      "spdx": "Apache-2.0 OR BSD-2-Clause",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.10",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "packaging-26.4.dist-info/licenses/LICENSE",
+        "packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+        "packaging-26.4.dist-info/licenses/LICENSE.BSD",
+        "packaging/licenses/__init__.py",
+        "packaging/licenses/__pycache__/__init__.cpython-312.pyc",
+        "packaging/licenses/__pycache__/_spdx.cpython-312.pyc",
+        "packaging/licenses/_spdx.py"
+      ]
+    },
+    {
+      "name": "pandas",
+      "version": "3.1.2",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "BSD-3-Clause",
+      "spdx": "BSD-3-Clause",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.11",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [
+        "numpy",
+        "python-dateutil"
+      ],
+      "license_files": [
+        "pandas-3.1.2.dist-info/licenses/LICENSE",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/BOTTLENECK_LICENCE",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/DATEUTIL_LICENSE",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/HAVEN_LICENSE",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/HAVEN_MIT",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/KLIB_LICENSE",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/MUSL_LICENSE",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/NUMPY_LICENSE",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/PACKAGING_LICENSE",
+        "pandas-3.1.2.dist-info/licenses/LICENSES/PSF_LICENSE"
+      ]
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "status": "INSTALLED",
+      "license": "MIT",
+      "license_expression": null,
+      "spdx": "MIT",
+      "spdx_status": "INFERRED",
+      "spdx_source": "License-text/Classifier",
+      "requires_python": ">=3.10",
+      "home_page": null,
+      "author": "Holger Krekel",
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "pluggy-1.7.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "protobuf",
+      "version": "6.33.6",
+      "status": "INSTALLED",
+      "license": "3-Clause BSD License",
+      "license_expression": null,
+      "spdx": "BSD-3-Clause",
+      "spdx_status": "INFERRED",
+      "spdx_source": "License-text/Classifier",
+      "requires_python": ">=3.9",
+      "home_page": "https://developers.google.com/protocol-buffers/",
+      "author": "protobuf@googlegroups.com",
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "protobuf-6.33.6.dist-info/LICENSE"
+      ]
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "status": "INSTALLED",
+      "license": "BSD-3-Clause",
+      "license_expression": null,
+      "spdx": "BSD-3-Clause",
+      "spdx_status": "INFERRED",
+      "spdx_source": "License-text/Classifier",
+      "requires_python": ">=3.6",
+      "home_page": "https://github.com/giampaolo/psutil",
+      "author": "Giampaolo Rodola",
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "psutil-7.2.2.dist-info/LICENSE"
+      ]
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "BSD-3-Clause",
+      "spdx": "BSD-3-Clause",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.11",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "pycparser-3.12.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "BSD-2-Clause",
+      "spdx": "BSD-2-Clause",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.9",
+      "home_page": null,
+      "author": null,
+      "maintainer": "Matthäus G. Chajdas",
+      "declared_requires": [],
+      "license_files": [
+        "pygments-2.21.0.dist-info/licenses/AUTHORS",
+        "pygments-2.21.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "pytest",
+      "version": "9.0.1",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "MIT",
+      "spdx": "MIT",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.10",
+      "home_page": null,
+      "author": "Holger Krekel, Bruno Oliveira, Ronny Pfannschmidt, Floris Bruynooghe, Brianna Laugher, Florian Bruhin, Others (See AUTHORS)",
+      "maintainer": null,
+      "declared_requires": [
+        "iniconfig",
+        "packaging",
+        "pluggy",
+        "pygments"
+      ],
+      "license_files": [
+        "pytest-9.0.1.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "python-dateutil",
+      "version": "4.0.0",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "BSD-3-Clause",
+      "spdx": "BSD-3-Clause",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.11",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [
+        "tzdata"
+      ],
+      "license_files": [
+        "python_dateutil-4.0.0.dist-info/licenses/AUTHORS.md",
+        "python_dateutil-4.0.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.4",
+      "status": "INSTALLED",
+      "license": "MIT",
+      "license_expression": null,
+      "spdx": "MIT",
+      "spdx_status": "INFERRED",
+      "spdx_source": "License-text/Classifier",
+      "requires_python": ">=3.10",
+      "home_page": "https://pyyaml.org/",
+      "author": "Kirill Simonov",
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "pyyaml-6.0.4.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "MIT",
+      "spdx": "MIT",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.10",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [
+        "attrs",
+        "rpds-py",
+        "typing-extensions"
+      ],
+      "license_files": [
+        "referencing-0.37.0.dist-info/licenses/COPYING"
+      ]
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "MIT",
+      "spdx": "MIT",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.11",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "rpds_py-2026.9.1.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "sortedcontainers",
+      "version": "2.4.0",
+      "status": "INSTALLED",
+      "license": "Apache 2.0",
+      "license_expression": null,
+      "spdx": "Apache-2.0",
+      "spdx_status": "INFERRED",
+      "spdx_source": "License-text/Classifier",
+      "requires_python": null,
+      "home_page": "http://www.grantjenks.com/docs/sortedcontainers/",
+      "author": "Grant Jenks",
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "sortedcontainers-2.4.0.dist-info/LICENSE"
+      ]
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "status": "INSTALLED",
+      "license": null,
+      "license_expression": "PSF-2.0",
+      "spdx": "PSF-2.0",
+      "spdx_status": "DECLARED",
+      "spdx_source": "License-Expression",
+      "requires_python": ">=3.9",
+      "home_page": null,
+      "author": null,
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "typing_extensions-4.16.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6",
+      "status": "INSTALLED",
+      "license": "Apache-2.0",
+      "license_expression": null,
+      "spdx": "Apache-2.0",
+      "spdx_status": "INFERRED",
+      "spdx_source": "License-text/Classifier",
+      "requires_python": ">=2",
+      "home_page": "https://github.com/python/tzdata",
+      "author": "Python Software Foundation",
+      "maintainer": null,
+      "declared_requires": [],
+      "license_files": [
+        "tzdata-2026.6.dist-info/licenses/LICENSE",
+        "tzdata-2026.6.dist-info/licenses/licenses/LICENSE_APACHE"
+      ]
+    },
+    {
+      "name": "z3-solver",
+      "version": "4.15.3.0",
+      "status": "INSTALLED",
+      "license": "MIT License",
+      "license_expression": null,
+      "spdx": "MIT",
+      "spdx_status": "INFERRED",
+      "spdx_source": "License-text/Classifier",
+      "requires_python": null,
+      "home_page": "https://github.com/Z3Prover/z3",
+      "author": "The Z3 Theorem Prover Project",
+      "maintainer": "Audrey Dutcher and Nikolaj Bjorner",
+      "declared_requires": [],
+      "license_files": []
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "hypothesis-6.148.0-py3-none-any.whl",
+      "sha256": "bacb28721d1d3c1fd0b7bed82723f716635875a755726ab3f6e5f60cea6c1b4d",
+      "bytes": 535691
+    },
+    {
+      "file": "ortools-9.15.6755-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "033836c0eb33bc72697a299e0caedbb25fc9d1cee0b13832d69cb30405f57b3e",
+      "bytes": 29838435
+    },
+    {
+      "file": "pytest-9.0.1-py3-none-any.whl",
+      "sha256": "67be0030d194df2dfa7b556f2e56fb3c3315bd5c8822c6951162b92b32ce7dad",
+      "bytes": 373668
+    },
+    {
+      "file": "z3_solver-4.15.3.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "a9afd9ceb290482097474d43f08415bcc1874f433189d1449f6c1508e9c68384",
+      "bytes": 29056003
+    }
+  ],
+  "downstream_evidence": [
+    {
+      "artifact": "supply_chain/cyclonedx.json",
+      "produced_by": "tools/g6_release.py::build_cyclonedx"
+    },
+    {
+      "artifact": "supply_chain/wheel_hashes.json",
+      "produced_by": "tools/g6_release.py::collect_wheel_hashes"
+    },
+    {
+      "artifact": "supply_chain/native_component_audit.json",
+      "produced_by": "tools/native_audit.py"
+    },
+    {
+      "artifact": "supply_chain/SHA256SUMS",
+      "produced_by": "tools/g6_release.py::sign_release"
+    }
+  ],
+  "coverage": {
+    "python_distribution_metadata": true,
+    "wheel_sha256_for_pinned_roots": true,
+    "native_binary_third_party_inventory": false,
+    "note": "OR-Tools 随附 SCIP 等第三方求解器；本版仅使用 CP-SAT。二进制内嵌第三方组件清单、跨真实机器可复现构建与正式发布信任链仍未覆盖；签名是本地演示用自签名密钥（见 supply_chain/RELEASE.md）。下游证据由 downstream_evidence 列出的文件各自陈述，本工具不代为宣称"
+  },
+  "inferred_items": [
+    "z3-solver",
+    "ortools",
+    "psutil",
+    "PyYAML",
+    "lark",
+    "protobuf",
+    "pluggy",
+    "sortedcontainers",
+    "tzdata"
+  ],
+  "unverified_items": []
+}

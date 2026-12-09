@@ -1,0 +1,117 @@
+{
+  "all_same": true,
+  "baseline_sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+  "command_note": "所有脚本用绝对路径调用；cwd=/ 组单列，避免第 12 轮记录过的假 SAME",
+  "convergence_3x": true,
+  "groups": [
+    {
+      "group": "baseline-1",
+      "same_as_baseline": true,
+      "sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+      "step_rc": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "group": "baseline-2",
+      "same_as_baseline": true,
+      "sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+      "step_rc": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "group": "baseline-3",
+      "same_as_baseline": true,
+      "sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+      "step_rc": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "group": "A-alt-dep-path",
+      "same_as_baseline": true,
+      "sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+      "step_rc": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "group": "B-extra-package",
+      "same_as_baseline": true,
+      "sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+      "step_rc": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "group": "C-env-perturbation",
+      "same_as_baseline": true,
+      "sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+      "step_rc": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "group": "D-cwd-and-home",
+      "same_as_baseline": true,
+      "sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+      "step_rc": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "group": "E-pythonpath-order",
+      "same_as_baseline": true,
+      "sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+      "step_rc": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "group": "F-clean-reinstall",
+      "same_as_baseline": true,
+      "sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+      "step_rc": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "group": "G-clean-plus-env",
+      "same_as_baseline": true,
+      "sha256": "5481b548a195d8c8d0b2a5ca5826b871c55f9218418274ed92acc45d81c5072c",
+      "step_rc": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "honest_boundary": [
+    "证明的是同一内核 / 同一 glibc 下的本机分层可复现；不是跨机器、跨内核、跨架构",
+    "跨真实机器 / 跨内核字节级可复现仍 UNVERIFIED（regen_cross_kernel=NOT_EXECUTED）",
+    "基准哈希是扰动实验进行时的工程快照；后续文档入包会改变输入，以 SHA256SUMS 为准",
+    "环境扰动组不改源码树，故 L0 门禁的源码树指纹仍 PASS"
+  ],
+  "round": 19,
+  "schema": "polyglotlab-repro-matrix/1.0",
+  "scope": "第 18/19 轮新增 4 个 .py、改动 g6_release/verify_release/experiment/artifacts/verifier 之后，按第 12 轮同口径复验本机分层可复现性"
+}

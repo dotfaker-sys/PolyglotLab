@@ -1,0 +1,48 @@
+{
+  "module_file": "/var/lib/yb-home/.local/lib/python3.12/site-packages/ortools/sat/python/cp_model.py",
+  "CpModel.new_int_var": {
+    "exists": true,
+    "file": "/var/lib/yb-home/.local/lib/python3.12/site-packages/ortools/sat/python/cp_model.py",
+    "lineno": 333
+  },
+  "CpModel.add": {
+    "exists": true,
+    "file": "/var/lib/yb-home/.local/lib/python3.12/site-packages/ortools/sat/python/cp_model.py",
+    "lineno": 509
+  },
+  "CpModel.add_all_different": {
+    "exists": true,
+    "file": "/var/lib/yb-home/.local/lib/python3.12/site-packages/ortools/sat/python/cp_model.py",
+    "lineno": 537
+  },
+  "CpSolver.solve": {
+    "exists": true,
+    "file": "/var/lib/yb-home/.local/lib/python3.12/site-packages/ortools/sat/python/cp_model.py",
+    "lineno": 1752
+  },
+  "CpSolver.value": {
+    "exists": true,
+    "file": "/var/lib/yb-home/.local/lib/python3.12/site-packages/ortools/sat/python/cp_model.py",
+    "lineno": 1787
+  },
+  "cp_model.OPTIMAL": 4,
+  "cp_model.FEASIBLE": 2,
+  "cp_model.INFEASIBLE": 3,
+  "cp_model.UNKNOWN": 0,
+  "cp_model.MODEL_INVALID": 1,
+  "license_meta": "Apache 2.0",
+  "license_expr": null,
+  "license_files": [
+    "ortools-9.15.6755.dist-info/licenses/LICENSE"
+  ],
+  "home_page": "https://developers.google.com/optimization/",
+  "project_urls": {},
+  "requires": [
+    "absl-py>=2.0.0",
+    "numpy>=2.0.2",
+    "pandas>=2.0.0",
+    "protobuf<6.34,>=6.33.1",
+    "typing-extensions>=4.12",
+    "immutabledict>=3.0.0"
+  ]
+}

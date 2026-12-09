@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "polyglotlab/reachability-problem/1.0.0",
+  "title": "ReachabilityDecisionProblem v1.0.0",
+  "description": "有限有向图上的 s→t 可达性判定；s=t 视为长度 0 路径可达。",
+  "type": "object",
+  "required": ["schema_version", "problem_id", "family", "mode", "nodes", "edges", "source", "target"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "problem_id": {"type": "string", "minLength": 1},
+    "family": {"const": "reachability"},
+    "mode": {"const": "decision"},
+    "nodes": {"type": "array", "minItems": 1, "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1}},
+    "edges": {"type": "array",
+              "description": "有向边 [u,v]；允许自环（不改变可达性语义）",
+              "items": {"type": "array", "minItems": 2, "maxItems": 2,
+                        "items": {"type": "string"}}},
+    "source": {"type": "string", "minLength": 1},
+    "target": {"type": "string", "minLength": 1},
+    "seed": {"type": "integer"}
+  },
+  "x-polyglotlab-semantics": {
+    "sat": "存在从 source 到 target 的有向路径，后端须返回 {'path': [...]} 见证",
+    "unsat": "不存在有向路径，须由独立 Floyd–Warshall 传递闭包佐证才标注 V4",
+    "not_in_scope": ["最短路径长度", "全可达对导出", "增量维护", "证明证书", "带权图"]
+  }
+}

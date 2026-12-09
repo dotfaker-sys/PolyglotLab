@@ -1,0 +1,104 @@
+{
+  "card_status_unchanged": "G3_SPIKE_PASS_NOT_INTEGRATED",
+  "date": "2026-12-09",
+  "engines_check": {
+    "core_engines": {
+      "bun": ">=1.3.14",
+      "node": ">=26.4.0"
+    },
+    "node_version_satisfies_minimum": true,
+    "runtime_actually_usable": false,
+    "verdict": "版本门槛满足 ≠ 运行时可用"
+  },
+  "honest_boundary": [
+    "本轮补的是运行时可用性证据，不是 TUI 接入；status 仍 G3_SPIKE_PASS_NOT_INTEGRATED，G4–G6 未做",
+    "Node 路径 G3 四项（安装/运行/读结果/错误态）均未 PASS；不得把 Bun 的 PASS 外推到 Node",
+    "负例 exit 2 是 FFI 不可用导致的假通过，不计入错误态验收",
+    "Node 二进制取自腾讯镜像官方发行副本并以同源 SHASUMS256.txt 校验；不是从 nodejs.org 直连（403）",
+    "16 份内嵌许可与 libopentui.so 逐项审计、L5、L6 性能结论均未变",
+    "交互式 TTY 仍未验证；只用了官方 headless testing 入口"
+  ],
+  "node_binary": {
+    "bytes": 33395380,
+    "extracted_node_sha256": "4cfdaeec2e3689e4728b4bc98932a9147a3f98162bdc7955c03c0d7fa3b8aa94",
+    "file": "node-v26.4.0-linux-x64.tar.xz",
+    "note": "nodejs.org / npmmirror / aliyun 的 Node 26 路径均 403 policy_default_denied；腾讯镜像 nodejs-release 是官方发行副本，SHASUMS256.txt 同源取得并逐字比对通过",
+    "sha256": "5c4286dcd5bbd5acb1ccc7eb0e088bd5eb1e3affad671ee9364004f8f6a4a431",
+    "shasums_bytes": 2943,
+    "shasums_file": "SHASUMS256.txt",
+    "shasums_match": true,
+    "shasums_sha256": "31d23331b81fea523f12c238f32dad52f59a2bca95453a154d4ad3708a07b436",
+    "source": "https://mirrors.cloud.tencent.com/nodejs-release/v26.4.0/",
+    "version": "v26.4.0"
+  },
+  "round": 20,
+  "schema": "polyglotlab-opentui-node-runtime-probe/1.0",
+  "source_level_evidence": {
+    "core_exports_has_node_condition": true,
+    "exports_root": {
+      "bun": "./index.bun.js",
+      "import": "./index.node.js",
+      "node": "./index.node.js",
+      "types": "./index.d.ts"
+    },
+    "exports_testing": {
+      "bun": "./testing.bun.js",
+      "import": "./testing.js",
+      "types": "./testing.d.ts"
+    },
+    "extra_note": "同文件还定义 NODE_USIZE_UNSUPPORTED = 'Node FFI backend does not support usize yet'",
+    "ffi_unavailable_defined_at_line": 2771,
+    "ffi_unavailable_thrown_at_line": 2797,
+    "finding": "官方确实为 Node 准备了 exports 条件分支与 chunk-node 实现，但 0.9.17 的原生 FFI 后端在此运行时尚未实现；不是本工程配置错误",
+    "helper": "function unavailable(cause) { throw new Error(FFI_UNAVAILABLE, { cause }); }",
+    "node_chunk": "@opentui/core/chunk-node-0d21k9fy.js",
+    "testing_has_no_node_condition": true
+  },
+  "spike": {
+    "bun_baseline_control": {
+      "exit": 0,
+      "frame_width": 48,
+      "marker": "PolyglotLab-TUI-SPIKE",
+      "note": "同一份 node_modules 下 Bun 正例仍 PASS，排除『依赖装坏』这一解释",
+      "runtime": "bun 1.4.0",
+      "status": "PASS"
+    },
+    "install": "bun install --frozen-lockfile → 12 packages，@opentui/core@0.9.17 + @opentui/core-linux-x64@0.9.17 + web-tree-sitter@0.25.10",
+    "negative": {
+      "exit": 2,
+      "message": "NEGATIVE_SPIKE_EXPECTED_FAILURE: ...FFI is not available...",
+      "runtime": "node v26.4.0",
+      "status": "FALSE_PASS",
+      "why": "exit 2 看起来符合『预期非零退出』，但失败原因是运行时 FFI 不可用，不是 width=-1 触发的 InvalidArgument。故 Node 路径的错误态验证不成立，不得计为 G3 错误态 PASS（与第 12 轮『假 SAME』同类陷阱）"
+    },
+    "positive": {
+      "error": "Failed to initialize OpenTUI render library: OpenTUI native FFI is not available for this runtime yet",
+      "exit": 1,
+      "runtime": "node v26.4.0",
+      "stack": "chunk-node-3ttxev57.js:20764 CliRenderer → testing.js:700 setupTestRenderer",
+      "status": "FAIL"
+    },
+    "probe": {
+      "bun_1_4_0": {
+        "created": true,
+        "exit": 0,
+        "ffi": "AVAILABLE"
+      },
+      "node_v26_4_0": {
+        "exit": 1,
+        "ffi": "UNAVAILABLE",
+        "message": "OpenTUI native FFI is not available for this runtime yet"
+      }
+    },
+    "script_fix": "positive_node.mjs 初版用 require('@opentui/core/package.json')，Node 严格按 exports 拒绝该子路径（ERR_PACKAGE_PATH_NOT_EXPORTED），Bun 不拒；改用 readFileSync 按磁盘路径读取后复跑，确保失败原因干净落在 FFI 而非脚本写法",
+    "scripts": [
+      "positive_node.mjs",
+      "negative_node.mjs",
+      "probe_node.mjs"
+    ],
+    "workspace": "临时工作区（复制第九轮 spike 后 bun install，未污染工程目录）"
+  },
+  "status": "NODE_RUNTIME_FFI_UNAVAILABLE",
+  "trigger": "用户要求『你自己能拿到，你就自己下载』；上一轮实测腾讯镜像 nodejs-release/v26.4.0 放行，故自行下载官方 Node 发行副本，补做 Evidence Card 里挂了一轮的『Node >=26.4.0 路径验证』",
+  "verdict": "Node 26.4.0 路径已实测完毕，结论为 RUNTIME_UNSUPPORTED。Evidence Card 从『未验证』改为『已验证为不可用』，并把『engines 满足 ≠ 运行时可用』与『负例假通过』两条写死。"
+}
