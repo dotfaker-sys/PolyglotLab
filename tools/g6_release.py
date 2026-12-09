@@ -54,6 +54,10 @@ def _dir_excluded(name: str) -> bool:
 EXCLUDE_FILES = {
     "SHA256SUMS", "SHA256SUMS.sig", "signing_public_key.pem", "demo_signing_key.pem",
     "RELEASE.md", "VERIFY.md", "release_manifest.json",
+    # 第 35 轮干净树重放暴露：以下三份也是 g6_release 生成的派生物且被
+    # .gitignore 排除（不在 git 里）。此前漏出 EXCLUDE_FILES，导致制品夹带
+    # 3 个「只能靠本机残留重建」的文件，干净 checkout 重放无法字节一致。
+    "SBOM.md", "NOTICE.md", "native_component_audit.md",
     # 第 21 轮：仓库元数据不进发布制品（EXCLUDE_DIRS 已排除 .git，这里补隐藏文件）
     ".gitignore", ".gitattributes", ".gitmodules",
 }
@@ -530,6 +534,16 @@ def sign_release(zip_info: dict) -> dict:
                 "23 章 Adapter SDK、45.1 Dataset Manifest、46 章组件状态机、"
                 "24 章 DuckDB/Parquet 实验仓库、L6 受控测量框架全部有可运行实现。"
                 "**L6 仍不发布性能结论**（44.4 字段不全）；真交互式 TUI 仍未接入。"
+                "第 35 轮（干净重放与 44.4 字段清单）：用 `git archive HEAD` 干净树重放"
+                "暴露并修掉制品夹带 3 份未入库派生 Markdown（SBOM.md / NOTICE.md / "
+                "native_component_audit.md）的缺陷，现强制制品成员 ⊆ 入库文件；"
+                "`tools/clean_room_replay.py` 验同机 / 同解释器 / 干净源码树的 L0 门禁、"
+                "两次构建字节一致与制品比对，**不冒充跨真实机器 / 跨架构可复现**。"
+                "`tools/l6_env_manifest.py` 按 44.4 把 15 个性能声明字段标成"
+                "AVAILABLE/UNAVAILABLE/NOT_CONDUCTED，读不到的不伪造、未做实验的不填"
+                "占位数字。**仍不发布任何 L6 性能结论**；KMS 仍 DEMO_SELF_SIGNED、"
+                "L5 逐项 SPDX 与跨机器仍 UNVERIFIED。详见 "
+                "`docs/第三十五轮_干净重放与L6字段清单.md`。\n\n"
                 "第 34 轮（真交互式 TUI）：按 7.3 把 OpenTUI Core 0.9.17 接成唯一 TUI "
                 "渲染框架，运行时为 Bun 1.4.0；`polyglot ui` 进终端，`polyglot rpc` 是 "
                 "Python 计算核心，双方走 JSON Lines over stdio（request_id / event_type / "

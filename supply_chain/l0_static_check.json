@@ -181,15 +181,15 @@
     },
     "ruff_full_including_EXE002": {
       "codes": {
-        "EXE002": 75
+        "EXE002": 78
       },
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "a46b7f2e3f42b8c213f8ef02b5cd142b5127b4a94bce7763191ca2f35063545b",
-      "findings": 75
+      "evidence_sha256": "f102a53b1f6cb7caf87a5e87e3acf65503aad7c38cd71b0d959ba2a41555dea6",
+      "findings": 78
     },
-    "source_tree_files": 75,
+    "source_tree_files": 78,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "0e599b5a01f554260318e98005ea477648a1bf813abc7e643352c34b00e21fcf"
+    "source_tree_sha256": "251fc7213c6d85908f7b70ebbe66ad177719bcc40f9a9d4120ddbb78dde5a299"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -592,6 +592,9 @@
     "mypy": "固定口径 0 / 24 文件不变（mypy 只查 src/polyglotlab，新 layers 模块已通过 compileall 与回归）",
     "note": "历史段落按只追加不改写保留",
     "static": "ruff 0.17.6 实跑：gated 0；完整口径 73 项全 EXE002（55→73，新增 18 个 .py）"
+  },
+  "round35_clean_room": {
+    "note": "第 35 轮：新增 tools/l6_env_manifest.py、tools/clean_room_replay.py、tests/test_round35.py；修 g6_release.EXCLUDE_FILES 夹带未入库派生文档。源码树指纹按 g6_release._dir_excluded 同口径重算。"
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

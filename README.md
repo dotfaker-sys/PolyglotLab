@@ -132,3 +132,30 @@ python3 -m pytest -q tests/test_tui.py          # 协议 + pty 真交互
 ```
 
 详见 `docs/第三十四轮_真交互式TUI.md` 与 `backend-references/opentui.yaml`。
+
+## 第 35 轮：干净树可复现重放 + 44.4 字段清单
+
+> 用户「继续」。上方快照按只追加不改写保留。**本轮不发布任何性能结论。**
+
+- **修掉一个真实缺陷**：干净树重放发现制品夹带 3 份未入库的派生文档
+  （`SBOM.md` / `NOTICE.md` / `native_component_audit.md`），它们被
+  `.gitignore` 排除却漏出 `EXCLUDE_FILES`，导致「只能靠本机残留重建」。
+  已补进排除清单，并强制「制品成员 ⊆ 入库文件」。
+- **干净树重放**：`tools/clean_room_replay.py` 用 `git archive HEAD` 导出隔离树，
+  同解释器重建制品，验 L0 门禁、两次构建字节一致、与主仓制品比对。
+  **同机 / 同解释器 / 干净源码树**，不冒充跨真实机器 / 跨架构。
+- **44.4 字段清单**：`tools/l6_env_manifest.py` 把性能声明模板的 15 个字段
+  逐项标成 `AVAILABLE`(9) / `UNAVAILABLE`(1) / `NOT_CONDUCTED`(5)，
+  读不到的不伪造、没做实验的不填占位数字；输出确定性，进制品。
+  `gate: L6_NOT_CLAIMED`、`performance_conclusion: NONE`。
+- **没动**：KMS 仍 `DEMO_SELF_SIGNED`、L5 逐项 SPDX 仍 `UNVERIFIED`、
+  跨机器仍 `UNVERIFIED`、lark 仍 `SPIKE`、Token Explorer 无完整 token stream
+  （v1.7 基线明确后移，不为「继续」擅自翻案）。
+
+```sh
+python3 tools/l6_env_manifest.py
+python3 tools/clean_room_replay.py
+python3 -m pytest -q tests/test_round35.py
+```
+
+详见 `docs/第三十五轮_干净重放与L6字段清单.md` 与 `spikes/round35_coverage.json`。

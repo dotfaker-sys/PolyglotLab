@@ -1,0 +1,54 @@
+{
+  "boundary": "本轮不发布任何性能结论；不把 KMS / 跨机器 / L5 SPDX 翻案；采集 44.4 字段清单不等于开展 L6 实验",
+  "date": "2026-12-09",
+  "defect_found": {
+    "fix": "补进 EXCLUDE_FILES；新增测试强制「制品成员 ⊆ 入库文件」",
+    "lesson": "两次生成字节一致只测确定性，干净 checkout 重放才测可复现性",
+    "root_cause": "g6_release.EXCLUDE_FILES 漏了 SBOM.md / NOTICE.md / native_component_audit.md；这三份是 .gitignore 排除的生成派生物，却夹带进制品",
+    "symptom": "第 34 轮制品 281 成员，git archive HEAD 干净树只有 278"
+  },
+  "gates": {
+    "clean_room_replay": {
+      "does_not_claim": [
+        "跨真实机器可复现",
+        "跨架构可复现",
+        "KMS 信任链"
+      ],
+      "method": "git archive HEAD → 隔离树 → 同解释器重建 → L0 门禁 + 两次构建 + 外部字节比对",
+      "scope": "同机 / 同解释器 / 干净源码树",
+      "tool": "tools/clean_room_replay.py"
+    },
+    "l6_field_inventory": {
+      "deterministic": true,
+      "field_count": 15,
+      "no_performance_claim": true,
+      "out": "supply_chain/l6_environment_manifest.json",
+      "spec": "白皮书 44.4 性能声明模板",
+      "status_counts": {
+        "AVAILABLE": 9,
+        "NOT_CONDUCTED": 5,
+        "UNAVAILABLE": 1
+      },
+      "tool": "tools/l6_env_manifest.py"
+    }
+  },
+  "l6_status": "FIELD_INVENTORY_ONLY",
+  "not_touched": [
+    "lark 仍 SPIKE（v1.7 基线：不提前建设 DSL / Token Ledger）",
+    "Token Explorer 无完整 token stream（9.1）",
+    "后续候选库 PROPOSED 状态不变（基线三：候选不等于依赖）",
+    "egglog 仍 REJECTED（43.6）"
+  ],
+  "performance_conclusion": "NONE",
+  "remaining_gaps": [
+    "KMS/HSM 信任链：仍 DEMO_SELF_SIGNED，需你在 KMS 里签、私钥不进沙盒",
+    "L5 逐项 SPDX：仍 UNVERIFIED，需法律团",
+    "跨真实机器 / 跨架构可复现：仍 UNVERIFIED，需另一台物理机",
+    "正式 L6 性能结论：需受控重复实验 + 授权立项",
+    "FEniCSx / OpenFOAM / LAMMPS：基线五逐个领域建立",
+    "后续候选 7 库：基线三候选不等于依赖",
+    "多用户服务与集群调度：v1.5/v1.6 明确排除"
+  ],
+  "schema": "polyglotlab-round35-coverage/1.0",
+  "trigger": "用户「继续」：沿第 34 轮剩余清单，推进本机还能实质推进的部分"
+}
