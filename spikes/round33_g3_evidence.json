@@ -1,0 +1,41 @@
+{
+  "schema": "polyglotlab-round33-g3-spikes/1.0",
+  "date": "2026-12-09",
+  "clingo": {
+    "status": "PASS",
+    "version": "5.8.3",
+    "models": [
+      [
+        "choose(3)"
+      ]
+    ]
+  },
+  "duckdb": {
+    "status": "PASS",
+    "version": "2.0.1",
+    "rows": [
+      [
+        "dfs",
+        0.5,
+        1
+      ],
+      [
+        "z3",
+        1.75,
+        2
+      ]
+    ]
+  },
+  "pyarrow": {
+    "status": "PASS",
+    "version": "26.0.1",
+    "rows": 2
+  },
+  "egglog_withdrawal": {
+    "status": "REJECTED",
+    "reason": "NOT_INSTALLED",
+    "detail": "ModuleNotFoundError(\"No module named 'egglog'\")",
+    "rule": "43.6 撤回：未进主依赖锁文件，运行时目录已移除"
+  },
+  "lock_file_has_egglog": false
+}

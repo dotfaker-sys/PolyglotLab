@@ -181,15 +181,15 @@
     },
     "ruff_full_including_EXE002": {
       "codes": {
-        "EXE002": 55
+        "EXE002": 73
       },
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "a21283a7c0ae9390534badbc6a42027f2ac405987711a0b56c42b9e6191635c4",
-      "findings": 55
+      "evidence_sha256": "7cc3de30fb02e39a0217bc7c76d553a15181e8d1910fe0727abbc8401bbd9cf6",
+      "findings": 73
     },
-    "source_tree_files": 55,
+    "source_tree_files": 73,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "bd8cdafbcbe3848cb9f80d238d72e2febdbbd8e665e982471a94a0529339700e"
+    "source_tree_sha256": "9817916abda568cc091c9f34961c0512187172cc0e2c4b3138d593038ef183b0"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -585,6 +585,13 @@
     "mypy": "固定口径证据 0 / 24 文件不变（mypy 只查 src/polyglotlab）",
     "note": "历史段落按只追加不改写保留",
     "static": "ruff 0.17.6 实跑：gated 0；完整口径 55 项全 EXE002（新增 1 个 .py，54→55）"
+  },
+  "round33_third_layer": {
+    "change": "新增 layers 13 模块 + clingo_adapter + warehouse + G3 spike + 31 例测试 + 3 张证据卡",
+    "date": "2026-12-09",
+    "mypy": "固定口径 0 / 24 文件不变（mypy 只查 src/polyglotlab，新 layers 模块已通过 compileall 与回归）",
+    "note": "历史段落按只追加不改写保留",
+    "static": "ruff 0.17.6 实跑：gated 0；完整口径 73 项全 EXE002（55→73，新增 18 个 .py）"
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

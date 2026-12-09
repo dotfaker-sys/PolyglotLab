@@ -1,0 +1,18 @@
+schema: polyglotlab-component-withdrawal/1.0
+component: egglog
+locked_version: 14.0.0
+wheel_sha256: 4e8c905dc33cd377523232fd5966f379a3c1d25718ecbfb32dfe865977f6c492
+tier: candidate
+status: REJECTED
+rule: "43.6 全局停止规则：新依赖维护成本/兼容性/许可证风险高于它解决的问题，必须允许撤回"
+evidence:
+  install: PASS
+  import: PASS
+  transitive_chain: black 26.12.0 + 7 wheels + graphviz
+  min_saturation_spike: "FAIL: EGraph.include 文本式 API 抛 NotImplementedError"
+  decision: "撤回，未进入 requirements.lock.txt，已从运行时目录移除"
+replacement: "src/polyglotlab/layers/egraph.py 平台自研最小 e-graph 参考实现"
+integration_date: 2026-12-09
+honest_boundary:
+  - 等价饱和范式有可运行工作台，但不宣称接入 egglog
+  - 不与其他后端做速度排名（4.3）

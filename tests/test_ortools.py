@@ -218,5 +218,9 @@ def test_lock_file_pins_only_spiked_components():
     text = Path(os.path.join(ROOT, "requirements.lock.txt")).read_text(encoding="utf-8")
     assert "ortools==9.15.6755" in text
     assert "z3-solver==4.15.3.0" in text
-    for forbidden in ("clingo==", "souffle==", "egglog==", "opentui=="):
+    # 第 33 轮：clingo 5.8.3 已通过 G2–G5，按基线三「第二批按验收接入」
+    # 正式进锁文件；其余仍禁止（尤其 egglog 按 43.6 撤回）。
+    assert "clingo==5.8.3" in text
+    assert "backend-references/clingo.yaml" in text
+    for forbidden in ("souffle==", "egglog==", "opentui=="):
         assert forbidden not in text

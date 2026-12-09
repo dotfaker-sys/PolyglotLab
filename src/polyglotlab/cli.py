@@ -259,6 +259,111 @@ def cmd_worker_run(problem_path: str, config: RunConfig, out_root: str) -> dict:
     }
 
 
+def _l3(args) -> dict:
+    """白皮书第三层工作包的统一只读/可复现入口（第 33 轮）。"""
+    from . import layers
+    from .diff import compare_all
+
+    a = args.action
+    if a == "semantic":
+        src = {"family": "graph-coloring", "constraint_count": 2,
+               "objective": None, "domain_bound": 3,
+               "solution_set": [[0, 1], [1, 0]]}
+        tgt = {"family": "graph-coloring", "constraint_count": 2,
+               "objective": None, "domain_bound": 3,
+               "solution_set": [[1, 0], [0, 1]]}
+        mp = layers.semantic.mapping_record(["c[v]"], ["assign(V,C)"])
+        return layers.semantic.semantic_diff_report(src, tgt, [mp], evidence_level="V2")
+    if a == "registry":
+        return layers.registry.default_registry().manifest()
+    if a == "cache":
+        c = layers.cache.SixLayerCache()
+        key = layers.cache.execution_fingerprint(
+            input_hash="demo", backend_id="z3", backend_version="4.15.3.0",
+            ir_schema_version="graph-ir/1.0", config={"seed": 0},
+            environment="cpu-only")
+        c.put("L2_RESULT_MEMO", key, {"demo": True})
+        return {"lookup": c.get(key), "stats": c.stats(),
+                "invalidate": c.invalidate("backend_version"), "after": c.get(key)}
+    if a == "events":
+        log = layers.events.TaskEventLog("run-l3-demo")
+        states = ["VALIDATED", "RUNNING", "FINALIZING", "COMPLETED"]
+        return {"transitions": [log.transition(s) for s in states],
+                "summary": log.summary(), "illegal": log.transition("RUNNING")}
+    if a == "batch":
+        br = layers.scheduler.BatchRunner()
+        tasks = [{"run_id": f"r{i}", "n": i} for i in range(3)]
+        out = br.run_batch(tasks, lambda x: {"n": x["n"]})
+        out["analytics"] = layers.scheduler.analytics([
+            {"environment": "cpu-only", "backend": "z3", "total_ms": 2.0,
+             "timings_ms": {"parse": 0.2, "solve": 1.8}},
+            {"environment": "cpu-only", "backend": "z3", "total_ms": 2.4,
+             "timings_ms": {"parse": 0.3, "solve": 2.1}}])
+        return out
+    if a == "fuzz":
+        out = layers.fuzz.run_fuzz(
+            lambda x: x if x % 7 == 0 else 1 // (x % 2 + 1),
+            seeds=7, iterations=64, budget_ms=500.0)
+        out["shrink"] = layers.fuzz.shrink(
+            [1, 2, 3, 4, 5], lambda xs: any(v == 3 for v in xs))
+        return out
+    if a == "rank":
+        runs = [{"run_id": "a", "backend": "z3", "total_ms": 2.0,
+                 "raw_run_ref": "bundle-a", "verified": True},
+                {"run_id": "b", "backend": "dfs", "total_ms": 0.8,
+                 "raw_run_ref": "bundle-b", "verified": True}]
+        return {"ranking": layers.benchmark.rank(runs),
+                "rejected": layers.benchmark.rank(
+                    [{"run_id": "c", "backend": "z3", "total_ms": 1.0,
+                      "verified": False}]),
+                "protocol": layers.benchmark.evaluation_protocol()}
+    if a == "dataset":
+        return layers.dataset.dataset_manifest(
+            dataset_id="demo", version="1.0", source_url="urn:internal",
+            source_name="demo", license_expression="CC0-1.0",
+            downloaded_at="2026-12-09", snapshot_date="2026-12-09",
+            content_hash="0" * 64, preprocessing_version="none/1.0",
+            split_manifest={"train": 1, "dev": 0, "test": 0,
+                            "hidden": 0, "seed": 7})
+    if a == "perf":
+        out = layers.perf.measure(lambda: sum(range(1000)), repeats=5, warmups=1)
+        out["claim_check"] = layers.perf.performance_claim_complete({"cpu": "unknown"})
+        return out
+    if a == "science":
+        return layers.science.reproducible_bundle(n=32)
+    if a == "workbench":
+        snap = layers.workbench.render(
+            {"tokens": ["a", "+", "b"]},
+            ir={"ir_schema_version": "graph-ir/1.0", "nodes": ["a"]},
+            backends=[capability.manifest(b) for b in capability.REGISTRY],
+            runs=[{"run_id": "demo", "backend": "z3", "status": "SAT"}])
+        return {"snapshot": snap, "text": layers.workbench.text(snap)}
+    if a == "egraph":
+        return layers.egraph.saturation_demo()
+    if a == "asp":
+        prob = load_problem(args.problem or "examples/map-coloring-001.json")
+        ir = build_ir(prob)
+        cfg = RunConfig()
+        results = []
+        for bid in ("native-dfs", "z3", "ortools", "clingo"):
+            ad = get_adapter(bid)
+            results.append(ad.run(ad.lower(ir, cfg), cfg))
+        return {"backends": [r.status.value for r in results],
+                "differential": compare_all(ir, results),
+                "verification_pending": [r.verification for r in results]}
+    recs = [
+        {"run_id": "a", "backend": "z3", "status": "SAT", "total_ms": 2.0,
+         "verified": True, "timings_ms": {"parse": 0.2, "solve": 1.8}},
+        {"run_id": "b", "backend": "dfs", "status": "SAT", "total_ms": 0.8,
+         "verified": True, "timings_ms": {"parse": 0.1, "solve": 0.7}}]
+    hp = layers.warehouse.health_check()
+    out = {"health": hp, "analyze": layers.warehouse.analyze(recs)}
+    if args.out_dir:
+        out["archive"] = layers.warehouse.archive(
+            recs, os.path.join(args.out_dir, "runs.parquet"))
+    return out
+
+
 def main(argv=None) -> int:
     ir: Any  # 两个问题族共用同一 CLI 入口；IR 形状由各问题族契约定义
     p = argparse.ArgumentParser(prog="polyglot", description="PolyglotLab v1.7 first slice")
@@ -298,6 +403,13 @@ def main(argv=None) -> int:
     pwr.add_argument("--seed", type=int, default=20261207)
     pwr.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     pwr.add_argument("--out", default=DEFAULT_OUT)
+    # 第 33 轮：第三层工作包统一入口（43 章 II–V / 14 / 18 / 23 / 45 / 46）
+    pl3 = sub.add_parser("l3", help="第三层工作包（白皮书 v1.7 中长期路线）")
+    pl3.add_argument("action", choices=[
+        "semantic", "registry", "cache", "events", "batch", "fuzz", "rank",
+        "dataset", "perf", "science", "workbench", "egraph", "asp", "warehouse"])
+    pl3.add_argument("--problem", default=None)
+    pl3.add_argument("--out-dir", default=None)
     args = p.parse_args(argv)
 
     try:
@@ -351,6 +463,9 @@ def main(argv=None) -> int:
             print(json.dumps(ir.to_dict(), ensure_ascii=False, indent=2))
         elif args.cmd == "verify":
             print(json.dumps(verify_bundle(args.bundle_dir), ensure_ascii=False, indent=2))
+        elif args.cmd == "l3":
+            print(json.dumps(_l3(args), ensure_ascii=False, indent=2, default=str))
+            return 0
         elif args.cmd == "refs":
             card = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
                                 "backend-references", f"{args.backend}.yaml")

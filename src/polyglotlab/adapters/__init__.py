@@ -11,6 +11,7 @@ from .base import (
 from .base import (
     RunConfig as RunConfig,
 )
+from .clingo_adapter import ClingoAdapter
 from .native_bfs import NativeBFSAdapter
 from .native_dfs import NativeDFSAdapter
 from .ortools_adapter import ORToolsAdapter
@@ -23,6 +24,7 @@ ADAPTERS = {
     "ortools": ORToolsAdapter,
     "native-bfs": NativeBFSAdapter,
     "souffle": SouffleAdapter,
+    "clingo": ClingoAdapter,
 }
 
 # 按问题族分组；只有证据状态通过 G3 的后端才能出现在执行组里
@@ -30,6 +32,9 @@ FAMILY_BACKENDS = {
     "graph-coloring": ("native-dfs", "z3", "ortools"),
     "reachability": ("native-bfs", "souffle"),
 }
+
+# 第 33 轮：ASP 第四路径单独验收，不并入默认三路径差分（已验收基线不回退）
+ASP_BACKENDS = ("native-dfs", "z3", "ortools", "clingo")
 
 
 def get_adapter(backend_id: str) -> BackendAdapter:

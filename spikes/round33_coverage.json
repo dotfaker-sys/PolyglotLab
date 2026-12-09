@@ -1,0 +1,71 @@
+{
+  "after": {
+    "component_registry": "18 个组件六态落盘 + 合法迁移拒绝",
+    "core_modules": "8/8 有形态（TUI 为文本工作台快照，非 OpenTUI 接入）",
+    "dataset_manifest_fields": "10/10",
+    "paradigms": "6/6 (ASP=clingo 5.8.3 真接入；等价饱和=平台自研 egraph 参考实现)",
+    "second_batch_components": "4/5（clingo/duckdb/pyarrow 接入；OpenTUI 仍 SPIKE）",
+    "test_pyramid": "L0–L6 框架齐；L6 不发布性能结论",
+    "v1_4_checklist": "11/11 有实现",
+    "warehouse": "duckdb SQL 聚合 + pyarrow Parquet round-trip",
+    "work_packages_43": "22/22 有可运行实现（II-B/C/D、III-C/D、IV-A/B/D、V-A~V-E）"
+  },
+  "before": {
+    "P0_P4": "2.5/5",
+    "candidates": "0/7",
+    "core_modules": "7/8",
+    "dataset_manifest_fields": "0/10",
+    "paradigms": "4/6",
+    "phases": "1/5",
+    "second_batch_components": "2/5",
+    "test_pyramid": "4 full + 2 partial + 1 none",
+    "v1_4_checklist": "5 full + 4 partial + 2 none",
+    "work_packages_43": "10/22"
+  },
+  "cli_actions": [
+    "asp",
+    "batch",
+    "cache",
+    "dataset",
+    "egraph",
+    "events",
+    "fuzz",
+    "perf",
+    "rank",
+    "registry",
+    "science",
+    "semantic",
+    "warehouse",
+    "workbench"
+  ],
+  "date": "2026-12-09",
+  "honest_boundaries": [
+    "真交互式 TUI / OpenTUI 未接入（Node 26 实测 RUNTIME_UNSUPPORTED）",
+    "L6 受控测量框架已建，但 44.4 硬件/微码/NUMA 字段不全 → formal_conclusion_allowed=False",
+    "阶段 V 只建立一个纯 CPU 一维 Poisson 算例，未接入 FEniCSx/OpenFOAM/LAMMPS（基线五）",
+    "多用户服务 / Slurm / Ray / Dask / K8s 属 v1.5/v1.6 明确排除，不在本轮",
+    "clingo 未并入默认三路径差分；ASP UNSAT 仍须独立佐证",
+    "跨真实机器/架构可复现、L5 逐项 SPDX、KMS 信任链仍挂起"
+  ],
+  "question": "把白皮书 v1.7 第三层（全书构想/中长期路线）补全",
+  "registry_snapshot": {
+    "ACCEPTED": 0,
+    "DEPRECATED": 0,
+    "INTEGRATED": 7,
+    "PROPOSED": 8,
+    "REJECTED": 1,
+    "SPIKE": 2
+  },
+  "schema": "polyglotlab-round33-coverage/1.0",
+  "withdrawal_43_6": {
+    "actions": [
+      "未写入 requirements.lock.txt",
+      "运行时目录 14 个相关包/dist-info 已移除",
+      "SBOM 按锁文件 roots 做闭包，自然不含",
+      "撤回证据 backend-references/egglog_withdrawn.yaml"
+    ],
+    "component": "egglog 14.0.0",
+    "reason": "传递依赖链 black+7 wheels+graphviz；最小等价饱和 spike 抛 NotImplementedError",
+    "status": "REJECTED"
+  }
+}

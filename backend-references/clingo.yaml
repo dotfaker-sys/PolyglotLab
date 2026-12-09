@@ -1,0 +1,21 @@
+schema: polyglotlab-evidence-card/1.0
+backend_id: clingo
+locked_version: 5.8.3
+wheel: clingo-5.8.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+wheel_sha256: cfef8ebf5044e2859d4b48b49d82f3b65fafd2f3255c92d473291990b3e3f488
+upstream: https://github.com/potassco/clingo
+license: MIT
+tier: second_batch
+gates:
+  G0_official_source: PASS
+  G1_version_lock: PASS
+  G2_license_evidence: PASS
+  G3_min_spike: PASS   # spikes/round33_g3_spikes.py
+  G4_adapter_contract: PASS
+  G5_differential: PASS
+status: INTEGRATED
+integration_date: 2026-12-09
+honest_boundary:
+  - ASP 无稳定模型不等于独立 UNSAT 证明
+  - 未并入默认三路径差分，由 l3 asp 单独验收
+  - 候选组件 egglog 按 43.6 撤回，未进主依赖锁文件

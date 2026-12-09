@@ -83,3 +83,26 @@ G3 未通过时按基线三延长周期，不压缩验收、不伪造多路径�
 - **第 21 轮版本控制**：工程已纳入 git（`core.filemode=false` 应对 virtiofs `0o777`，`safe.directory` 应对 nobody/box 属主差异）。本地自签名私钥 `.gitignore` 首条排除，仓库元数据不进发布制品。git 解决源码/证据版本化与回滚，不解决 `/tmp` 重置——真相源是 `requirements.lock.txt`。详见 `docs/环境规范_批量IO与跨内核分工.md` 第 21 轮补记。
 - **第 22 轮离线环境引导**：实测 pip 装到 virtiofs 直接 `rc=2 [Errno 1]`（utime/hard link 不支持），且 444 MB 散装依赖放不进 500 MB 配额，故持久层只放单个 133 MB `runtime.tar.zst`，运行时仍在 overlay2。`tools/bootstrap_env.sh` 在环境重置后离线解包恢复（7.75 s，对比 pip 重装 22.3 s）；真相源仍是 `requirements.lock.txt`，归档不入库、不进制品。用法：`eval "$(sh tools/bootstrap_env.sh)"`。
 - **第 23 轮默认预算修正**：第 22 轮把 Soufflé flaky 挂起的理由（「改默认预算会让故障注入失真」）经核实是错的——所有 TIMEOUT 故障注入用例都显式传 `timeout_ms`，契约也未规定 5000。真因是 virtiofs 小文件抖动（20 个写+删 6.5 s）叠加 Worker 单次 2.0–2.2 s、5 s 预算余量过薄。新增 `DEFAULT_TIMEOUT_MS=15000` 并让 CLI 五处共用，TIMEOUT 映射规则一字未动；`tests/test_worker.py` 追加 2 例守住解耦。另在模拟完整重置（删运行时 + 删 HOME git 配置）后重跑全量回归，证明重置已不影响工程。
+
+## 第 33 轮：白皮书第三层补全（2026-12-09）
+
+> 上方「明确未开工」是第 26 轮快照，按只追加不改写保留；本节为实时状态。
+
+- **六范式 6/6**：ASP 由 `clingo 5.8.3` 真实接入（`adapters/clingo_adapter.py`，第四路径，
+  不并入默认三路径差分）；等价饱和由 `layers/egraph.py` 平台自研最小 e-graph 工作台提供。
+  `egglog 14.0.0` 按 43.6 撤回，未进锁文件，运行时已移除，证据见
+  `backend-references/egglog_withdrawn.yaml`。
+- **43 章 22 个工作包**全部有可运行实现：II-B/C/D、III-C/D、IV-A/B/D、V-A～V-E
+  （一维 Poisson 有限差分，含解析解/残差/收敛阶/可复现 Bundle）。
+- **26.1 v1.4 验收清单 11 条**全部有实现：Semantic Observatory、Adapter SDK、
+  Benchmark/Dataset Manifest、Counterexample Laboratory、六层缓存、性能分阶段、仓库边界。
+- **24 章实验数据仓库**：`duckdb 2.0.1` SQL 聚合 + `pyarrow 26.0.1` Parquet round-trip。
+- **46 章组件状态机**：六态 + 合法迁移拒绝，18 个组件真实状态。
+- **L6 框架**：受控重复测量 + 44.4 声明完整性检查；**仍不发布任何性能结论**。
+- **7.2 文本工作台**：`l3 workbench` 输出四面板快照，明确标 `TEXT_WORKBENCH_NOT_OPENTUI`；
+  真交互式 OpenTUI 仍未接入。
+- 统一入口：`PYTHONPATH=src python -m polyglotlab.cli l3 <action>`，14 个 action。
+
+仍未开工（白皮书明确排除或需外部条件）：真交互式 TUI、FEniCSx/OpenFOAM/LAMMPS、
+多用户服务与集群调度（v1.5/v1.6 明确排除）、跨真实机器可复现、L5 逐项 SPDX、
+KMS 信任链、正式 L6 性能结论。详见 `docs/第三十三轮_第三层补全.md`。

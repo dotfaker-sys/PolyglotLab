@@ -32,7 +32,7 @@
   "l4_license_scan_scope": "仅被审计包自身 dist-info（不扫全环境）",
   "layers": {
     "L1_file_inventory": {
-      "files": 122,
+      "files": 123,
       "note": "含 .so 与带版本后缀的 .so.*；修正了旧版只匹配 .so 结尾导致漏掉 99 个 .libs 库的问题",
       "status": "PASS"
     },
@@ -5381,11 +5381,20 @@
     "ortools_dotlibs_total_bytes": 69188233,
     "python_extension_modules": 18,
     "python_wheel_native_files": 118,
-    "total_native_files": 122,
-    "vendored_souffle_native_files": 4
+    "total_native_files": 123,
+    "vendored_souffle_native_files": 5
   },
   "site_packages_path": "EXCLUDED_FOR_REPRODUCIBILITY",
   "vendored": [
+    {
+      "bytes": 1868,
+      "component_label": "Soufflé 用户态编译产物",
+      "elf": "Unicode text, UTF-8 text",
+      "needed": [],
+      "needed_count": 0,
+      "path": "third_party/souffle/LICENSE",
+      "sha256": "a8fa2b59b71f4bf1aaf8713e9fd8015becf1dcab9d77330799f0641135367526"
+    },
     {
       "bytes": 14488,
       "component_label": "Soufflé 用户态编译产物",

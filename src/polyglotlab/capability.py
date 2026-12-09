@@ -72,7 +72,24 @@ REGISTRY: dict[str, dict] = {
             "最短路径优化、全可达对导出、增量维护与证明证书不在契约内",
         ],
     },
-}
+      # ── 第二批按验收接入：ASP（第 33 轮 G3–G5 PASS） ────────────
+      "clingo": {
+          "backend_id": "clingo",
+          "adapter_version": "1.0.0",
+          "supported_ir_versions": [IR_SCHEMA_VERSION],
+          "supported_problem_kinds": ["graph-coloring/decision"],
+          "semantic_features": ["stable_model", "choice_rule", "integrity_constraint"],
+          "objective_support": False,
+          "proof_support": "NOT_AVAILABLE",
+          "evidence_status": "ACCEPTED",
+          "known_limitations": [
+              "ASP 无稳定模型不等于独立 UNSAT 证明；须平台侧穷举佐证（6.3 / 19.1）",
+              "节点名映射为整数索引，避免 ASP 符号注入",
+              "clingo 5.8.3 不支持 --time-limit 命令行选项，改用 configuration 或平台侧软预算",
+              "未并入默认三路径差分；由 l3 asp 单独做四路径验收",
+          ],
+      },
+  }
 
 ALLOWED_EVIDENCE = ("ACCEPTED", "SPIKE_PASS", "INTEGRATED")
 
