@@ -41,10 +41,19 @@ PRIVATE_KEY = os.path.join(SC, "demo_signing_key.pem")
 PUBLIC_KEY = os.path.join(SC, "signing_public_key.pem")
 
 # zip 内排除：缓存、临时运行结果、以及所有发布产物（否则签名会让制品内容循环变化）
-EXCLUDE_DIRS = { ".mypy_cache", ".ruff_cache", "__pycache__", ".pytest_cache", ".hypothesis", "demo_runs", "runs_workspace", ".git"}
+EXCLUDE_DIRS = { ".mypy_cache", ".ruff_cache", "__pycache__", ".pytest_cache", ".hypothesis", "runs_workspace", ".git"}
+# 临时运行结果目录按前缀排除（第 21 轮：demo_runs_4 曾把 38 个含本机绝对路径的
+# 运行结果扫进制品；只列固定名字挡不住 demo_runs_5，故用前缀）
+EXCLUDE_DIR_PREFIXES = ("demo_runs",)
+
+
+def _dir_excluded(name: str) -> bool:
+    return name in EXCLUDE_DIRS or name.startswith(EXCLUDE_DIR_PREFIXES)
 EXCLUDE_FILES = {
     "SHA256SUMS", "SHA256SUMS.sig", "signing_public_key.pem", "demo_signing_key.pem",
     "RELEASE.md", "VERIFY.md", "release_manifest.json",
+    # 第 21 轮：仓库元数据不进发布制品（EXCLUDE_DIRS 已排除 .git，这里补隐藏文件）
+    ".gitignore", ".gitattributes", ".gitmodules",
 }
 EXCLUDE_SUFFIX = (".pyc", ".pyo", ".sig")
 
@@ -289,7 +298,7 @@ def native_inventory() -> dict:
 def build_release_zip() -> dict:
     files = []
     for dp, dn, fn in os.walk(ROOT):
-        dn[:] = sorted(d for d in dn if d not in EXCLUDE_DIRS)
+        dn[:] = sorted(d for d in dn if not _dir_excluded(d))
         for n in sorted(fn):
             if n in EXCLUDE_FILES or n.endswith(EXCLUDE_SUFFIX):
                 continue
@@ -513,7 +522,7 @@ def check_l0_gate() -> dict:
     for sub in ("src", "tools", "tests", "spikes"):
         base = os.path.join(ROOT, sub)
         for dirpath, dirnames, filenames in os.walk(base):
-            dirnames[:] = sorted(x for x in dirnames if x not in EXCLUDE_DIRS)
+            dirnames[:] = sorted(x for x in dirnames if not _dir_excluded(x))
             for fn in sorted(filenames):
                 if not fn.endswith(".py"):
                     continue
