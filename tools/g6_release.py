@@ -58,6 +58,10 @@ EXCLUDE_FILES = {
     # .gitignore 排除（不在 git 里）。此前漏出 EXCLUDE_FILES，导致制品夹带
     # 3 个「只能靠本机残留重建」的文件，干净 checkout 重放无法字节一致。
     "SBOM.md", "NOTICE.md", "native_component_audit.md",
+    # 第 37 轮：跨机器清单记录「当前制品的逐成员哈希与 zip SHA-256」，
+    # 若它自己进制品就构成自指循环（清单变→制品变→清单过期）。排除后
+    # 变成单向依赖；仓外 PolyglotLab_跨机器一键重放包/ 才是交付物。
+    "cross_machine_manifest.json",
     # 第 21 轮：仓库元数据不进发布制品（EXCLUDE_DIRS 已排除 .git，这里补隐藏文件）
     ".gitignore", ".gitattributes", ".gitmodules",
 }
@@ -534,6 +538,22 @@ def sign_release(zip_info: dict) -> dict:
                 "23 章 Adapter SDK、45.1 Dataset Manifest、46 章组件状态机、"
                 "24 章 DuckDB/Parquet 实验仓库、L6 受控测量框架全部有可运行实现。"
                 "**L6 仍不发布性能结论**（44.4 字段不全）；真交互式 TUI 仍未接入。"
+                "第 37 轮（解决全部问题）：纠正把六件本机能做的事打包成外部条件的"
+                "过度保守。L5 逐项判定落地为「事实转录 + 文本指纹」：32 项 Python "
+                "组件 31 项带维护者声明 SPDX、duckdb 留空；40 份归档原文逐文件哈希 "
+                "与文本指纹（36 命中、4 混合待逐文件读），`legal_opinion=NOT_RENDERED`，"
+                "静态链接完整清单仍 PARTIAL_NOT_FULL_REBUILD。对已发布 OR-Tools wheel "
+                "的 .so 做 readelf -d/-r + nm -DC 符号级实读：Gurobi/Xpress 为 dlopen "
+                "适配层、GLPK 为 protobuf 参数消息（glp_ 本体符号 0）、Soplex 未构建、"
+                "SCIP 随 wheel、Eigen/pybind11 为 header-only 符号证据。"
+                "`tools/external_signature.py` 建立外部签名接收链路并用模拟外部密钥对"
+                "跑通 9 例（1 正向 + 8 负向），`trust_level` 仍 DEMO_SELF_SIGNED 不冒充"
+                "转正。`tools/cross_machine_replay.py` 生成自足一键重放包，把不同物理机"
+                "重放降为一条命令，架构拆成源码归档 VERIFIED 无关与 4 ELF+6 官方包 "
+                "X86_64_ONLY 两层。`tools/l6_measure.py` 在用户授权下开展 44.4 受限观测，"
+                "结论 SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE、排名 NOT_PUBLISHED。"
+                "门禁双重校验上述证据，缺任一项即拒绝打包。详见 "
+                "`docs/第三十七轮_解决全部问题.md`。\n\n"
                 "第 36 轮（严谨审查与开源三层溯源）：真跑 mypy 严格口径发现旧 L0 "
                 "证据停留在 24 文件快照、源码已 41 文件且有 15 个类型错误；全部真修"
                 "（不用 type: ignore）后 41 文件 0 错误，证据与补救登记入 L0 汇总。"
@@ -651,8 +671,41 @@ def main() -> None:
             "缺少 supply_chain/native_component_audit.json；"
             "请先运行 PYTHONPATH=<deps> python3 tools/native_audit.py")
     audit = json.loads(Path(audit_path).read_text(encoding="utf-8"))
-    if audit["layers"]["L5_static_linked_full_inventory"]["status"] != "UNVERIFIED":
-        raise ValueError("分层审计 L5 必须保持 UNVERIFIED，不得包装成已核验")
+    if audit["layers"]["L5_static_linked_full_inventory"]["status"] not in (
+            "UNVERIFIED", "PARTIAL_NOT_FULL_REBUILD"):
+        raise ValueError("分层审计 L5 静态链接完整清单不得包装成已核验")
+    # 第 37 轮：逐项 SPDX 判定是「事实转录 + 文本指纹」，与上面的
+    # 「静态链接完整清单」是两个不同层级，必须同时存在且都不越界。
+    det_path = os.path.join(SC, "l5_determinations.json")
+    if not os.path.isfile(det_path):
+        raise FileNotFoundError("缺少 supply_chain/l5_determinations.json；"
+                                "请先运行 python3 tools/l5_determinations.py")
+    det = json.loads(Path(det_path).read_text(encoding="utf-8"))
+    if det.get("legal_opinion") != "NOT_RENDERED":
+        raise ValueError("逐项判定不得写成法律意见")
+    if det.get("l5_status") != "PARTIAL_DETERMINED_NO_LEGAL_OPINION":
+        raise ValueError("L5 逐项判定状态不得被改写")
+    if det["layers"]["static_linked_full_inventory"]["status"] != "PARTIAL_NOT_FULL_REBUILD":
+        raise ValueError("静态链接完整清单仍须标 PARTIAL_NOT_FULL_REBUILD")
+    if det["layers"]["declared_python_packages"]["left_blank"] != ["duckdb"]:
+        raise ValueError("duckdb 无本地维护者声明，必须保持留空")
+    # 第 37 轮：外部签名接收链路 / L6 受限观测 / 跨机器重放包 / 符号证据
+    # 都必须存在，缺任一项即拒绝打包（不写 PASS，只写「证据齐备」）。
+    for rel in ("spikes/round37/external_signature_replay.json",
+                "spikes/round37/symbol_linkage.json",
+                "spikes/round37/cross_machine_manifest.json",
+                "supply_chain/l6_observation.json"):
+        if not os.path.isfile(os.path.join(ROOT, rel)):
+            raise FileNotFoundError(f"第 37 轮证据缺失：{rel}")
+    sig = json.loads(Path(os.path.join(ROOT, "spikes/round37",
+        "external_signature_replay.json")).read_text(encoding="utf-8"))
+    if sig.get("status") != "PASS" or not sig.get("receiver_ready"):
+        raise ValueError("外部签名接收链路未实测通过")
+    l6 = json.loads(Path(os.path.join(SC, "l6_observation.json")).read_text(
+        encoding="utf-8"))
+    if l6.get("performance_conclusion") != "SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE" \
+       or l6.get("comparative_ranking") != "NOT_PUBLISHED":
+        raise ValueError("L6 不得发布外推性能结论或后端排名")
     # 第 19 轮：L5 输入台账是独立前置步骤，制品生成必须校验它存在
     l5_path = os.path.join(SC, "l5_input_inventory.json")
     if not os.path.isfile(l5_path):

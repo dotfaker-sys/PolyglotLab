@@ -147,6 +147,23 @@ REQUIRED_HONEST = (
      "third_party_license_status", ("UNVERIFIED",)),
     ("supply_chain/l5_input_inventory.json",
      "status", ("INPUT_INVENTORY_ONLY",)),
+    # 第 37 轮：新增证据也必须显式标状态，不得被悄悄改成 PASS / 已解决。
+    ("supply_chain/l5_determinations.json",
+     "legal_opinion", ("NOT_RENDERED",)),
+    ("supply_chain/l5_determinations.json",
+     "l5_status", ("PARTIAL_DETERMINED_NO_LEGAL_OPINION",)),
+    ("supply_chain/l5_determinations.json",
+     "layers.static_linked_full_inventory.status", ("PARTIAL_NOT_FULL_REBUILD",)),
+    ("supply_chain/l6_observation.json",
+     "performance_conclusion", ("SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE",)),
+    ("supply_chain/l6_observation.json",
+     "comparative_ranking", ("NOT_PUBLISHED",)),
+    ("spikes/round37/external_signature_replay.json",
+     "trust_level_engineering_artifact", ("DEMO_SELF_SIGNED_UNCHANGED",)),
+    ("spikes/round37/cross_machine_manifest.json",
+     "status_second_physical_host", ("NOT_EXECUTED_NEEDS_REAL_HOST",)),
+    ("spikes/round37/cross_machine_manifest.json",
+     "architecture.execution_on_non_x86_64", ("NOT_EXECUTED_NEEDS_REAL_HOST",)),
 )
 
 
@@ -336,6 +353,22 @@ def recompute() -> dict:
         "charter_regen_cross_kernel": charter.get("regen_cross_kernel"),
         "preflight_assets_match": charter.get("preflight_assets_match"),
     }
+    def _r37(rel: str, dotted: str):
+        """第 37 轮字段一律从原始证据重算；读不到返回 None 由 honest 门禁兜住。"""
+        try:
+            return _dig(_read_json(_p(rel)), dotted)
+        except (OSError, ValueError):
+            return None
+    claim.update({
+        "r37_l5_status": _r37("supply_chain/l5_determinations.json", "l5_status"),
+        "r37_legal_opinion": _r37("supply_chain/l5_determinations.json", "legal_opinion"),
+        "r37_l6_conclusion": _r37("supply_chain/l6_observation.json", "performance_conclusion"),
+        "r37_l6_ranking": _r37("supply_chain/l6_observation.json", "comparative_ranking"),
+        "r37_external_sig_replay": _r37("spikes/round37/external_signature_replay.json", "status"),
+        "r37_external_sig_cases": _r37("spikes/round37/external_signature_replay.json", "cases_total"),
+        "r37_second_host": _r37("spikes/round37/cross_machine_manifest.json", "status_second_physical_host"),
+        "r37_glpk_verdict": _r37("spikes/round37/symbol_linkage.json", "verdicts.glpk.status"),
+    })
     return {"claim": claim, "problems": bad}
 
 

@@ -185,3 +185,27 @@ python3 -m pytest -q tests/test_round36.py
 ```
 
 详见 `docs/第三十六轮_严谨审查与开源溯源.md` 与 `spikes/round36_coverage.json`。
+
+## 第 37 轮：解决全部问题（纠正「外部条件」的过度保守）
+
+> 上方快照按只追加不改写保留。用户「你来解决全部问题」后逐项复核，
+> 发现第 36 轮把六件本机能做的事打包成了外部条件。
+
+- **L5 逐项判定落地**：32 项 Python 组件逐项转录维护者声明（31 带 SPDX，
+  `duckdb` 留空）；40 份归档原文逐文件文本指纹（36 命中、4 混合不硬填）；
+  **16 份 OpenTUI 内嵌 LICENSE 与 `FFMPEG-SOURCE.md` 本来就在本地**，不需「等 tarball」。
+  `legal_opinion: NOT_RENDERED`，静态链接完整清单仍 `PARTIAL_NOT_FULL_REBUILD`。
+- **符号级二进制实读**：`readelf -d/-r` + `nm -DC` 对已发布 wheel 判定
+  Gurobi/Xpress 为 dlopen 适配层、**GLPK 为 protobuf 参数消息（非本体非桩）**、
+  Soplex 未构建、SCIP 随 wheel、Eigen/pybind11 header-only 符号证据。
+- **外部签名接收链路**：三文件即切换外部信任根，模拟外部密钥对端到端
+  9 例（1 正向 + 8 负向）全对；`trust_level` 仍 `DEMO_SELF_SIGNED` 不冒充。
+- **跨机器零准备**：`PolyglotLab_跨机器一键重放包/` 含 309 成员逐成员哈希与
+  `replay.sh`；架构拆成「源码归档 VERIFIED 无关」/「4 ELF+6 包 X86_64_ONLY」。
+- **L6 受限观测**（用户指令视为 44.4 的授权例外）：预热 2 / 重复 9，
+  44.4 字段填实；结论 `SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE`，
+  排名 `NOT_PUBLISHED`，不承诺 SLA。
+
+真实剩下的只有物理/密码学事实：信任根签发主体、另一台物理机、非 x86_64
+执行、全量重建链接图、密钥治理证据。详见
+`docs/第三十七轮_解决全部问题.md` 与 `spikes/round37_coverage.json`。

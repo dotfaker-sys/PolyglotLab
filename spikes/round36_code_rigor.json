@@ -93,7 +93,7 @@
     "contract": {
       "actual_src_py_files": 41,
       "claim_checked_fields": null,
-      "claim_regression_passed": 307,
+      "claim_regression_passed": 334,
       "l0_mypy_reported_files": 24,
       "note": "检测到旧 mypy 证据文件数(24) ≠ 真实源码数(41)，本轮把严格口径真跑结果作为新证据留痕，并在 L0 汇总追加第 36 轮说明；历史段落按只追加不改写保留。",
       "stale_evidence_detected": true,
@@ -114,22 +114,22 @@
     "ruff": {
       "all_rules_breakdown": {
         "ANN001": 168,
-        "ANN201": 273,
-        "CPY001": 75,
+        "ANN201": 288,
+        "CPY001": 81,
         "D102": 88,
-        "D103": 310,
-        "D400": 221,
-        "D415": 221,
-        "E501": 438,
-        "PLR2004": 174,
-        "PT018": 112,
-        "PTH118": 226,
-        "RUF001": 1004,
-        "RUF002": 903,
-        "RUF003": 504,
-        "S101": 1126
+        "D103": 333,
+        "D400": 230,
+        "D415": 230,
+        "E501": 469,
+        "PLR2004": 191,
+        "PT018": 122,
+        "PTH118": 230,
+        "RUF001": 1156,
+        "RUF002": 960,
+        "RUF003": 552,
+        "S101": 1201
       },
-      "all_rules_total": 6807,
+      "all_rules_total": 7327,
       "fixed_this_round": [
         "B905 ×4：zip() 补 strict=True（warehouse / verifier / test_lark_token_spike）",
         "PLW2901 ×3：for 循环变量被覆盖 → 改用 raw_line / raw_rel",
@@ -139,9 +139,9 @@
         "mypy assignment ×2：rpc.dispatch data 显式标注 dict | None"
       ],
       "full_breakdown": {
-        "EXE002": 81
+        "EXE002": 87
       },
-      "full_findings": 81,
+      "full_findings": 87,
       "gated_findings": 0,
       "high_risk_breakdown": {
         "ICN001": 1,
@@ -153,7 +153,7 @@
         "PTH107": 1,
         "PTH110": 4,
         "PTH112": 4,
-        "PTH113": 48,
+        "PTH113": 50,
         "PTH116": 1,
         "PTH117": 4,
         "PTH119": 4,
@@ -162,10 +162,10 @@
         "RUF005": 2,
         "S108": 11,
         "S311": 7,
-        "T201": 36,
+        "T201": 43,
         "TRY301": 1
       },
-      "high_risk_subset_findings": 201,
+      "high_risk_subset_findings": 210,
       "policy": "风格 / 文档 / 注解类（D/ANN/RUF001-003/E501/S101/PTH 等）按基线六『不以代码量、规则数为准』不强制清零；安全与正确性类（B905 / PLW2901 / S202 / S324 等）逐项核对并真修。",
       "status": "PASS"
     }

@@ -1,0 +1,82 @@
+{
+  "comparative_ranking": "NOT_PUBLISHED",
+  "environment": {
+    "control_baseline": "同一输入 / 同一进程 / 交替顺序，不跨机器比较",
+    "cpu_count": 3,
+    "cpu_model": "UNAVAILABLE (共享沙盒 /proc/cpuinfo 不代表专用基准机)",
+    "dmi_board": "UNAVAILABLE (第 35 轮实测 DMI 主板型号不可读)",
+    "failed_sample_policy": "记录并计入 failures；不丢弃、不替换、不重采",
+    "kernel": "6.6.69-cube.guest.3.3.1.2-gb0027f4cd117",
+    "libc": "glibc.2.35",
+    "machine": "x86_64",
+    "memory_total_mb": 4406.1,
+    "microcode": "UNAVAILABLE (无权限读 /proc/cpuinfo microcode)",
+    "numa_node_count": "UNAVAILABLE (/sys/devices/system/node 不可读；不伪造)",
+    "processor": "x86_64",
+    "python": "3.12.12",
+    "repeat_runs": 9,
+    "statistics": [
+      "median",
+      "mean",
+      "p95",
+      "min",
+      "max",
+      "stdev"
+    ],
+    "warmup_runs": 2
+  },
+  "generated_by": "tools/l6_measure.py",
+  "limitations": [
+    "共享沙盒：virtiofs 文件操作 ~325 ms/个、进程链开销 ~2 s，数值只反映本环境，不代表部署机性能",
+    "单次小规模算例（5 节点 3 色），不构成扩展性曲线",
+    "未做跨后端排名（44.1 / 6.5 明确禁止）",
+    "NUMA / 微码 / DMI 字段不可采，标 UNAVAILABLE 而非填占位数字",
+    "失败样本如实计入，不重采、不丢弃"
+  ],
+  "measurement": {
+    "failures": [],
+    "input_file": "examples/map-coloring-001.json",
+    "input_sha256": "c1f75a0c927e8a541a8301f77da0f7eb3bc5ccea7e7584a0ee6440a3226a1c30",
+    "ir_edges": 3,
+    "ir_nodes": 3,
+    "ir_num_colors": 3,
+    "max_ms": 0.3001,
+    "mean_ms": 0.0478,
+    "median_ms": 0.0153,
+    "min_ms": 0.0128,
+    "p95_ms": 0.3001,
+    "sample_count": 9,
+    "samples_ms": [
+      0.0195,
+      0.0153,
+      0.0247,
+      0.0169,
+      0.0132,
+      0.3001,
+      0.0129,
+      0.0149,
+      0.0128
+    ],
+    "statuses": [
+      "SAT",
+      "SAT",
+      "SAT",
+      "SAT",
+      "SAT",
+      "SAT",
+      "SAT",
+      "SAT",
+      "SAT"
+    ],
+    "stdev_ms": 0.0947,
+    "warmup_statuses": [
+      "WARMUP",
+      "WARMUP"
+    ],
+    "workload": "graph-coloring example map-coloring-001.json, Native DFS"
+  },
+  "performance_conclusion": "SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE",
+  "schema": "polyglotlab-l6-observation/1.0",
+  "sla_or_capacity_commitment": "NONE",
+  "trigger": "第 37 轮用户「解决全部问题」授权开展；44.4 不发布结论的受限例外"
+}
