@@ -244,3 +244,75 @@ def test_claim_gate_rejects_non_exe002_ruff_findings(monkeypatch, tmp_path):
     assert r["status"] == "FAIL"
     assert "FURB167" in r["reason"], r
     assert real_gated and real_full  # 确认原常量确实被替换过
+
+# ---------- 第 26 轮：regen_cross_kernel 立项守门 ----------
+def _regen_runbook():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "regen_runbook_for_test", os.path.join(ROOT, "tools", "regen_cross_kernel.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_charter_is_ready_and_guest_still_not_executed():
+    rb = _regen_runbook()
+    s = rb.cmd_status()
+    assert s["phase"] == "P0"
+    assert s["charter_status"] == "CHARTER_READY_NOT_EXECUTED"
+    assert s["regen_cross_kernel"] == "NOT_EXECUTED"
+    assert s["guest_executed"] is False
+    plan = rb.cmd_plan()
+    phases = {x["phase"]: x["status"] for x in plan["phases"]}
+    assert phases == {"P0": "DONE", "P1": "NOT_STARTED", "P2": "NOT_STARTED",
+                      "P3": "NOT_STARTED", "P4": "NOT_STARTED"}
+    assert plan["risks"] >= 10
+
+
+def test_runbook_is_documentation_only_and_preflight_passes():
+    import ast
+    rb = _regen_runbook()
+    src = Path(os.path.join(ROOT, "tools", "regen_cross_kernel.py")).read_text(
+        encoding="utf-8")
+    tree = ast.parse(src)
+    imports = {n.module for n in ast.walk(tree)
+               if isinstance(n, ast.ImportFrom) and n.module}
+    assert "subprocess" not in imports, "立项工具不得具备启动进程能力"
+    dry = rb.cmd_dry_run()
+    assert dry["executed"] is False and dry["qemu_launched"] is False
+    assert dry["downloads_performed"] is False
+    assert len(dry["commands"]) >= 8
+    pre = rb.cmd_preflight()
+    assert pre["status"] == "PASS", pre
+    assert pre["checks"]["round20_bytes_match"] == "7/7"
+
+
+def test_input_manifest_and_compare_are_usable(tmp_path):
+    """基准清单直接取发布制品逐成员哈希；同一份制品比对必须 SAME。"""
+    import zipfile
+    rb = _regen_runbook()
+    mf = rb.input_manifest()
+    assert mf["member_count"] > 200
+    with zipfile.ZipFile(rb.BASE_ZIP) as z:
+        assert mf["member_count"] == len(z.namelist())
+        assert mf["base_zip_sha256"] == __import__("hashlib").sha256(
+            rb.BASE_ZIP.read_bytes()).hexdigest()
+    dest = tmp_path / "manifest.json"
+    dest.write_text(json.dumps(mf), encoding="utf-8")
+    r = rb.cmd_compare(rb.BASE_ZIP, dest)
+    assert r["status"] == "SAME", r
+    assert r["content_changed"] == [] and r["only_in_base"] == []
+
+
+def test_claim_gate_rejects_charter_turned_pass(monkeypatch, tmp_path):
+    """把挂起项提前改成 PASS 或删掉 runbook 标记必须被门禁拒绝。"""
+    cg = _claim_gate()
+    charter = json.loads(Path(cg.CHARTER).read_text(encoding="utf-8"))
+    charter["current_state"]["regen_cross_kernel"] = "PASS"
+    fake = tmp_path / "charter.json"
+    fake.write_text(json.dumps(charter), encoding="utf-8")
+    monkeypatch.setattr(cg, "CHARTER", str(fake))
+    r = cg.check_charter()
+    assert r["status"] == "FAIL"
+    assert any(x["item"] == "current_state.regen_cross_kernel"
+               for x in r["violations"]), r

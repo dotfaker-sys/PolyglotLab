@@ -181,15 +181,15 @@
     },
     "ruff_full_including_EXE002": {
       "codes": {
-        "EXE002": 53
+        "EXE002": 54
       },
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "dd5ce38e9d9d52b35f80bac4a2676bfdf74215e9534324dec45e63f3dda4bff0",
-      "findings": 53
+      "evidence_sha256": "a80b32fa505b12a911396293bf7472533bc570abc0ede39db2c356568c5e9cd1",
+      "findings": 54
     },
-    "source_tree_files": 53,
+    "source_tree_files": 54,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "b1060cddafb3fd683403420383c0cba02ab2acab5f3a8d3c775d8839128e5c4b"
+    "source_tree_sha256": "de97304b0a899f2f2d25d257b3dcbc7c2f8e591f756dc17a427a3fff39d92093"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -537,6 +537,39 @@
     },
     "status": "GATE_ADDED",
     "trigger": "用户「开始严谨的补窟窿」：第 24 轮六条规矩只写在仓外文档，靠人记"
+  },
+  "round26_charter": {
+    "boundaries": "regen_cross_kernel 仍 NOT_EXECUTED；未启动 qemu、未下载 deb；求解逻辑与状态映射未改",
+    "date": "2026-12-09",
+    "deliverables": [
+      "spikes/round26_regen_charter.json",
+      "spikes/round26_preflight.json",
+      "docs/第二十六轮_跨内核立项.md",
+      "tools/regen_cross_kernel.py",
+      "claim_gate 新增 check_charter()",
+      "tests/test_g6_release.py +4 例"
+    ],
+    "gate": "check_charter() 纳入 recompute()：材料缺失/状态改写/P1-P4 提前启动/预检失败/runbook 具备进程能力 即拒绝打包",
+    "preflight": {
+      "assets": "7/7 HTTP 206 且字节与第20轮留痕一致",
+      "glibc": "2.35 → qemu 6.2.0 jammy",
+      "kvm": "ABSENT → TCG",
+      "mkfs_ext4": "1.46.5 ≥1.43",
+      "uid": 1000
+    },
+    "runbook": "只读工具：--status/--plan/--preflight/--input-manifest/--compare/--dry-run；不 import subprocess",
+    "self_caught": [
+      "runbook 初版 5 项 ISC004（集合内隐式字符串拼接）→ 显式括号归零",
+      "基准清单改用发布制品逐成员哈希，避免另写收集规则造成两套口径"
+    ],
+    "static_check_after_change": {
+      "ruff_full": 54,
+      "source_tree_fingerprint": "de97304b0a899f2f2d25d257b3dcbc7c2f8e591f756dc17a427a3fff39d92093",
+      "source_tree_py_files": 54
+    },
+    "status": "P0_CHARTER_READY_NOT_EXECUTED",
+    "trigger": "用户「你先把立项做好」；上一轮建议先做 regen_cross_kernel 立项",
+    "wbs": "P0 DONE / P1-P4 NOT_STARTED，逐阶段 exit gate + 10 项风险 + 43.6 撤回路径"
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

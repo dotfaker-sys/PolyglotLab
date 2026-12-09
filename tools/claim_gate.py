@@ -36,6 +36,11 @@ RUFF_GATED = os.path.join(SC, "..", "spikes", "l0", "ruff_0.17.6_final.json")
 RUFF_FULL = os.path.join(SC, "..", "spikes", "l0", "ruff_0.17.6_final_full.json")
 MYPY_TXT = os.path.join(SC, "..", "spikes", "l0", "mypy_1.18.2_final.txt")
 
+# 第 26 轮：立项材料纳入发布门禁，防止「写份文档就算做完」或材料被删
+CHARTER = os.path.join(SC, "..", "spikes", "round26_regen_charter.json")
+PREFLIGHT = os.path.join(SC, "..", "spikes", "round26_preflight.json")
+RUNBOOK = os.path.join(SC, "..", "tools", "regen_cross_kernel.py")
+
 CACHE_DIRS = frozenset({
     ".git", ".mypy_cache", ".ruff_cache", "__pycache__",
     ".pytest_cache", ".hypothesis", "runs_workspace",
@@ -188,14 +193,63 @@ def check_honest_items() -> dict:
             "not_executed_markers_found": marker}
 
 
+def check_charter() -> dict:
+    """立项材料齐备 + 执行未开始 + runbook 只是文档、不是执行器。"""
+    bad = []
+    charter = {}
+    preflight = {}
+    try:
+        charter = _read_json(os.path.normpath(CHARTER))
+    except (OSError, ValueError) as exc:
+        bad.append({"item": "round26_regen_charter.json",
+                    "reason": f"MISSING_OR_INVALID: {exc!r}"})
+    try:
+        preflight = _read_json(os.path.normpath(PREFLIGHT))
+    except (OSError, ValueError) as exc:
+        bad.append({"item": "round26_preflight.json",
+                    "reason": f"MISSING_OR_INVALID: {exc!r}"})
+    if charter:
+        if charter.get("status") != "CHARTER_READY_NOT_EXECUTED":
+            bad.append({"item": "charter.status", "actual": charter.get("status")})
+        if _dig(charter, "current_state.regen_cross_kernel") != "NOT_EXECUTED":
+            bad.append({"item": "current_state.regen_cross_kernel",
+                        "reason": "不得在 P0 把挂起项转成 PASS"})
+        phases = {w.get("phase"): w.get("status") for w in charter.get("wbs", [])}
+        if phases.get("P0") != "DONE" or any(
+                phases.get(p) != "NOT_STARTED" for p in ("P1", "P2", "P3", "P4")):
+            bad.append({"item": "charter.wbs", "actual": phases,
+                        "reason": "P1–P4 必须仍为 NOT_STARTED"})
+    if preflight:
+        if preflight.get("status") != "PASS":
+            bad.append({"item": "preflight.status", "actual": preflight.get("status")})
+        if preflight.get("round20_bytes_match") != "7/7":
+            bad.append({"item": "preflight.round20_bytes_match",
+                        "actual": preflight.get("round20_bytes_match")})
+    try:
+        src = Path(os.path.normpath(RUNBOOK)).read_text(encoding="utf-8")
+        # 立项工具只读；一旦有人加入进程启动能力，门禁立即拒绝
+        if "import subprocess" in src:
+            bad.append({"item": "runbook", "reason": "出现了进程启动能力，不再是只读工具"})
+        for token in ("EXECUTION_COMMANDS", "qemu_launched", "--input-manifest"):
+            if token not in src:
+                bad.append({"item": "runbook", "reason": f"缺关键标记 {token}"})
+    except OSError as exc:
+        bad.append({"item": "runbook", "reason": f"MISSING: {exc!r}"})
+    return {"status": "PASS" if not bad else "FAIL", "violations": bad,
+            "charter_status": charter.get("status"),
+            "regen_cross_kernel": _dig(charter, "current_state.regen_cross_kernel"),
+            "preflight_assets_match": preflight.get("round20_bytes_match")}
+
+
 def recompute() -> dict:
     """从原始来源重算全部可核对事实。"""
     reg = parse_regression_log()
     ruff = parse_ruff()
     mypy = parse_mypy()
     honest = check_honest_items()
+    charter = check_charter()
     tree, n = source_tree_sha256()
-    parts = [reg, ruff, mypy, honest]
+    parts = [reg, ruff, mypy, honest, charter]
     bad = [x for x in parts if x["status"] != "PASS"]
     claim = {
         "schema": "polyglotlab-acceptance-claim/1.0",
@@ -214,6 +268,9 @@ def recompute() -> dict:
         "source_tree_py_files": n,
         "honest_items": honest["violations"],
         "not_executed_markers_found": honest["not_executed_markers_found"],
+        "charter_status": charter.get("charter_status"),
+        "charter_regen_cross_kernel": charter.get("regen_cross_kernel"),
+        "preflight_assets_match": charter.get("preflight_assets_match"),
     }
     return {"claim": claim, "problems": bad}
 

@@ -975,6 +975,25 @@
       "column": 1,
       "row": 1
     },
+    "filename": "/data/workspace/polyglotlab/tools/regen_cross_kernel.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "The file is executable but no shebang is present",
+    "name": "shebang-missing-executable-file",
+    "noqa_row": 17,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/shebang-missing-executable-file"
+  },
+  {
+    "cell": null,
+    "code": "EXE002",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
     "filename": "/data/workspace/polyglotlab/tools/sbom.py",
     "fix": null,
     "location": {

@@ -1,0 +1,161 @@
+{
+  "authority": "《PolyglotLab 白皮书 v1.7》修订基线四 / 43.6 阶段停止条件与撤回路径",
+  "comparison_contract": {
+    "input": "同一份仓库文件（源码/supply_chain/spikes/third_party/docs），逐字节一致",
+    "kernel_role": "内核只影响进程执行，不进入 zip 内容；不同内核仍是有效数据点",
+    "operation": "build_release_zip()（不调用 sign_release、不调用 main）"
+  },
+  "current_state": {
+    "boot_evidence": "spikes/round20_self_download_evidence.json（跨内核启动 PASS，重生成未做）",
+    "regen_cross_kernel": "NOT_EXECUTED",
+    "scope_evidence": "spikes/round25_regen_scope.json"
+  },
+  "date": "2026-12-09",
+  "goal": "在 TCG guest（宿主 6.6.69 → guest 6.8.0-155）内，用同一份仓库输入重放 build_release_zip()，与宿主制品逐成员比对，给出可复核的 SAME / DIFF 结论。",
+  "non_goals": [
+    "不修改求解逻辑、状态映射、差分判定",
+    "不调用 sign_release() 或 g6_release.main()（签名与门禁不进 zip）",
+    "不为了得到 SAME 而删减制品成员、排除字段或压缩验收口径",
+    "不把 NOT_EXECUTED 提前改成 PASS",
+    "不发布任何 L6 性能结论",
+    "不在 P0 阶段下载大文件或启动 qemu（那是 P1/P2）"
+  ],
+  "problem_statement": "跨真实机器 / 跨内核字节级可复现构建挂起多轮，第 25 轮已核实比对口径（发布制品不含签名/环境指纹，build_release_zip 纯确定性），但 guest 内重放从未执行，标记保持 NOT_EXECUTED。",
+  "resource_estimate": {
+    "deb_bytes_approx": 69700000,
+    "note": "仅资产体积估算；第 20 轮 boot log 记录 Run /init 约 1.9 s、poweroff 约 2.1 s 属历史实测，本项不发布性能结论"
+  },
+  "risk_register": [
+    {
+      "id": "R1",
+      "mitigation": "P1 资产落持久层单文件归档 + 清单 SHA-256，每阶段开头校验",
+      "risk": "会话重置清空 /tmp 资产"
+    },
+    {
+      "id": "R2",
+      "mitigation": "批量 I/O 全在宿主侧/overlay2；guest 输入用单 tar 后解包",
+      "risk": "virtiofs 小文件 I/O 抖动（实测 325 ms/个）"
+    },
+    {
+      "id": "R3",
+      "mitigation": "锁定 6.2.0 jammy（第 20 轮实测宿主 glibc 2.35 可跑）",
+      "risk": "qemu 9.2.1/8.2.2 需 GLIBC_2.38"
+    },
+    {
+      "id": "R4",
+      "mitigation": "P1 gate 显式检查 accel-tcg-x86_64.so",
+      "risk": "qemu-system-common 未解包 → accel_init_ops_interfaces abort"
+    },
+    {
+      "id": "R5",
+      "mitigation": "Ubuntu initrd 自带 virtio_blk；必要时补模块重打包 initrd（不需 root）",
+      "risk": "guest 缺 virtio_blk 模块挂不上根盘"
+    },
+    {
+      "id": "R6",
+      "mitigation": "microvm + bios-microvm.bin（第 20 轮已证）",
+      "risk": "BIOS 缺件导致启动失败"
+    },
+    {
+      "id": "R7",
+      "mitigation": "P2 gate 逐文件 SHA-256 核对",
+      "risk": "输入清单不一致造成假差异"
+    },
+    {
+      "id": "R8",
+      "mitigation": "明令禁止；逐成员比对输出差异表；claim_gate 守挂起标记",
+      "risk": "为得到 SAME 而删成员 / 缩口径"
+    },
+    {
+      "id": "R9",
+      "mitigation": "单次验证性启动可接受；不在 guest 内跑全量构建",
+      "risk": "无 /dev/kvm，TCG 慢"
+    },
+    {
+      "id": "R10",
+      "mitigation": "大文件不散装落持久层；P1 控制总体积，必要时清理历史临时产物",
+      "risk": "持久层配额有限"
+    }
+  ],
+  "round": 26,
+  "schedule_note": "按基线四「门槛未过就延长周期、不压缩验收」：只设阶段 gate，不设日历工期；本版两轮工程增量不等于六周日历已跑完。",
+  "schema": "polyglotlab-regen-cross-kernel-charter/1.0",
+  "status": "CHARTER_READY_NOT_EXECUTED",
+  "success_criteria": {
+    "evidence": [
+      "guest boot log",
+      "guest environment 留痕",
+      "输入清单 SHA-256",
+      "逐成员比对结果",
+      "宿主制品 SHA-256",
+      "结论 Evidence Card"
+    ],
+    "if_diff": "必须输出逐成员差异表与真实原因，不得笼统写 UNVERIFIED",
+    "primary": "guest 与宿主两版 zip 的 SHA-256 相同",
+    "secondary": "逐成员集合相同、内容不同成员数 = 0"
+  },
+  "title": "regen_cross_kernel 立项（P0）",
+  "wbs": [
+    {
+      "deliverables": [
+        "spikes/round26_regen_charter.json",
+        "spikes/round26_preflight.json",
+        "docs/第二十六轮_跨内核立项.md",
+        "tools/regen_cross_kernel.py",
+        "claim_gate 立项守门 + 回归"
+      ],
+      "exit_gate": "章程/预检/runbook 齐备；regen_cross_kernel 仍 NOT_EXECUTED；门禁 PASS",
+      "name": "立项",
+      "phase": "P0",
+      "status": "DONE"
+    },
+    {
+      "exit_gate": "qemu --version 可跑 + TCG 模块齐 + 不同内核 boot PASS + exit 0",
+      "name": "资产重建与 guest 启动",
+      "phase": "P1",
+      "status": "NOT_STARTED",
+      "tasks": [
+        "按 round20 URL 清单下载 7 个 deb（约 69.7 MB）+ 从 jammy Packages 索引解析补 8 个依赖 .so",
+        "用户态解包到 overlay2（批量 I/O 全在宿主侧，不进 proot）",
+        "补 LD_LIBRARY_PATH；确认 accel-tcg-x86_64.so 存在（第 20 轮 abort 根因）",
+        "造 initramfs（busybox-static + /init）或 mkfs.ext4 -d 镜像；microvm + bios-microvm.bin",
+        "TCG 启动 guest 6.8.0-155，串口留痕 Run /init → MARKER_END → poweroff"
+      ]
+    },
+    {
+      "exit_gate": "输入清单完全一致；不缺文件、不多文件",
+      "name": "guest 内输入就位",
+      "phase": "P2",
+      "status": "NOT_STARTED",
+      "tasks": [
+        "仓库打成单文件归档，在 guest 可写文件系统解包（避开 virtiofs 小文件抖动）",
+        "guest 内 Python 3.12 + 标准库；cryptography 可 import（本地运行时副本）",
+        "逐文件 SHA-256 与宿主输入清单核对"
+      ]
+    },
+    {
+      "exit_gate": "SAME 且差异成员 0；或 DIFF 并附逐成员差异表与真实原因",
+      "name": "重放与逐成员比对",
+      "phase": "P3",
+      "status": "NOT_STARTED",
+      "tasks": [
+        "guest 内调用 build_release_zip()（不签名）",
+        "zip SHA-256 经串口/共享盘回传",
+        "宿主逐成员比对：成员名集合 + 每成员内容",
+        "输出差异表"
+      ]
+    },
+    {
+      "exit_gate": "全部门禁 PASS 后才允许把 regen_cross_kernel 从 NOT_EXECUTED 转正；否则保持挂起",
+      "name": "证据入包与收口",
+      "phase": "P4",
+      "status": "NOT_STARTED",
+      "tasks": [
+        "boot log / 环境留痕 / 输入清单 / 比对结果 / Evidence Card 入包",
+        "更新 round25_regen_scope.json 与 round19/20 挂起标记（仅追加，不改写历史段落）",
+        "重收敛制品两次、验签、全量回归、commit"
+      ]
+    }
+  ],
+  "withdrawal_path": "43.6：任一 gate 失败 → 保持 regen_cross_kernel=NOT_EXECUTED，记录真实失败原因与证据，不得改写为 PASS、不得删成员凑 SAME、不得缩小验收口径。"
+}

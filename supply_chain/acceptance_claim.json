@@ -1,15 +1,18 @@
 {
+  "charter_regen_cross_kernel": "NOT_EXECUTED",
+  "charter_status": "CHARTER_READY_NOT_EXECUTED",
   "honest_items": [],
   "mypy_source_files": 24,
-  "not_executed_markers_found": 7,
+  "not_executed_markers_found": 8,
+  "preflight_assets_match": "7/7",
   "regression_errors": 0,
   "regression_failed": 0,
   "regression_log": "PolyglotLab_最终回归日志.txt",
-  "regression_passed": 239,
-  "ruff_full_exe002": 53,
-  "ruff_full_total": 53,
+  "regression_passed": 243,
+  "ruff_full_exe002": 54,
+  "ruff_full_total": 54,
   "ruff_gated_findings": 0,
   "schema": "polyglotlab-acceptance-claim/1.0",
-  "source_tree_py_files": 53,
-  "source_tree_sha256": "b1060cddafb3fd683403420383c0cba02ab2acab5f3a8d3c775d8839128e5c4b"
+  "source_tree_py_files": 54,
+  "source_tree_sha256": "de97304b0a899f2f2d25d257b3dcbc7c2f8e591f756dc17a427a3fff39d92093"
 }
