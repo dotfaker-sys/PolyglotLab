@@ -67,8 +67,14 @@ class ClingoAdapter(BackendAdapter):
         ctl = clingo.Control(["--models=1"])
         # clingo 5.8.3 的 Control 不接受 --time-limit 命令行选项（实测 unknown option）；
         # 改用 configuration.solve.time_limit，仍不支持则如实标为平台侧软预算。
+        # clingo.Configuration 用动态属性实现，类型存根把 solve 标成
+        # str | Configuration | None；先取对象并判空，再赋值。运行时由
+        # try/except 兜底「该 build 不支持」，不把预算失败伪装成求解失败。
         try:
-            ctl.configuration.solve.time_limit = max(1, int(config.timeout_ms / 1000))
+            solve_cfg = getattr(ctl.configuration, "solve", None)
+            if solve_cfg is None or isinstance(solve_cfg, str):
+                raise AttributeError("clingo solve configuration unavailable")
+            solve_cfg.time_limit = max(1, int(config.timeout_ms / 1000))
             limit_note = "clingo.configuration.solve.time_limit"
         except (AttributeError, KeyError, TypeError):
             limit_note = "NOT_SUPPORTED_BY_THIS_CLINGO_BUILD (platform-side budget only)"

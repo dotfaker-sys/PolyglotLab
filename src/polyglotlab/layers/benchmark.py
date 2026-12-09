@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from typing import cast
 
 from .dataset import dataset_manifest
 
@@ -75,7 +76,7 @@ def rank(runs: list[dict]) -> dict:
     table = [{"backend": k, "n": len(v), "median_ms": sorted(v)[len(v) // 2],
               "mean_ms": round(sum(v) / len(v), 3)}
              for k, v in sorted(totals.items())]
-    table.sort(key=lambda x: x["median_ms"])
+    table.sort(key=lambda x: float(cast("float", x["median_ms"])))
     return {"status": "PASS", "schema": "polyglotlab-ranking/1.0",
             "table": table, "run_count": len(runs),
             "recomputed_from": sorted(str(r["raw_run_ref"]) for r in runs),

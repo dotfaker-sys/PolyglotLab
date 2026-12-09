@@ -1222,6 +1222,25 @@
       "column": 1,
       "row": 1
     },
+    "filename": "/data/workspace/polyglotlab/tests/test_round36.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "The file is executable but no shebang is present",
+    "name": "shebang-missing-executable-file",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/shebang-missing-executable-file"
+  },
+  {
+    "cell": null,
+    "code": "EXE002",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
     "filename": "/data/workspace/polyglotlab/tests/test_tui.py",
     "fix": null,
     "location": {
@@ -1317,6 +1336,25 @@
       "column": 1,
       "row": 1
     },
+    "filename": "/data/workspace/polyglotlab/tools/code_rigor_audit.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "The file is executable but no shebang is present",
+    "name": "shebang-missing-executable-file",
+    "noqa_row": 12,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/shebang-missing-executable-file"
+  },
+  {
+    "cell": null,
+    "code": "EXE002",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
     "filename": "/data/workspace/polyglotlab/tools/extract_opentui_licenses.py",
     "fix": null,
     "location": {
@@ -1402,6 +1440,25 @@
     "message": "The file is executable but no shebang is present",
     "name": "shebang-missing-executable-file",
     "noqa_row": 13,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/shebang-missing-executable-file"
+  },
+  {
+    "cell": null,
+    "code": "EXE002",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
+    "filename": "/data/workspace/polyglotlab/tools/license_evidence.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "The file is executable but no shebang is present",
+    "name": "shebang-missing-executable-file",
+    "noqa_row": 17,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/shebang-missing-executable-file"
   },

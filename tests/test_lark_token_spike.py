@@ -94,7 +94,7 @@ def test_two_layer_provenance_token_level_is_independent_of_propagate_positions(
     with_prop = _tokens(True)
     without_prop = _tokens(False)
     assert len(with_prop) == len(without_prop) == 8
-    for a, b in zip(with_prop, without_prop):
+    for a, b in zip(with_prop, without_prop, strict=True):
         assert (a.type, a.start_pos, a.end_pos, a.line, a.column) == \
                (b.type, b.start_pos, b.end_pos, b.line, b.column)
 

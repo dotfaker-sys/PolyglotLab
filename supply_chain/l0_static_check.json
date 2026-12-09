@@ -181,15 +181,15 @@
     },
     "ruff_full_including_EXE002": {
       "codes": {
-        "EXE002": 78
+        "EXE002": 81
       },
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "f102a53b1f6cb7caf87a5e87e3acf65503aad7c38cd71b0d959ba2a41555dea6",
-      "findings": 78
+      "evidence_sha256": "f63353eac9b46959aed90ca4347bcb3ec14478d72147da2a38bd9e1f66f26b1d",
+      "findings": 81
     },
-    "source_tree_files": 78,
+    "source_tree_files": 81,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "251fc7213c6d85908f7b70ebbe66ad177719bcc40f9a9d4120ddbb78dde5a299"
+    "source_tree_sha256": "70bf5afca9358febf4d1da5d3be6c15e2d3662029abe7cb57c13c3328e90325e"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -595,6 +595,31 @@
   },
   "round35_clean_room": {
     "note": "第 35 轮：新增 tools/l6_env_manifest.py、tools/clean_room_replay.py、tests/test_round35.py；修 g6_release.EXCLUDE_FILES 夹带未入库派生文档。源码树指纹按 g6_release._dir_excluded 同口径重算。"
+  },
+  "round36_rigor_audit": {
+    "ast_unapproved_swallows": 0,
+    "date": "2026-12-09",
+    "discipline": "历史 current 段按只追加不改写保留；本登记只说明第36轮新增审查",
+    "mypy_strict_command": "python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes --check-untyped-defs",
+    "mypy_strict_errors": 0,
+    "mypy_strict_errors_before": 15,
+    "mypy_strict_evidence": "spikes/round36/mypy_strict.txt",
+    "mypy_strict_evidence_sha256": "02a88e044e14b966c27f6c162bdcba751601b93ba0a212fa2151bd889d9688ef",
+    "mypy_strict_files_checked": 41,
+    "no_type_ignore": true,
+    "old_mypy_evidence": {
+      "errors": 0,
+      "files": 24,
+      "note": "旧快照无 --check-untyped-defs，且源码树已扩展至 41 文件"
+    },
+    "remediation": "严格口径真跑留痕 + 本登记 + tests/test_round36.py 强制检查",
+    "root_cause": "L0 门禁只校验证据哈希与源码树指纹，未强制 mypy 报告文件数与真实源码数一致",
+    "ruff_gated_findings": 0,
+    "source_tree_py_files": 81,
+    "source_tree_sha256": "70bf5afca9358febf4d1da5d3be6c15e2d3662029abe7cb57c13c3328e90325e",
+    "stale_mypy_evidence_detected": true,
+    "tool_note": "mypy 1.18.2 由审查环境临时安装，不进 requirements.lock.txt；干净树重放不依赖它",
+    "true_fix": true
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

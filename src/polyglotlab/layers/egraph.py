@@ -13,7 +13,10 @@ RULES = ("add_zero", "mul_one", "mul_zero", "double_add")
 class _Node:
     __slots__ = ("args", "const", "op")
 
-    def __init__(self, op: str, args: tuple[_Node, ...] = (), const: int = 0) -> None:
+    # 第 36 轮严谨审查修复：args 存的是 self._nodes 的**索引**（int），
+    # 代码里 self._nodes[l] / self._find(a) 全部按索引用；旧标注写成
+    # tuple[_Node, ...] 与实现不符，mypy --check-untyped-defs 报 9 个错误。
+    def __init__(self, op: str, args: tuple[int, ...] = (), const: int = 0) -> None:
         self.op = op
         self.args = args
         self.const = const

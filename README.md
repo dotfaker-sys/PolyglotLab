@@ -159,3 +159,29 @@ python3 -m pytest -q tests/test_round35.py
 ```
 
 详见 `docs/第三十五轮_干净重放与L6字段清单.md` 与 `spikes/round35_coverage.json`。
+
+## 第 36 轮：严谨代码审查 与 开源依赖三层溯源
+
+> 用户要求「代码严谨度严格审查、开源项目搜索极其严谨」。上方快照按只追加不改写保留。
+
+- **抓到并修复 L0 证据过期**：旧证据写 mypy `0 / 24 文件`，真跑严格口径
+  （`--check-untyped-defs`，41 文件）曾有 **15 个类型错误**。全部真修，
+  **不用 `# type: ignore`**；egraph 的 `args` 标注按实现改为 `tuple[int, ...]`。
+- **审查工具** `tools/code_rigor_audit.py`：mypy / ruff 四口径 / AST 白皮书纪律 /
+  契约一致性 四类可复放；容错降级允许但**必须逐条登记理由**，未登记即 FAIL。
+  gated ruff 0、AST 未登记豁免 0。
+- **开源三层证据** `tools/license_evidence.py` → `supply_chain/license_evidence.json`：
+  L1 本地 dist-info 一手元数据 32 项（随 wheel 哈希固定）、L2 归档原文 35 份带 SHA-256、
+  L3 联网官方声明 + 变更节点 7 项。独立 21 轮联网溯源报告入库
+  `docs/第三十六轮_开源依赖溯源核验.md`。SCIP 8.0.3 许可变更取得 ZIB 官方原文。
+- **写死的边界**：`spdx_determination: LEFT_BLANK_BY_DESIGN`，L5 仍 `UNVERIFIED`，
+  信任链仍 `DEMO_SELF_SIGNED`，不把推断升级为官方声明、不把读不到写成不存在、
+  不发布性能结论。
+
+```sh
+python3 tools/license_evidence.py
+python3 tools/code_rigor_audit.py
+python3 -m pytest -q tests/test_round36.py
+```
+
+详见 `docs/第三十六轮_严谨审查与开源溯源.md` 与 `spikes/round36_coverage.json`。

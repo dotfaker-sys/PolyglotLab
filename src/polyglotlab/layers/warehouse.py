@@ -52,7 +52,7 @@ def analyze(records: list[dict]) -> dict:
     con.close()
     return {"status": "PASS", "engine": "duckdb", "input_rows": len(rows),
             "columns": columns,
-            "rows": [dict(zip(columns, row)) for row in agg],
+            "rows": [dict(zip(columns, row, strict=True)) for row in agg],
             "boundary": "聚合结果用于实验审计，不构成后端优劣结论（6.5 / 44.1）"}
 
 
@@ -72,5 +72,5 @@ def archive(records: list[dict], path: str) -> dict:
     return {"status": "PASS", "engine": "pyarrow.parquet", "path": path,
             "rows_written": table.num_rows, "rows_read_back": back.num_rows,
             "schema": json.dumps({k: str(v) for k, v in
-                                  zip(table.schema.names, table.schema.types)}),
+                                  zip(table.schema.names, table.schema.types, strict=True)}),
             "roundtrip_ok": back.num_rows == table.num_rows}

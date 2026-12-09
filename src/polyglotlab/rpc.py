@@ -16,7 +16,7 @@ import queue
 import sys
 import threading
 import uuid
-from typing import TextIO
+from typing import Any, TextIO
 
 from . import capability
 from .adapters import FAMILY_BACKENDS, get_adapter
@@ -196,6 +196,9 @@ class ComputeCore:
                 "verifications": verifications, "differential": diff}
 
     def dispatch(self, request_id: str, method: str, params: dict) -> None:
+        # 第 36 轮：method_run / method_compare 被 cancel 时返回 None，
+        # 显式标注联合类型，避免 mypy 把 data 窄化成 dict 后报 assignment。
+        data: dict[str, Any] | None
         table = {
             "ping": lambda: self.method_ping(params),
             "doctor": lambda: self.method_doctor(params),
