@@ -37,6 +37,22 @@ runtime_ok() {
     [ -d "$MYPY/mypy" ] || return 1
     PYTHONPATH="$DEPS" python3 -c 'import z3, ortools, pytest, cryptography' \
         >/dev/null 2>&1 || return 1
+    # 第 23 轮：求解热路径的本地副本也必须就位，否则 health_check 会落回 virtiofs
+    [ -x "$RUNTIME_ROOT/third_party/souffle/bin/souffle" ] || return 1
+    [ -f "$RUNTIME_ROOT/spikes/souffle_install_result.json" ] || return 1
+    return 0
+}
+
+sync_solver_assets() {
+    # 持久层/工程目录是真相源，本地盘只放执行副本；每次重置后重建一次。
+    # 只在副本缺失时复制，避免每轮命令都读一遍 virtiofs 上的 17 MB 二进制。
+    [ -x "$RUNTIME_ROOT/third_party/souffle/bin/souffle" ] && \
+        [ -f "$RUNTIME_ROOT/spikes/souffle_install_result.json" ] && return 0
+    mkdir -p "$RUNTIME_ROOT/third_party" "$RUNTIME_ROOT/spikes" || return 1
+    cp -a "$REPO_ROOT/third_party/souffle" "$RUNTIME_ROOT/third_party/" || return 1
+    cp -a "$REPO_ROOT/spikes/souffle_install_result.json" \
+          "$RUNTIME_ROOT/spikes/" || return 1
+    log "[bootstrap] 已同步 Soufflé 二进制与 G3 证据到 overlay2 本地盘"
     return 0
 }
 
@@ -58,6 +74,7 @@ restore() {
     mkdir -p "$RUNTIME_ROOT"
     # -m 不恢复 mtime：virtiofs 的 utime 缺陷在别处也踩过
     tar --zstd -xmf "$ARCHIVE" -C "$RUNTIME_ROOT" || return 1
+    sync_solver_assets || return 1
     runtime_ok
 }
 
@@ -72,6 +89,7 @@ build_and_pack() {
         --target "$DEVTOOLS" ruff==0.17.6 types-PyYAML==6.0.12.20261206 >&2 || return 1
     python3 -m pip install --disable-pip-version-check --no-input \
         --target "$MYPY" mypy==1.18.2 >&2 || return 1
+    sync_solver_assets || { log "[bootstrap] 求解器资产同步失败"; return 1; }
     runtime_ok || { log "[bootstrap] 重装后自检失败"; return 1; }
     tar --zstd -cf "$ARCHIVE.tmp" -C "$RUNTIME_ROOT" deps devtools mypy || return 1
     mv "$ARCHIVE.tmp" "$ARCHIVE"
@@ -119,6 +137,7 @@ esac
 restore_git_config
 
 # stdout 只给 export 语句，供 eval 使用
+printf 'export POLYGLOTLAB_RUNTIME_ROOT=%s\n' "$RUNTIME_ROOT"
 printf 'export POLYGLOTLAB_DEPS=%s\n' "$DEPS"
 printf 'export POLYGLOTLAB_DEVTOOLS=%s\n' "$DEVTOOLS"
 printf 'export POLYGLOTLAB_MYPY=%s\n' "$MYPY"

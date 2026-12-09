@@ -148,7 +148,8 @@ class WorkerRunner:
         requests: list[dict] | None = None,
         env: dict | None = None,
         cwd: str | None = None,
-        timeout_ms: int = 5000,
+        # 与 RunConfig 默认一致（第 23 轮）；实际调用均由 adapter 显式传入
+        timeout_ms: int = 15000,
         kill_grace_ms: int = 300,
     ):
         self.worker_id = worker_id

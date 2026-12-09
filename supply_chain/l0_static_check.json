@@ -163,7 +163,7 @@
       "errors": 0,
       "evidence": "spikes/l0/mypy_1.18.2_final.txt",
       "evidence_bytes": 900,
-      "evidence_sha256": "810bbca176c48076caed529fb0d3615d68f154ab06d71ceb91a59449e74b17d7",
+      "evidence_sha256": "af384d1000417ad4611f296dfe17d274fffcf0b7fdd2d7b4526018d522b2eb7f",
       "exit_code": 0,
       "source_files_checked": 24,
       "tail": "Success: no issues found in 24 source files",
@@ -189,7 +189,7 @@
     },
     "source_tree_files": 52,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "ccd5d8159c50358badb808c5463bfd8c427a7237d3abbb458bc94faa1d0c46b1"
+    "source_tree_sha256": "b6ff0a0ef687522afe4ac40d34db929b5114f8bc800e63dde998dcbbc70aa0f1"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -480,6 +480,35 @@
     "status": "COMPLETE",
     "trigger": "用户追问依赖为何不换位置、为何总在临时层安装",
     "truth_source": "requirements.lock.txt（归档只是本机缓存，不是新真相源）"
+  },
+  "round23_default_budget": {
+    "correction": "第 22 轮「放宽默认预算会改变契约语义、让故障注入测试失真」未经核实，是错的：实测所有 TIMEOUT 故障注入用例显式传 timeout_ms=0/400/2000，RunConfig() 默认只用于正常求解；契约文档未规定 5000",
+    "date": "2026-12-09",
+    "evidence": [
+      "干净环境 30 次连续 Worker 调用稳定 2.03 s，最大 3.29 s，无线程累积",
+      "souffle -D- 正确 facts 仅 32–40 ms；Worker echo 仅 455 ms，开销在平台进程链",
+      "散装运行时解到 virtiofs 5 分钟未完成（overlay2 仅 4–8 s）",
+      "20 个小文件写+删 6549 ms；配额可用 187 MB < 散装 444 MB"
+    ],
+    "fix": "新增 DEFAULT_TIMEOUT_MS=15000，RunConfig 与 cli.py 五处 argparse 共用该常量；runner.py 默认值同步；只放宽默认预算数值，TIMEOUT 绝不推断为 UNSAT 的规则一字未动",
+    "probe_fix": {
+      "finding": "收敛后全量回归仅 1 例失败：e2e souffle 返回 UNSUPPORTED。根因是每次 solve 做 2–3 次 health_check，每次都读 virtiofs 上的 G3 证据 JSON 并 fork souffle --version；连跑 200+ 次时 virtiofs 抖动导致 EVIDENCE_UNREADABLE → UNSUPPORTED（单跑 3 次全 PASS，确认为抖动）",
+      "fix": "bootstrap 把 third_party/souffle 与 G3 证据同步到 overlay2 并导出 POLYGLOTLAB_RUNTIME_ROOT；adapter 的 TP/SPIKE_RESULT 优先用本地副本；health_check 成功结果按文件签名缓存（失败绝不缓存，避免把瞬时抖动固化）",
+      "real_reset_verified": "会话真实重置后一条命令 3.6 s 恢复，本地副本 17 MB 二进制 + 2.8 KB 证据生效，TP 指向 /tmp/polyglotlab_runtime，health_check PASS",
+      "regression": "tests/test_worker.py 再追加 2 例（缓存成功/失败可重试、bootstrap 同步资产）"
+    },
+    "regression": "tests/test_worker.py 追加 2 例：默认预算含冷启动余量 / 故障注入与默认值解耦 / CLI 无写死 5000",
+    "root_cause": "virtiofs 小文件 I/O 实测 20 个写+删 6549 ms（约 325 ms/个）；Worker（Soufflé）单次端到端 2.0–2.2 s，距原 5000 ms 默认预算仅 2.8 s 余量；100-seed 差分连跑 200 次，撞上一次抖动就越线 → 假 TIMEOUT",
+    "semantic_change": "仅默认预算数值；求解语义与状态映射不变",
+    "static_check_after_change": {
+      "mypy": "Success: no issues found in 24 source files",
+      "ruff_full": "52 项全为 EXE002（未新增 .py）",
+      "ruff_gated": "0 findings（exit 0）",
+      "source_tree_fingerprint": "b6ff0a0ef687522afe4ac40d34db929b5114f8bc800e63dde998dcbbc70aa0f1",
+      "source_tree_py_files": 52
+    },
+    "status": "FIX_APPLIED",
+    "trigger": "用户追问：为什么全量回归没过、为什么不把运行时装在持久层就不重置"
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

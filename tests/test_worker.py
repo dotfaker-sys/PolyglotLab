@@ -223,3 +223,94 @@ def test_souffle_adapter_still_sat_with_worker_observability():
     assert w["status"] == COMPLETED
     assert w["protocol_version"] == PROTOCOL_VERSION
     assert w["resources"]["wall_time_ms"] > 0
+
+
+# ---------- 第 23 轮：默认预算 vs 故障注入，不得互相污染 ----------
+def test_default_budget_covers_worker_cold_start_without_touching_fault_injection():
+    """默认预算放宽只为消除 virtiofs 抖动造成的假 TIMEOUT；TIMEOUT 语义不变。"""
+    from pathlib import Path
+
+    from polyglotlab.adapters.base import DEFAULT_TIMEOUT_MS
+
+    # 实测 Worker 单次 2.0–2.2 s，virtiofs 小文件抖动可达 325 ms/个，
+    # 15 s 给连续 100+ 次调用留足余量；但绝不能把默认值写回 5 s
+    assert DEFAULT_TIMEOUT_MS >= 15000
+    assert RunConfig().timeout_ms == DEFAULT_TIMEOUT_MS
+
+    # 所有故障注入都显式传小预算，与默认值解耦
+    assert RunConfig(timeout_ms=0).timeout_ms == 0
+    assert RunConfig(timeout_ms=400).timeout_ms == 400
+    src = Path(__file__).read_text(encoding="utf-8")
+    assert "timeout_ms=400, kill_grace_ms=100" in src
+    assert "timeout_ms=2000" in src
+
+    # CLI 五处 argparse 必须共用同一常量，不能残留写死的 5000
+    cli = (Path(__file__).resolve().parent.parent / "src" / "polyglotlab"
+           / "cli.py").read_text(encoding="utf-8")
+    assert "default=DEFAULT_TIMEOUT_MS" in cli
+    assert "default=5000" not in cli
+
+
+def test_timeout_never_becomes_unsat_after_budget_change():
+    """预算数值变了，但 TIMEOUT 绝不推断成 UNSAT 的契约一字未动。"""
+    from polyglotlab.contracts import SolverResult
+    from polyglotlab.diff import compare_all, compare_reachability
+    from polyglotlab.frontend import load_reachability_problem
+    from polyglotlab.ir import build_reachability_ir
+
+    ir = build_reachability_ir(load_reachability_problem(_ex("reach-unreachable-001.json")))
+
+    def mk(status, backend):
+        return SolverResult("r", ir.problem_id, ir.problem_hash, {"id": backend},
+                            status, None, None, {}, {"status": "NOT_APPLICABLE"}, 1, {})
+
+    rep = compare_all(ir, [mk(ResultStatus.UNSAT, "native-bfs"),
+                           mk(ResultStatus.TIMEOUT, "souffle")],
+                      compare_fn=compare_reachability)
+    assert rep["comparable"] is False
+    assert rep["agreement"] is None
+    assert "不推断为不可达" in rep["pairwise"][0]["reason"]
+
+
+# ---------- 第 23 轮：探针移出 virtiofs 抖动面 ----------
+def test_health_check_caches_success_and_failure_is_retryable(monkeypatch):
+    """每次 solve 会做 2–3 次 health_check；成功结果必须缓存，失败绝不缓存。"""
+    from polyglotlab.adapters import souffle_adapter as sa
+
+    sa._HEALTH_CACHE.clear()
+    real_run = sa.subprocess.run
+    calls: list[int] = []
+
+    def counting(*args, **kwargs):
+        calls.append(1)
+        return real_run(*args, **kwargs)
+
+    monkeypatch.setattr(sa.subprocess, "run", counting)
+    a = sa.SouffleAdapter()
+    r1 = a.health_check()
+    r2 = a.health_check()
+    assert r1[0] is True, r1
+    assert r2[0] is True, r2
+    assert len(calls) == 1, "成功结果必须缓存，避免每次 solve 都 fork --version"
+
+    # 失败结果不缓存：签名变化后必须重新做完整门禁
+    sa._HEALTH_CACHE.clear()
+    monkeypatch.setattr(sa, "SPIKE_RESULT", "/nonexistent/evidence.json")
+    assert a.health_check()[0] is False
+    assert len(sa._HEALTH_CACHE) == 0, "失败不得缓存，否则瞬时抖动会固化成永久 UNSUPPORTED"
+
+
+def test_bootstrap_syncs_solver_assets_to_local_disk():
+    """运行时副本必须在 overlay2，且 bootstrap 导出运行时根供 adapter 使用。"""
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parent.parent / "tools" / "bootstrap_env.sh").read_text(
+        encoding="utf-8")
+    assert "sync_solver_assets" in src
+    assert "POLYGLOTLAB_RUNTIME_ROOT" in src
+    assert "third_party/souffle" in src
+    assert "souffle_install_result.json" in src
+    adapter = (Path(__file__).resolve().parent.parent / "src" / "polyglotlab"
+               / "adapters" / "souffle_adapter.py").read_text(encoding="utf-8")
+    assert "_runtime_asset" in adapter and "_HEALTH_CACHE" in adapter
+    assert "失败不缓存" in adapter

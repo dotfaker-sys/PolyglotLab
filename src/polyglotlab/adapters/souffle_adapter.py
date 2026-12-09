@@ -33,10 +33,46 @@ from ..worker import (
 from .base import BackendAdapter, LoweredModel, RunConfig
 
 PINNED_TAG = "2.5"
-TP = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..",
-                                  "third_party", "souffle"))
-SPIKE_RESULT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..",
-                                            "spikes", "souffle_install_result.json"))
+
+
+def _fallback_root() -> str:
+    """工程内默认位置（virtiofs）。仅在没有本地运行时副本时兜底。"""
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+
+
+def _runtime_asset(*parts: str) -> str | None:
+    """第 23 轮：求解热路径不碰 virtiofs。
+
+    bootstrap 把 third_party/souffle 与 G3 证据同步到 overlay2 本地盘并导出
+    POLYGLOTLAB_RUNTIME_ROOT；这里优先用本地副本，缺失才回退工程目录。
+    实测 virtiofs 小文件抖动达 325 ms/个，而每次 solve 会做 2–3 次
+    health_check（读证据 JSON + fork `souffle --version`），连跑 200 次时
+    偶发 EVIDENCE_UNREADABLE → UNSUPPORTED，不是求解错误而是探针抖动。
+    """
+    root = os.environ.get("POLYGLOTLAB_RUNTIME_ROOT", "")
+    if root:
+        p = os.path.join(root, *parts)
+        if os.path.exists(p):
+            return p
+    return None
+
+
+TP = _runtime_asset("third_party", "souffle") or os.path.join(
+    _fallback_root(), "third_party", "souffle")
+SPIKE_RESULT = _runtime_asset("spikes", "souffle_install_result.json") or os.path.join(
+    _fallback_root(), "spikes", "souffle_install_result.json")
+
+# 健康检查结果进程内缓存：只缓存成功，且绑定两个探针文件的签名。
+# 失败不缓存，下一次调用会重新做完整门禁，避免把瞬时抖动固化成永久 UNSUPPORTED。
+_HEALTH_CACHE: dict[tuple, tuple[bool, str]] = {}
+
+
+def _file_sig(path: str) -> tuple[int, int] | None:
+    try:
+        st = os.stat(path)
+        return (st.st_size, st.st_mtime_ns)
+    except OSError:
+        return None
 
 
 def _q(s: str) -> str:
@@ -107,6 +143,13 @@ class SouffleAdapter(BackendAdapter):
         exe = _exe()
         if not os.path.isfile(exe) or not os.access(exe, os.X_OK):
             return False, f"BACKEND_NOT_INSTALLED: {exe} 不存在或不可执行"
+
+        # 成功结果可复用：签名变了（文件被换/被删）就重做完整门禁
+        sig = (_file_sig(exe), _file_sig(SPIKE_RESULT))
+        hit = _HEALTH_CACHE.get(sig)
+        if hit is not None and hit[0]:
+            return hit
+
         if os.path.isfile(SPIKE_RESULT):
             try:
                 d = json.loads(Path(SPIKE_RESULT).read_text(encoding="utf-8"))
@@ -123,7 +166,9 @@ class SouffleAdapter(BackendAdapter):
                 return False, f"VERSION_PROBE_FAILED: exit={p.returncode}"
         except Exception as exc:  # noqa: BLE001 - 容错降级：后端/证据不可用时返回明确状态而非崩溃（8.3 证据门禁约定）
             return False, f"VERSION_PROBE_FAILED: {exc!r}"
-        return True, f"OK: souffle tag {PINNED_TAG} (userland build), G3 spike PASS"
+        ok = (True, f"OK: souffle tag {PINNED_TAG} (userland build), G3 spike PASS")
+        _HEALTH_CACHE[sig] = ok
+        return ok
 
     def validate_capability(self, ir) -> tuple[bool, str]:
         ok, reason = capability.check(self.backend_id, ir)

@@ -13,7 +13,7 @@ from typing import Any
 from . import capability
 from .adapters import FAMILY_BACKENDS, get_adapter
 from .adapters import souffle_adapter as _souffle_adapter
-from .adapters.base import BudgetExceeded, RunConfig
+from .adapters.base import DEFAULT_TIMEOUT_MS, BudgetExceeded, RunConfig
 from .contracts import (
     EvidenceLevel,
     ProblemValidationError,
@@ -271,11 +271,11 @@ def main(argv=None) -> int:
     pr.add_argument("problem_file"); pr.add_argument("--backend", default="native-dfs",
                                                      choices=list(DEFAULT_BACKENDS))
     pr.add_argument("--seed", type=int, default=20261207)
-    pr.add_argument("--timeout-ms", type=int, default=5000)
+    pr.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     pr.add_argument("--out", default=DEFAULT_OUT)
     pcm = sub.add_parser("compare"); pcm.add_argument("problem_file")
     pcm.add_argument("--seed", type=int, default=20261207)
-    pcm.add_argument("--timeout-ms", type=int, default=5000)
+    pcm.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     pcm.add_argument("--out", default=DEFAULT_OUT)
     pve = sub.add_parser("verify"); pve.add_argument("bundle_dir")
     prf = sub.add_parser("refs"); prf.add_argument("backend", nargs="?", default="z3")
@@ -287,16 +287,16 @@ def main(argv=None) -> int:
     prr.add_argument("problem_file"); prr.add_argument("--backend", default="native-bfs",
                                                        choices=list(FAMILY_BACKENDS["reachability"]))
     prr.add_argument("--seed", type=int, default=20261207)
-    prr.add_argument("--timeout-ms", type=int, default=5000)
+    prr.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     prr.add_argument("--out", default=DEFAULT_OUT)
     prcm = sub.add_parser("reach-compare"); prcm.add_argument("problem_file")
     prcm.add_argument("--seed", type=int, default=20261207)
-    prcm.add_argument("--timeout-ms", type=int, default=5000)
+    prcm.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     prcm.add_argument("--out", default=DEFAULT_OUT)
     # 阶段 I 工作包
     pwr = sub.add_parser("worker-run"); pwr.add_argument("problem_file")
     pwr.add_argument("--seed", type=int, default=20261207)
-    pwr.add_argument("--timeout-ms", type=int, default=5000)
+    pwr.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     pwr.add_argument("--out", default=DEFAULT_OUT)
     args = p.parse_args(argv)
 

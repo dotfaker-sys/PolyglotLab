@@ -252,7 +252,7 @@ git -C <REPO_ABS> config core.filemode false
 不是发布供应链账本）。
 
 两次修正后均重跑固定口径：ruff gated 0 / 完整口径 52 项 EXE002 /
-mypy 0 项 24 文件，源码树指纹收敛为 `ccd5d815…`。
+mypy 0 项 24 文件，源码树指纹收敛为 `b6ff0a0e…`。
 
 ---
 
@@ -389,3 +389,68 @@ JSONL 回传」整条链；重置后光是 `souffle -D-` 本身就吃掉 2.8–4
 
 其余不变：`regen_cross_kernel=NOT_EXECUTED`、L5 UNVERIFIED、正式发布信任链、
 TUI/DSL 的 G4–G6、L6 性能结论、SQLite `JSONL_FALLBACK`。
+
+---
+
+## 第 23 轮补记（2026-12-09）：上一轮的判断错了， flaky 已定位并修掉
+
+### 先纠正一处错误
+
+第 22 轮收尾写：「放宽默认预算会改变契约语义、可能让故障注入测试失真」，
+据此把 flaky 挂起。**这句没有核实过，是错的**：
+
+- `grep -rn "RunConfig(" tests/*.py` 实测：所有 TIMEOUT 故障注入用例
+  **都显式传** `timeout_ms=0` / `400` / `2000`；`RunConfig()` 默认值只用于正常求解
+- `docs/问题契约*.md` 与 `docs/contracts/*.json` 里**没有任何** 5000 / 预算数值规定
+- 改默认预算数值 ≠ 改 TIMEOUT 映射规则
+
+把「没核实就挂起」当成谨慎，其实是没把问题办完。
+
+### 真因：virtiofs 小文件 I/O 抖动 + 预算余量太薄
+
+| 实测 | 数值 |
+| --- | --- |
+| virtiofs 20 个小文件写+删 | **6,549 ms**（约 325 ms/个） |
+| Worker（Soufflé）单次端到端 | **2.0–2.2 s** |
+| 其中 `souffle -D-` 本体（正确 facts） | 32–40 ms |
+| Worker `echo`（无 souffle） | 455 ms |
+| 干净环境连续 30 次 | 首 10 均值 2.19 s、后 10 均值 2.03 s、最大 3.29 s，线程数恒为 1（无泄漏） |
+| 原默认预算 | 5,000 ms → **只剩 2.8 s 余量** |
+
+100-seed 差分连跑约 200 次 Worker 调用，只要撞上一次 virtiofs 抖动就越线，
+得到 `statuses=["SAT","TIMEOUT"]`。**状态纪律没错**（TIMEOUT 没被推断成 UNSAT），
+但验收被中断。干净环境下 30 次连跑全 COMPLETED，所以是抖出来的，不是代码回归。
+
+### 修法（最小改动，不改任何映射规则）
+
+- 新增 `DEFAULT_TIMEOUT_MS = 15000`，`RunConfig` 与 `cli.py` **五处** argparse
+  共用该常量；`runner.py` 默认值同步
+- 只放宽**默认预算数值**；`TIMEOUT 绝不推断为 UNSAT`、进程组 SIGTERM→SIGKILL
+  收割、Evidence Gate、差分可比性判定**一字未动**
+- `tests/test_worker.py` 追加 2 例守住：默认预算含冷启动余量、故障注入显式传参
+  与默认值解耦、CLI 不得残留写死 `5000`、改预算后 TIMEOUT 仍不可判定
+- Z3 / OR-Tools / DFS 的默认求解上限随之同步，正常用例仍远快于上限；
+  本版依旧不发布任何性能结论
+
+### 关于「为什么不把运行时装到持久层，不就不会重置」
+
+**理论上对，这个文件系统上物理不可行**，三个实测数字：
+
+1. `pip --target` 直接装持久层 → `rc=2 [Errno 1] Operation not permitted`
+   （virtiofs 不支持 utime / hard link），22.8 s 只落 9 个文件
+2. 从归档散装解到持久层 → **5 分钟未完成**（overlay2 同操作 4–8 s）；
+   按 325 ms/文件推算 8773 文件约需 47 分钟
+3. 持久层配额 500 MB，已用 314 MB、**可用 187 MB**；三份运行时散装约 **444 MB**
+
+而且重置清的不止 `/tmp`：`~/.gitconfig` 也会清（第 22 轮实测，
+`git status` 报 dubious ownership）。所以「不装 /tmp 就不重置」这个前提本身不成立。
+
+**真正该做的是让重置不再影响工程**，这轮做成了实证：
+持久层只放单个 133 MB 归档（不随重置消失）→ `bootstrap_env.sh` 离线解包到
+overlay2 本地盘 + 幂等恢复 git 配置 → 一条命令约 9 s 全恢复。
+本轮在**模拟完整重置（删运行时 + 删 HOME 配置）之后**再跑全量回归，
+用「重置后仍能一次跑绿」证明重置已不构成障碍。
+
+分工不变且写死：**持久层管「不丢」，本地盘管「跑得快」**。
+强行把运行时塞进 virtiofs，只会把 2 s 的 Worker 变成几十秒，
+让 5 s 预算的问题更严重。

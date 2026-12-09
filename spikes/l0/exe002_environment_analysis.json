@@ -15,6 +15,7 @@
   "round20_note": "第 20 轮新增 tests/test_round20.py 一个 .py，完整口径 51→52；集合仍全为 EXE002，gated 0 findings 不变。本轮环境再次重置，按锁文件重装依赖后固定口径结果完全复现；收尾修正一处回归断言措辞后再次重跑，结果不变",
   "round21_note": "第 21 轮建 git 仓库：因 virtiofs 0o777 设 core.filemode=false；改 g6_release.py 与 test_l0_static.py 两个 .py（未新增），完整口径仍 52 项全为 EXE002，gated 0 findings 不变；收尾又修 demo_runs_4 泄漏并再跑一次，结果不变",
   "round22_note": "第 22 轮改 g6_release.py 与 test_reproducibility.py 两个 .py、新增 tools/bootstrap_env.sh（.sh 不计入），未新增 .py 文件，完整口径仍 52 项全为 EXE002，gated 0 findings 不变；收尾修正测试里 ROOT 为字符串的路径拼接后再次重跑，结果不变",
+  "round23_note": "第 23 轮改 5 个 .py（base.py / cli.py / runner.py / souffle_adapter.py / test_worker.py），未新增 .py 文件；追加探针本地副本与缓存后再次重跑，完整口径仍 52 项全为 EXE002，gated 0 findings 不变",
   "rule": "EXE002",
   "sample_files": [
     "spikes/lark_token_spike/negative.py",
