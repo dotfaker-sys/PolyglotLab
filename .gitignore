@@ -33,3 +33,6 @@ supply_chain/native_component_audit.md
 supply_chain/release_manifest.json
 PolyglotLab_release.zip
 *.sig
+
+# 第 34 轮：OpenTUI / Bun 运行期依赖树不入库（bun.lock 与源码入库）
+node_modules/

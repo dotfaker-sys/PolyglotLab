@@ -1,108 +1,101 @@
-# OpenTUI Core · Evidence Card（阶段：G0–G3 已完成，G4–G6 未开工）
-# 按《PolyglotLab 白皮书 v1.7》基线四：TUI 属后移项；本卡只记录版本核验与最小 spike，
-# 不代表已接入主 CLI / 主依赖锁，也不发布任何性能结论（L6 未开展）。
+# OpenTUI Core · Evidence Card（第 34 轮：G0–G6 全过，真交互式 TUI 已接入）
+# 施工依据：《PolyglotLab 白皮书 v1.7》7.1–7.3 / 11.4 门禁 / 13.4 生命周期 / 45.2 供应链。
+# 运行时首选 Bun（7.3 工程约束）；Node v26.4.0 的 FFI 负例原样保留，不外推。
 
 backend_id: opentui-core
 candidate_kind: TUI_RENDERER
-status: G3_SPIKE_PASS_NOT_INTEGRATED
+status: INTEGRATED
+integration_date: "2026-12-09"
+runtime: "bun 1.4.0（首选路线）；Node v26.4.0 → RUNTIME_UNSUPPORTED"
+locked_version: "0.9.17"
+gates_passed: [G0, G1, G2, G3, G4, G5, G6]
+cli_entry: "PYTHONPATH=src python3 -m polyglotlab.cli ui（需要真 TTY）"
 
 g0_identification:
   package: "@opentui/core"
   upstream: "https://github.com/anomalyco/opentui (packages/core)"
   official_docs: "https://opentui.com/docs/getting-started"
   pinned_version: "0.9.17"
-  dist_tag_latest: "0.9.17"
-  published_at: "2026-12-07T14:42:03.640Z"
-  stable_versions_in_registry: 184
-  registry_used: "https://mirrors.cloud.tencent.com/npm/ (HTTP 200, 1,585,976 B metadata)"
-  blocked_registries:
-    - "registry.npmjs.org → 403 policy_default_denied"
-    - "registry.npmmirror.com → 403"
-    - "api.npmjs.org → 403"
+  registry: "https://mirrors.cloud.tencent.com/npm/ (HTTP 200)"
+  blocked_registries: ["registry.npmjs.org → 403", "registry.npmmirror.com → 403"]
   gitHead: "cb9e089dc7df546336f04580886bb3277e4ac7bd"
-  reason_for_pinning: "锁定 dist-tags.latest 的精确版本，不用浮动范围；精确版本 + integrity 双校验"
 
 g1_license:
-  core:
-    declared: MIT
-    package_LICENSE_sha256: "d9c397a5dc5ac77a2a08fc967ea06a65317a4b5b8de48f6f732ffcb21737e3d2"
-    github_main_LICENSE_sha256: "d9c397a5dc5ac77a2a08fc967ea06a65317a4b5b8de48f6f732ffcb21737e3d2"
-    match: true
-  platform_package:
-    name: "@opentui/core-linux-x64"
-    declared: "MIT AND LGPL-2.1-or-later"
-    differs_from_core: true
-    embedded_license_files: 16
-    notable: "LICENSE-FFMPEG (26.5 KB) / LICENSE-LLVM (16.7 KB) / LICENSE-GHOSTTY / LICENSE-WUFFS / LICENSE-LIBWEBP / LICENSE-YOGA / LICENSE-ZIG / LICENSE-STB / LICENSE-ZLIB / LICENSE-LCMS2 / LICENSE-GDTOA / LICENSE-MINGW-W64 等"
-    inventory: "spikes/opentui_spike/artifact_integrity.json"
-  ruling: "不能用『MIT』一句概括整条依赖链；G6 供应链接入前必须逐项复核这 16 份许可与原生 .so 内嵌组件"
+  core: "MIT；LICENSE sha256 d9c397a5dc5ac77a2a08fc967ea06a65317a4b5b8de48f6f732ffcb21737e3d2"
+  platform_package: "@opentui/core-linux-x64 声明 MIT AND LGPL-2.1-or-later，与 core 不同"
+  embedded_license_files: 16
+  notable: ["LICENSE-FFMPEG (LGPL)", "LICENSE-LLVM", "LICENSE-GHOSTTY",
+            "LICENSE-WUFFS", "LICENSE-ZIG", "LICENSE-ZLIB", "LICENSE-STB"]
+  archive: "third_party/opentui_licenses/（17 个文件，含 16 份内嵌许可原文）"
+  ruling: "不能用『MIT』一句概括整条依赖链；逐项 SPDX 判定仍 UNVERIFIED"
 
 g2_api_verification:
   source: "包内 .d.ts（随 pinned tarball 分发）+ 官方文档"
   verified_symbols:
-    - "createCliRenderer(config?: CliRendererConfig): Promise<CliRenderer>  # renderer.d.ts:209"
-    - "createTestRenderer(options: TestRendererOptions): Promise<TestRendererSetup>  # testing/test-renderer.d.ts"
-    - "TextRenderable extends TextBufferRenderable  # renderables/Text.d.ts:11"
-    - "BoxRenderable extends Renderable  # renderables/Box.d.ts:25"
-    - "TestRendererSetup: renderOnce / captureCharFrame / dispose / mockInput / mockMouse"
-  headless_capability: "官方 @opentui/core/testing 提供无 TTY 的 createTestRenderer，可在沙盒内验证渲染与读帧"
-  native_abi: "TypeScript 经 FFI 调 Zig 原生核心；平台包预编译 libopentui.so，本机无需 Zig"
-  engines:
-    bun: ">=1.3.14（本机 Bun 1.4.0 → PASS）"
-    node: ">=26.4.0（第 20 轮自行下载 Node v26.4.0 实测：版本门槛满足，但原生 FFI 在该运行时未实现 → RUNTIME_UNSUPPORTED）"
-  runtime_scope_note: "第 20 轮已实测 Node v26.4.0 路径（不再是『未验证』）：engines 门槛满足，但 createTestRenderer 抛 OpenTUI native FFI is not available for this runtime yet；源码级证据 chunk-node-0d21k9fy.js:2771/2797，同包 exports 虽有 node 条件分支但 ./testing 无 node 条件。Bun 1.4.0 对照仍 PASS。结论：engines 满足 ≠ 运行时可用，不把 Bun 的 PASS 外推到 Node。详见 spikes/opentui_spike/node26_g3_result.json"
+    - "createCliRenderer(config?: CliRendererConfig): Promise<CliRenderer>"
+    - "createTestRenderer(options): Promise<TestRendererSetup>  # @opentui/core/testing"
+    - "BoxRenderable / TextRenderable / TabSelectRenderable"
+    - "renderer.keyInput.on('keypress', KeyEvent) / renderer.start() / destroy() / closed"
+  engines: "bun >=1.3.14（本机 1.4.0 PASS）；node >=26.4.0（版本满足但 FFI 不可用）"
 
 g3_spike:
   record: "spikes/opentui_spike/"
-  install:
-    command: "bun install --frozen-lockfile（bunfig.toml 固定腾讯镜像 + exact=true）"
-    result: "PASS：12 packages，@opentui/core@0.9.17 + @opentui/core-linux-x64@0.9.17 + web-tree-sitter@0.25.10"
-    integrity_check: "两个 tarball 的 sha1 与 registry shasum 逐字一致；sha512 integrity 双双 MATCH"
-  run:
-    result: "PASS：bun run positive.ts，createTestRenderer({width:48,height:6}) 无 TTY 启动成功"
-  read_result:
-    result: "PASS：captureCharFrame() 首行宽度 48，含标记 'PolyglotLab-TUI-SPIKE'"
-    output: '{"spike":"positive","status":"PASS","runtime":"bun 1.4.0","core_version":"0.9.17","frame_width":48,"frame_contains_marker":true,"headless_no_tty":true}'
-  error_state:
-    result: "PASS：negative.ts 传 width=-1/height=0 → exit 2 + 'ot_session_attach_renderer_with_env failed: InvalidArgument'"
-    discipline: "错误态可判别且非零退出，平台不得静默当成成功帧"
-  node_runtime_probe_round20:
+  install: "bun install --frozen-lockfile → 12 packages，两个 tarball sha1 与 registry 逐字一致"
+  run: "positive.ts createTestRenderer 48×6 无 TTY 启动 PASS，captureCharFrame 含标记"
+  error_state: "negative.ts width=-1 → exit 2 + InvalidArgument，错误态可判别"
+  node26_runtime_probe:
     record: "spikes/opentui_spike/node26_g3_result.json"
-    node_binary: "node-v26.4.0-linux-x64.tar.xz，腾讯镜像官方发行副本，SHASUMS256.txt 同源 SHA-256 逐字一致"
+    round20_note: "第 20 轮已实测 Node v26.4.0 的 FFI 不可用；该负例不因第 34 轮 Bun 接入而改变"
     engines_satisfied: true
-    positive: "FAIL：exit 1，OpenTUI native FFI is not available for this runtime yet（chunk-node-3ttxev57.js:20764）"
-    negative: "FALSE_PASS：exit 2 但原因是 FFI 不可用，不是 width=-1 的 InvalidArgument；不计错误态验收"
-    probe: "node v26.4.0 → ffi UNAVAILABLE / bun 1.4.0 → ffi AVAILABLE（同一份 node_modules 对照）"
-    source_level: "chunk-node-0d21k9fy.js:2771 定义 FFI_UNAVAILABLE，:2797 throw；另有 NODE_USIZE_UNSUPPORTED"
-    verdict: "RUNTIME_UNSUPPORTED；本卡 status 仍 G3_SPIKE_PASS_NOT_INTEGRATED"
-  verdict: "G3 四项（安装/运行/读结果/错误态）全 PASS；但未进入 G4 执行 Adapter"
+    positive: "第 20 轮已实测 FAIL: OpenTUI native FFI is not available for this runtime yet"
+    negative: "FALSE_PASS（exit 2 原因是 FFI，不是 InvalidArgument），不计错误态验收"
+    verdict: "RUNTIME_UNSUPPORTED；Bun 路径的 G3 PASS 不外推到 Node"
+  verdict: "G3 四项在 Bun 1.4.0 全 PASS"
 
-artifact_integrity:
-  core_tarball_sha256: "见 spikes/opentui_spike/artifact_integrity.json"
-  core_sha1: "384d35bf385b86e2e0589256ec31622062162361"
-  core_integrity: "sha512-utniPS7Qs+ObLycIvEltkGzCulV7JOcHOAVEEcRPdxt2qVVqZe5JlIi58lfKPf1hPF3NIPrmpQ1VUKv2o0wCoA=="
-  platform_sha1: "e7c247310b51123ea46876fe274632ff2fc2d07c"
-  platform_integrity: "sha512-2jzIAeVdRPQdbflHalt1fTA/p69CWgwwpWNGEeg/LGnDtfIyzIH12hGaPZzHaQZWjW61LfCdM7VjFpVeuTCnKg=="
-  verification: "两个 tarball 全部 SHA-1 + SHA-512 实测比对通过；core 的 LICENSE 与 GitHub main 分支逐字节一致"
+process_boundary:
+  protocol: "JSON Lines over stdio（request_id / event_type / payload）"
+  protocol_alias: "JSONL"
+  compute_core: "src/polyglotlab/rpc.py（Python：IR / Adapter / Verifier / Differential / Experiment）"
+  ui_process: "tui/src/main.ts（Bun：只做布局、键盘、渲染，不承担求解语义）"
+  stdout: "协议流"
+  stderr: "日志"
+  event_types: ["request", "progress", "diagnostic", "result", "error", "cancel"]
+  rpc_methods: ["ping", "doctor", "compile", "backends", "evidence", "bundle", "run", "compare"]
+  cancel: "协作式 cancel，回 result(cancelled=true)，不折叠成 TIMEOUT 或 UNSAT"
+  lifecycle: "所有退出路径 destroy renderer → await renderer.closed → 停 Compute Core 进程树"
 
-not_started:
-  - "G4 执行 Adapter：未把 TUI 接入 src/polyglotlab/cli.py 或任何求解管线"
-  - "G5 差分验收：TUI 不是求解后端，不适用差分；未做"
-  - "G6 供应链：未纳入 requirements.lock.txt / CycloneDX SBOM / release 制品依赖闭包"
-  - "16 份内嵌第三方许可证与 libopentui.so 组件的逐项审计"
-  - "~~Node.js >=26.4.0 路径验证~~ 第 20 轮已做：RUNTIME_UNSUPPORTED（版本满足但 FFI 未实现）；负例 exit 2 是 FFI 假通过，不计 G3 错误态"
-  - "L6 性能/扩展性测试：未开展，不发布任何性能结论"
-  - "交互式 TTY 渲染（只验证了官方 headless testing 入口）"
+g4_adapter_and_headless_frame:
+  status: PASS
+  record: "tui/src/main.ts / protocol.ts / panels.ts / headless.ts"
+  headless: "createTestRenderer 100×24 帧；四面板名全中；renderer_disposed=true"
+  panels: ["Token Explorer", "AST-IR", "Backend Matrix", "Run Diff"]
+  adapter_contract: "TUI 只发 request/cancel；计算核心只回 progress/diagnostic/result/error"
+  evidence: ["spikes/tui/g4_headless.json", "spikes/tui/g4_rpc_protocol.json"]
 
-honest_boundary: |
-  本卡证明的是「精确版本可取得、许可证与 API 可核验、无 TTY 最小 spike 跑通」，
-  不是「TUI 已接入平台」。按 v1.7 修订基线四，OpenTUI/TUI 仍是后移项；
-  下一步若要真正接入，必须重跑 G4–G6 并把 16 份许可证纳入 SBOM，
-  且不得把 Bun 路径的 PASS 外推为 Node 路径可用。
+g5_real_tty_interaction:
+  status: PASS
+  record: "tests/test_tui.py::test_real_tty_interaction_and_renderer_cleanup"
+  method: "pty.openpty + TERM=xterm-256color + 真键盘喂 Tab / 3 / Enter / 4 / Enter / q"
+  assertions:
+    - "屏幕出现四个面板名与 PolyglotLab TUI / OpenTUI Core 标题"
+    - "Enter 触发 Python 计算核心；SAT 与 comparable 回到屏幕"
+    - "trace 含 ready / panel_switch / execute×2 / cleanup(key:q)"
+    - "退出输出含 ESC[?1049l（离开 alternate screen）与 ESC[?25h（恢复光标）"
+    - "SHELL_DONE=0，无新增 python3 -m polyglotlab.cli rpc 孤儿进程（13.4）"
+  note: "headless 帧不能替代真交互；两层证据互不冒充"
+  evidence: ["spikes/tui/g5_real_tty.json"]
 
-  round20_note: |
-    第 20 轮补测 Node >=26.4.0 路径：自行下载 Node 官方发行副本（腾讯镜像，
-    SHASUMS256.txt 同源校验通过）后实测，结论是「版本门槛满足但运行时 FFI 未实现」。
-    这不是「未验证」，是「已验证为不可用」。同时记录两个陷阱：
-    engines 满足不等于运行时可用；负例 exit 2 可能因 FFI 不可用而假通过，
-    必须核对失败原因才能计入错误态验收。Bun 路径的 G3 PASS 不外推。
+g6_supply_chain:
+  status: PASS_WITH_BOUNDARY
+  lock: "tui/bun.lock（@opentui/core 0.9.17 exact + integrity）"
+  frozen_install: "bun install --frozen-lockfile 实测 lock 字节不变"
+  exclusions:
+    - "node_modules/ 不入库（.gitignore）、不进制品（g6_release.EXCLUDE_DIRS）"
+    - "制品只含 TS 源码 + package.json + bun.lock + README；原生 .so 由用户按 lock 重建"
+
+honest_boundary:
+  - "16 份内嵌许可的逐项 SPDX 判定仍 UNVERIFIED；自动判定第 19 轮已废弃"
+  - "L5 静态链接组件许可证仍 UNVERIFIED"
+  - "Node v26.4.0 RUNTIME_UNSUPPORTED 负例保留，不把 Bun PASS 外推到 Node"
+  - "Token Explorer 无完整 token stream（本版 JSON 输入，9.1）"
+  - "L6 性能结论不发布；第 30 轮 B 定位（内部研究原型，不对外分发）不变"

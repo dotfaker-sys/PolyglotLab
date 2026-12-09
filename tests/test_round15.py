@@ -149,7 +149,10 @@ def test_l5_still_unverified_and_tui_not_integrated():
     assert "原生二进制内嵌第三方组件许可证 | **UNVERIFIED**" in rel
     assert "跨真实机器 / 跨内核" in rel
     card = _t("backend-references/opentui.yaml")
-    assert "G3_SPIKE_PASS_NOT_INTEGRATED" in card
+    # 第 34 轮：TUI 已接入；L5 与发布信任链结论不变（函数名保留历史语义）
+    assert "status: INTEGRATED" in card
+    assert "G3_SPIKE_PASS_NOT_INTEGRATED" not in card
+    assert "L5 静态链接组件许可证仍 UNVERIFIED" in card
     src = _t("tools/fetch_upstream_licenses.py")
     assert "L5" in src and "REQUIRES_MANUAL_REVIEW" in src
 

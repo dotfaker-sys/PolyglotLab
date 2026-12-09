@@ -61,8 +61,9 @@ def default_registry() -> ComponentRegistry:
         ("duckdb", "INTEGRATED", "second_batch", "backend-references/duckdb_pyarrow.yaml"),
         ("pyarrow", "INTEGRATED", "second_batch", "backend-references/duckdb_pyarrow.yaml"),
         ("lark", "SPIKE", "second_batch", "backend-references/lark.yaml G3 NOT_INTEGRATED"),
-        ("opentui", "SPIKE", "second_batch",
-         "backend-references/opentui.yaml G3 NOT_INTEGRATED / Node26 RUNTIME_UNSUPPORTED"),
+        ("opentui", "INTEGRATED", "second_batch",
+         ("backend-references/opentui.yaml G0–G6 PASS on Bun 1.4.0 / JSONL RPC / "
+          "pty 真交互；Node26 FFI 负例保留不外推")),
         ("egglog", "REJECTED", "candidate",
          ("43.6 撤回：传递依赖链 black+graphviz 及原生 FFI 风险 > 本版收益；"
           "等价饱和由平台自研参考 egraph 工作台提供")),

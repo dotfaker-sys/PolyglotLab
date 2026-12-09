@@ -20,7 +20,7 @@ def test_registry_states_and_egglog_withdrawn():
         assert comp[name]["state"] == "INTEGRATED"
     assert comp["egglog"]["state"] == "REJECTED"
     assert "43.6" in comp["egglog"]["evidence"]
-    assert comp["opentui"]["state"] == "SPIKE"
+    assert comp["opentui"]["state"] == "INTEGRATED"  # 第 34 轮真交互式 TUI 接入
 
 
 def test_registry_rejects_illegal_transition():

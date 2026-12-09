@@ -181,15 +181,15 @@
     },
     "ruff_full_including_EXE002": {
       "codes": {
-        "EXE002": 73
+        "EXE002": 75
       },
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "7cc3de30fb02e39a0217bc7c76d553a15181e8d1910fe0727abbc8401bbd9cf6",
-      "findings": 73
+      "evidence_sha256": "a46b7f2e3f42b8c213f8ef02b5cd142b5127b4a94bce7763191ca2f35063545b",
+      "findings": 75
     },
-    "source_tree_files": 73,
+    "source_tree_files": 75,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "9817916abda568cc091c9f34961c0512187172cc0e2c4b3138d593038ef183b0"
+    "source_tree_sha256": "0e599b5a01f554260318e98005ea477648a1bf813abc7e643352c34b00e21fcf"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {

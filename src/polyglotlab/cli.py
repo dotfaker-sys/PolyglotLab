@@ -28,6 +28,7 @@ from .experiment import SQLiteStore, create_bundle, verify_bundle
 from .frontend import load_problem, load_reachability_problem
 from .ir import build_ir, build_reachability_ir
 from .report import render_report
+from .rpc import serve as serve_rpc
 from .verifier import verify_reachability_result, verify_result
 from .worker import (
     COMPLETED,
@@ -410,6 +411,10 @@ def main(argv=None) -> int:
         "dataset", "perf", "science", "workbench", "egraph", "asp", "warehouse"])
     pl3.add_argument("--problem", default=None)
     pl3.add_argument("--out-dir", default=None)
+    # 7.3：JSON Lines 计算核心 + polyglot ui 真交互式终端入口
+    sub.add_parser("rpc", help="JSONL Compute Core over stdio（供 TUI 调用）")
+    pui = sub.add_parser("ui", help="进入 OpenTUI 真交互式终端工作台（需要 TTY）")
+    pui.add_argument("--problem", default="examples/map-coloring-001.json")
     args = p.parse_args(argv)
 
     try:
@@ -463,6 +468,38 @@ def main(argv=None) -> int:
             print(json.dumps(ir.to_dict(), ensure_ascii=False, indent=2))
         elif args.cmd == "verify":
             print(json.dumps(verify_bundle(args.bundle_dir), ensure_ascii=False, indent=2))
+        elif args.cmd == "rpc":
+            # stdout 是 JSONL 协议流，绝不写别的；诊断日志走 stderr
+            return serve_rpc(root=os.path.dirname(os.path.dirname(
+                os.path.dirname(os.path.abspath(__file__)))))
+        elif args.cmd == "ui":
+            import shutil
+            import subprocess
+            root = os.path.dirname(os.path.dirname(
+                os.path.dirname(os.path.abspath(__file__))))
+            entry = os.path.join(root, "tui", "src", "main.ts")
+            if not sys.stdin.isatty() or not sys.stdout.isatty():
+                print(json.dumps({
+                    "status": "NO_TTY",
+                    "message": "真交互式 TUI 需要 TTY；非 TTY 环境请使用普通 CLI 子命令",
+                    "fallback": ["doctor", "validate", "compile", "run", "compare",
+                                 "verify", "refs", "worker-run", "l3", "rpc"],
+                    "note": "9.1：无 TTY 时普通 CLI 子命令仍可运行，不伪造交互"},
+                    ensure_ascii=False, indent=2), file=sys.stderr)
+                return 2
+            bun = shutil.which("bun")
+            if not bun or not os.path.isfile(entry):
+                print(json.dumps({"status": "RUNTIME_UNAVAILABLE",
+                                  "bun": bun, "entry": entry,
+                                  "message": "需要 Bun 1.4.0+ 与 tui/ 源码；"
+                                             "请用 bun install 重建 TUI 运行时"},
+                                 ensure_ascii=False, indent=2), file=sys.stderr)
+                return 3
+            env = dict(os.environ)
+            env["POLYGLOTLAB_ROOT"] = root
+            env["POLYGLOTLAB_PROBLEM"] = args.problem
+            env.setdefault("TERM", "xterm-256color")
+            return subprocess.call([bun, "run", entry], cwd=root, env=env)
         elif args.cmd == "l3":
             print(json.dumps(_l3(args), ensure_ascii=False, indent=2, default=str))
             return 0

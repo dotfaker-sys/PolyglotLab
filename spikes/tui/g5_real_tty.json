@@ -1,0 +1,42 @@
+{
+  "boundary": "headless 帧不能替代本证据；bun 直接作 Popen 子进程时沙盒 subreaper 会留 zombie，故用 shell wrapper 取可靠退出码，TUI 本身 SHELL_DONE=0",
+  "bun_runtime": "1.4.0",
+  "checks": {
+    "cursor_restored": true,
+    "differential_result": true,
+    "enter_triggered_solver": true,
+    "four_panels_rendered": true,
+    "leave_alternate_screen": true,
+    "opentui_renderer": true,
+    "shell_exit_zero": true,
+    "trace_cleanup": true,
+    "trace_execute_count": 2,
+    "trace_panel_switch": true,
+    "trace_ready": true,
+    "tty_launch": true
+  },
+  "date": "2026-12-09",
+  "keys": [
+    "Tab",
+    "3",
+    "Enter",
+    "4",
+    "Enter",
+    "q"
+  ],
+  "method": "pty.openpty + TERM=xterm-256color + sh -c wrapper + 真键盘输入",
+  "renderer": "createCliRenderer (OpenTUI Core 0.9.17)",
+  "schema": "polyglotlab-g5-real-tty/1.0",
+  "status": "PASS",
+  "trace_events": [
+    "ready",
+    "panel_switch",
+    "panel_switch",
+    "execute",
+    "panel_switch",
+    "execute",
+    "cleanup",
+    "calling_exit",
+    "exit_timer_fired"
+  ]
+}

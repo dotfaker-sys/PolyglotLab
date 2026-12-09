@@ -1,0 +1,14 @@
+{
+  "name": "polyglotlab-tui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PolyglotLab v1.7 · OpenTUI Core 真交互式终端工作台（7.3）",
+  "scripts": {
+    "ui": "bun run src/main.ts",
+    "headless": "bun run src/headless.ts"
+  },
+  "dependencies": {
+    "@opentui/core": "0.9.17"
+  }
+}

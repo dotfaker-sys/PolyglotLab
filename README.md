@@ -106,3 +106,29 @@ G3 未通过时按基线三延长周期，不压缩验收、不伪造多路径�
 仍未开工（白皮书明确排除或需外部条件）：真交互式 TUI、FEniCSx/OpenFOAM/LAMMPS、
 多用户服务与集群调度（v1.5/v1.6 明确排除）、跨真实机器可复现、L5 逐项 SPDX、
 KMS 信任链、正式 L6 性能结论。详见 `docs/第三十三轮_第三层补全.md`。
+
+## 第 34 轮：真交互式 TUI（OpenTUI Core / Bun）
+
+> 第 33 轮「明确未开工」里的 TUI 项在本轮结清；上方快照按只追加不改写保留。
+
+- **唯一 TUI 框架**：`@opentui/core 0.9.17` + **Bun 1.4.0**（7.3 首选路线）。
+  Node v26.4.0 路径实测 `RUNTIME_UNSUPPORTED` 的负例原样保留，不外推。
+- **进程边界**：`polyglot rpc` 是 Python Compute Core（JSON Lines over stdio，
+  request_id / event_type / progress / diagnostic / cancel）；`polyglot ui` 进 TUI。
+  TUI **不承担求解、IR 语义或后端适配逻辑**。
+- **真交互**：`Tab`/`1-4` 切四面板、`↑↓`/`jk` 选后端、`Enter` 执行 run/compare、
+  `r` 刷新、`c` 取消、`q`/`Esc`/`Ctrl+C` 退出。pty 实测键盘驱动、
+  SAT 与 comparable 回屏、`ESC[?1049l` / `ESC[?25h` 终端恢复、无孤儿进程。
+- **生命周期**：所有退出路径 `destroy renderer → await renderer.closed → 停进程树`。
+- **无 TTY 明确降级**：`polyglot ui` 返回 `NO_TTY`（exit 2），普通 CLI 子命令仍可运行（9.1）。
+- **供应链**：`tui/bun.lock` exact + integrity、frozen install 字节不变；
+  16 份内嵌许可原文归档 `third_party/opentui_licenses/`；`node_modules/` 不入库不进制品。
+
+```sh
+cd tui && bun install --frozen-lockfile && cd ..
+PYTHONPATH=src python3 -m polyglotlab.cli ui    # 需真 TTY
+bun tui/src/headless.ts                         # 无 TTY 帧断言
+python3 -m pytest -q tests/test_tui.py          # 协议 + pty 真交互
+```
+
+详见 `docs/第三十四轮_真交互式TUI.md` 与 `backend-references/opentui.yaml`。

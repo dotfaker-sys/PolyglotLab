@@ -1,0 +1,52 @@
+{
+  "boundary": "逐项 SPDX 判定仍需法律团；第 30 轮 B 定位（内部研究原型，不对外分发）不变",
+  "date": "2026-12-09",
+  "excluded": [
+    "tui/node_modules/（.gitignore + g6_release.EXCLUDE_DIRS）",
+    "原生 libopentui.so（运行时按 bun.lock 重建，不随制品分发）"
+  ],
+  "framework": "@opentui/core 0.9.17",
+  "in_release_zip": [
+    "tui/package.json",
+    "tui/bun.lock",
+    "tui/bunfig.toml",
+    "tui/README.md",
+    "tui/src/*.ts",
+    "third_party/opentui_licenses/*"
+  ],
+  "l5_static_linked_status": "UNVERIFIED",
+  "license_archive": {
+    "embedded_license_files": 16,
+    "file_count": 17,
+    "files": [
+      "AUTHORS-LIBWEBP",
+      "FFMPEG-SOURCE.md",
+      "INVENTORY.json",
+      "LICENSE",
+      "LICENSE-FFMPEG",
+      "LICENSE-GDTOA",
+      "LICENSE-GHOSTTY",
+      "LICENSE-LCMS2",
+      "LICENSE-LIBWEBP",
+      "LICENSE-LLVM",
+      "LICENSE-MINGW-W64",
+      "LICENSE-STB",
+      "LICENSE-WUFFS",
+      "LICENSE-YOGA",
+      "LICENSE-ZIG",
+      "LICENSE-ZLIB",
+      "PATENTS-LIBWEBP"
+    ],
+    "path": "third_party/opentui_licenses/"
+  },
+  "lock_file": {
+    "bytes": 5728,
+    "exact": true,
+    "frozen_install_byte_stable": true,
+    "path": "tui/bun.lock",
+    "sha256": "a4db5f14fce2f9844c73f70bcc09f1217d23102f1dbc4231a85bd0fb7c99a5fa"
+  },
+  "runtime": "Bun 1.4.0",
+  "schema": "polyglotlab-tui-supply-chain/1.0",
+  "spdx_status": "UNVERIFIED"
+}

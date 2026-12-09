@@ -41,7 +41,9 @@ PRIVATE_KEY = os.path.join(SC, "demo_signing_key.pem")
 PUBLIC_KEY = os.path.join(SC, "signing_public_key.pem")
 
 # zip 内排除：缓存、临时运行结果、以及所有发布产物（否则签名会让制品内容循环变化）
-EXCLUDE_DIRS = { ".mypy_cache", ".ruff_cache", "__pycache__", ".pytest_cache", ".hypothesis", "runs_workspace", ".git"}
+EXCLUDE_DIRS = { ".mypy_cache", ".ruff_cache", "__pycache__", ".pytest_cache", ".hypothesis", "runs_workspace", ".git",
+    # 第 34 轮：Bun 运行期依赖树不进制品；tui/ 的源码与 bun.lock 仍入库、仍进制品
+    "node_modules"}
 # 临时运行结果目录按前缀排除（第 21 轮：demo_runs_4 曾把 38 个含本机绝对路径的
 # 运行结果扫进制品；只列固定名字挡不住 demo_runs_5，故用前缀）
 EXCLUDE_DIR_PREFIXES = ("demo_runs",)
@@ -528,6 +530,17 @@ def sign_release(zip_info: dict) -> dict:
                 "23 章 Adapter SDK、45.1 Dataset Manifest、46 章组件状态机、"
                 "24 章 DuckDB/Parquet 实验仓库、L6 受控测量框架全部有可运行实现。"
                 "**L6 仍不发布性能结论**（44.4 字段不全）；真交互式 TUI 仍未接入。"
+                "第 34 轮（真交互式 TUI）：按 7.3 把 OpenTUI Core 0.9.17 接成唯一 TUI "
+                "渲染框架，运行时为 Bun 1.4.0；`polyglot ui` 进终端，`polyglot rpc` 是 "
+                "Python 计算核心，双方走 JSON Lines over stdio（request_id / event_type / "
+                "progress / diagnostic / cancel）。pty 真 TTY 键盘交互实测：四面板切换、"
+                "Enter 触发后端执行与差分、SAT/comparable 回屏、`ESC[?1049l` 与 "
+                "`ESC[?25h` 终端恢复、无 Compute Core 孤儿进程。Node v26.4.0 的 "
+                "RUNTIME_UNSUPPORTED 负例保留，不外推。`bun.lock` exact + integrity，"
+                "16 份内嵌许可原文归档 `third_party/opentui_licenses/`，"
+                "`node_modules/` 不入库不进制品。**逐项 SPDX 判定与 L5 静态链接组件"
+                "仍 UNVERIFIED；L6 性能结论仍不发布。**详见 "
+                "`docs/第三十四轮_真交互式TUI.md` 与 `spikes/tui/`。\n\n"
                 "详见 `docs/第三十三轮_第三层补全.md` 与 `spikes/round33_coverage.json`。\n\n"
                 "仍未覆盖：**跨真实机器 / 跨内核的字节级可复现构建**（官方 deb 与 "
                 "vendored 产物是不同构建、不同字节，不因取得 deb 而变一致）、"

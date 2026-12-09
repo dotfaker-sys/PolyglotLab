@@ -88,7 +88,8 @@ def test_source_level_ffi_evidence_is_pinned():
 
 def test_opentui_card_still_not_integrated_but_node_path_is_tested():
     card = CARD.read_text(encoding="utf-8")
-    assert "G3_SPIKE_PASS_NOT_INTEGRATED" in card
+    # 第 34 轮：Bun 路径 G4–G6 通过并接入；Node 负例与第 20 轮快照原样保留
+    assert "status: INTEGRATED" in card
     assert "RUNTIME_UNSUPPORTED" in card
     assert "已实测" in card
     assert "round20_note" in card
