@@ -1,0 +1,103 @@
+{
+  "accel": "TCG, /dev/kvm ABSENT",
+  "assets": [
+    {
+      "bytes": 1031300,
+      "file": "busybox.deb",
+      "sha256": "5098dd6aa404c3218784dc06062f168d1b7d42068279d9f11be9bad677c3e7ce"
+    },
+    {
+      "bytes": 48472,
+      "file": "dep_daxctl.deb",
+      "sha256": "30fc1f2d17cd4185d611d99257e3e900a530088bfe365edb2e4e8add3b33e3ab"
+    },
+    {
+      "bytes": 7176,
+      "file": "dep_libaio1.deb",
+      "sha256": "2dcfe0b49d7cccfbf1bd6a3f627cf44bea9f51fb32f7e0e552a0df75698e0d27"
+    },
+    {
+      "bytes": 19806,
+      "file": "dep_libdaxctl1.deb",
+      "sha256": "acf0237b4953751a0618c5479ee8220c2bc2b356f7551ee5bc70c7e9946228d9"
+    },
+    {
+      "bytes": 20034,
+      "file": "dep_libfdt1.deb",
+      "sha256": "1738b8661a24aa1679bdf2fb7e60976260dec99372735c8764f37ebfaad36518"
+    },
+    {
+      "bytes": 69304,
+      "file": "dep_libibverbs1.deb",
+      "sha256": "4926967621a9be88934d012f3cf5a1cb52a1ea0a99fd13b0f0a6fe27891e35dc"
+    },
+    {
+      "bytes": 57676,
+      "file": "dep_libndctl6.deb",
+      "sha256": "32c064c1760dff9fcaacae1d1774960e3c86c16384c0da243a2173b75b9d6fce"
+    },
+    {
+      "bytes": 81392,
+      "file": "dep_libpmem1.deb",
+      "sha256": "6824ba30ec4bc8a84ab81a3cd3332666db4570031ab276f3e169dead28a98a93"
+    },
+    {
+      "bytes": 71226,
+      "file": "dep_librdmacm1.deb",
+      "sha256": "0d842f1cb86345b8611153a448b3253fd490e7fa88c436055ef8af2f715b792f"
+    },
+    {
+      "bytes": 10348,
+      "file": "dep_liburing2.deb",
+      "sha256": "f6e9bdf50c9683cd9a74ad92d51dde085f40baf0a5fcd8a56fc68425c1bd3c5f"
+    },
+    {
+      "bytes": 15390912,
+      "file": "kimage.deb",
+      "sha256": "37142e8a90eeaca30d0b1c8ffe53ea6996be0d676772e9b618da7a4adb18262f"
+    },
+    {
+      "bytes": 39321792,
+      "file": "kmodules.deb",
+      "sha256": "724188657b98fa17f6d7119d19bacdc51128865e01434a7578255f8a92d0fee8"
+    },
+    {
+      "bytes": 10072524,
+      "file": "qemu62.deb",
+      "sha256": "08a1cabe7abac5bf81f2af7b6013ae2a0b7ffada0a8f42af56edf1fc413f5e39"
+    },
+    {
+      "bytes": 2049076,
+      "file": "qemu_common.deb",
+      "sha256": "d3e09e9a0140b5b12c8f2a19af6d11a4d52b72e3423c9555ae3ecd631389e36d"
+    },
+    {
+      "bytes": 1430040,
+      "file": "qemu_data.deb",
+      "sha256": "611e16b4931cbdaea79f1388e3ef79971625bbd7756c370fc1d0c323875134ba"
+    },
+    {
+      "bytes": 174072,
+      "file": "seabios.deb",
+      "sha256": "e9dee06c8f2c60c95012ec7c6b1b8e099c2aa2e9214760eba271242221decbd1"
+    }
+  ],
+  "channel": "腾讯 Ubuntu jammy 镜像 / 用户态解包到 overlay2",
+  "dependency_debs_by_sha256_reverse_lookup": 6,
+  "guest_kernel": "6.8.0-155-generic",
+  "honest": "资产在 /tmp 临时层，会话重置会清空；本清单与 boot/replay 证据已落持久层并入包",
+  "host_kernel": "6.6.69-cube.guest.3.3.1.2-gb0027f4cd117",
+  "initrd": {
+    "bytes": 51837846,
+    "sha256": "563ee12471805d661675b22c14e668df293204b3404c0a047a6571fecb7222c6"
+  },
+  "main_debs": 7,
+  "qemu": "6.2.0 (jammy, 宿主 glibc 2.35 可跑)",
+  "round": 31,
+  "schema": "polyglotlab-regen-assets/1.0",
+  "total_debs": 16,
+  "transitive_deps_added": [
+    "libndctl6",
+    "libdaxctl1"
+  ]
+}

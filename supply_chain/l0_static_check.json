@@ -184,12 +184,12 @@
         "EXE002": 54
       },
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "a80b32fa505b12a911396293bf7472533bc570abc0ede39db2c356568c5e9cd1",
+      "evidence_sha256": "05c51791cf3403f7e8e75503aa6a13904d8ae7dc64050fd957ad30873c20d2e6",
       "findings": 54
     },
     "source_tree_files": 54,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "de97304b0a899f2f2d25d257b3dcbc7c2f8e591f756dc17a427a3fff39d92093"
+    "source_tree_sha256": "aaf8a0420275c9adb465331853c3cc007d58910271af5089a34106d055c8448b"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -570,6 +570,14 @@
     "status": "P0_CHARTER_READY_NOT_EXECUTED",
     "trigger": "用户「你先把立项做好」；上一轮建议先做 regen_cross_kernel 立项",
     "wbs": "P0 DONE / P1-P4 NOT_STARTED，逐阶段 exit gate + 10 项风险 + 43.6 撤回路径"
+  },
+  "round31_regen": {
+    "change": "跨内核重放 P1–P4 转正：claim_gate.check_charter 重写为带证据校验；runbook cmd_status 更新；RELEASE.md 模板追加第31轮段；tests/test_g6_release.py 同步 2 例并新增 9 例",
+    "date": "2026-12-09",
+    "mypy": "沿用固定口径证据 0 / 24 文件（mypy 工具不在运行时锁，离线证据门禁不现场调用）",
+    "note": "历史段落按只追加不改写保留",
+    "source_tree_sha256_recomputed": "aaf8a0420275c9adb465331853c3cc007d58910271af5089a34106d055c8448b",
+    "static_check": "ruff 0.17.6 实跑：gated 0 findings；完整口径 54 项全为 EXE002（.py 文件数未变）"
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

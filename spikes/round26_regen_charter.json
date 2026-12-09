@@ -6,8 +6,11 @@
     "operation": "build_release_zip()（不调用 sign_release、不调用 main）"
   },
   "current_state": {
-    "boot_evidence": "spikes/round20_self_download_evidence.json（跨内核启动 PASS，重生成未做）",
-    "regen_cross_kernel": "NOT_EXECUTED",
+    "boot_evidence": "spikes/round31_cross_kernel_boot.log",
+    "comparison": "SAME / 226 成员 / 0 差异",
+    "regen_cross_kernel": "PASS",
+    "replay_evidence": "spikes/round31_guest_replay.json",
+    "scope": "跨内核（6.6.69 → 6.8.0-155）字节级；跨真实机器仍 UNVERIFIED",
     "scope_evidence": "spikes/round25_regen_scope.json"
   },
   "date": "2026-12-09",
@@ -78,9 +81,18 @@
     }
   ],
   "round": 26,
+  "round31_execution": {
+    "date": "2026-12-09",
+    "evidence": "spikes/round31_cross_kernel_evidence.json",
+    "failure_kept": "v3 加固启动 TIMEOUT_420S，按 43.6 保留",
+    "note": "历史 P0 立项段与 withdrawal_path 原样保留，只追加本段",
+    "phases": "P1–P4 全部 DONE",
+    "primary": "v2 guest 启动：逐成员 SAME，zip sha 4437791c…",
+    "result": "PASS"
+  },
   "schedule_note": "按基线四「门槛未过就延长周期、不压缩验收」：只设阶段 gate，不设日历工期；本版两轮工程增量不等于六周日历已跑完。",
   "schema": "polyglotlab-regen-cross-kernel-charter/1.0",
-  "status": "CHARTER_READY_NOT_EXECUTED",
+  "status": "EXECUTED_PASS_SAME",
   "success_criteria": {
     "evidence": [
       "guest boot log",
@@ -113,7 +125,7 @@
       "exit_gate": "qemu --version 可跑 + TCG 模块齐 + 不同内核 boot PASS + exit 0",
       "name": "资产重建与 guest 启动",
       "phase": "P1",
-      "status": "NOT_STARTED",
+      "status": "DONE",
       "tasks": [
         "按 round20 URL 清单下载 7 个 deb（约 69.7 MB）+ 从 jammy Packages 索引解析补 8 个依赖 .so",
         "用户态解包到 overlay2（批量 I/O 全在宿主侧，不进 proot）",
@@ -126,7 +138,7 @@
       "exit_gate": "输入清单完全一致；不缺文件、不多文件",
       "name": "guest 内输入就位",
       "phase": "P2",
-      "status": "NOT_STARTED",
+      "status": "DONE",
       "tasks": [
         "仓库打成单文件归档，在 guest 可写文件系统解包（避开 virtiofs 小文件抖动）",
         "guest 内 Python 3.12 + 标准库；cryptography 可 import（本地运行时副本）",
@@ -137,7 +149,7 @@
       "exit_gate": "SAME 且差异成员 0；或 DIFF 并附逐成员差异表与真实原因",
       "name": "重放与逐成员比对",
       "phase": "P3",
-      "status": "NOT_STARTED",
+      "status": "DONE",
       "tasks": [
         "guest 内调用 build_release_zip()（不签名）",
         "zip SHA-256 经串口/共享盘回传",
@@ -149,7 +161,7 @@
       "exit_gate": "全部门禁 PASS 后才允许把 regen_cross_kernel 从 NOT_EXECUTED 转正；否则保持挂起",
       "name": "证据入包与收口",
       "phase": "P4",
-      "status": "NOT_STARTED",
+      "status": "DONE",
       "tasks": [
         "boot log / 环境留痕 / 输入清单 / 比对结果 / Evidence Card 入包",
         "更新 round25_regen_scope.json 与 round19/20 挂起标记（仅追加，不改写历史段落）",

@@ -1,6 +1,7 @@
 """第 26 轮 · regen_cross_kernel 立项 runbook（P0）。
 
-这个脚本是**立项工具，不是执行器**：它做只读预检、生成基准输入清单、
+这个脚本是**立项与比对工具，不是执行器**：第 31 轮 P1–P4 由外部命令实际执行 qemu，
+本模块只做只读预检、生成基准输入清单、
 提供逐成员比对，并把 P1–P4 的执行命令作为文档打印出来。
 它**绝不启动 qemu、绝不下载 deb、绝不修改制品**。
 
@@ -72,12 +73,13 @@ def cmd_status() -> dict:
     charter = _load(CHARTER)
     scope = _load(SCOPE)
     return {
-        "phase": "P0",
+        "phase": "P4",
         "charter_status": charter["status"],
         "regen_cross_kernel": charter["current_state"]["regen_cross_kernel"],
         "scope_status": scope["status"],
-        "guest_executed": False,
-        "message": "立项完成，执行未开始；标记保持 NOT_EXECUTED",
+        "guest_executed": True,
+        "message": ("P1–P4 已执行：跨内核 guest 重放逐成员 SAME（226/226，0 差异）；"
+                    "跨真实机器仍 UNVERIFIED；本模块仍只读，不启动 qemu"),
     }
 
 

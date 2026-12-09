@@ -10,6 +10,8 @@
   2. 静态检查数：从 ruff / mypy 原始证据重算，且完整口径必须全为 EXE002。
   3. 源码树指纹：52(+新增) 个 .py 逐文件聚合，与声明一致。
   4. 挂起项：UNVERIFIED / NOT_EXECUTED / INPUT_INVENTORY_ONLY 不得被悄悄改成 PASS。
+   唯一合法例外是 regen_cross_kernel：第 31 轮带完整 guest 证据转正，
+   由 check_charter() 强制校验证据，缺任一证据即拒绝发布。
   5. 验收原始输出必须存在于持久层（不在 /tmp），否则拒绝发布。
 
 声明文件 supply_chain/acceptance_claim.json 由 --build 生成并入包，
@@ -40,6 +42,8 @@ MYPY_TXT = os.path.join(SC, "..", "spikes", "l0", "mypy_1.18.2_final.txt")
 CHARTER = os.path.join(SC, "..", "spikes", "round26_regen_charter.json")
 PREFLIGHT = os.path.join(SC, "..", "spikes", "round26_preflight.json")
 RUNBOOK = os.path.join(SC, "..", "tools", "regen_cross_kernel.py")
+REGEN_EVIDENCE = os.path.join(SC, "..", "spikes")
+BASELINE_ZIP_SHA256 = "4437791cb4dd9ad3655913bf75de322a3788fe0ccf108188c086e29dd79e0cf8"
 
 CACHE_DIRS = frozenset({
     ".git", ".mypy_cache", ".ruff_cache", "__pycache__",
@@ -194,7 +198,15 @@ def check_honest_items() -> dict:
 
 
 def check_charter() -> dict:
-    """立项材料齐备 + 执行未开始 + runbook 只是文档、不是执行器。"""
+    """第 31 轮：跨内核重放已带完整证据转正；缺任一证据即拒绝发布。
+
+    纪律不变：不能只改状态字符串就算做完。PASS 必须同时满足
+    （a）章程/WBS 状态一致；（b）boot log 八项 marker 齐；（c）guest 重放
+    逐成员 SAME 且 zip sha 与基线一致；（d）43.6 的 v3 失败记录仍在；
+    （e）runbook 仍是只读工具、preflight 仍 PASS。
+    历史证据文件里的 NOT_EXECUTED 字样按「只追加不改写」保留，
+    由 check_honest_items 继续守护其余挂起项。
+    """
     bad = []
     charter = {}
     preflight = {}
@@ -209,25 +221,77 @@ def check_charter() -> dict:
         bad.append({"item": "round26_preflight.json",
                     "reason": f"MISSING_OR_INVALID: {exc!r}"})
     if charter:
-        if charter.get("status") != "CHARTER_READY_NOT_EXECUTED":
+        if charter.get("status") != "EXECUTED_PASS_SAME":
             bad.append({"item": "charter.status", "actual": charter.get("status")})
-        if _dig(charter, "current_state.regen_cross_kernel") != "NOT_EXECUTED":
+        if _dig(charter, "current_state.regen_cross_kernel") != "PASS":
             bad.append({"item": "current_state.regen_cross_kernel",
-                        "reason": "不得在 P0 把挂起项转成 PASS"})
+                        "reason": "PASS 必须带完整证据，不得无证据回退或提前改写",
+                        "actual": _dig(charter, "current_state.regen_cross_kernel")})
         phases = {w.get("phase"): w.get("status") for w in charter.get("wbs", [])}
-        if phases.get("P0") != "DONE" or any(
-                phases.get(p) != "NOT_STARTED" for p in ("P1", "P2", "P3", "P4")):
+        if any(phases.get(p) != "DONE" for p in ("P0", "P1", "P2", "P3", "P4")):
             bad.append({"item": "charter.wbs", "actual": phases,
-                        "reason": "P1–P4 必须仍为 NOT_STARTED"})
+                        "reason": "P0–P4 必须全部 DONE"})
     if preflight:
         if preflight.get("status") != "PASS":
             bad.append({"item": "preflight.status", "actual": preflight.get("status")})
         if preflight.get("round20_bytes_match") != "7/7":
             bad.append({"item": "preflight.round20_bytes_match",
                         "actual": preflight.get("round20_bytes_match")})
+
+    ev_dir = Path(REGEN_EVIDENCE)
+    boot = ev_dir / "round31_cross_kernel_boot.log"
+    replay_p = ev_dir / "round31_guest_replay.json"
+    manifest_p = ev_dir / "round31_input_manifest.json"
+    timeout_p = ev_dir / "round31_v3_timeout.json"
+    evidence_p = ev_dir / "round31_cross_kernel_evidence.json"
+    for p in (boot, replay_p, manifest_p, timeout_p, evidence_p):
+        if not p.is_file():
+            bad.append({"item": p.name, "reason": "MISSING_REGEN_EVIDENCE"})
+    if boot.is_file():
+        text = boot.read_text(encoding="utf-8", errors="replace")
+        for marker in ("Linux version 6.8.0-155-generic", "Run /init",
+                       "POLYGLOTLAB_CROSS_KERNEL_BOOT_MARKER", "BOOT_OK",
+                       "REGEN_RESULT_BEGIN", "PYTHON_EXIT=0", "MARKER_END",
+                       "reboot: Power down"):
+            if marker not in text:
+                bad.append({"item": "round31_cross_kernel_boot.log",
+                            "reason": f"缺 marker {marker}"})
+    if replay_p.is_file():
+        try:
+            d = _read_json(str(replay_p))
+            cmp_ = d.get("comparison", {})
+            if cmp_.get("status") != "SAME":
+                bad.append({"item": "guest_replay.comparison.status",
+                            "actual": cmp_.get("status")})
+            if cmp_.get("guest_member_count") != 226 or cmp_.get("content_changed") != []:
+                bad.append({"item": "guest_replay.comparison",
+                            "reason": "成员数或内容差异不符", "actual": cmp_})
+            if d.get("replay", {}).get("sha256") != BASELINE_ZIP_SHA256:
+                bad.append({"item": "guest_replay.replay.sha256",
+                            "actual": d.get("replay", {}).get("sha256")})
+            if d.get("environment", {}).get("guest_kernel") != "6.8.0-155-generic":
+                bad.append({"item": "guest_replay.environment.guest_kernel",
+                            "actual": d.get("environment", {}).get("guest_kernel")})
+        except (OSError, ValueError) as exc:
+            bad.append({"item": "round31_guest_replay.json", "reason": repr(exc)})
+    if manifest_p.is_file():
+        try:
+            m = _read_json(str(manifest_p))
+            if m.get("member_count") != 226 or m.get("base_zip_sha256") != BASELINE_ZIP_SHA256:
+                bad.append({"item": "round31_input_manifest.json",
+                            "reason": "基准清单与第26轮制品不符"})
+        except (OSError, ValueError) as exc:
+            bad.append({"item": "round31_input_manifest.json", "reason": repr(exc)})
+    if timeout_p.is_file():
+        try:
+            v = _read_json(str(timeout_p))
+            if v.get("qemu_exit") != 124 or "TIMEOUT" not in str(v.get("result", "")):
+                bad.append({"item": "round31_v3_timeout.json",
+                            "reason": "43.6 失败记录被删改"})
+        except (OSError, ValueError) as exc:
+            bad.append({"item": "round31_v3_timeout.json", "reason": repr(exc)})
     try:
         src = Path(os.path.normpath(RUNBOOK)).read_text(encoding="utf-8")
-        # 立项工具只读；一旦有人加入进程启动能力，门禁立即拒绝
         if "import subprocess" in src:
             bad.append({"item": "runbook", "reason": "出现了进程启动能力，不再是只读工具"})
         for token in ("EXECUTION_COMMANDS", "qemu_launched", "--input-manifest"):

@@ -255,17 +255,16 @@ def _regen_runbook():
     return m
 
 
-def test_charter_is_ready_and_guest_still_not_executed():
+def test_charter_executed_and_guest_replay_passed():
     rb = _regen_runbook()
     s = rb.cmd_status()
-    assert s["phase"] == "P0"
-    assert s["charter_status"] == "CHARTER_READY_NOT_EXECUTED"
-    assert s["regen_cross_kernel"] == "NOT_EXECUTED"
-    assert s["guest_executed"] is False
+    assert s["phase"] == "P4"
+    assert s["charter_status"] == "EXECUTED_PASS_SAME"
+    assert s["regen_cross_kernel"] == "PASS"
+    assert s["guest_executed"] is True
     plan = rb.cmd_plan()
     phases = {x["phase"]: x["status"] for x in plan["phases"]}
-    assert phases == {"P0": "DONE", "P1": "NOT_STARTED", "P2": "NOT_STARTED",
-                      "P3": "NOT_STARTED", "P4": "NOT_STARTED"}
+    assert all(phases[p] == "DONE" for p in ("P0", "P1", "P2", "P3", "P4"))
     assert plan["risks"] >= 10
 
 
@@ -304,15 +303,109 @@ def test_input_manifest_and_compare_are_usable(tmp_path):
     assert r["content_changed"] == [] and r["only_in_base"] == []
 
 
-def test_claim_gate_rejects_charter_turned_pass(monkeypatch, tmp_path):
-    """把挂起项提前改成 PASS 或删掉 runbook 标记必须被门禁拒绝。"""
+def test_claim_gate_rejects_charter_without_evidence(monkeypatch, tmp_path):
+    """PASS 不是改个字符串就算：回退状态或删掉证据目录都必须被门禁拒绝。"""
     cg = _claim_gate()
     charter = json.loads(Path(cg.CHARTER).read_text(encoding="utf-8"))
-    charter["current_state"]["regen_cross_kernel"] = "PASS"
+    charter["status"] = "CHARTER_READY_NOT_EXECUTED"
+    charter["current_state"]["regen_cross_kernel"] = "NOT_EXECUTED"
     fake = tmp_path / "charter.json"
     fake.write_text(json.dumps(charter), encoding="utf-8")
     monkeypatch.setattr(cg, "CHARTER", str(fake))
     r = cg.check_charter()
     assert r["status"] == "FAIL"
-    assert any(x["item"] == "current_state.regen_cross_kernel"
-               for x in r["violations"]), r
+    assert any(x["item"] == "charter.status" for x in r["violations"]), r
+
+    real_charter = os.path.join(ROOT, "spikes", "round26_regen_charter.json")
+    monkeypatch.setattr(cg, "CHARTER", real_charter)
+    monkeypatch.setattr(cg, "REGEN_EVIDENCE", str(tmp_path / "empty_spikes"))
+    r2 = cg.check_charter()
+    assert r2["status"] == "FAIL"
+    assert any("MISSING_REGEN_EVIDENCE" in str(x["reason"])
+               for x in r2["violations"]), r2
+
+
+# ---------- 第 31 轮：跨内核重放证据守门 ----------
+BASELINE_SHA = "4437791cb4dd9ad3655913bf75de322a3788fe0ccf108188c086e29dd79e0cf8"
+
+
+def _r31(rel):
+    return json.loads((Path(ROOT) / rel).read_text(encoding="utf-8"))
+
+
+def test_round31_boot_log_markers():
+    t = (Path(ROOT) / "spikes" / "round31_cross_kernel_boot.log").read_text(
+        encoding="utf-8", errors="replace")
+    for marker in ("Linux version 6.8.0-155-generic", "Run /init",
+                   "POLYGLOTLAB_CROSS_KERNEL_BOOT_MARKER", "BOOT_OK",
+                   "REGEN_RESULT_BEGIN", "PYTHON_EXIT=0", "MARKER_END",
+                   "reboot: Power down"):
+        assert marker in t, marker
+
+
+def test_round31_guest_kernel_differs_from_host():
+    import platform
+    d = _r31("spikes/round31_guest_replay.json")
+    assert d["environment"]["guest_kernel"] == "6.8.0-155-generic"
+    assert d["environment"]["guest_kernel"] != platform.release()
+
+
+def test_round31_replay_same_and_matches_baseline():
+    d = _r31("spikes/round31_guest_replay.json")
+    c2 = d["comparison"]
+    assert c2["status"] == "SAME"
+    assert c2["base_member_count"] == c2["guest_member_count"] == 226
+    assert c2["only_in_base"] == [] and c2["only_in_guest"] == []
+    assert c2["content_changed"] == []
+    assert d["replay"]["sha256"] == BASELINE_SHA
+
+
+def test_round31_input_manifest_is_baseline():
+    m = _r31("spikes/round31_input_manifest.json")
+    assert m["member_count"] == 226
+    assert m["base_zip_sha256"] == BASELINE_SHA
+    assert len(m["members"]) == 226
+
+
+def test_round31_v3_timeout_record_kept():
+    v = _r31("spikes/round31_v3_timeout.json")
+    assert v["qemu_exit"] == 124
+    assert "TIMEOUT" in v["result"]
+    assert "不把 v3 写成 PASS" in json.dumps(v, ensure_ascii=False)
+
+
+def test_round31_evidence_boundaries():
+    e = _r31("spikes/round31_cross_kernel_evidence.json")
+    assert e["gates"]["P1"]["status"] == "PASS"
+    assert e["gates"]["P2"]["status"] == "PASS"
+    assert e["gates"]["P3"]["status"] == "PASS"
+    joined = " ".join(e["boundaries"])
+    assert "跨真实机器仍 UNVERIFIED" in joined
+    assert "不是环境漂移" in joined
+    assert e["withdrawal_path_43_6"]["primary_evidence"]
+
+
+def test_round31_charter_and_scope_status():
+    c2 = _r31("spikes/round26_regen_charter.json")
+    s = _r31("spikes/round25_regen_scope.json")
+    assert c2["status"] == "EXECUTED_PASS_SAME"
+    assert c2["current_state"]["regen_cross_kernel"] == "PASS"
+    assert c2["round31_execution"]["result"] == "PASS"
+    assert s["status"] == "SCOPE_VERIFIED_GUEST_EXECUTED_SAME"
+    assert "not_executed_reason" in s
+
+
+def test_round31_claim_gate_charter_pass():
+    cg = _claim_gate()
+    r = cg.check_charter()
+    assert r["status"] == "PASS", r["violations"]
+    assert r["charter_status"] == "EXECUTED_PASS_SAME"
+    assert r["regen_cross_kernel"] == "PASS"
+
+
+def test_round31_asset_manifest():
+    a = _r31("spikes/round31_asset_manifest.json")
+    assert a["total_debs"] >= 15
+    assert a["qemu"].startswith("6.2.0")
+    assert a["guest_kernel"] == "6.8.0-155-generic"
+    assert all(len(x["sha256"]) == 64 for x in a["assets"])

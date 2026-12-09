@@ -25,8 +25,14 @@
   "next_action": "立项重建 qemu 6.2.0 + 6.8.0-155 guest，按 comparison_contract 重放并逐成员比对",
   "not_executed_reason": "第 20 轮下载的 qemu / 内核资产位于临时层，会话重置后已清空（证据留痕仍在）。重建需下载 8+ 个 deb、补 8 个依赖 .so、造 initramfs / ext4 镜像、在 guest 内放置 Python 与仓库，属独立立项；本轮先把口径钉死并把结论纪律做成自动门禁，不把未跑的 guest 写成 PASS。",
   "round": 25,
+  "round31_result": {
+    "comparison": "SAME",
+    "member_count": 226,
+    "note": "原 not_executed_reason 是第25轮当时快照，按只追加不改写保留；本段为第31轮执行结果",
+    "status": "PASS"
+  },
   "schema": "polyglotlab-regen-cross-kernel-scope/1.0",
-  "status": "SCOPE_DEFINED_GUEST_NOT_EXECUTED",
+  "status": "SCOPE_VERIFIED_GUEST_EXECUTED_SAME",
   "trigger": "用户「开始严谨的补窟窿」：regen_cross_kernel 挂起多轮，但从未核实「字节级」指什么",
   "verified_facts": [
     "发布制品 PolyglotLab_release.zip 的成员里没有 SHA256SUMS / SHA256SUMS.sig / RELEASE.md / VERIFY.md / signing_public_key.pem / demo_signing_key.pem（发布侧元数据由 EXCLUDE_FILES 排除）",

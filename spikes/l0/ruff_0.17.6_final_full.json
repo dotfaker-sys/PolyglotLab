@@ -869,7 +869,7 @@
     },
     "message": "The file is executable but no shebang is present",
     "name": "shebang-missing-executable-file",
-    "noqa_row": 17,
+    "noqa_row": 19,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/shebang-missing-executable-file"
   },
@@ -983,7 +983,7 @@
     },
     "message": "The file is executable but no shebang is present",
     "name": "shebang-missing-executable-file",
-    "noqa_row": 17,
+    "noqa_row": 18,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/shebang-missing-executable-file"
   },
