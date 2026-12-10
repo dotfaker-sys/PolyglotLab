@@ -57,6 +57,16 @@ def default_registry() -> ComponentRegistry:
     证据见 backend-references/round40_*.json。
     """
     r = ComponentRegistry()
+    # 第 42 轮：此前是 register(state=...) 直接硬写终态，而 round40_completion
+    # 却声称「走合法迁移路径，不是硬写」。改为每个组件从 PROPOSED 起步，
+    # 按状态机允许的边逐次 transition，history 真实可核对。
+    legal_paths = {
+        "INTEGRATED": ("SPIKE", "ACCEPTED", "INTEGRATED"),
+        "ACCEPTED": ("SPIKE", "ACCEPTED"),
+        "REJECTED": ("REJECTED",),
+        "SPIKE": ("SPIKE",),
+        "DEPRECATED": ("SPIKE", "ACCEPTED", "INTEGRATED", "DEPRECATED"),
+    }
     for name, state, tier, evidence in (
         ("native-dfs", "INTEGRATED", "core", "backend-references/z3.yaml + tests"),
         ("z3", "INTEGRATED", "core", "backend-references/z3.yaml G3 PASS"),
@@ -92,5 +102,9 @@ def default_registry() -> ComponentRegistry:
         ("LAMMPS", "ACCEPTED", "candidate",
            "backend-references/round40_lammps.json；PyPI 包可装，契约+参考实现验收"),
     ):
-        r.register(name, state=state, tier=tier, evidence=evidence)
+        r.register(name, state="PROPOSED", tier=tier, evidence=evidence)
+        for step in legal_paths[state]:
+            moved = r.transition(name, step, reason=evidence)
+            if moved["status"] != "PASS":
+                raise RuntimeError(f"非法状态迁移: {name} {step} {moved}")
     return r

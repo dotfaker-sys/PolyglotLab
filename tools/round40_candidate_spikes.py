@@ -26,6 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SPIKES = ROOT / "spikes" / "round40"
 OUT = ROOT / "spikes" / "round40_candidate_evidence.json"
+HASHES = ROOT / "spikes" / "round40_candidate_evidence.sha256"
 CARDS = ROOT / "backend-references"
 MIRROR = "https://mirrors.cloud.tencent.com/pypi/simple"
 PROBE_BASE = Path("/var/tmp/polyglotlab_spikes")
@@ -178,6 +179,24 @@ def _domain_contract_evidence(name: str) -> dict:
             "native_stack_integrated": False}
 
 
+def evidence_hashes() -> dict:
+    """证据文件 + 8 张证据卡的内容哈希（防篡改，不只查字段与文件存在）。"""
+    paths = [OUT] + [CARDS / f"round40_{c['name'].lower()}.json"
+                     for c in CANDIDATES]
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(paths, key=lambda x: x.name) if p.is_file()}
+
+
+def write_hashes() -> None:
+    HASHES.write_text(json.dumps({
+        "schema": "polyglotlab-evidence-hashes/1.0",
+        "generated_by": "tools/round40_candidate_spikes.py --probe",
+        "policy": "verify() 逐项核对；手工改证据内容而不重跑 probe 会被拒绝",
+        "hashes": evidence_hashes(),
+    }, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8")
+
+
 def build_cards(records: dict) -> None:
     """每个候选一张 G0–G3 证据卡（历史卡只追加，不改原卡）。"""
     for c in CANDIDATES:
@@ -270,12 +289,22 @@ def probe() -> dict:
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2,
                               sort_keys=True) + "\n", encoding="utf-8")
     build_cards(records)
+    write_hashes()  # 卡片写完后才算哈希
     return out
 
 
 def verify() -> dict:
     if not OUT.is_file():
         return {"status": "FAIL", "reason": "EVIDENCE_MISSING"}
+    if not HASHES.is_file():
+        return {"status": "FAIL", "reason": "HASH_MANIFEST_MISSING"}
+    declared = json.loads(HASHES.read_text(encoding="utf-8")).get("hashes", {})
+    actual = evidence_hashes()
+    if declared != actual:
+        changed = sorted(set(declared) ^ set(actual)) + [
+            k for k in set(declared) & set(actual) if declared[k] != actual[k]]
+        return {"status": "FAIL", "reason": "CONTENT_HASH_MISMATCH",
+                "changed": sorted(set(changed))}
     d = json.loads(OUT.read_text(encoding="utf-8"))
     problems = []
     if not d.get("probe_completed"):

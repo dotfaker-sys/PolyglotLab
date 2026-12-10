@@ -7,7 +7,9 @@
   4. 领域独立 Adapter 契约与参考实现（FEniCSx / OpenFOAM / LAMMPS）
   5. 产品边界守卫（明确排除项从文档陈述变成机器拒绝）
 
-同时做一次状态机演练，证明新状态是走合法迁移路径得到的，不是硬写。
+同时做一次状态机演练。第 42 轮已让 default_registry() 真的从 PROPOSED
+按状态机允许的边逐次 transition（此前是 register(state=...) 直接硬写终态），
+所以这里可以直接核对真实 manifest 的 history，而不只是另建临时 registry 演示。
 """
 from __future__ import annotations
 
@@ -105,6 +107,12 @@ def state_machine_drill() -> dict:
     illegal = r.transition("candidate-drill", "INTEGRATED",
                            reason="跳过 SPIKE/ACCEPTED 直连")
     t2 = r.transition("candidate-drill", "ACCEPTED", reason="G0–G3 通过")
+    # 真实默认注册表：每个组件都必须有 >1 步的合法迁移历史，且末态等于 state。
+    real = registry.default_registry().manifest()
+    histories = {c["name"]: c["history"] for c in real["components"]}
+    real_ok = bool(histories) and all(
+        len(h) > 1 and h[0] == "PROPOSED" and h[-1] == c["state"]
+        for c in real["components"] for h in (histories[c["name"]],))
     return {
         "schema": "polyglotlab-state-machine-drill/1.0",
         "legal_path": ["PROPOSED", "SPIKE", "ACCEPTED"],
@@ -114,9 +122,13 @@ def state_machine_drill() -> dict:
         "spike_to_accepted": t2["status"],
         "final_state": r.manifest()["components"][0]["state"],
         "history": r.manifest()["components"][0]["history"],
+        "default_registry_components": len(histories),
+        "default_registry_histories_real": real_ok,
+        "sample_real_history": histories.get("lark"),
         "status": "PASS" if (t1["status"] == "PASS"
                              and illegal["status"] == "FAIL"
-                             and t2["status"] == "PASS") else "FAIL",
+                             and t2["status"] == "PASS"
+                             and real_ok) else "FAIL",
     }
 
 

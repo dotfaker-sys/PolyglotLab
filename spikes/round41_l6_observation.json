@@ -1,0 +1,126 @@
+{
+  "backends": {
+    "native-dfs": {
+      "raw_ms": [
+        0.0216,
+        0.0174,
+        0.0155,
+        0.0139,
+        0.0368,
+        0.0442,
+        0.0332,
+        0.0578,
+        0.0192,
+        0.014,
+        0.0139,
+        0.0419,
+        0.0237,
+        0.0143,
+        0.013,
+        0.0153,
+        0.0127,
+        0.0331,
+        0.0314,
+        0.0338
+      ],
+      "statistics": {
+        "bootstrap_ci95_mean_ms": [
+          0.0202,
+          0.0312
+        ],
+        "bootstrap_resamples": 2000,
+        "bootstrap_seed": 20261210,
+        "max_ms": 0.0578,
+        "mean_ms": 0.0253,
+        "median_ms": 0.0204,
+        "min_ms": 0.0127,
+        "n": 20,
+        "p95_ms": 0.0442,
+        "stdev_ms": 0.0129
+      },
+      "status": "MEASURED"
+    },
+    "z3": {
+      "raw_ms": [
+        5.2045,
+        5.1145,
+        4.3666,
+        5.1083,
+        5.1476,
+        4.5481,
+        4.7274,
+        4.4016,
+        5.5232,
+        3.9224,
+        3.6085,
+        3.3133,
+        3.4446,
+        3.6626,
+        3.8763,
+        7.0678,
+        5.8158,
+        7.2766,
+        5.2765,
+        5.0385
+      ],
+      "statistics": {
+        "bootstrap_ci95_mean_ms": [
+          4.3822,
+          5.3021
+        ],
+        "bootstrap_resamples": 2000,
+        "bootstrap_seed": 20261210,
+        "max_ms": 7.2766,
+        "mean_ms": 4.8222,
+        "median_ms": 4.883,
+        "min_ms": 3.3133,
+        "n": 20,
+        "p95_ms": 7.0678,
+        "stdev_ms": 1.0854
+      },
+      "status": "MEASURED"
+    }
+  },
+  "comparative_ranking": "NOT_PUBLISHED",
+  "environment": {
+    "cpu_count": 3,
+    "cpu_frequency_pinned": false,
+    "cpu_model": "AMD EPYC 9754 128-Core Processor",
+    "machine": "x86_64",
+    "numa_pinned": false,
+    "platform": "Linux-6.6.69-cube.guest.3.3.1.2-gb0027f4cd117-x86_64-with-glibc2.35",
+    "power_policy_locked": false,
+    "processor": "x86_64",
+    "python": "3.12.12",
+    "second_host": false,
+    "warmup": "fixed_3_iterations"
+  },
+  "generated_by": "tools/round41_l6_observation.py",
+  "limitations": [
+    "未固定 CPU 频率 / NUMA / 电源策略 / 微码版本",
+    "单机同解释器，无第二台物理机与跨架构对照",
+    "无外部对照基线与独立 profiling 复核",
+    "统计量仅描述这 N 次本机执行，不推断总体性能"
+  ],
+  "measurement_kind": "REAL_REPEATED_EXECUTION",
+  "not_claimed": [
+    "不发布性能结论",
+    "不发布求解器优劣排名",
+    "不把本机观测写成正式 L6 已验收"
+  ],
+  "performance_conclusion": "NONE",
+  "raw_digest_sha256": "c142bfe654a8bda0ade19c14a4f4d62264869bf56690a4f50c74bc6198623165",
+  "repeats_per_backend": 20,
+  "schema": "polyglotlab-l6-controlled-observation/1.0",
+  "scope": "SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE",
+  "seed": 20261210,
+  "sla_or_capacity_commitment": "NONE",
+  "status": "OBSERVED",
+  "still_required_for_formal_l6": [
+    "立项授权与受控实验环境",
+    "44.4 全部硬件字段可采",
+    "对照基线与重复实验跨日复现",
+    "由有权主体发布结论"
+  ],
+  "warmup_iterations": 3
+}

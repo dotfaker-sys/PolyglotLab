@@ -123,7 +123,7 @@
       "libutf8_validity.so.33.1.0",
       "libz.so.1"
     ],
-    "bytes": 2131504,
+    "bytes": 223352,
     "descriptor_and_loader_messages": {
       "glpk_descriptor": 0,
       "gurobi_loader_message": 0,
@@ -131,20 +131,20 @@
       "xpress_loader_message": 0
     },
     "dlopen_dlsym_relocs": [],
-    "file": "_pywrapcp.so",
+    "file": "_pywraplp.so",
     "nm_rc": 0,
     "readelf_d_rc": 0,
     "readelf_r_rc": 0,
-    "sha256": "dba16e4c1ad6a98cfb30f52fb403a07271769615c4749729adf06bd0ae0b2414",
+    "sha256": "624d702b54816faad8035b4c8ec2d341f1e366427c31237ee27b6570e2d32bfd",
     "symbol_string_hits": {
-      "abseil": 367,
+      "abseil": 114,
       "coin_or": 11,
       "eigen": 0,
       "glpk": 0,
       "gurobi": 0,
-      "protobuf": 14,
+      "protobuf": 6,
       "pybind11": 0,
-      "scip": 0,
+      "scip": 3,
       "soplex": 0,
       "xpress": 0
     }
@@ -474,7 +474,7 @@
     "libs_dir": ".libs",
     "libs_total_files": 99,
     "note": "代表性文件实读；未对 99 个 .libs 全量逐文件跑 nm（如实标范围）",
-    "python_extension_scanned": "_pywrapcp.so",
+    "python_extension_scanned": "_pywraplp.so",
     "scanned_files": [
       "libortools.so.9",
       "libscip.so.10.0",

@@ -246,13 +246,17 @@ def test_cli_four_new_l3_actions():
                            check=False, timeout=90)
         assert p.returncode == 0, (action, p.stderr[-300:])
         d = json.loads(p.stdout)
-        assert d.get("status") in (None, "PASS", "OUT_OF_SCOPE") or \
-            "schema" in d, (action, list(d)[:5])
+        assert d.get("status") != "EVIDENCE_MISSING", (action, list(d)[:5])
+        assert "schema" in d or d.get("status") == "PASS", (action, list(d)[:5])
         if action == "dsl":
             assert d["status"] == "PASS" and d["token_count"] == 36
             assert d["bundle_embedded"] is True
         if action == "domains":
             assert d["all_pass"] is True
+        if action == "boundary":
+            assert d["implementation_status"] == "GUARDED_NOT_IMPLEMENTED"
+            assert d["excluded_count"] >= 12
+            assert "slurm" in d["exclusions"]
         if action == "stages":
             assert d["phases_ratio"] == "5/5"
 

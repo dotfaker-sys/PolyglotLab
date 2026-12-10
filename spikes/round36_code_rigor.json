@@ -91,45 +91,49 @@
       "unapproved": []
     },
     "contract": {
-      "actual_src_py_files": 44,
+      "actual_src_py_files": 46,
       "claim_checked_fields": null,
-      "claim_regression_passed": 353,
-      "l0_mypy_reported_files": 24,
-      "note": "检测到旧 mypy 证据文件数(24) ≠ 真实源码数(41)，本轮把严格口径真跑结果作为新证据留痕，并在 L0 汇总追加第 36 轮说明；历史段落按只追加不改写保留。",
-      "stale_evidence_detected": true,
-      "stale_evidence_remediation": "本轮严格口径真跑 41 文件 0 错误，证据落 spikes/round36/mypy_strict.txt；旧 24 文件快照按只追加不改写保留",
+      "claim_regression_passed": 370,
+      "current_fact": "当前严格口径真跑文件数与源码树一致",
+      "current_mypy_reported_files": 46,
+      "history_note": "第 36 轮：旧 L0 证据 24 文件、无 --check-untyped-defs，真跑暴露 15 错并修净至 41 文件。该段是历史，不是当前结论。",
+      "l0_mypy_reported_files_historical": 24,
+      "policy": "检测到证据过期必须让 overall_status FAIL；第 36–41 轮曾把 stale_evidence 只写进报告却仍 PASS，本轮修正。",
+      "stale_evidence_detected": false,
       "status": "PASS"
     },
     "mypy": {
       "command": "python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes --check-untyped-defs",
       "error_count": 0,
+      "error_lines": [],
       "evidence_file": "spikes/round36/mypy_strict.txt",
-      "evidence_sha256": "02a88e044e14b966c27f6c162bdcba751601b93ba0a212fa2151bd889d9688ef",
-      "files_checked_reported": 41,
-      "note": "第 36 轮修正：旧 L0 证据为 24 文件 / 无 --check-untyped-defs 的过期快照，真跑曾暴露 15 个类型错误；本轮全部真修后为 41 文件 0 错误。工具由审查环境临时提供（不进锁文件），证据留痕可复放。",
-      "result_line": "Success: no issues found in 41 source files",
-      "source_files_in_tree": 44,
+      "evidence_sha256": "a97cee1ee1bdb5e2d1ca7098f7b33a6c6a21263225643192fdeb78654687ed89",
+      "files_checked_reported": 46,
+      "history_note": "第 36 轮曾暴露 15 个类型错误并真修；旧 24 文件快照为历史事件。",
+      "note": "第 42 轮：审查器真跑严格口径并要求 reported == 真实源码数；第 36 轮的 41 文件旧快照按只追加不改写保留在 L0 汇总里，不作为当前结论。",
+      "result_line": "Success: no issues found in 46 source files",
+      "source_files_in_tree": 46,
       "status": "PASS"
     },
     "ruff": {
       "all_rules_breakdown": {
-        "ANN001": 168,
-        "ANN201": 325,
-        "CPY001": 91,
-        "D103": 382,
-        "D400": 269,
-        "D415": 269,
-        "E501": 488,
-        "PLC0415": 98,
-        "PLR2004": 227,
-        "PT018": 136,
+        "ANN001": 175,
+        "ANN201": 354,
+        "CPY001": 101,
+        "D103": 425,
+        "D400": 296,
+        "D415": 296,
+        "E501": 491,
+        "PLC0415": 117,
+        "PLR2004": 251,
+        "PT018": 143,
         "PTH118": 234,
-        "RUF001": 1346,
-        "RUF002": 1133,
-        "RUF003": 624,
-        "S101": 1371
+        "RUF001": 1462,
+        "RUF002": 1247,
+        "RUF003": 679,
+        "S101": 1521
       },
-      "all_rules_total": 8292,
+      "all_rules_total": 8994,
       "fixed_this_round": [
         "B905 ×4：zip() 补 strict=True（warehouse / verifier / test_lark_token_spike）",
         "PLW2901 ×3：for 循环变量被覆盖 → 改用 raw_line / raw_rel",
@@ -139,9 +143,9 @@
         "mypy assignment ×2：rpc.dispatch data 显式标注 dict | None"
       ],
       "full_breakdown": {
-        "EXE002": 97
+        "EXE002": 107
       },
-      "full_findings": 97,
+      "full_findings": 107,
       "gated_findings": 0,
       "high_risk_breakdown": {
         "B905": 3,
@@ -151,21 +155,21 @@
         "PTH105": 3,
         "PTH110": 4,
         "PTH112": 4,
-        "PTH113": 52,
+        "PTH113": 53,
         "PTH116": 1,
         "PTH117": 4,
         "PTH119": 4,
-        "PTH202": 12,
+        "PTH202": 13,
         "PTH208": 3,
         "RUF005": 5,
         "S106": 3,
-        "S108": 19,
+        "S108": 27,
         "S310": 2,
-        "S311": 7,
-        "T201": 51,
+        "S311": 8,
+        "T201": 58,
         "TRY301": 1
       },
-      "high_risk_subset_findings": 240,
+      "high_risk_subset_findings": 258,
       "policy": "风格 / 文档 / 注解类（D/ANN/RUF001-003/E501/S101/PTH 等）按基线六『不以代码量、规则数为准』不强制清零；安全与正确性类（B905 / PLW2901 / S202 / S324 等）逐项核对并真修。",
       "status": "PASS"
     }
@@ -178,6 +182,6 @@
     "本审查不改变 L5 / KMS / 跨机器 / L6 的状态"
   ],
   "overall_status": "PASS",
-  "purpose": "第 36 轮代码严谨度审查：真跑、真修、豁免逐条登记",
+  "purpose": "第 42 轮代码严谨度审查：真跑、真修、豁免逐条登记；证据过期必须阻断，不硬编码 PASS",
   "schema": "polyglotlab-code-rigor/1.0"
 }

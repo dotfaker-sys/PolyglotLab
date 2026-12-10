@@ -20,11 +20,11 @@
   "regression_errors": 0,
   "regression_failed": 0,
   "regression_log": "PolyglotLab_最终回归日志.txt",
-  "regression_passed": 370,
-  "ruff_full_exe002": 97,
-  "ruff_full_total": 97,
+  "regression_passed": 399,
+  "ruff_full_exe002": 107,
+  "ruff_full_total": 107,
   "ruff_gated_findings": 0,
   "schema": "polyglotlab-acceptance-claim/1.0",
-  "source_tree_py_files": 97,
-  "source_tree_sha256": "ecccf5aefd6ba4c06fc3fc33c7c1e22715ef0fb6ca12b5f6a8c5422e6b082dd3"
+  "source_tree_py_files": 107,
+  "source_tree_sha256": "245ac0c2f70ec2d4f3618c0165ec3bdb06156884bd5c325f78db6b5c45f2458c"
 }

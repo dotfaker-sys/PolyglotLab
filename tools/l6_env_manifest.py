@@ -24,6 +24,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "supply_chain" / "l6_environment_manifest.json"
+# 第 42 轮严谨审查：文件头承诺「不写可用内存等易变量」，实现却把
+# MemTotal 绝对值与 platform.release()（含 cube.guest 宿主串）写进了要求
+# 字节确定的制品。实测本会话内 MemTotal 4511796→4503324 KiB、
+# release 3.3.1.2→1.3.3.2，导致全量回归的确定性断言失败。
+# 修法：原值统一落到仓外快照，清单只留「可采 + 稳定键名 + 快照引用」。
+HOST_SNAPSHOT = ROOT.parent / "PolyglotLab_第42轮_宿主快照.json"  # 仓外，不进制品
+HOST_DEPENDENT_FIELDS = (
+    "cpu_model", "cpu_topology", "motherboard", "memory",
+    "numa_topology", "os_kernel", "thread_count", "resource_limits",
+)
 
 # 固定白名单：避免把整个 site-packages 版本表扫进来（既不确定也无意义）
 SOFTWARE = ("z3-solver", "ortools", "clingo", "duckdb", "pyarrow",
@@ -195,7 +205,8 @@ def build() -> dict:
             "本文件只核实『公开性能声明需要哪些字段、本机哪些可采』。"
             "缺少预热策略、重复次数、统计量、失败样本处理与对照基线，"
             "按 44.4 任何数字只能作为内部观察，不能作为正式性能结论；"
-            "本版不发布任何 L6 性能结论。"),
+            "本版不发布任何 L6 性能结论。随宿主漂移的原始采集值不写入本"
+            "确定性清单，另存仓外宿主快照。"),
         "field_count": len(fields),
         "status_counts": {
             s: sum(1 for v in fields.values() if v["status"] == s)
@@ -204,12 +215,51 @@ def build() -> dict:
     }
 
 
+def _stabilize(d: dict) -> tuple[dict, dict]:
+    """把宿主相关的原始取值剥离出确定性清单，另存仓外快照。
+
+    清单里只保留 status / source / 观测到的**键名**（键名由白名单决定，稳定）
+    与快照引用；即使宿主在两次运行之间漂移，清单字节仍然一致。
+    """
+    snapshot = {
+        "schema": "polyglotlab-host-snapshot/1.0",
+        "generated_by": "tools/l6_env_manifest.py::_stabilize",
+        "policy": "仓外文件，不进 git、不进制品；只用于核对本机当时实际采集值",
+        "captured": {},
+    }
+    for key in HOST_DEPENDENT_FIELDS:
+        field = d["fields"].get(key)
+        if not field:
+            continue
+        snapshot["captured"][key] = {
+            "status": field.get("status"),
+            "value": field.get("value"),
+            "source": field.get("source"),
+        }
+        value = field.get("value")
+        if not isinstance(value, dict):
+            continue  # UNAVAILABLE / NOT_CONDUCTED：本就没有原值
+        field["value"] = {
+            "stability": "HOST_DEPENDENT_EXCLUDED_FROM_RELEASE",
+            "observed_keys": sorted(value),
+            "snapshot_ref": HOST_SNAPSHOT.name,
+        }
+        field["volatility"] = "HOST_DEPENDENT"
+    return d, snapshot
+
+
 def main() -> int:
+    # 第 42 轮：旧 main() 调了两次 build()，两次独立采集若宿主漂移会不一致；
+    # 改为只采一次，写清单与仓外快照用同一份数据。
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(build(), ensure_ascii=False, indent=2,
+    d, snapshot = _stabilize(build())
+    OUT.write_text(json.dumps(d, ensure_ascii=False, indent=2,
                               sort_keys=True) + "\n", encoding="utf-8")
-    d = build()
+    HOST_SNAPSHOT.write_text(
+        json.dumps(snapshot, ensure_ascii=False, indent=2,
+                   sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"status": "OK", "out": str(OUT.relative_to(ROOT)),
+                      "host_snapshot": HOST_SNAPSHOT.name,
                       "fields": d["field_count"],
                       "status_counts": d["status_counts"],
                       "performance_conclusion": d["performance_conclusion"]},

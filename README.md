@@ -259,3 +259,31 @@ python3 -m pytest -q tests/test_round36.py
 正式 L6 结论、三套 HPC 原生栈、MiniZinc driver、真实故障演练、lark 可选能力）。
 默认求解路径、AGPL-3.0-only 主项目协议、B 定位与全部历史证据链未动。详见
 `docs/第四十轮_第三层完结.md` 与 `spikes/round40_coverage.json`。
+
+## 第 41 轮：剩余 8 类事实推到本机极限
+
+> 上方快照按只追加不改写保留。用户：「就现在这个项目还缺什么？全部做了呗」。
+
+- **真实故障演练**（`fake_injection_count=0`）：`/dev/full` 内核真 ENOSPC(28)、
+  `RLIMIT_FSIZE` 真 EFBIG(27)、空指针真 SIGSEGV(-11)、真超时与排队 Future
+  真取消、Bundle 写路径 ENOSPC 显式上抛。第 40 轮的 `SIMULATED` 被真实
+  内核/进程错误取代；集群故障仍属 46 章边界，不伪装演练。
+- **L6 真测**：20 次/后端重复 + 3 次预热，中位数/标准差/p95/bootstrap 95% CI；
+  `performance_conclusion=NONE`、`SANDBOX_ONLY`、不发布排名与 SLA。
+- **lark 可选能力全实测**：5 种解析策略全 PASS、standalone 真生成 130201 B
+  并编译、save/load 往返、两层溯源对照；4 个 extras 未装未审计并封口。
+  `CYK`/歧义用独立小文法，不冒充正式 DSL 文法支持。
+- **L5 全量链接图**：`readelf`/`nm` 实扫全部 116 个 `.so`，逐文件哈希与
+  NEEDED 边；`legal_opinion=NOT_RENDERED` 不变。目标机契约 +
+  `tools/target_verify.py` 一键预检（本机自检不冒充第二台物理机）。
+- **KMS / 原生栈 / driver**：外部签名接收通道复核 + 模拟密钥切换演练 +
+  KMS 接入契约（不改 `DEMO_SELF_SIGNED`）；4 个外部栈环境变量注入契约，
+  缺失 `NOT_AVAILABLE`、mock 注入验通道、系统二进制实测 NOT_FOUND 封口。
+- **第 39 轮复核点**：`/var/tmp` 为 `PARTIAL_PERSISTENCE`（runtime 留住、
+  marker 与探针目录被清），持久层 208 MB 归档仍是兜底。
+
+仍缺 7 类**外部事实**：真 KMS 私钥、L5 法律意见与构建机链接图、第二台
+物理机、正式 L6 发布、三套 HPC 原生二进制、MiniZinc driver、真实集群故障。
+它们缺的是物理/法律/外部主体条件，不是本机代码；每项都已给实测封口证据与
+一键对接契约。详见 `docs/第四十一轮_剩余项封口.md` 与
+`spikes/round41_coverage.json`。

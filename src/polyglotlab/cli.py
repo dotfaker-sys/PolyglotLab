@@ -286,13 +286,15 @@ def _l3(args) -> dict:
             "  family graph-coloring;\n  mode decision;\n  colors 3;\n"
             "  nodes A B C;\n  edge A -> B;\n  edge B -> C;\n"
             "  edge C -> A;\n  seed 20261207;\n}\n")
+        # 第 42 轮严谨审查：`_l3` 里 semantic 分支已有 dict 型 `src`，
+        # 同一函数内再赋 str 会触发 mypy [assignment]。改独立变量名，不靠 ignore。
         if args.problem:
             text = _Path(args.problem).read_text(encoding="utf-8")
-            src = args.problem
+            dsl_source: str = args.problem
         else:
-            text, src = default_text, "<builtin-dsl>"
-        rec = _dsl.parse_dsl(text, src)
-        out = {"schema": "polyglotlab-cli-dsl/1.0", "source": src,
+            text, dsl_source = default_text, "<builtin-dsl>"
+        rec = _dsl.parse_dsl(text, dsl_source)
+        out = {"schema": "polyglotlab-cli-dsl/1.0", "source": dsl_source,
                "status": rec["status"], "token_count": rec.get("token_count"),
                "token_violations": rec.get("token_violations"),
                "rule_level_provenance": rec.get("rule_level_provenance"),
@@ -307,7 +309,7 @@ def _l3(args) -> dict:
                 "bundle_embedded": True,
                 "differential": _dsl.differential_json_vs_dsl(
                     "examples/map-coloring-001.json", text)
-                if src == "<builtin-dsl>" else "SKIPPED_CUSTOM_SOURCE",
+                if dsl_source == "<builtin-dsl>" else "SKIPPED_CUSTOM_SOURCE",
             })
         return out
     if a == "domains":
@@ -325,6 +327,19 @@ def _l3(args) -> dict:
         if not p.is_file():
             return {"status": "EVIDENCE_MISSING",
                     "note": "请先运行 python3 tools/round40_stage_acceptance.py"}
+        return _json.loads(p.read_text(encoding="utf-8"))
+    if a == "faults":
+        # 真实内核/进程级故障演练，不是注入模拟
+        from .layers import faults as _faults
+        return _faults.run_all_faults()
+    if a == "remaining":
+        import json as _json
+        from pathlib import Path as _Path
+        p = _Path(__file__).resolve().parent.parent.parent / "spikes" / \
+            "round41_coverage.json"
+        if not p.is_file():
+            return {"status": "EVIDENCE_MISSING",
+                    "note": "请先运行 python3 tools/round41_completion.py"}
         return _json.loads(p.read_text(encoding="utf-8"))
     if a == "registry":
         return layers.registry.default_registry().manifest()
@@ -461,7 +476,9 @@ def main(argv=None) -> int:
         "semantic", "registry", "cache", "events", "batch", "fuzz", "rank",
         "dataset", "perf", "science", "workbench", "egraph", "asp", "warehouse",
           # 第 40 轮：第三层收口（DSL G4–G6 / 领域契约 / 产品边界 / 阶段验收）
-          "dsl", "domains", "boundary", "stages"])
+          "dsl", "domains", "boundary", "stages",
+          # 第 41 轮：剩余项封口（真实故障演练 / 剩余事实台账）
+          "faults", "remaining"])
     pl3.add_argument("--problem", default=None)
     pl3.add_argument("--out-dir", default=None)
     # 7.3：JSON Lines 计算核心 + polyglot ui 真交互式终端入口

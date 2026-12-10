@@ -1,0 +1,67 @@
+{
+  "bundle_enospc_propagated": true,
+  "checks": {
+    "bundle_enospc_contract": {
+      "errno": 28,
+      "note": "磁盘错误显式上抛，绝不降级为空 Bundle 或静默成功",
+      "simulated": false,
+      "status": "ERROR",
+      "strerror": "No space left on device",
+      "written": 0
+    },
+    "kernel_enospc": {
+      "errno": 28,
+      "expected_errno": 28,
+      "note": "内核真实返回 ENOSPC；这是真实设备故障路径，不是第 40 轮的 ValueError 注入",
+      "simulated": false,
+      "source": "KERNEL_DEVICE_/dev/full",
+      "status": "PASS",
+      "strerror": "No space left on device"
+    },
+    "real_segfault": {
+      "child_returncode": -11,
+      "main_process_alive": true,
+      "note": "崩溃隔离在子进程；主流程继续，不把退出码当成功",
+      "simulated": false,
+      "source": "REAL_SIGNAL_SIGSEGV",
+      "status": "PASS",
+      "stderr_tail": ""
+    },
+    "real_timeout_cancel": {
+      "cancel_returned": true,
+      "elapsed_ms": 152.55,
+      "note": "真实超时与真实取消；不是 sleep(0) 假演",
+      "simulated": false,
+      "source": "REAL_TIMEOUT_AND_FUTURE_CANCEL",
+      "status": "PASS",
+      "timeout_expired": true
+    },
+    "rlimit_fsize": {
+      "actual_file_bytes": 4096,
+      "child_rc": 0,
+      "child_stdout": "ERRNO=27:File too large",
+      "expected_errno": 27,
+      "limit_bytes": 4096,
+      "note": "真实文件大小上限触发，不是模拟返回值",
+      "simulated": false,
+      "source": "KERNEL_RLIMIT_FSIZE",
+      "status": "PASS",
+      "write_bytes": 8192
+    }
+  },
+  "fake_injection_count": 0,
+  "note": "第 40 轮的 SIMULATED_INJECTION 由本轮真实内核/进程错误升级",
+  "out_of_scope": [
+    "集群故障 / 多机网络分区属 46 章产品边界，不在本机伪装演练",
+    "真实磁盘写满需独占文件系统配额，沙盒不具备；用 /dev/full 等价内核路径"
+  ],
+  "real_mechanisms": [
+    "/dev/full",
+    "RLIMIT_FSIZE",
+    "SIGSEGV",
+    "subprocess.timeout",
+    "Future.cancel"
+  ],
+  "schema": "polyglotlab-fault-drill/1.0",
+  "status": "PASS"
+}

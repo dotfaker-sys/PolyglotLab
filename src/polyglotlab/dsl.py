@@ -344,3 +344,120 @@ def differential_json_vs_dsl(json_path: str, dsl_text: str) -> dict:
             "equivalent": a_sem == b_sem,
             "note": ("解析器不是求解后端，差分口径是 IR 语义载荷等价；"
                      "输入溯源字段不同是设计使然，如实记录而非抹掉")}
+
+
+# ---------------------------------------------------------------------------
+# 第 41 轮：lark 可选解析策略（把第 9 轮 not_started 里的可选项做实）
+# ---------------------------------------------------------------------------
+CYK_GRAMMAR = r"""
+start: A B
+A: "a"
+B: "b"
+"""
+
+AMBIGUOUS_GRAMMAR = r"""
+start: "a" | "a"
+"""
+
+STRATEGY_SPECS: dict[str, dict] = {
+    "lalr_basic": {"parser": "lalr", "lexer": "basic",
+                   "propagate_positions": True,
+                   "grammar": "FORMAL_DSL",
+                   "note": "第 40 轮默认路径"},
+    "lalr_contextual": {"parser": "lalr", "lexer": "contextual",
+                        "propagate_positions": True,
+                        "grammar": "FORMAL_DSL",
+                        "note": "上下文相关 lexer"},
+    "earley": {"parser": "earley", "lexer": "dynamic",
+               "propagate_positions": True,
+               "grammar": "FORMAL_DSL",
+               "note": "Earley 全文法解析"},
+    "earley_explicit_ambiguity": {"parser": "earley", "lexer": "dynamic",
+                                  "ambiguity": "explicit",
+                                  "grammar": "AMBIGUOUS",
+                                  "note": "歧义显式保留，用独立歧义小文法"},
+    "cyk": {"parser": "cyk", "lexer": None,
+            "grammar": "CYK_CNF",
+            "note": "CYK 要求 CNF；用等价小文法验证能力，不冒充正式 DSL 文法"},
+}
+
+
+def parse_with_strategy(text: str, strategy: str = "lalr_basic") -> dict:
+    """在正式 DSL / 等价小文法上切换 lark 解析策略，返回结构化对照。
+
+    诚实边界：CYK 与歧义演示用的是**独立小文法**（CYK 需 CNF、歧义需歧义
+    文法），结果不能写成「正式 DSL 文法支持 CYK」；正式 DSL 本身只验证
+    LALR basic / LALR contextual / Earley 三种。
+    """
+    if strategy not in STRATEGY_SPECS:
+        return {"status": "FAIL", "reason": "UNKNOWN_STRATEGY",
+                "allowed": sorted(STRATEGY_SPECS)}
+    spec = STRATEGY_SPECS[strategy]
+    kind = spec["grammar"]
+    grammar = GRAMMAR if kind == "FORMAL_DSL" else (
+        AMBIGUOUS_GRAMMAR if kind == "AMBIGUOUS" else CYK_GRAMMAR)
+    sample = text if kind == "FORMAL_DSL" else (
+        "a" if kind == "AMBIGUOUS" else "ab")
+    kwargs: dict = {"parser": spec["parser"]}
+    if spec.get("lexer") is not None:
+        kwargs["lexer"] = spec["lexer"]
+    if spec.get("propagate_positions") is not None:
+        kwargs["propagate_positions"] = spec["propagate_positions"]
+    if spec.get("ambiguity"):
+        kwargs["ambiguity"] = spec["ambiguity"]
+    try:
+        parser = Lark(grammar, **kwargs)
+        tree = parser.parse(sample)
+        meta = getattr(tree, "meta", None)
+        return {"status": "PASS", "strategy": strategy, "spec": spec,
+                "grammar_kind": kind, "input": sample[:80],
+                "tree_repr": str(tree)[:200],
+                "rule_level_provenance": {
+                    "meta_present": meta is not None,
+                    "meta_empty": bool(getattr(meta, "empty", True)),
+                    "meta_line": getattr(meta, "line", None),
+                },
+                "note": spec["note"]}
+    except (UnexpectedInput, ValueError, TypeError) as exc:
+        return {"status": "FAIL", "strategy": strategy, "spec": spec,
+                "error": f"{type(exc).__name__}: {exc}"[:220]}
+
+
+def propagate_positions_comparison(text: str) -> dict:
+    """第 9 轮两层溯源的完整对照：开 / 关 propagate_positions。"""
+    rows = []
+    for flag in (True, False):
+        p = Lark(GRAMMAR, parser="lalr", lexer="basic",
+                 propagate_positions=flag)
+        tree = p.parse(text)
+        meta = getattr(tree, "meta", None)
+        rows.append({"propagate_positions": flag,
+                     "meta_empty": bool(getattr(meta, "empty", True)),
+                     "meta_line": getattr(meta, "line", None),
+                     "meta_start_pos": getattr(meta, "start_pos", None)})
+    led = build_token_ledger(text)
+    return {"schema": "polyglotlab-provenance-comparison/1.0",
+            "rule_level": rows,
+            "token_level_always_positioned": all(
+                x["line_col_matches"] and x["slice_matches"] for x in led),
+            "token_count": len(led),
+            "verdict": ("Token 级位置不受 propagate_positions 控制；"
+                        "规则级 meta 在关闭时为空 —— 两层不混为一谈")}
+
+
+def all_optional_strategies(text: str) -> dict:
+    rows = {name: parse_with_strategy(text, name)
+            for name in STRATEGY_SPECS}
+    return {"schema": "polyglotlab-lark-optional-strategies/1.0",
+            "lark_version": __import__("lark").__version__,
+            "count": len(rows),
+            "passed": sum(1 for r in rows.values()
+                          if r["status"] == "PASS"),
+            "all_pass": all(r["status"] == "PASS" for r in rows.values()),
+            "rows": rows,
+            "propagate_positions_comparison": propagate_positions_comparison(text),
+            "honest_boundary": [
+                "CYK / 歧义演示使用独立小文法，不冒充正式 DSL 文法支持",
+                "standalone parser 与 extras 由 round41_lark_optional.py 单独实测",
+                "不发布解析性能结论",
+            ]}

@@ -256,11 +256,11 @@
       "g1": {
         "declared_lines": [
           "Name: python-sat",
-          "Version: 1.9.dev26",
+          "Version: 1.9.dev27",
           "License: MIT"
         ],
         "metadata_file": "METADATA",
-        "metadata_sha256": "018102edea4386b408fa9af6bdacf40bb60ea03144c2eb0fb2dea0d93365625a",
+        "metadata_sha256": "11e149186f95a9e301bfe8da26b95ed2b93f982192fb7ee81c8949c6f66479d6",
         "status": "DECLARED"
       },
       "g2": {

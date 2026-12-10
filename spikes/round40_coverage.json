@@ -62,6 +62,8 @@
   "schema": "polyglotlab-round40-coverage/1.0",
   "scope_note": "第 33 轮把第三层定义为「全书 46 章 + 五阶段中长期」；第 34–39 轮陆续做掉真 TUI / L6 受限观测 / 干净树重放 / 严谨审查 / 主项目协议 / 运行时搬家。本轮收的是那之后仍反复标着「后移 / 排除 / PROPOSED」的部分。",
   "state_machine_drill": {
+    "default_registry_components": 18,
+    "default_registry_histories_real": true,
     "final_state": "ACCEPTED",
     "history": [
       "PROPOSED",
@@ -75,6 +77,12 @@
     ],
     "proposed_to_integrated_rejected": true,
     "proposed_to_spike": "PASS",
+    "sample_real_history": [
+      "PROPOSED",
+      "SPIKE",
+      "ACCEPTED",
+      "INTEGRATED"
+    ],
     "schema": "polyglotlab-state-machine-drill/1.0",
     "spike_to_accepted": "PASS",
     "status": "PASS"

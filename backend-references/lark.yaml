@@ -132,3 +132,15 @@ honest_boundary: |
   Earley / CYK / contextual lexer / extras 仍未验证；G0-G3 历史里叫
   "standard lexer" 的写法在 lark 1.3.1 实测为旧别名，本轮改用 basic。
   不发布任何解析性能结论。
+round41_optional_capabilities:
+  strategies_verified:
+    - "LALR + basic（正式 DSL，默认）"
+    - "LALR + contextual lexer（正式 DSL）"
+    - "Earley（正式 DSL）"
+    - "Earley + ambiguity='explicit'（独立歧义小文法）"
+    - "CYK（独立 CNF 小文法）"
+  standalone: "python -m lark.tools.standalone 真生成并 py_compile PASS"
+  save_load_roundtrip: "Lark.save/load 往返后仍可解析正式 DSL（1.3.1 收文件对象）"
+  propagate_positions: "开/关两层对照完成；Token 级始终带位置，规则级关闭时 meta 为空"
+  extras: "regex / nearley / atomic-cache / interegular 实测均未安装且未审计，不启用"
+  honest_boundary: "CYK 与歧义演示用独立小文法，不冒充正式 DSL 文法支持；不发布解析性能结论"

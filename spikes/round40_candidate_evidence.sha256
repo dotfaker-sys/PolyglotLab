@@ -1,0 +1,16 @@
+{
+  "generated_by": "tools/round40_candidate_spikes.py --probe",
+  "hashes": {
+    "round40_atheris.json": "e2dfd249ab305892948efc4953fb4a9db39214eeef0871be2934d5a59a903256",
+    "round40_candidate_evidence.json": "ee42272a396db361aa5b88f369c2fd73ed2ba77548bc9edf1b67d4b48006d34e",
+    "round40_cvc5.json": "2fca5acb9e1b63b2a4f34640e1699b86d41db8783143bf96724e795181301d1c",
+    "round40_fenicsx.json": "67a1fcac455cd37c8ce660d5d821408b2fe1c8b9b5d65065ce0299a49821b538",
+    "round40_lammps.json": "f5ed8a32bfedeb1b5f7c7c816740d4a07aeea221ee4063c792e0e5a004fef007",
+    "round40_minizinc.json": "ac8bdd19ec43f4dba09d844e4caee539e3097b60bdaab33429da6adcb0294fad",
+    "round40_openfoam.json": "25276a214a675942b45926e55f5c46fc579ecf58d7b775025686bfe443b62a39",
+    "round40_opentelemetry.json": "c73833ec9a205a54cabdf92d769087497e517cefdccdd8a11ddaea52c9b8e6ff",
+    "round40_pysat.json": "6cb607084998c45e23db7d97e569195b781dcda28ce10d782f3cb6cd17a9302e"
+  },
+  "policy": "verify() 逐项核对；手工改证据内容而不重跑 probe 会被拒绝",
+  "schema": "polyglotlab-evidence-hashes/1.0"
+}

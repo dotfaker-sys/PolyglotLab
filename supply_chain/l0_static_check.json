@@ -181,15 +181,15 @@
     },
     "ruff_full_including_EXE002": {
       "codes": {
-        "EXE002": 97
+        "EXE002": 107
       },
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "97643d10ba877611a25f96f3076cf048ae24a759c13af59e61bd26469a9a2362",
-      "findings": 97
+      "evidence_sha256": "1c3f179ebe03b33468b509ef01fb0464353b3dcaf37939dbca57cb14f08daa19",
+      "findings": 107
     },
-    "source_tree_files": 97,
+    "source_tree_files": 107,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "ecccf5aefd6ba4c06fc3fc33c7c1e22715ef0fb6ca12b5f6a8c5422e6b082dd3"
+    "source_tree_sha256": "245ac0c2f70ec2d4f3618c0165ec3bdb06156884bd5c325f78db6b5c45f2458c"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -604,8 +604,8 @@
     "mypy_strict_errors": 0,
     "mypy_strict_errors_before": 15,
     "mypy_strict_evidence": "spikes/round36/mypy_strict.txt",
-    "mypy_strict_evidence_sha256": "02a88e044e14b966c27f6c162bdcba751601b93ba0a212fa2151bd889d9688ef",
-    "mypy_strict_files_checked": 41,
+    "mypy_strict_evidence_sha256": "a97cee1ee1bdb5e2d1ca7098f7b33a6c6a21263225643192fdeb78654687ed89",
+    "mypy_strict_files_checked": 46,
     "no_type_ignore": true,
     "old_mypy_evidence": {
       "errors": 0,
@@ -614,9 +614,10 @@
     },
     "remediation": "严格口径真跑留痕 + 本登记 + tests/test_round36.py 强制检查",
     "root_cause": "L0 门禁只校验证据哈希与源码树指纹，未强制 mypy 报告文件数与真实源码数一致",
+    "round42_note": "第 42 轮：审查器改为真跑严格口径，mypy 证据由 41 文件更新为 46 文件；证据过期现在会让 overall_status FAIL，不再硬编码 PASS。",
     "ruff_gated_findings": 0,
-    "source_tree_py_files": 97,
-    "source_tree_sha256": "ecccf5aefd6ba4c06fc3fc33c7c1e22715ef0fb6ca12b5f6a8c5422e6b082dd3",
+    "source_tree_py_files": 107,
+    "source_tree_sha256": "245ac0c2f70ec2d4f3618c0165ec3bdb06156884bd5c325f78db6b5c45f2458c",
     "stale_mypy_evidence_detected": true,
     "tool_note": "mypy 1.18.2 由审查环境临时安装，不进 requirements.lock.txt；干净树重放不依赖它",
     "true_fix": true

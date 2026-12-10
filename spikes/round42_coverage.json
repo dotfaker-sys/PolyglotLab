@@ -1,0 +1,132 @@
+{
+  "baseline_at_start": {
+    "actual_src_py": 46,
+    "artifact_members": 339,
+    "claim_regression_passed": 370,
+    "git_head": "224ed24（第 40 轮）",
+    "mypy_evidence_files": 41,
+    "worktree_note": "含第 41 轮未提交改动（剩余 8 类外部事实的本机封口证据）",
+    "worktree_uncommitted": 22
+  },
+  "date": "2026-12-10",
+  "findings": [
+    {
+      "evidence": "l6_environment_manifest.json 写入 /proc/meminfo MemTotal 绝对值与 platform.release()（含 cube.guest 串）；文件头却承诺「不写可用内存等易变量」。实测本会话 4511796→4503324 KiB、release 3.3.1.2→1.3.3.2，导致全量回归的字节确定断言失败。",
+      "fix": "_stabilize() 把 8 个宿主相关字段的原值剥离到仓外 PolyglotLab_第42轮_宿主快照.json；清单只留 status/source/稳定键名/snapshot_ref，并标 HOST_DEPENDENT。main() 由调两次 build() 改为一次。",
+      "fixed": true,
+      "id": "F1",
+      "proof": "模拟 MemTotal 与 kernel 漂移后清单字节仍完全一致；test_round42.py 固化。",
+      "severity": "DESIGN",
+      "title": "确定性制品混入易变宿主值"
+    },
+    {
+      "evidence": "code_rigor_audit.py 的 contract_audit() 里 status 写死 'PASS'、note 写死「41 文件」，stale_evidence_detected 恒 True 却不影响 overall_status；mypy_audit() 注释说「工具可用时复跑」但代码只读第 36 轮 mypy_strict.txt。",
+      "fix": "新增 run_mypy_strict() 真跑（不设 MYPYPATH 避免 typing_extensions shadow），动态解析错误数与文件数；contract_audit(mypy) 动态算 stale 并让 status=FAIL 传导 overall_status；工具缺失一律 FAIL 不静默降级。",
+      "fixed": true,
+      "id": "F2",
+      "proof": "真跑 46 文件 0 错、stale_evidence=false、overall PASS；注入过期报告时 contract FAIL；删 POLYGLOTLAB_MYPY 时 mypy FAIL。",
+      "severity": "CRITICAL",
+      "title": "严谨审查器自身不严谨：读旧快照 + 硬编码 PASS"
+    },
+    {
+      "evidence": "_l3() 里 semantic 分支的 src 是 dict[str, object]，dsl 分支再赋 str → cli.py:293 [assignment]、:294 [arg-type]。第 40 轮收口未重跑 mypy 故漏过。",
+      "fix": "dsl 分支改用独立变量 dsl_source: str，不用 # type: ignore。",
+      "fixed": true,
+      "id": "F3",
+      "proof": "mypy --check-untyped-defs 真跑 46 文件 0 错。",
+      "severity": "BUG",
+      "title": "mypy 严格口径暴露 2 个真类型错误"
+    },
+    {
+      "evidence": "round40_completion.py 声称「新状态走合法迁移路径，不是硬写」，但 default_registry() 用 register(state=...) 直接硬写终态；演练只是另建临时 registry。",
+      "fix": "default_registry() 改为每个组件从 PROPOSED 按 ALLOWED_TRANSITIONS 逐次 transition；round40_completion 直接核对真实 manifest 的 history。",
+      "fixed": true,
+      "id": "F4",
+      "proof": "18 个组件 history 长度均 >1、首 PROPOSED、末态 == state；非法迁移仍被拒。",
+      "severity": "INCONSISTENCY",
+      "title": "状态机措辞与实现不符"
+    },
+    {
+      "evidence": "只检查字段取值与卡片存在，手工改 registry_state 保持 ACCEPTED 或改证据正文仍可 PASS。",
+      "fix": "probe() 生成 round40_candidate_evidence.sha256（证据 + 8 卡逐项 SHA-256）；verify() 先核对，不一致返回 CONTENT_HASH_MISMATCH。",
+      "fixed": true,
+      "id": "F5",
+      "proof": "篡改 round40_cvc5.json 后 verify FAIL，恢复后 PASS。",
+      "severity": "INTEGRITY",
+      "title": "候选证据 --verify 不防内容篡改"
+    },
+    {
+      "evidence": "test_round41.py 的 assert s['stdev_ms'] >= 0 数学恒真；test_round40.py 的 CLI 通用断言过松且 boundary 无专门断言。",
+      "fix": "改为按 raw_ms 用 pstdev/stdev 重算比对；CLI 通用断言收紧并补 boundary 的 GUARDED_NOT_IMPLEMENTED / excluded_count / slurm 断言。",
+      "fixed": true,
+      "id": "F6",
+      "proof": "test_round42 反向断言这些弱写法不再出现。",
+      "severity": "WEAK_TEST",
+      "title": "恒真/偏松断言"
+    },
+    {
+      "evidence": "HEAD 仍第 40 轮，工作树有 22 处未提交的第 41 轮改动；制品 339 成员、声明 370 passed 都是第 40 轮的，与当前源码不一致。全量回归因此有 3 个门禁类失败。",
+      "fix": "把第 41 轮改动与本轮审查一并纳入收敛：证据重跑 → L0/指纹 → 声明 → 制品两次构建 → 干净树重放 → 统一 commit。",
+      "fixed": true,
+      "id": "F7",
+      "proof": "收口后工作树 0 处、制品与源码一致、干净树 MATCH。",
+      "severity": "BASELINE",
+      "title": "基线不干净：源码、制品、声明不同步"
+    },
+    {
+      "evidence": "round41_completion.py 的 main() 不看 build() 结果就 print({'status':'PASS'})。",
+      "fix": "改为由 items_total / items_with_local_evidence / 每项 after 真判定，FAIL 时返回非零退出码。",
+      "fixed": true,
+      "id": "F8",
+      "proof": "源码断言固化；实跑返回 PASS 且判定字段齐全。",
+      "severity": "WEAK_REPORT",
+      "title": "完成工具无条件打印 PASS"
+    }
+  ],
+  "findings_total": 8,
+  "honest_boundary": [
+    "本轮是代码严谨度审查，不新增产品功能、不改产品边界",
+    "L6 清单剥离的是「易变原始值」，字段的 AVAILABLE 状态与采集来源不变；原值在仓外快照可核对",
+    "不把审查通过写成可对外发布；trust_level 仍 DEMO_SELF_SIGNED",
+    "8 类外部事实（KMS 签发主体 / L5 法律意见与全量链接图 / 第二台物理机 / 正式 L6 结论 / 三套 HPC 原生栈 / MiniZinc driver / 真实集群故障 / lark 部分可选能力）依然缺，本轮不伪造",
+    "不翻 9.2 暂不承诺与 46 章产品边界"
+  ],
+  "method": "不复述上一轮绿灯，主动复跑静态口径、核对证据覆盖范围、扫描恒真断言、核对措辞与实现一致性、复现基线状态；发现问题逐条真修并钉成回归测试。",
+  "not_claimed": [
+    "不把「审查通过」写成「零缺陷」——只代表本轮检查范围内 8 项已修且有回归防线",
+    "不把模拟宿主漂移写成真实跨机器实验",
+    "不把仓外快照写成制品的一部分"
+  ],
+  "schema": "polyglotlab-round42-rigor/1.0",
+  "static_current": {
+    "ast_unapproved_exemptions": 0,
+    "mypy_strict": "真跑 46 文件 0 错（--check-untyped-defs）",
+    "rigor_overall": "PASS",
+    "ruff_full": "仅 EXE002",
+    "ruff_gated": 0,
+    "stale_evidence": false
+  },
+  "trigger": "用户：「那你就检查代码严谨程度」",
+  "verified_not_defects": [
+    {
+      "item": "faults.py 的 simulated: False",
+      "method": "读源码核实 /dev/full、RLIMIT_FSIZE、ctypes.string_at(0) 真 SIGSEGV、subprocess 真 timeout、Future.cancel 真取消；round41_fault_drill.json 的 fake_injection_count=0",
+      "verdict": "真实，不算夸大"
+    },
+    {
+      "item": "ruff 双口径",
+      "method": "gated 0 / full 仅 EXE002",
+      "verdict": "通过"
+    },
+    {
+      "item": "制品纪律",
+      "method": "339 成员中 node_modules/ 0、/tmp/ 0、site-packages 0、.git/ 0",
+      "verdict": "通过"
+    },
+    {
+      "item": "验签与门禁",
+      "method": "verify_release PASS / claim_gate 28 字段 0 不符",
+      "verdict": "通过"
+    }
+  ]
+}
