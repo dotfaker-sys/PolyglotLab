@@ -1,0 +1,61 @@
+{
+  "compatibility_assessment": "NOT_RENDERED",
+  "distribution": "INTERNAL_RESEARCH_NO_EXTERNAL_DISTRIBUTION",
+  "generated_by": "tools/primary_license.py",
+  "identifier_resolution": {
+    "decision": "用户未指定「或任何更新版本」，取最小授权 AGPL-3.0-only",
+    "not_selected": [
+      "AGPL-3.0-or-later"
+    ],
+    "rule": "SPDX License List 3.0 起 `AGPL-3.0` 已弃用；GNU 官方要求明确写 `AGPL-3.0-only` 或 `AGPL-3.0-or-later`",
+    "sources": [
+      "https://spdx.org/licenses/AGPL-3.0",
+      "https://www.gnu.org/licenses/identify-licenses-clearly.html"
+    ],
+    "switch": "若需 or-later，改 tools/primary_license.py 的 SPDX 常量并同步 LICENSE 附录的授权声明，重跑本工具与全量收口"
+  },
+  "legal_opinion": "NOT_RENDERED",
+  "license_text": {
+    "bytes": 34020,
+    "cross_check_result": {
+      "no_or_later_election": true,
+      "section_13_heading": true,
+      "section_13_matches_gnu_official": true,
+      "title": true,
+      "version_line": true
+    },
+    "cross_check_url": "https://www.gnu.org/licenses/agpl-3.0.html",
+    "file": "LICENSE",
+    "sha256": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee",
+    "source_note": "SPDX license-list-data 官方仓库的 AGPL-3.0-only 文本；gnu.org 的 .txt 直链在本沙盒返回 403，故改用其 HTML 页面做 §13 原文交叉验证",
+    "source_url": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/AGPL-3.0-only.txt"
+  },
+  "not_claimed": [
+    "不对任何第三方组件做许可证兼容性判定",
+    "不写「合规 / 不合规 / 可分发」等法律结论",
+    "不把 AGPL-3.0-only 覆盖到 vendored 二进制或第三方 wheel",
+    "不把内部研究定位改成已对外发布",
+    "不声称本沙盒已履行 §13 的源码提供义务"
+  ],
+  "schema": "polyglotlab-primary-license/1.0",
+  "scope": {
+    "applies_to": [
+      "本工程自研的 src/ 源码",
+      "tools/ 脚本",
+      "tests/ 测试",
+      "docs/ 与 README 等自撰文档",
+      "examples/ 自造算例"
+    ],
+    "does_not_apply_to": [
+      "32 个锁定 Python 第三方组件（各自维护者声明见 supply_chain/license_evidence.json）",
+      "third_party/ 下归档的 40 份上游 LICENSE 原文",
+      "随包分发的 OR-Tools / OpenTUI / SCIP / z3 / Soufflé 等二进制",
+      "6 个官方 deb/rpm 包"
+    ],
+    "no_relicensing": "本声明不改变、不覆盖、不重新许可任何第三方组件的既有许可证；第三方许可保持原样"
+  },
+  "section_13_notice": "AGPL-3.0 §13：若修改本程序并通过计算机网络与用户交互，须向这些用户免费提供修改版 Corresponding Source。当前工程定位为内部研究原型且不对外分发/不提供网络服务；一旦对外以网络服务形式提供，须由运营方履行该义务。此处为条款事实转录，非合规结论。",
+  "spdx_expression": "AGPL-3.0-only",
+  "trigger": "第 38 轮用户：「协议使用AGPL-3.0」",
+  "user_input": "AGPL-3.0"
+}

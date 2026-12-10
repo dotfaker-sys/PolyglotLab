@@ -13,14 +13,18 @@
   "r37_l6_ranking": "NOT_PUBLISHED",
   "r37_legal_opinion": "NOT_RENDERED",
   "r37_second_host": "NOT_EXECUTED_NEEDS_REAL_HOST",
+  "r38_legal_opinion": "NOT_RENDERED",
+  "r38_license_sha256": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee",
+  "r38_primary_spdx": "AGPL-3.0-only",
+  "r38_section13_verified": true,
   "regression_errors": 0,
   "regression_failed": 0,
   "regression_log": "PolyglotLab_最终回归日志.txt",
-  "regression_passed": 334,
-  "ruff_full_exe002": 87,
-  "ruff_full_total": 87,
+  "regression_passed": 345,
+  "ruff_full_exe002": 89,
+  "ruff_full_total": 89,
   "ruff_gated_findings": 0,
   "schema": "polyglotlab-acceptance-claim/1.0",
-  "source_tree_py_files": 87,
-  "source_tree_sha256": "98c22e6583c0e698b5502890b209c3f656622740cdcf74d227a2d2dd9ad094c8"
+  "source_tree_py_files": 89,
+  "source_tree_sha256": "f0c0edb55c4e51754a6054ad72bfdc53ef538b844a90fad280b1221e1a93d053"
 }

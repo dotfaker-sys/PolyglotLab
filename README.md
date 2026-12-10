@@ -209,3 +209,25 @@ python3 -m pytest -q tests/test_round36.py
 真实剩下的只有物理/密码学事实：信任根签发主体、另一台物理机、非 x86_64
 执行、全量重建链接图、密钥治理证据。详见
 `docs/第三十七轮_解决全部问题.md` 与 `spikes/round37_coverage.json`。
+
+## 第 38 轮：主项目协议 AGPL-3.0
+
+> 上方快照按只追加不改写保留。用户：「协议使用AGPL-3.0」。
+
+- 按 SPDX 规则落为 **`AGPL-3.0-only`**：`AGPL-3.0` 这个短标识符自
+  License List 3.0 起已弃用，GNU 官方要求明确 `-only` / `-or-later`；
+  用户未指定「或更新版本」，取最小授权。`AGPL-3.0-or-later` 记 `NOT_SELECTED`，
+  切换方式写在 `supply_chain/primary_license.json`。
+- 根目录 `LICENSE`：AGPL-3.0 全文 34020 B，`SHA-256 d8a6cc31…`，取自
+  SPDX 官方文本库；与 GNU 官方 `agpl-3.0.html` 的 §13 首段做逐字规范化比对，
+  5 项校验全过（gnu.org 的 .txt 直链在本沙盒 403，如实记录）。
+- **只适用于自研源码 / 文档**：32 个 Python 组件、`third_party/` 40 份上游
+  LICENSE 原文、vendored 二进制与 6 个官方 deb/rpm **全部保持原许可，
+  不重新许可、不覆盖**；测试会检查这一点。
+- `legal_opinion: NOT_RENDERED`、`compatibility_assessment: NOT_RENDERED`：
+  不出具合规或兼容性结论。§13 网络交互源码提供义务作事实转录；
+  内部研究 / 不对外分发的 B 定位不变。
+- CycloneDX 主组件标注 SPDX；`g6_release` 六项校验缺一拒打包；
+  `claim_gate` 新增 4 字段 + 4 诚实项；`tests/test_round38.py` 12 例。
+
+详见 `docs/第三十八轮_主项目协议AGPL-3.0.md`。

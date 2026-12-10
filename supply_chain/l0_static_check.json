@@ -181,15 +181,15 @@
     },
     "ruff_full_including_EXE002": {
       "codes": {
-        "EXE002": 87
+        "EXE002": 89
       },
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "e550ef6186b2e259a1391edb202f1b61361c01f9f653907cef7d00b8c572cc05",
-      "findings": 87
+      "evidence_sha256": "35b117f69f3b565aac1f12e949849400e1400b35bf70516efa40c9a60494deed",
+      "findings": 89
     },
-    "source_tree_files": 87,
+    "source_tree_files": 89,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "98c22e6583c0e698b5502890b209c3f656622740cdcf74d227a2d2dd9ad094c8"
+    "source_tree_sha256": "f0c0edb55c4e51754a6054ad72bfdc53ef538b844a90fad280b1221e1a93d053"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -615,8 +615,8 @@
     "remediation": "严格口径真跑留痕 + 本登记 + tests/test_round36.py 强制检查",
     "root_cause": "L0 门禁只校验证据哈希与源码树指纹，未强制 mypy 报告文件数与真实源码数一致",
     "ruff_gated_findings": 0,
-    "source_tree_py_files": 87,
-    "source_tree_sha256": "98c22e6583c0e698b5502890b209c3f656622740cdcf74d227a2d2dd9ad094c8",
+    "source_tree_py_files": 89,
+    "source_tree_sha256": "f0c0edb55c4e51754a6054ad72bfdc53ef538b844a90fad280b1221e1a93d053",
     "stale_mypy_evidence_detected": true,
     "tool_note": "mypy 1.18.2 由审查环境临时安装，不进 requirements.lock.txt；干净树重放不依赖它",
     "true_fix": true

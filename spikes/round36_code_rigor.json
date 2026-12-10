@@ -114,22 +114,22 @@
     "ruff": {
       "all_rules_breakdown": {
         "ANN001": 168,
-        "ANN201": 288,
-        "CPY001": 81,
+        "ANN201": 299,
+        "CPY001": 83,
         "D102": 88,
-        "D103": 333,
-        "D400": 230,
-        "D415": 230,
-        "E501": 469,
-        "PLR2004": 191,
+        "D103": 346,
+        "D400": 234,
+        "D415": 234,
+        "E501": 472,
+        "PLR2004": 193,
         "PT018": 122,
-        "PTH118": 230,
-        "RUF001": 1156,
-        "RUF002": 960,
-        "RUF003": 552,
-        "S101": 1201
+        "PTH118": 233,
+        "RUF001": 1190,
+        "RUF002": 975,
+        "RUF003": 564,
+        "S101": 1246
       },
-      "all_rules_total": 7327,
+      "all_rules_total": 7500,
       "fixed_this_round": [
         "B905 ×4：zip() 补 strict=True（warehouse / verifier / test_lark_token_spike）",
         "PLW2901 ×3：for 循环变量被覆盖 → 改用 raw_line / raw_rel",
@@ -139,9 +139,9 @@
         "mypy assignment ×2：rpc.dispatch data 显式标注 dict | None"
       ],
       "full_breakdown": {
-        "EXE002": 87
+        "EXE002": 89
       },
-      "full_findings": 87,
+      "full_findings": 89,
       "gated_findings": 0,
       "high_risk_breakdown": {
         "ICN001": 1,
@@ -153,7 +153,7 @@
         "PTH107": 1,
         "PTH110": 4,
         "PTH112": 4,
-        "PTH113": 50,
+        "PTH113": 52,
         "PTH116": 1,
         "PTH117": 4,
         "PTH119": 4,
@@ -162,10 +162,10 @@
         "RUF005": 2,
         "S108": 11,
         "S311": 7,
-        "T201": 43,
+        "T201": 44,
         "TRY301": 1
       },
-      "high_risk_subset_findings": 210,
+      "high_risk_subset_findings": 213,
       "policy": "风格 / 文档 / 注解类（D/ANN/RUF001-003/E501/S101/PTH 等）按基线六『不以代码量、规则数为准』不强制清零；安全与正确性类（B905 / PLW2901 / S202 / S324 等）逐项核对并真修。",
       "status": "PASS"
     }

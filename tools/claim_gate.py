@@ -164,6 +164,15 @@ REQUIRED_HONEST = (
      "status_second_physical_host", ("NOT_EXECUTED_NEEDS_REAL_HOST",)),
     ("spikes/round37/cross_machine_manifest.json",
      "architecture.execution_on_non_x86_64", ("NOT_EXECUTED_NEEDS_REAL_HOST",)),
+    # 第 38 轮：主项目协议是权利人指定的事实，但法律意见边界不得被改写。
+    ("supply_chain/primary_license.json",
+     "spdx_expression", ("AGPL-3.0-only",)),
+    ("supply_chain/primary_license.json",
+     "legal_opinion", ("NOT_RENDERED",)),
+    ("supply_chain/primary_license.json",
+     "compatibility_assessment", ("NOT_RENDERED",)),
+    ("supply_chain/primary_license.json",
+     "distribution", ("INTERNAL_RESEARCH_NO_EXTERNAL_DISTRIBUTION",)),
 )
 
 
@@ -368,6 +377,16 @@ def recompute() -> dict:
         "r37_external_sig_cases": _r37("spikes/round37/external_signature_replay.json", "cases_total"),
         "r37_second_host": _r37("spikes/round37/cross_machine_manifest.json", "status_second_physical_host"),
         "r37_glpk_verdict": _r37("spikes/round37/symbol_linkage.json", "verdicts.glpk.status"),
+    })
+    # 第 38 轮：LICENSE 哈希从文件本体重算，不读声明自己；其余从声明重算。
+    claim.update({
+        "r38_primary_spdx": _r37("supply_chain/primary_license.json", "spdx_expression"),
+        "r38_license_sha256": hashlib.sha256(
+            Path(_p("LICENSE")).read_bytes()).hexdigest(),
+        "r38_legal_opinion": _r37("supply_chain/primary_license.json", "legal_opinion"),
+        "r38_section13_verified": _r37(
+            "supply_chain/primary_license.json",
+            "license_text.cross_check_result.section_13_matches_gnu_official"),
     })
     return {"claim": claim, "problems": bad}
 

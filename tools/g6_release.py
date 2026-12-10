@@ -87,6 +87,16 @@ def _purl(name: str, version: str) -> str:
 
 
 # ── 1. CycloneDX 1.6 ────────────────────────────────────────────
+def _primary_spdx() -> str:
+    """主项目 SPDX 表达式从独立声明文件读，不硬编码在构建器里。"""
+    d = json.loads(Path(os.path.join(SC, "primary_license.json")).read_text(
+        encoding="utf-8"))
+    spdx = d["spdx_expression"]
+    if d.get("legal_opinion") != "NOT_RENDERED":
+        raise ValueError("主项目声明不得写成法律意见")
+    return spdx
+
+
 def build_cyclonedx(sbom: dict) -> dict:
     # 确定性 serialNumber：由 SBOM 内容派生，不用随机 uuid
     raw = json.dumps(sbom, sort_keys=True, ensure_ascii=False).encode("utf-8")
@@ -133,7 +143,8 @@ def build_cyclonedx(sbom: dict) -> dict:
             "timestamp": "2026-12-08T00:00:00Z",
             "tools": [{"vendor": "PolyglotLab", "name": "tools/g6_release.py", "version": "1.0.0"}],
             "component": {"type": "application", "name": "PolyglotLab", "version": "0.1.0",
-                          "bom-ref": "pkg:generic/polyglotlab@0.1.0"},
+                          "bom-ref": "pkg:generic/polyglotlab@0.1.0",
+                          "licenses": [{"license": {"id": _primary_spdx()}}]},
             "properties": [{"name": "polyglotlab:sbom_coverage",
                             "value": "python-distribution-metadata + pinned-root-wheels"}],
         },
@@ -538,6 +549,18 @@ def sign_release(zip_info: dict) -> dict:
                 "23 章 Adapter SDK、45.1 Dataset Manifest、46 章组件状态机、"
                 "24 章 DuckDB/Parquet 实验仓库、L6 受控测量框架全部有可运行实现。"
                 "**L6 仍不发布性能结论**（44.4 字段不全）；真交互式 TUI 仍未接入。"
+                "第 38 轮（主项目协议）：用户指定「协议使用AGPL-3.0」。按 SPDX 3.0 起"
+                "`AGPL-3.0` 已弃用、GNU 官方要求明确 `-only` / `-or-later` 的规则，"
+                "取最小授权 `AGPL-3.0-only`（未选 `AGPL-3.0-or-later`，切换方式写在"
+                "`supply_chain/primary_license.json`）。根目录新增 `LICENSE` 全文"
+                "（34020 B，SHA-256 `d8a6cc31...`，取自 SPDX license-list-data 官方仓库），"
+                "并与 GNU 官方 agpl-3.0.html 的 §13 首段做逐字规范化比对，五项校验全过。"
+                "CycloneDX 主组件标注该 SPDX；声明明确只适用于自研源码/文档，"
+                "**不改变、不覆盖、不重新许可** 32 个 Python 组件与 vendored 二进制的"
+                "既有许可证；`legal_opinion` 与 `compatibility_assessment` 均 "
+                "`NOT_RENDERED`，§13 网络交互源码提供义务作事实转录不作合规结论。"
+                "内部研究 / 不对外分发的 B 定位不变。详见 "
+                "`docs/第三十八轮_主项目协议AGPL-3.0.md`。\n\n"
                 "第 37 轮（解决全部问题）：纠正把六件本机能做的事打包成外部条件的"
                 "过度保守。L5 逐项判定落地为「事实转录 + 文本指纹」：32 项 Python "
                 "组件 31 项带维护者声明 SPDX、duckdb 留空；40 份归档原文逐文件哈希 "
@@ -659,6 +682,27 @@ def _claim_gate_module():
 def main() -> None:
     os.makedirs(SC, exist_ok=True)
     l0_gate = check_l0_gate()
+    # 第 38 轮：主项目协议 AGPL-3.0-only 是权利人指定的事实，但必须
+    # 「LICENSE 全文 + 独立声明 + §13 官方原文交叉验证 + 不做法律意见」四项齐备，
+    # 缺一或任一被改写即拒绝打包。
+    pl_path = os.path.join(SC, "primary_license.json")
+    lic_path = os.path.join(ROOT, "LICENSE")
+    if not os.path.isfile(pl_path) or not os.path.isfile(lic_path):
+        raise FileNotFoundError("缺少 LICENSE 或 supply_chain/primary_license.json；"
+                                "请先运行 python3 tools/primary_license.py")
+    pl = json.loads(Path(pl_path).read_text(encoding="utf-8"))
+    lic_bytes = Path(lic_path).read_bytes()
+    if hashlib.sha256(lic_bytes).hexdigest() != pl["license_text"]["sha256"]:
+        raise ValueError("LICENSE 全文与 primary_license.json 记录的 SHA-256 不符")
+    if pl["spdx_expression"] != "AGPL-3.0-only":
+        raise ValueError("主项目 SPDX 表达式必须为 AGPL-3.0-only")
+    if pl.get("legal_opinion") != "NOT_RENDERED" \
+       or pl.get("compatibility_assessment") != "NOT_RENDERED":
+        raise ValueError("主项目声明不得写成法律意见或兼容性结论")
+    if pl.get("distribution") != "INTERNAL_RESEARCH_NO_EXTERNAL_DISTRIBUTION":
+        raise ValueError("内部研究定位不得被改写为已对外发布")
+    if not pl["license_text"]["cross_check_result"]["section_13_matches_gnu_official"]:
+        raise ValueError("§13 未与 GNU 官方原文交叉验证通过")
     # 第 25 轮：结论纪律不再靠人记。声明与原始证据重算不符 → 拒绝打包。
     claim = _claim_gate_module().check_claim_gate()
     if claim["status"] != "PASS":
@@ -714,6 +758,9 @@ def main() -> None:
             "请先运行 python3 tools/build_l5_inputs.py")
     sbom = json.loads(Path(os.path.join(SC, "sbom.json")).read_text(encoding="utf-8"))
     cdx = build_cyclonedx(sbom)
+    cdx_lic = cdx["metadata"]["component"].get("licenses")
+    if not cdx_lic or cdx_lic[0]["license"]["id"] != pl["spdx_expression"]:
+        raise ValueError("CycloneDX 主组件未正确标注主项目 SPDX")
     _dump(os.path.join(SC, "cyclonedx.json"), cdx)
     wh = collect_wheel_hashes(sbom)
     _dump(os.path.join(SC, "wheel_hashes.json"), wh)

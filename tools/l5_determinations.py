@@ -91,20 +91,28 @@ def _python_layer() -> list:
         encoding="utf-8"))
     norm = lic["layers"]["L1_artifact_metadata"]["normalization"]["table"]
     for name, rec in lic["layers"]["L1_artifact_metadata"]["records"].items():
+        # 第 38 轮环境漂移修正：依赖未安装时 license_evidence 只记
+        # status=NOT_INSTALLED，没有 version_match 等字段。此前直接取键会
+        # KeyError 崩溃；现在一律留空并按 NOT_INSTALLED 如实标注，绝不
+        # 把「没装」伪装成「有维护者声明」。
+        not_installed = rec.get("status") == "NOT_INSTALLED"
         expr = rec.get("license_expression") or []
         legacy = rec.get("license_field")
-        declared = expr[0] if expr else legacy
+        declared = None if not_installed else (expr[0] if expr else legacy)
         spdx = norm.get((declared or "").strip(), declared)
         rows.append({
-            "name": name, "version": rec["pinned_version"],
-            "version_match": rec["version_match"],
+            "name": name, "version": rec.get("pinned_version"),
+            "version_match": rec.get("version_match"),
+            "install_status": rec.get("status", "INSTALLED"),
             "declared_raw": declared,
             "spdx_expression": spdx if declared else None,
-            "license_files_declared": rec["license_files_declared_count"],
-            "metadata_sha256": rec["metadata_sha256"],
-            "evidence_level": rec["evidence_level"],
+            "license_files_declared": rec.get("license_files_declared_count"),
+            "metadata_sha256": rec.get("metadata_sha256"),
+            "evidence_level": rec.get("evidence_level"),
             "determination_kind": ("MECHANICAL_TRANSCRIPTION_FROM_MAINTAINER_METADATA"
-                                   if declared else "NO_LOCAL_DECLARATION_LEFT_BLANK"),
+                                   if declared else
+                                   "NOT_INSTALLED_LEFT_BLANK" if not_installed
+                                   else "NO_LOCAL_DECLARATION_LEFT_BLANK"),
             "note": ("维护者随 wheel 上传的声明，非本工程法律判断；"
                      "classifier-only 与无本地字段者一律留空"),
         })

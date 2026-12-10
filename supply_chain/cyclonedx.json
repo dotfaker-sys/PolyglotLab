@@ -1013,6 +1013,13 @@
   "metadata": {
     "component": {
       "bom-ref": "pkg:generic/polyglotlab@0.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "AGPL-3.0-only"
+          }
+        }
+      ],
       "name": "PolyglotLab",
       "type": "application",
       "version": "0.1.0"
