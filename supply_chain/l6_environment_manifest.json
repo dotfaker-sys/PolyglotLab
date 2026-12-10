@@ -9,7 +9,12 @@
     "cpu_model": {
       "source": "/proc/cpuinfo:model name",
       "status": "AVAILABLE",
-      "value": "AMD EPYC 9K65 192-Core Processor"
+      "value": {
+        "observed_type": "str",
+        "snapshot_ref": "PolyglotLab_第42轮_宿主快照.json",
+        "stability": "HOST_DEPENDENT_EXCLUDED_FROM_RELEASE"
+      },
+      "volatility": "HOST_DEPENDENT"
     },
     "cpu_topology": {
       "note": "只采拓扑计数，不采随负载变化的频率与利用率",
@@ -66,7 +71,8 @@
     "motherboard": {
       "reason": "DMI board_* 不可读（容器/沙盒无权限）；44.4 要求主板型号，硬件计数器不可用时不得伪造",
       "status": "UNAVAILABLE",
-      "value": null
+      "value": null,
+      "volatility": "HOST_DEPENDENT_NO_VALUE"
     },
     "numa_topology": {
       "note": "仅节点枚举；跨节点内存访问需硬件计数器，未采集",

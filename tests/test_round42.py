@@ -105,7 +105,7 @@ def test_l6_manifest_excludes_volatile_host_values():
 
 
 def test_l6_manifest_stable_under_simulated_host_drift(monkeypatch):
-    """宿主 MemTotal / kernel release 漂移后，清单字节仍须一致。"""
+    """宿主 MemTotal / kernel release / 标量 cpu_model 漂移后，清单字节仍须一致。"""
     mod = _load("tools/l6_env_manifest.py")
     before = (ROOT / "supply_chain/l6_environment_manifest.json").read_bytes()
     orig_read = mod._read_text
@@ -116,7 +116,10 @@ def test_l6_manifest_stable_under_simulated_host_drift(monkeypatch):
     monkeypatch.setattr(
         mod, "_read_text",
         lambda p: "MemTotal:  9999999 kB\n" if p == "/proc/meminfo"
-        else orig_read(p))
+        else ("model name : DRIFTED-FAKE-CPU\n" if p == "/proc/cpuinfo"
+              else orig_read(p)))
+    # 第 44 轮：旧漂移用例只覆盖 dict 字段，漏了标量 cpu_model；
+    # 宿主 CPU 型号一变，清单字节就变。这里把标量漂移也钉成回归。
     assert mod.main() == 0
     assert (ROOT / "supply_chain/l6_environment_manifest.json").read_bytes() == before
     # 漂移用例会把仓外快照写成假值；必须恢复真实宿主再跑一次，避免污染证据。
@@ -201,9 +204,16 @@ def test_mypy_strict_clean_on_current_tree():
     env["PYTHONPATH"] = os.pathsep.join(filter(None, (
         mypy_root, os.environ.get("POLYGLOTLAB_DEPS", ""),
         os.environ.get("POLYGLOTLAB_DEVTOOLS", ""), str(ROOT / "src"))))
+    # 第 44 轮：virtiofs 上 mypy 的 SQLite 缓存写事务极慢（L0 证据早有记录），
+    # 不带 --cache-dir 实测超过 180s 超时；改指向本地盘缓存，
+    # 不放宽超时、不改严格口径，只修正工具落盘位置。
+    cache_dir = (Path(os.environ.get("POLYGLOTLAB_RUNTIME_BASE", "/var/tmp"))
+                 / "pl_mypy_cache_r44")
+    cache_dir.mkdir(parents=True, exist_ok=True)
     p = subprocess.run([sys.executable, "-m", "mypy", "src/polyglotlab",
                         "--ignore-missing-imports", "--show-error-codes",
-                        "--check-untyped-defs"], cwd=ROOT, env=env,
+                        "--check-untyped-defs", "--cache-dir", str(cache_dir)],
+                       cwd=ROOT, env=env,
                        capture_output=True, text=True, timeout=180, check=False)
     out = p.stdout + p.stderr
     assert p.returncode == 0, out[-800:]

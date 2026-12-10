@@ -189,7 +189,7 @@
     },
     "source_tree_files": 110,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "99e71c1e80bf52e5536dbb1903c39a2f117aeda4b23e8e77e30e22c329711153"
+    "source_tree_sha256": "c3608de8ed45578bc49a59df7ad9fc154c6b624e28070d12b31663179f96c4e5"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -621,6 +621,24 @@
     "stale_mypy_evidence_detected": true,
     "tool_note": "mypy 1.18.2 由审查环境临时安装，不进 requirements.lock.txt；干净树重放不依赖它",
     "true_fix": true
+  },
+  "round44_rigor": {
+    "findings": [
+      "F1 tools/l6_env_manifest.py::_stabilize 只剥离 dict 宿主字段，标量 cpu_model 被跳过；宿主 CPU 型号 9K65→9754 漂移写进制品，破坏字节确定性",
+      "F2 tests/test_round42.py 的 mypy 严格检查未带 --cache-dir，virtiofs 上 SQLite 缓存写事务超 180s 超时；L0 证据早记录该限制",
+      "F1 回归盲区：漂移测试只 patch MemTotal/kernel release，未覆盖标量 cpu_model"
+    ],
+    "fixes": [
+      "标量宿主值改为只记 observed_type + snapshot_ref，原值进仓外快照",
+      "漂移测试补 /proc/cpuinfo 的 cpu_model 漂移",
+      "mypy 测试加 --cache-dir 指向 /var/tmp，不放宽 180s 超时"
+    ],
+    "l0_policy": "门禁仍用离线证据 + 源码树指纹；本轮真跑 ruff 0.17.6 / mypy 严格后重新落盘",
+    "mypy_strict_files": 46,
+    "ruff_version": "0.17.6",
+    "source_tree_py_files": 110,
+    "source_tree_sha256": "c3608de8ed45578bc49a59df7ad9fc154c6b624e28070d12b31663179f96c4e5",
+    "trigger": "第 44 轮整体严谨度审查：全量回归暴露 2 个失败，修后同步 L0 证据"
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

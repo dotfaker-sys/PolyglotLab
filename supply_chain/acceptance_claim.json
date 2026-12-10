@@ -27,12 +27,12 @@
   "regression_failed": 0,
   "regression_log": "PolyglotLab_最终回归日志.txt",
   "regression_marker_log_sha256": "94a44f0d7c8f11eeaf899c7fc97a4e2de6a61c14d9ff4c0ebea888cb2b3ee7d0",
-  "regression_marker_tree": "99e71c1e80bf52e5536dbb1903c39a2f117aeda4b23e8e77e30e22c329711153",
+  "regression_marker_tree": "c3608de8ed45578bc49a59df7ad9fc154c6b624e28070d12b31663179f96c4e5",
   "regression_passed": 417,
   "ruff_full_exe002": 109,
   "ruff_full_total": 109,
   "ruff_gated_findings": 0,
   "schema": "polyglotlab-acceptance-claim/1.0",
   "source_tree_py_files": 110,
-  "source_tree_sha256": "99e71c1e80bf52e5536dbb1903c39a2f117aeda4b23e8e77e30e22c329711153"
+  "source_tree_sha256": "c3608de8ed45578bc49a59df7ad9fc154c6b624e28070d12b31663179f96c4e5"
 }

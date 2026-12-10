@@ -237,11 +237,21 @@ def _stabilize(d: dict) -> tuple[dict, dict]:
             "source": field.get("source"),
         }
         value = field.get("value")
-        if not isinstance(value, dict):
-            continue  # UNAVAILABLE / NOT_CONDUCTED：本就没有原值
+        if value is None:
+            # UNAVAILABLE / NOT_CONDUCTED：本就没有原值，清单天然稳定
+            field["volatility"] = "HOST_DEPENDENT_NO_VALUE"
+            continue
+        if isinstance(value, dict):
+            observed = {"observed_keys": sorted(value)}
+        else:
+            # 第 44 轮：cpu_model 是 HOST_DEPENDENT_FIELDS 里唯一的标量字段，
+            # 旧实现整段跳过它，宿主 CPU 型号跨会话漂移（实测 9K65 → 9754）
+            # 会直接写进制品，破坏字节确定性。标量只记类型、不记取值，
+            # 真实原值仍进仓外快照，与 dict 字段同一纪律。
+            observed = {"observed_type": type(value).__name__}
         field["value"] = {
             "stability": "HOST_DEPENDENT_EXCLUDED_FROM_RELEASE",
-            "observed_keys": sorted(value),
+            **observed,
             "snapshot_ref": HOST_SNAPSHOT.name,
         }
         field["volatility"] = "HOST_DEPENDENT"
