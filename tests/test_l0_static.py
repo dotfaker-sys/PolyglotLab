@@ -151,7 +151,16 @@ def test_exe002_is_environment_finding_not_fixed_code():
     # virtiofs 把每个 .py 都标成 EXE002，所以完整口径数量恒等于源码树 .py 数。
     # 第 25 轮新增 claim_gate.py 后从 52 变 53，不再写死常量。
     n_py = d["current"]["source_tree_files"]
-    assert full["findings"] == n_py and full["codes"] == {"EXE002": n_py}
+    # 第 43 轮：新增 tools/verify_bundle_template.py 带 shebang，不触发 EXE002。
+    # 完整口径数量应为「.py 总数 − 带 shebang 的 .py 数」，不再恒等于 n_py。
+    py_files = [q for sub in ("src", "tools", "tests", "spikes")
+                for q in Path(ROOT, sub).rglob("*.py")
+                if "__pycache__" not in str(q)]
+    with_shebang = sum(1 for q in py_files
+                       if q.read_bytes().startswith(b"#!"))
+    expected = n_py - with_shebang
+    assert len(py_files) == n_py
+    assert full["findings"] == expected and full["codes"] == {"EXE002": expected}
     assert hashlib.sha256(
         Path(ROOT, full["evidence"]).read_bytes()).hexdigest() == full["evidence_sha256"]
 

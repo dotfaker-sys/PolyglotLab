@@ -18,7 +18,8 @@
     ],
     "source_archive_arch_independent": {
       "basis": "构建由 tools/g6_release.py 纯 Python 确定性归档，无编译器 / 无按目标架构生成的文件；ELF 均为随包分发的既有 vendored 二进制，不是构建产物",
-      "members": 351,
+      "members": "SEE_EXTERNAL_EXPECTED_MANIFEST",
+      "members_note": "成员数属制品自指数据，按设计只放仓外 expected_manifest.json",
       "status": "VERIFIED"
     },
     "vendored_binaries": {
@@ -34,7 +35,7 @@
   "note": "工程内仅稳定摘要；逐成员哈希与 zip sha 在仓外包，不进制品",
   "requirements_lock_sha256": "cffa31f9778c3283ca5bbfe4d1efb0afcb56f645a0fe9e70b81daaabb2951773",
   "schema": "polyglotlab-cross-machine-manifest-stable/1.0",
-  "source_py_files": 107,
+  "source_py_files": 110,
   "source_py_sha256": {
     "spikes/lark_token_spike/negative.py": "9e3e863606490937bd2aae362d3c30bcda0caf8d2f83dfdd2e9e65e4f72e9d2a",
     "spikes/lark_token_spike/positive.py": "b44e0c5e2f0228d1b5cfceb6cbef05390ae61398d913a4ffa5be5e26acf6b73e",
@@ -91,7 +92,7 @@
     "tests/conftest.py": "5c85126747fcb05e3dbff9fd9f8dc0f369d26df192aeb9f5da14fe663829bcc1",
     "tests/test_checksum_hardening.py": "0017ffd42f05384f5f878a05a2d8f35e546316257babacba1e2e37e9e322abb4",
     "tests/test_g6_release.py": "c6de28f36e92cac097015dd95979a2bd291fcf239778a715145368a8c9f2f665",
-    "tests/test_l0_static.py": "3ea7d90544347f9635954193f31f02bf829e0f1c644c568ca868aa5c53471a44",
+    "tests/test_l0_static.py": "7c433210c15ff645c2f36ca1d224abd4ade63e1551df4fce7cb51d6fde37ef73",
     "tests/test_l5_inputs.py": "e6ebdb86e6b5185d75e704db6cdd20c18424733c09b0357c719e0871fc95a1b7",
     "tests/test_lark_token_spike.py": "f6fb0065e751faf96012071e115e25b422690b3a76fc9761ebac4754d5458408",
     "tests/test_native_audit.py": "06df5b6b937e4aba07fe93a0e296b123099dd13d5a45b63e6bf24e054fdcf6e6",
@@ -112,13 +113,14 @@
     "tests/test_round40.py": "1abe0791c210d6ec7774e7447b9522d919ef80840060e32886b9d3ee99377b09",
     "tests/test_round41.py": "26940b39758e4025c8df5158d0ec0452c5813c9fd97dd3914c2e527329f3713a",
     "tests/test_round42.py": "a1553f1913ed89d2ae7c2d82d9569b8fc5349022263cde5cf12ba6ca8ed2c496",
+    "tests/test_round43.py": "565085928294ff182e2d064daef2f6a9b83f353b03d8ceb27193fcfda64b520f",
     "tests/test_tui.py": "b89040d75144c2fe47f7035836ade0b97f59e9a4cf877873d09c3bf0e1dfcf21",
     "tests/test_worker.py": "39ba180f8862fec299a99715179e33fe7e05b85c83f8bb084f9ee473193df37b",
     "tools/build_l5_inputs.py": "50e942d88f3756bf35644ac0f0b8daa0b59e0e978efa1fece7240211b692d944",
-    "tools/claim_gate.py": "df6f245c929a75bb5e16a2bfef6bfbac08e02635568afbcbe28d9d9d7711e3fa",
+    "tools/claim_gate.py": "11bd5e10ccf1f8424cda67fad9efb2a0dfd306d5ac2d75871650f863462be980",
     "tools/clean_room_replay.py": "57917742fa31de2331834ebc226038c5cf6d146899f449cf2c0f67e096ae2b89",
     "tools/code_rigor_audit.py": "b4c8841f91773680dba57ad542494ad4317129f95640220ef80cfc185ebb95ee",
-    "tools/cross_machine_replay.py": "14b52ac6bb95c2968b7816b3c8db125935a0e469cbf256ad5730e7cca9c2d2db",
+    "tools/cross_machine_replay.py": "f4526d7c92f6e2e72c0e43e7ba0466694f0156bcf7a7c11201022b310dcaf89f",
     "tools/external_signature.py": "1d3caf4f66a3b4ac2dfc05a40f58ec51be3d1283f68b16195ccb11b330e27310",
     "tools/extract_opentui_licenses.py": "3b118251aed66ff9e3e71314abe9a8618d7c1a01a351b802c1399d7583aa9a62",
     "tools/fetch_upstream_licenses.py": "142e24303876dcebdcb337e552ca8d62fdaa28fe86ff6136bf6b5f25240260a6",
@@ -128,6 +130,7 @@
     "tools/l6_env_manifest.py": "dbb7d60ee35f8989c5d98a00bc3ad28bea0e79d3d2c2a28a8e95b2829f43b998",
     "tools/l6_measure.py": "d8621e8c0a1a6f568a8f3eedc1169680f334251cbc8024a991570f73feb8c7ad",
     "tools/license_evidence.py": "86616111446690b09e0f5138ef627560629285d648b8061a2e359f1619dbecb2",
+    "tools/mark_regression.py": "69f77dd0252e2656c78eebfcaf330fae9626fa2b0f44d8e2850544a604ea853d",
     "tools/native_audit.py": "3cd263aeac0ba3c2be931d4432c254600897c28410ee4a5522d65688ace7a133",
     "tools/primary_license.py": "40461a081f33c086af48f609c8f24ba305cd473fe456b36f96cccc3ca702b923",
     "tools/regen_cross_kernel.py": "5adb1274384d01855ae5b0aba26ac25efcd5480bb6e17ecfcf08b67d05ec7f32",
@@ -142,6 +145,7 @@
     "tools/sbom.py": "37aa036d90e9d1d24ce21cd9d33313a985f20e3656985e76657ace003f02fae1",
     "tools/symbol_linkage_audit.py": "f71e9cb98336eaf86fd0031fdbbfdafed95ee41851fc6e7e008b1ae3ecfe0e89",
     "tools/target_verify.py": "a79d3624a63f27ed3e3f64e7d67a0dbb87b2a894d0ae154205afc681a6e735d7",
+    "tools/verify_bundle_template.py": "ce39a47020f980ce98477f907d2c2804564468b3938620b307464aa466f69479",
     "tools/verify_release.py": "0fea82cb9976063a195681af77e4202d45b8e5448c896a8992ca859a275eb5fb"
   },
   "status_second_physical_host": "NOT_EXECUTED_NEEDS_REAL_HOST"

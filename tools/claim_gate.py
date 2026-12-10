@@ -43,7 +43,16 @@ CHARTER = os.path.join(SC, "..", "spikes", "round26_regen_charter.json")
 PREFLIGHT = os.path.join(SC, "..", "spikes", "round26_preflight.json")
 RUNBOOK = os.path.join(SC, "..", "tools", "regen_cross_kernel.py")
 REGEN_EVIDENCE = os.path.join(SC, "..", "spikes")
-BASELINE_ZIP_SHA256 = "4437791cb4dd9ad3655913bf75de322a3788fe0ccf108188c086e29dd79e0cf8"
+# 第 43 轮：这两个常量只用于校验第 31/32 轮「跨内核 guest 重放」的历史证据，
+# 不是当前制品基准。原名 BASELINE_ZIP_SHA256 / 裸 226 容易被误读成当前值，
+# 故带轮次重命名；历史证据按只追加不改写保留。
+ROUND26_BASELINE_ZIP_SHA256 = "4437791cb4dd9ad3655913bf75de322a3788fe0ccf108188c086e29dd79e0cf8"
+ROUND31_GUEST_MEMBER_COUNT = 226
+
+# 第 43 轮：验收声明此前只从「第 18 轮弱口径旧快照」重算 mypy 文件数（24，
+# 无 --check-untyped-defs），而 L0 / 审查器 / 真实源码都已是 46。build 写 24、
+# gate 读 24，自洽却与当前事实不符。新增严格口径证据作为独立重算来源。
+MYPY_STRICT_TXT = os.path.join(SC, "..", "spikes", "round36", "mypy_strict.txt")
 
 CACHE_DIRS = frozenset({
     ".git", ".mypy_cache", ".ruff_cache", "__pycache__",
@@ -109,6 +118,37 @@ def parse_mypy() -> dict:
         return {"status": "FAIL", "reason": "MYPY_NOT_ZERO_FINDINGS"}
     return {"status": "PASS", "source_files": int(m.group(1))}
 
+
+def src_py_count() -> int:
+    """真实 src/polyglotlab 下 .py 文件数（mypy 严格口径应覆盖的范围）。"""
+    return len([q for q in Path(_p("src/polyglotlab")).rglob("*.py")
+                if "__pycache__" not in str(q)])
+
+
+def parse_mypy_strict() -> dict:
+    """从审查器真跑的严格口径证据重算，并强制等于真实源码数。
+
+    第 43 轮：这是打破「声明自洽但过期」循环的关键。旧 parse_mypy() 读的是
+    spikes/l0/mypy_1.18.2_final.txt —— 第 18 轮 24 文件快照，证据正文明确写着
+    'By default the bodies of untyped functions are not checked'，是弱口径。
+    """
+    try:
+        text = Path(os.path.normpath(MYPY_STRICT_TXT)).read_text(encoding="utf-8")
+    except OSError as exc:
+        return {"status": "FAIL",
+                "reason": f"MYPY_STRICT_EVIDENCE_UNREADABLE: {exc!r}"}
+    errors = [l for l in text.splitlines() if ": error:" in l]
+    m = re.search(r"(\d+) source files", text)
+    files = int(m.group(1)) if m else 0
+    src = src_py_count()
+    if errors or files != src:
+        return {"status": "FAIL", "reason":
+                f"STRICT_MYPY_STALE_OR_DIRTY errors={len(errors)} "
+                f"files={files} src={src}",
+                "source_files": files, "errors": len(errors),
+                "src_py_files": src}
+    return {"status": "PASS", "source_files": files, "errors": len(errors),
+            "src_py_files": src}
 
 def source_tree_sha256() -> tuple[str, int]:
     """与 check_l0_gate 同口径的独立实现（rel + 内容逐文件聚合）。"""
@@ -200,6 +240,21 @@ def check_honest_items() -> dict:
         elif isinstance(obj, str):
             yield prefix, obj
 
+    # 第 43 轮：原实现只扫 3 个文件找 regen_cross_kernel 标记，但仓内 18 个
+    # 证据文件含挂起标记。新增「扫描覆盖面」统计并写进声明，让门禁能发现
+    # 证据被批量删除 / 新增证据未纳入 REQUIRED_HONEST 的情况。
+    scanned = 0
+    pending_files = 0
+    for base in ("spikes", "supply_chain"):
+        for q in Path(_p(base)).rglob("*.json"):
+            scanned += 1
+            try:
+                s = q.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            if any(x in s for x in ("NOT_EXECUTED", "PENDING",
+                                    "NOT_RENDERED", "NOT_CLAIMED")):
+                pending_files += 1
     marker = 0
     for rel in ("spikes/round20_self_download_evidence.json",
                 "spikes/round19_repro_matrix.json",
@@ -219,8 +274,14 @@ def check_honest_items() -> dict:
     if marker == 0:
         bad.append({"item": "regen_cross_kernel",
                     "reason": "证据中找不到 NOT_EXECUTED 挂起标记（可能被删除）"})
+    if scanned < 10:
+        bad.append({"item": "evidence_scan_coverage",
+                    "reason": "证据文件数异常偏少，可能被批量删除",
+                    "actual": scanned})
     return {"status": "PASS" if not bad else "FAIL", "violations": bad,
-            "not_executed_markers_found": marker}
+            "not_executed_markers_found": marker,
+            "evidence_files_scanned": scanned,
+            "evidence_files_with_pending_markers": pending_files}
 
 
 def check_charter() -> dict:
@@ -289,10 +350,10 @@ def check_charter() -> dict:
             if cmp_.get("status") != "SAME":
                 bad.append({"item": "guest_replay.comparison.status",
                             "actual": cmp_.get("status")})
-            if cmp_.get("guest_member_count") != 226 or cmp_.get("content_changed") != []:
+            if cmp_.get("guest_member_count") != ROUND31_GUEST_MEMBER_COUNT or cmp_.get("content_changed") != []:
                 bad.append({"item": "guest_replay.comparison",
                             "reason": "成员数或内容差异不符", "actual": cmp_})
-            if d.get("replay", {}).get("sha256") != BASELINE_ZIP_SHA256:
+            if d.get("replay", {}).get("sha256") != ROUND26_BASELINE_ZIP_SHA256:
                 bad.append({"item": "guest_replay.replay.sha256",
                             "actual": d.get("replay", {}).get("sha256")})
             if d.get("environment", {}).get("guest_kernel") != "6.8.0-155-generic":
@@ -303,7 +364,7 @@ def check_charter() -> dict:
     if manifest_p.is_file():
         try:
             m = _read_json(str(manifest_p))
-            if m.get("member_count") != 226 or m.get("base_zip_sha256") != BASELINE_ZIP_SHA256:
+            if m.get("member_count") != ROUND31_GUEST_MEMBER_COUNT or m.get("base_zip_sha256") != ROUND26_BASELINE_ZIP_SHA256:
                 bad.append({"item": "round31_input_manifest.json",
                             "reason": "基准清单与第26轮制品不符"})
         except (OSError, ValueError) as exc:
@@ -336,10 +397,12 @@ def recompute() -> dict:
     reg = parse_regression_log()
     ruff = parse_ruff()
     mypy = parse_mypy()
+    mypy_strict = parse_mypy_strict()
     honest = check_honest_items()
     charter = check_charter()
     tree, n = source_tree_sha256()
-    parts = [reg, ruff, mypy, honest, charter]
+    marker = check_regression_marker(tree)
+    parts = [reg, ruff, mypy, mypy_strict, honest, charter, marker]
     bad = [x for x in parts if x["status"] != "PASS"]
     claim = {
         "schema": "polyglotlab-acceptance-claim/1.0",
@@ -350,10 +413,20 @@ def recompute() -> dict:
         # 绑上去会让「回归→重建声明→再回归」陷入无意义的循环。规矩 6 由
         # REGRESSION_LOG 必须存在于持久层 + 可解析 + 全绿来落实。
         "regression_log": os.path.basename(REGRESSION_LOG),
+        "regression_marker_tree": marker.get("current_tree"),
+        "regression_marker_log_sha256": marker.get("log_sha256"),
         "ruff_gated_findings": ruff.get("gated"),
         "ruff_full_total": ruff.get("full_total"),
         "ruff_full_exe002": ruff.get("full_exe002"),
+        # 24 是第 18 轮弱口径历史快照，保留值但显式标注口径，消除「当前只查了
+        # 24 个文件」的歧义；当前事实由下面三个严格口径字段承担。
         "mypy_source_files": mypy.get("source_files"),
+        "mypy_source_files_scope": "HISTORICAL_ROUND18_SNAPSHOT_WITHOUT_CHECK_UNTYPED_DEFS",
+        "mypy_strict_source_files": mypy_strict.get("source_files"),
+        "mypy_strict_errors": mypy_strict.get("errors"),
+        "mypy_strict_src_py_files": mypy_strict.get("src_py_files"),
+        "honest_evidence_files_scanned": honest["evidence_files_scanned"],
+        "honest_evidence_files_with_pending_markers": honest["evidence_files_with_pending_markers"],
         "source_tree_sha256": tree,
         "source_tree_py_files": n,
         "honest_items": honest["violations"],
@@ -378,7 +451,8 @@ def recompute() -> dict:
         "r37_second_host": _r37("spikes/round37/cross_machine_manifest.json", "status_second_physical_host"),
         "r37_glpk_verdict": _r37("spikes/round37/symbol_linkage.json", "verdicts.glpk.status"),
     })
-    # 第 38 轮：LICENSE 哈希从文件本体重算，不读声明自己；其余从声明重算。
+    # 第 38 轮：LICENSE 哈希从文件本体重算，不读声明自己；
+    # 其余一律从原始证据文件重算（第 43 轮修正注释与实现不符的措辞）。
     claim.update({
         "r38_primary_spdx": _r37("supply_chain/primary_license.json", "spdx_expression"),
         "r38_license_sha256": hashlib.sha256(
@@ -390,6 +464,39 @@ def recompute() -> dict:
     })
     return {"claim": claim, "problems": bad}
 
+
+def check_regression_marker(tree: str) -> dict:
+    """第 43 轮：声明不得建立在「上一轮旧绿日志」上。
+
+    校验 marker 里的源码树指纹与日志字节哈希都与当前一致；任何一项不符，
+    build / gate 一律 FAIL。这解决的是「本轮回归失败但持久层日志仍是旧的，
+    声明照写旧 passed 且门禁 PASS」的自证漏洞。
+    """
+    path = Path(os.path.normpath(_p("supply_chain/regression_marker.json")))
+    if not path.is_file():
+        return {"status": "FAIL", "reason": "REGRESSION_MARKER_MISSING",
+                "note": "请先跑全量回归并运行 tools/mark_regression.py"}
+    try:
+        d = _read_json(str(path))
+    except (OSError, ValueError) as exc:
+        return {"status": "FAIL", "reason": f"REGRESSION_MARKER_INVALID: {exc!r}"}
+    log = Path(os.path.normpath(REGRESSION_LOG))
+    log_sha = hashlib.sha256(log.read_bytes()).hexdigest() if log.is_file() else ""
+    problems = []
+    if d.get("source_tree_sha256") != tree:
+        problems.append("SOURCE_TREE_CHANGED_SINCE_REGRESSION")
+    if d.get("regression_log_sha256") != log_sha:
+        problems.append("REGRESSION_LOG_CHANGED_SINCE_MARK")
+    reg = parse_regression_log()
+    if reg["status"] == "PASS" and (
+            d.get("regression_passed") != reg["passed"] or
+            d.get("regression_failed") != reg["failed"]):
+        problems.append("REGRESSION_COUNTS_CHANGED_SINCE_MARK")
+    return {"status": "PASS" if not problems else "FAIL",
+            "reason": ",".join(problems),
+            "marker_tree": d.get("source_tree_sha256"),
+            "current_tree": tree,
+            "log_sha256": log_sha}
 
 def check_claim_gate() -> dict:
     """逐项重算比对；任何不符返回明确 FAIL，绝不抛异常、绝不静默通过。"""

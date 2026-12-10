@@ -292,7 +292,7 @@
         "fuzz_soft_budget_declared": true,
         "shrink_1minimal_reproduced": true
       },
-      "evidence_sha256": "0e59623f9117a3a94f6435cdc6e16e0d097bf75ae9d4c1242a3af84d74b29408",
+      "evidence_sha256": "d258d40d846a72c9788e8ba672876708a330afae393a8713ab25e29acd30ec3a",
       "name": "Fuzz harness / 1-minimal reducer",
       "note": "崩溃样本必须缩减并复现后才能标 confirmed（43.3 III-D）",
       "passed": true,
@@ -300,7 +300,7 @@
         "clean": {
           "budget_ms": 2000.0,
           "crashes": [],
-          "elapsed_ms": 0.024,
+          "elapsed_ms": 0.025,
           "executed": 32,
           "honest_boundary": [
             "无真进程隔离与崩溃归档机制不启动长时 fuzz（43.3 III-C）",

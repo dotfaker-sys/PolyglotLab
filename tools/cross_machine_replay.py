@@ -95,6 +95,13 @@ def main() -> int:
         "full_manifest_location": "PolyglotLab_跨机器一键重放包/expected_manifest.json",
         "note": "工程内仅稳定摘要；逐成员哈希与 zip sha 在仓外包，不进制品",
     }
+    # 第 43 轮：_arch_scan() 曾把「当前制品成员数」写进工程内稳定摘要，
+    # 实测为 351 而当前制品 361 —— 既过期，又违反本文件第 84-86 行
+    # 「工程内留痕不含任何制品自指数据（含成员数）」的设计。改为指向仓外清单。
+    stable["architecture"]["source_archive_arch_independent"]["members"] = \
+        "SEE_EXTERNAL_EXPECTED_MANIFEST"
+    stable["architecture"]["source_archive_arch_independent"]["members_note"] = \
+        "成员数属制品自指数据，按设计只放仓外 expected_manifest.json"
     full = dict(stable)
     full.update({"schema": "polyglotlab-cross-machine-replay/1.0",
                  "expected_zip_sha256": zsha, "expected_members": len(members),
@@ -103,6 +110,32 @@ def main() -> int:
     OUT.write_text(json.dumps(stable, ensure_ascii=False, indent=2,
                               sort_keys=True) + "\n", encoding="utf-8")
     OUTDIR.mkdir(parents=True, exist_ok=True)
+    # 第 43 轮：此前重放包只有 README / expected_manifest / replay.sh，
+    # 接收方拿到包却跑不了 verify_release.py（缺 SHA256SUMS / .sig / 公钥 /
+    # VERIFY / RELEASE / NOTICE / SBOM / native_component_audit）。本机的
+    # 「验签 PASS」因此只是自证。现在把 8 份伴随文件随包交付，私钥绝不入包。
+    companions = ("SHA256SUMS", "SHA256SUMS.sig", "signing_public_key.pem",
+                  "VERIFY.md", "RELEASE.md", "NOTICE.md", "SBOM.md",
+                  "native_component_audit.md")
+    bundled = []
+    for name in companions:
+        src = ROOT / "supply_chain" / name
+        if src.is_file():
+            (OUTDIR / name).write_bytes(src.read_bytes())
+            bundled.append(name)
+    (OUTDIR / "VERIFY_BUNDLE.md").write_text(
+        "# 随包验签说明\n\n"
+        "包内 `SHA256SUMS` / `SHA256SUMS.sig` / `signing_public_key.pem` 用于\n"
+        "在目标机复核**重建出来的**制品与关键文件。`demo_signing_key.pem`\n"
+        "（私钥）**不在包内、不在制品内**，签名只证明完整性，不构成发布信任链；\n"
+        "`trust_level` 仍为 `DEMO_SELF_SIGNED`。\n\n"
+        "随包文件：" + ", ".join(f"`{x}`" for x in bundled) + "\n\n"
+        "执行 `sh replay.sh` 会先做逐成员重放比对，再运行 `verify_bundle.py`\n"
+        "做清单哈希与（若 cryptography 可用）Ed25519 验签；两者都 PASS 才算完整。\n",
+        encoding="utf-8")
+    (OUTDIR / "verify_bundle.py").write_text(
+        Path(__file__).with_name("verify_bundle_template.py").read_text(
+            encoding="utf-8"), encoding="utf-8")
     (OUTDIR / "expected_manifest.json").write_text(
         json.dumps(full, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8")
@@ -165,14 +198,18 @@ print(json.dumps({
   "kernel": __import__("platform").release(),
 }, ensure_ascii=False, indent=2))
 PY
+# 4) 随包验签：清单哈希 + Ed25519（cryptography 不可用时明确标 SKIPPED，不冒充）
+export PL_PACK="$PACK"
+python3 "$PACK/verify_bundle.py"
 ''', encoding="utf-8")
-    (OUTDIR / "README.md").write_text('''# PolyglotLab 跨机器一键重放包
+    (OUTDIR / "README.md").write_text(f'''# PolyglotLab 跨机器一键重放包
 
 ## 这是什么
 
 第 37 轮：`跨真实机器 / 跨架构字节级可复现` 此前挂起，理由是需要另一台物理机。
 物理机确实不能凭空造，但**第二台机器要做的事可以降到零准备**：本目录自足，
-含源码树逐文件哈希、锁文件哈希、期望制品的 297 个成员逐成员 SHA-256 与 replay 脚本。
+含源码树逐文件哈希、锁文件哈希、期望制品的 {len(members)} 个成员逐成员 SHA-256、
+replay 脚本，以及 SHA256SUMS / 签名 / 公钥 / verify_bundle.py 等验签伴随文件。
 
 ## 用法（在另一台机器上）
 
@@ -185,15 +222,16 @@ export PYTHONPATH=/path/to/deps:src
 sh <本目录>/replay.sh
 ```
 
-输出 `SAME` 即跨机器字节级可复现成立；`DIFF` 会列出 `source_problems` /
-`missing_or_extra_members` / `changed_members`，可直接定位。
+输出 `SAME` 且 `verify_bundle.py` 输出 `PASS` 才算完整；`DIFF` 会列出
+`source_problems` / `missing_or_extra_members` / `changed_members`，可直接定位。
+包内不含私钥，验签只证明完整性，不建立发布信任链（`DEMO_SELF_SIGNED`）。
 
 ## 分层结论（不冒充）
 
 | 维度 | 状态 |
 | --- | --- |
 | 同机干净树重放 | **PASS**（第 35/36 轮实测 MATCH / 0 差异） |
-| 跨内核 guest 重放 | **PASS**（第 31/32 轮，宿主 6.6.69 → guest 6.8.0-155，234 成员 SAME） |
+| 跨内核 guest 重放 | **PASS**（第 31/32 轮历史实测，宿主 6.6.69 → guest 6.8.0-155，234 成员 SAME；**234 是当时历史值，非当前制品成员数**） |
 | 源码归档架构无关性 | **VERIFIED**：构建是纯 Python 确定性归档，无按目标架构生成的产物 |
 | 随包 vendored 二进制 | **X86_64_ONLY**：4 ELF + 6 官方 deb/rpm 在非 x86_64 上不可执行 |
 | 不同物理机重放 | **NOT_EXECUTED_NEEDS_REAL_HOST**：本包就是给它用的，不写成已执行 |

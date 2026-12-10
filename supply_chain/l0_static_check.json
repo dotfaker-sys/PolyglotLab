@@ -181,15 +181,15 @@
     },
     "ruff_full_including_EXE002": {
       "codes": {
-        "EXE002": 107
+        "EXE002": 109
       },
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "1c3f179ebe03b33468b509ef01fb0464353b3dcaf37939dbca57cb14f08daa19",
-      "findings": 107
+      "evidence_sha256": "e68bb6c4680d3f5eee2c3f58bb2dc221d72b85cdc89b1b24086764742da1b88f",
+      "findings": 109
     },
-    "source_tree_files": 107,
+    "source_tree_files": 110,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "245ac0c2f70ec2d4f3618c0165ec3bdb06156884bd5c325f78db6b5c45f2458c"
+    "source_tree_sha256": "99e71c1e80bf52e5536dbb1903c39a2f117aeda4b23e8e77e30e22c329711153"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -614,10 +614,10 @@
     },
     "remediation": "严格口径真跑留痕 + 本登记 + tests/test_round36.py 强制检查",
     "root_cause": "L0 门禁只校验证据哈希与源码树指纹，未强制 mypy 报告文件数与真实源码数一致",
-    "round42_note": "第 42 轮：审查器改为真跑严格口径，mypy 证据由 41 文件更新为 46 文件；证据过期现在会让 overall_status FAIL，不再硬编码 PASS。",
+    "round42_note": "第 42 轮审查器真跑严格口径；第 43 轮 claim_gate 亦从严格口径重算并强制等于真实源码数，旧 24 文件弱快照只作历史标注；回归日志另由 marker 绑定源码树。",
     "ruff_gated_findings": 0,
-    "source_tree_py_files": 107,
-    "source_tree_sha256": "245ac0c2f70ec2d4f3618c0165ec3bdb06156884bd5c325f78db6b5c45f2458c",
+    "source_tree_py_files": 110,
+    "source_tree_sha256": "99e71c1e80bf52e5536dbb1903c39a2f117aeda4b23e8e77e30e22c329711153",
     "stale_mypy_evidence_detected": true,
     "tool_note": "mypy 1.18.2 由审查环境临时安装，不进 requirements.lock.txt；干净树重放不依赖它",
     "true_fix": true

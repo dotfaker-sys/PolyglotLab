@@ -1,0 +1,12 @@
+{
+  "generated_by": "tools/mark_regression.py",
+  "policy": "全量回归绿了之后才写；claim_gate 强制校验 tree 与日志哈希，防止声明读到上一轮旧绿日志",
+  "regression_errors": 0,
+  "regression_failed": 0,
+  "regression_log": "PolyglotLab_最终回归日志.txt",
+  "regression_log_sha256": "94a44f0d7c8f11eeaf899c7fc97a4e2de6a61c14d9ff4c0ebea888cb2b3ee7d0",
+  "regression_passed": 417,
+  "schema": "polyglotlab-regression-marker/1.0",
+  "source_tree_py_files": 110,
+  "source_tree_sha256": "99e71c1e80bf52e5536dbb1903c39a2f117aeda4b23e8e77e30e22c329711153"
+}

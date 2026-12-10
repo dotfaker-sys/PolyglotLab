@@ -1,12 +1,12 @@
 {
   "cases": {
     "01_valid_simulated": {
-      "key_id": "sha256:cca1c33e384de0d0380c9d37",
+      "key_id": "sha256:57622d9d7a44d81499d7a0b3",
       "note": "验签只证明清单未被改动；信任根的主体、密钥托管与轮换由签发方治理，不由本工具断言",
-      "signed_at": "2026-12-10T06:37:36.361516+00:00",
+      "signed_at": "2026-12-10T07:25:40.388399+00:00",
       "signer": "SIMULATED_EXTERNAL_SIGNER_NOT_A_REAL_TRUST_ROOT",
       "status": "PASS",
-      "sums_sha256": "670988aa58ad5d33b7b4e4738f379797803e0f0aab19502f99f8c506e32b0da3",
+      "sums_sha256": "3dcb921897a204767a30928e0ad3fb5f054af9f54b62f1f05b595acb85a6c56d",
       "trust_level": "SIMULATED_EXTERNAL_ROOT_NOT_A_TRUST_ROOT"
     },
     "02_tampered_sums_must_fail": {
@@ -14,18 +14,18 @@
       "status": "FAIL"
     },
     "03_wrong_public_key_must_fail": {
-      "actual": "sha256:ead7ea70a09b33417563e7bb",
-      "expected": "sha256:cca1c33e384de0d0380c9d37",
+      "actual": "sha256:da31087d4d2a1a18703da028",
+      "expected": "sha256:57622d9d7a44d81499d7a0b3",
       "reason": "KEY_ID_MISMATCH",
       "status": "FAIL"
     },
     "04_revoked_key_must_fail": {
-      "key_id": "sha256:cca1c33e384de0d0380c9d37",
+      "key_id": "sha256:57622d9d7a44d81499d7a0b3",
       "reason": "KEY_REVOKED",
       "status": "FAIL"
     },
     "05_key_id_mismatch_must_fail": {
-      "actual": "sha256:cca1c33e384de0d0380c9d37",
+      "actual": "sha256:57622d9d7a44d81499d7a0b3",
       "expected": "sha256:000000000000000000000000",
       "reason": "KEY_ID_MISMATCH",
       "status": "FAIL"

@@ -1450,6 +1450,25 @@
       "column": 1,
       "row": 1
     },
+    "filename": "/data/workspace/polyglotlab/tests/test_round43.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "The file is executable but no shebang is present",
+    "name": "shebang-missing-executable-file",
+    "noqa_row": 11,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/shebang-missing-executable-file"
+  },
+  {
+    "cell": null,
+    "code": "EXE002",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
     "filename": "/data/workspace/polyglotlab/tests/test_tui.py",
     "fix": null,
     "location": {
@@ -1744,6 +1763,25 @@
     "message": "The file is executable but no shebang is present",
     "name": "shebang-missing-executable-file",
     "noqa_row": 17,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/shebang-missing-executable-file"
+  },
+  {
+    "cell": null,
+    "code": "EXE002",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
+    "filename": "/data/workspace/polyglotlab/tools/mark_regression.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "The file is executable but no shebang is present",
+    "name": "shebang-missing-executable-file",
+    "noqa_row": 10,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/shebang-missing-executable-file"
   },
