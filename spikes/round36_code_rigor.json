@@ -91,9 +91,9 @@
       "unapproved": []
     },
     "contract": {
-      "actual_src_py_files": 41,
+      "actual_src_py_files": 44,
       "claim_checked_fields": null,
-      "claim_regression_passed": 345,
+      "claim_regression_passed": 353,
       "l0_mypy_reported_files": 24,
       "note": "检测到旧 mypy 证据文件数(24) ≠ 真实源码数(41)，本轮把严格口径真跑结果作为新证据留痕，并在 L0 汇总追加第 36 轮说明；历史段落按只追加不改写保留。",
       "stale_evidence_detected": true,
@@ -108,28 +108,28 @@
       "files_checked_reported": 41,
       "note": "第 36 轮修正：旧 L0 证据为 24 文件 / 无 --check-untyped-defs 的过期快照，真跑曾暴露 15 个类型错误；本轮全部真修后为 41 文件 0 错误。工具由审查环境临时提供（不进锁文件），证据留痕可复放。",
       "result_line": "Success: no issues found in 41 source files",
-      "source_files_in_tree": 41,
+      "source_files_in_tree": 44,
       "status": "PASS"
     },
     "ruff": {
       "all_rules_breakdown": {
         "ANN001": 168,
-        "ANN201": 307,
-        "CPY001": 84,
-        "D102": 88,
-        "D103": 354,
-        "D400": 235,
-        "D415": 235,
-        "E501": 472,
-        "PLR2004": 193,
-        "PT018": 125,
-        "PTH118": 233,
-        "RUF001": 1190,
-        "RUF002": 981,
-        "RUF003": 567,
-        "S101": 1271
+        "ANN201": 325,
+        "CPY001": 91,
+        "D103": 382,
+        "D400": 269,
+        "D415": 269,
+        "E501": 488,
+        "PLC0415": 98,
+        "PLR2004": 227,
+        "PT018": 136,
+        "PTH118": 234,
+        "RUF001": 1346,
+        "RUF002": 1133,
+        "RUF003": 624,
+        "S101": 1371
       },
-      "all_rules_total": 7570,
+      "all_rules_total": 8292,
       "fixed_this_round": [
         "B905 ×4：zip() 补 strict=True（warehouse / verifier / test_lark_token_spike）",
         "PLW2901 ×3：for 循环变量被覆盖 → 改用 raw_line / raw_rel",
@@ -139,18 +139,16 @@
         "mypy assignment ×2：rpc.dispatch data 显式标注 dict | None"
       ],
       "full_breakdown": {
-        "EXE002": 90
+        "EXE002": 97
       },
-      "full_findings": 90,
+      "full_findings": 97,
       "gated_findings": 0,
       "high_risk_breakdown": {
-        "ICN001": 1,
-        "PERF401": 15,
-        "PLW0603": 1,
+        "B905": 3,
+        "PERF401": 16,
         "PTH100": 24,
         "PTH103": 14,
         "PTH105": 3,
-        "PTH107": 1,
         "PTH110": 4,
         "PTH112": 4,
         "PTH113": 52,
@@ -159,13 +157,15 @@
         "PTH119": 4,
         "PTH202": 12,
         "PTH208": 3,
-        "RUF005": 2,
-        "S108": 18,
+        "RUF005": 5,
+        "S106": 3,
+        "S108": 19,
+        "S310": 2,
         "S311": 7,
-        "T201": 44,
+        "T201": 51,
         "TRY301": 1
       },
-      "high_risk_subset_findings": 220,
+      "high_risk_subset_findings": 240,
       "policy": "风格 / 文档 / 注解类（D/ANN/RUF001-003/E501/S101/PTH 等）按基线六『不以代码量、规则数为准』不强制清零；安全与正确性类（B905 / PLW2901 / S202 / S324 等）逐项核对并真修。",
       "status": "PASS"
     }

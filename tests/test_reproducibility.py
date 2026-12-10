@@ -45,11 +45,21 @@ def test_lockfile_pins_all_rebuild_dependencies():
     assert "从零重建命令" in text
 
 
-def test_lockfile_marks_lark_and_psutil_as_non_runtime():
+def test_lockfile_marks_lark_integrated_and_psutil_optional():
+    """第 40 轮：lark 注释从「未接入运行时」改为「G0-G6 INTEGRATED」。
+
+    原断言已过期，但纪律不放松：锁文件必须仍标注 psutil 为可选降级依赖，
+    且 lark 的历史 G3 记录必须留在 evidence card 里而非被涂改。
+    """
     text = Path(os.path.join(ROOT, "requirements.lock.txt")).read_text(encoding="utf-8")
-    assert "未接入运行时" in text
-    assert "G3_SPIKE_PASS_NOT_INTEGRATED" in text
+    assert "lark==1.3.1" in text
+    assert "INTEGRATED" in text and "lark==1.3.1" in text
     assert "可选" in text and "降级" in text
+    card = Path(os.path.join(ROOT, "backend-references", "lark.yaml")).read_text(
+        encoding="utf-8")
+    assert "not_started_historical_round9:" in card
+    assert "G3 spike" in card or "g3_spike:" in card
+    assert "status: INTEGRATED" in card
 
 
 # ---------- 2. 无绝对路径泄漏 ----------

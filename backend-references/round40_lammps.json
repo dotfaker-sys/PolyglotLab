@@ -1,0 +1,54 @@
+{
+  "component": "LAMMPS",
+  "domain_contract": {
+    "checks": {
+      "energy_ok": true,
+      "residual_ok": true
+    },
+    "contract_only": true,
+    "contract_status": "PASS",
+    "evidence_sha256": "c935a33bfe8e6ecbe8a4444beeab1b6ccfad8ad422c4117153483835f2cefa3f",
+    "implementation_kind": "REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK",
+    "native_stack_integrated": false
+  },
+  "g0": {
+    "available": true,
+    "error": null,
+    "http_status": 200,
+    "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/lammps/",
+    "native_stack_required": false
+  },
+  "g1": {
+    "declared_lines": [
+      "Name: lammps",
+      "Version: 2025.7.22.4.0",
+      "License: GNU GENERAL PUBLIC LICENSE",
+      "Classifier: License :: OSI Approved :: GNU General Public License v2 (GPLv2)"
+    ],
+    "metadata_file": "METADATA",
+    "metadata_sha256": "98254da0e5eb0d20dcf60ac5dbc7968c96aa0e7f866fe18e19117546b8cd1954",
+    "status": "DECLARED"
+  },
+  "g2": {
+    "status": "PASS",
+    "symbols": "import lammps; print('LAMMPS_IMPORT_OK', getattr(lammps, '__version__', 'unknown'))"
+  },
+  "g3": {
+    "rc": 0,
+    "status": "PASS",
+    "stderr_tail": "",
+    "stdout_tail": "LAMMPS_IMPORT_OK 20250722"
+  },
+  "kind": "domain-stack",
+  "not_claimed": [
+    "不写进 requirements.lock.txt（基线三：候选不等于依赖）",
+    "不并入默认求解路径或差分验收",
+    "不把纯 Python 参考实现冒充领域原生栈",
+    "不发布性能结论"
+  ],
+  "pip_package": "lammps",
+  "registry_reason": "阶段 V 独立 Adapter 契约 + 纯 CPU 参考实现验收 PASS；CONTRACT_ONLY_NATIVE_STACK_NOT_INTEGRATED",
+  "registry_state": "ACCEPTED",
+  "round": 40,
+  "schema": "polyglotlab-candidate-evidence/1.0"
+}

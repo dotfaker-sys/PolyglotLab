@@ -1,0 +1,331 @@
+{
+  "candidate_count": 8,
+  "discipline": [
+    "候选不等于依赖：零候选写入 requirements.lock.txt",
+    "探针目录在 /var/tmp，不污染主运行时",
+    "装不上 / 需原生栈的给实测原因，不写成待办",
+    "领域原生栈是否可取得单独记录，绝不冒充已接入"
+  ],
+  "generated_by": "tools/round40_candidate_spikes.py --probe",
+  "mirror": "https://mirrors.cloud.tencent.com/pypi/simple",
+  "probe_base": "/var/tmp/polyglotlab_spikes",
+  "probe_completed": true,
+  "records": {
+    "Atheris": {
+      "g0": {
+        "available": true,
+        "error": null,
+        "http_status": 200,
+        "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/atheris/",
+        "native_stack_required": false
+      },
+      "g1": {
+        "declared_lines": [
+          "Name: atheris",
+          "Version: 3.1.0"
+        ],
+        "metadata_file": "METADATA",
+        "metadata_sha256": "608de4afdf4ef4ffb47d91e864d6e244befdace1d0a48faf70bfffbd92640734",
+        "status": "CLASSIFIER_ONLY"
+      },
+      "g2": {
+        "status": "PASS",
+        "symbols": "import atheris; print('ATHERIS_IMPORT_OK', getattr(atheris, '__version__', 'unknown'))"
+      },
+      "g3": {
+        "rc": 0,
+        "status": "PASS",
+        "stderr_tail": "",
+        "stdout_tail": "ATHERIS_IMPORT_OK unknown"
+      },
+      "install": {
+        "files": 69,
+        "status": "PASS",
+        "target": "/var/tmp/polyglotlab_spikes/atheris"
+      },
+      "installed_in_probe_only": true,
+      "not_in_main_lock": true,
+      "registry_reason": "G0–G3 实测通过；可选 Adapter，未并入默认运行时",
+      "registry_state": "ACCEPTED",
+      "spike_depth": "IMPORT_ONLY"
+    },
+    "FEniCSx": {
+      "domain_contract": {
+        "checks": {
+          "error_decreased": true,
+          "order_in_band": true
+        },
+        "contract_only": true,
+        "contract_status": "PASS",
+        "evidence_sha256": "0c1f42d17bc514bc28a8d5d0aa4b68e0d642600273e9c3e77374fe3dc0d46109",
+        "implementation_kind": "REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK",
+        "native_stack_integrated": false
+      },
+      "g0": {
+        "available": false,
+        "error": "HTTP Error 404: Not Found",
+        "http_status": 404,
+        "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/fenics-dolfinx/",
+        "native_stack_required": false
+      },
+      "g1": null,
+      "g2": null,
+      "g3": {
+        "reason": "G0_INDEX_UNAVAILABLE",
+        "status": "NOT_EXECUTED"
+      },
+      "installed_in_probe_only": false,
+      "not_in_main_lock": true,
+      "registry_reason": "阶段 V 独立 Adapter 契约 + 纯 CPU 参考实现验收 PASS；CONTRACT_ONLY_NATIVE_STACK_NOT_INTEGRATED",
+      "registry_state": "ACCEPTED",
+      "spike_depth": "CONTRACT_REFERENCE_IMPL_ONLY"
+    },
+    "LAMMPS": {
+      "domain_contract": {
+        "checks": {
+          "energy_ok": true,
+          "residual_ok": true
+        },
+        "contract_only": true,
+        "contract_status": "PASS",
+        "evidence_sha256": "c935a33bfe8e6ecbe8a4444beeab1b6ccfad8ad422c4117153483835f2cefa3f",
+        "implementation_kind": "REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK",
+        "native_stack_integrated": false
+      },
+      "g0": {
+        "available": true,
+        "error": null,
+        "http_status": 200,
+        "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/lammps/",
+        "native_stack_required": false
+      },
+      "g1": {
+        "declared_lines": [
+          "Name: lammps",
+          "Version: 2025.7.22.4.0",
+          "License: GNU GENERAL PUBLIC LICENSE",
+          "Classifier: License :: OSI Approved :: GNU General Public License v2 (GPLv2)"
+        ],
+        "metadata_file": "METADATA",
+        "metadata_sha256": "98254da0e5eb0d20dcf60ac5dbc7968c96aa0e7f866fe18e19117546b8cd1954",
+        "status": "DECLARED"
+      },
+      "g2": {
+        "status": "PASS",
+        "symbols": "import lammps; print('LAMMPS_IMPORT_OK', getattr(lammps, '__version__', 'unknown'))"
+      },
+      "g3": {
+        "rc": 0,
+        "status": "PASS",
+        "stderr_tail": "",
+        "stdout_tail": "LAMMPS_IMPORT_OK 20250722"
+      },
+      "install": {
+        "files": 516,
+        "status": "PASS",
+        "target": "/var/tmp/polyglotlab_spikes/lammps"
+      },
+      "installed_in_probe_only": true,
+      "not_in_main_lock": true,
+      "registry_reason": "阶段 V 独立 Adapter 契约 + 纯 CPU 参考实现验收 PASS；CONTRACT_ONLY_NATIVE_STACK_NOT_INTEGRATED",
+      "registry_state": "ACCEPTED",
+      "spike_depth": "IMPORT_ONLY"
+    },
+    "MiniZinc": {
+      "g0": {
+        "available": true,
+        "error": null,
+        "http_status": 200,
+        "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/minizinc/",
+        "native_stack_required": false
+      },
+      "g1": {
+        "declared_lines": [
+          "Name: minizinc",
+          "Version: 0.10.0",
+          "License: MPL-2.0",
+          "Classifier: License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+        ],
+        "metadata_file": "METADATA",
+        "metadata_sha256": "9b5ce19595d9131cb5df5b695a62aacf5f80094ed6a5a1d29372939a8e7c258a",
+        "status": "DECLARED"
+      },
+      "g2": {
+        "status": "PASS",
+        "symbols": "import minizinc; print('MINIZINC_IMPORT_OK', getattr(minizinc, '__version__', 'unknown'), 'driver_available=', bool(getattr(minizinc, 'default_driver', None)))"
+      },
+      "g3": {
+        "rc": 0,
+        "status": "PASS",
+        "stderr_tail": "/var/tmp/polyglotlab_spikes/minizinc/minizinc/__init__.py:26: RuntimeWarning: MiniZinc was not found on the system. No default driver could be initialised.\n  warnings.warn(",
+        "stdout_tail": "MINIZINC_IMPORT_OK 0.10.0 driver_available= False"
+      },
+      "install": {
+        "files": 37,
+        "status": "PASS",
+        "target": "/var/tmp/polyglotlab_spikes/minizinc"
+      },
+      "installed_in_probe_only": true,
+      "native_driver_available": false,
+      "not_in_main_lock": true,
+      "registry_reason": "G0–G3 实测通过；可选 Adapter，未并入默认运行时；仅 Python 包装器 import 通过，系统 minizinc driver 不可用，不能求解",
+      "registry_state": "ACCEPTED",
+      "spike_depth": "IMPORT_ONLY_NO_NATIVE_DRIVER"
+    },
+    "OpenFOAM": {
+      "domain_contract": {
+        "checks": {
+          "analytic_ok": true,
+          "conservation_ok": true,
+          "face_count_ok": true
+        },
+        "contract_only": true,
+        "contract_status": "PASS",
+        "evidence_sha256": "261f2565ef617b292138d392aeff43fcc8c8ddf0d6a3c68aa8b717937e29fa0b",
+        "implementation_kind": "REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK",
+        "native_stack_integrated": false
+      },
+      "g0": {
+        "available": false,
+        "error": null,
+        "http_status": null,
+        "index_url": null,
+        "native_stack_required": true,
+        "reason": "OpenFOAM 是系统级 CFD 软件，无 PyPI 发行包；需原生安装",
+        "status": "NOT_IN_PYPI_INDEX"
+      },
+      "g1": null,
+      "g2": null,
+      "g3": {
+        "reason": "G0_INDEX_UNAVAILABLE",
+        "status": "NOT_EXECUTED"
+      },
+      "installed_in_probe_only": false,
+      "not_in_main_lock": true,
+      "registry_reason": "阶段 V 独立 Adapter 契约 + 纯 CPU 参考实现验收 PASS；CONTRACT_ONLY_NATIVE_STACK_NOT_INTEGRATED",
+      "registry_state": "ACCEPTED",
+      "spike_depth": "CONTRACT_REFERENCE_IMPL_ONLY"
+    },
+    "OpenTelemetry": {
+      "g0": {
+        "available": true,
+        "error": null,
+        "http_status": 200,
+        "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/opentelemetry-api/",
+        "native_stack_required": false
+      },
+      "g1": {
+        "declared_lines": [
+          "Name: opentelemetry-api",
+          "Version: 1.46.1",
+          "License-Expression: Apache-2.0"
+        ],
+        "metadata_file": "METADATA",
+        "metadata_sha256": "265253ff457e475c90a949d147bf56ae10d17f96352562c7cfac9bb6a2784bf9",
+        "status": "DECLARED"
+      },
+      "g2": {
+        "status": "PASS",
+        "symbols": "from opentelemetry import trace; t = trace.get_tracer('polyglotlab-spike'); print('OTEL_SPIKE_OK', type(t).__name__)"
+      },
+      "g3": {
+        "rc": 0,
+        "status": "PASS",
+        "stderr_tail": "",
+        "stdout_tail": "OTEL_SPIKE_OK ProxyTracer"
+      },
+      "install": {
+        "files": 123,
+        "status": "PASS",
+        "target": "/var/tmp/polyglotlab_spikes/opentelemetry"
+      },
+      "installed_in_probe_only": true,
+      "not_in_main_lock": true,
+      "registry_reason": "G0–G3 实测通过；可选 Adapter，未并入默认运行时",
+      "registry_state": "ACCEPTED",
+      "spike_depth": "TRACER_CONSTRUCTION_ONLY"
+    },
+    "PySAT": {
+      "g0": {
+        "available": true,
+        "error": null,
+        "http_status": 200,
+        "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/python-sat/",
+        "native_stack_required": false
+      },
+      "g1": {
+        "declared_lines": [
+          "Name: python-sat",
+          "Version: 1.9.dev26",
+          "License: MIT"
+        ],
+        "metadata_file": "METADATA",
+        "metadata_sha256": "018102edea4386b408fa9af6bdacf40bb60ea03144c2eb0fb2dea0d93365625a",
+        "status": "DECLARED"
+      },
+      "g2": {
+        "status": "PASS",
+        "symbols": "from pysat.solvers import Solver; s = Solver(name='g3'); s.add_clause([1]); s.add_clause([-1]); r = s.solve(); s.delete(); print('PYSAT_SPIKE_OK', r)"
+      },
+      "g3": {
+        "rc": 0,
+        "status": "PASS",
+        "stderr_tail": "",
+        "stdout_tail": "PYSAT_SPIKE_OK False"
+      },
+      "install": {
+        "files": 106,
+        "status": "PASS",
+        "target": "/var/tmp/polyglotlab_spikes/pysat"
+      },
+      "installed_in_probe_only": true,
+      "not_in_main_lock": true,
+      "registry_reason": "G0–G3 实测通过；可选 Adapter，未并入默认运行时",
+      "registry_state": "ACCEPTED",
+      "spike_depth": "MINIMAL_SOLVE_UNSAT"
+    },
+    "cvc5": {
+      "g0": {
+        "available": true,
+        "error": null,
+        "http_status": 200,
+        "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/cvc5/",
+        "native_stack_required": false
+      },
+      "g1": {
+        "declared_lines": [
+          "Name: cvc5",
+          "Version: 1.5.0"
+        ],
+        "metadata_file": "METADATA",
+        "metadata_sha256": "10bdc7b303c34c19679b3b7ac0218d186853b09719fe0fc29b278911b8eb2561",
+        "status": "CLASSIFIER_ONLY"
+      },
+      "g2": {
+        "status": "PASS",
+        "symbols": "import cvc5; tm = cvc5.TermManager(); s = cvc5.Solver(tm); s.setLogic('QF_LIA'); x = tm.mkConst(tm.getIntegerSort(), 'x'); f = tm.mkTerm(cvc5.Kind.GT, x, tm.mkI"
+      },
+      "g3": {
+        "rc": 0,
+        "status": "PASS",
+        "stderr_tail": "",
+        "stdout_tail": "CVC5_SPIKE_OK sat"
+      },
+      "install": {
+        "files": 36,
+        "status": "PASS",
+        "target": "/var/tmp/polyglotlab_spikes/cvc5"
+      },
+      "installed_in_probe_only": true,
+      "not_in_main_lock": true,
+      "registry_reason": "G0–G3 实测通过；可选 Adapter，未并入默认运行时",
+      "registry_state": "ACCEPTED",
+      "spike_depth": "MINIMAL_SOLVE_SAT"
+    }
+  },
+  "schema": "polyglotlab-round40-candidates/1.0",
+  "states": {
+    "ACCEPTED": 8,
+    "REJECTED": 0
+  }
+}

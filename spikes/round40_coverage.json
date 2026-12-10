@@ -1,0 +1,114 @@
+{
+  "candidate_not_in_main_lock": true,
+  "candidate_spike_depths": {
+    "Atheris": "IMPORT_ONLY",
+    "FEniCSx": "CONTRACT_REFERENCE_IMPL_ONLY",
+    "LAMMPS": "IMPORT_ONLY",
+    "MiniZinc": "IMPORT_ONLY_NO_NATIVE_DRIVER",
+    "OpenFOAM": "CONTRACT_REFERENCE_IMPL_ONLY",
+    "OpenTelemetry": "TRACER_CONSTRUCTION_ONLY",
+    "PySAT": "MINIMAL_SOLVE_UNSAT",
+    "cvc5": "MINIMAL_SOLVE_SAT"
+  },
+  "date": "2026-12-10",
+  "deliverables": [
+    "src/polyglotlab/dsl.py（正式 DSL / Token Ledger / Explorer / 差分）",
+    "src/polyglotlab/layers/domains.py（三领域独立 Adapter 契约）",
+    "src/polyglotlab/layers/boundary.py（产品边界守卫）",
+    "src/polyglotlab/cli.py 新增 l3 dsl / domains / boundary / stages",
+    "tools/round40_candidate_spikes.py（8 候选 G0–G3 实测）",
+    "tools/round40_stage_acceptance.py（阶段 I–V 真验收）",
+    "tools/round40_completion.py（本汇总）",
+    "backend-references/round40_*.json（8 张证据卡）",
+    "spikes/round40_dsl_bundle.json / round40_stage_acceptance.json / round40_candidate_evidence.json / round40_egglog_recheck.json",
+    "backend-references/lark.yaml 状态 INTEGRATED（G0–G3 历史不改写）",
+    "src/polyglotlab/layers/registry.py 默认状态推进"
+  ],
+  "discipline": [
+    "基线三：候选不等于依赖，零候选写入 requirements.lock.txt",
+    "43.6：阶段验收逐阶段跑停止条件，不以接入库数量替代",
+    "只追加不改写：lark.yaml G0–G3 历史段、egglog 撤回证据保留",
+    "ACCEPTED 对三领域只代表契约层，不代表原生栈已接入",
+    "模拟故障明确标注，不冒充真实演练",
+    "不出具法律意见 / 兼容性结论 / 性能结论"
+  ],
+  "dsl_bundle": {
+    "differential_equivalent": true,
+    "token_count": 36,
+    "token_stream_sha256": "e1a9634f16f5bdf088ef09db4bd7269aad0e330399baad10baeaa1e542056e38",
+    "violations": []
+  },
+  "egglog_recheck": {
+    "in_main_lock": false,
+    "status": "REJECTED_CONFIRMED"
+  },
+  "not_claimed": [
+    "不把第三层完结写成白皮书全部章节已实现或可对外发布",
+    "不把 DSL 写成默认问题格式",
+    "不把纯 CPU 参考实现冒充 HPC 求解器",
+    "不把 5/5 阶段验收写成生产 SLA",
+    "不翻 egglog 的 43.6 撤回案"
+  ],
+  "remaining_external_facts": [
+    "KMS/HSM 真实信任根签发主体（DEMO_SELF_SIGNED 未变）",
+    "L5 逐项 SPDX 的法律意见与静态链接全量重建链接图",
+    "另一台物理机上的重放执行 / 非 x86_64 上执行 vendored 二进制",
+    "正式 L6 性能结论（本工程结论 SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE）",
+    "FEniCSx / OpenFOAM / LAMMPS 原生二进制栈（本轮只做契约+参考实现）",
+    "MiniZinc 系统求解器 driver（只有 Python 包装器 import 通过）",
+    "真实磁盘满 / 集群故障演练（本轮是注入式模拟）",
+    "lark Earley / CYK / contextual lexer / extras 未验证"
+  ],
+  "schema": "polyglotlab-round40-coverage/1.0",
+  "scope_note": "第 33 轮把第三层定义为「全书 46 章 + 五阶段中长期」；第 34–39 轮陆续做掉真 TUI / L6 受限观测 / 干净树重放 / 严谨审查 / 主项目协议 / 运行时搬家。本轮收的是那之后仍反复标着「后移 / 排除 / PROPOSED」的部分。",
+  "state_machine_drill": {
+    "final_state": "ACCEPTED",
+    "history": [
+      "PROPOSED",
+      "SPIKE",
+      "ACCEPTED"
+    ],
+    "legal_path": [
+      "PROPOSED",
+      "SPIKE",
+      "ACCEPTED"
+    ],
+    "proposed_to_integrated_rejected": true,
+    "proposed_to_spike": "PASS",
+    "schema": "polyglotlab-state-machine-drill/1.0",
+    "spike_to_accepted": "PASS",
+    "status": "PASS"
+  },
+  "third_layer_after": {
+    "candidate_evidence_cards": 8,
+    "candidates": {
+      "ACCEPTED": 8,
+      "REJECTED": 0
+    },
+    "component_registry": {
+      "ACCEPTED": 8,
+      "DEPRECATED": 0,
+      "INTEGRATED": 9,
+      "PROPOSED": 0,
+      "REJECTED": 1,
+      "SPIKE": 0
+    },
+    "domain_stacks": "3 个独立契约 + 纯 CPU 参考实现，31 项数值判据全过",
+    "dsl": "lark INTEGRATED：正式文法 + frontend/CLI + 36 token 完整流 + Token Explorer + Bundle 内嵌 + G5 语义差分 + G6 已在 lock/SBOM",
+    "exclusions": "15 项显式 OUT_OF_SCOPE 守卫 + 测试 + 证据",
+    "phases": "5/5",
+    "stage_checks_passed": 31,
+    "stage_checks_total": 31,
+    "v1_4_checklist": "11/11 且 Token Explorer 有完整位置化 token stream"
+  },
+  "third_layer_before": {
+    "candidates": "8 个 PROPOSED，零 G0–G3 证据",
+    "component_registry": "9 INTEGRATED / 1 SPIKE / 8 PROPOSED / 1 REJECTED",
+    "domain_stacks": "只有一维 Poisson 纯 CPU 切片，无三领域独立契约",
+    "dsl": "lark G3_SPIKE_PASS_NOT_INTEGRATED，无正式文法 / 无 Token Explorer",
+    "exclusions": "多用户 / Slurm / Ray / Dask / K8s 只在文档里一句话",
+    "phases": "1/5（43.6：不得用接入库数量替代阶段验收）",
+    "v1_4_checklist": "11/11 有实现，但 Token Explorer 无完整 token stream"
+  },
+  "trigger": "用户：「把没做完的第三层做完」"
+}

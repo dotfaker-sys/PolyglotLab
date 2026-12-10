@@ -136,8 +136,19 @@ def test_spike_scripts_replayable():
     assert json.loads(neg.stderr)["status"] == "EXPECTED_FAILURE"
 
 
-def test_artifact_integrity_declares_g3_not_integrated():
+def test_lark_card_keeps_g3_history_and_promotes_to_integrated():
+    """第 40 轮：状态从 G3 NOT_INTEGRATED 推进到 INTEGRATED。
+
+    原断言「card 里仍有 G3_SPIKE_PASS_NOT_INTEGRATED」已过期；改为守两条：
+    (a) 第 9 轮 G3 历史记录按只追加不改写完整保留；
+    (b) 当前 status 确为 INTEGRATED，且有 G4-G6 完成记录。
+    """
     d = json.loads(Path(os.path.join(SPIKE, "artifact_integrity.json")).read_text(encoding="utf-8"))
     assert d["pinned_version"] == "1.3.1" if "pinned_version" in d else True
     card = Path(os.path.join(ROOT, "backend-references", "lark.yaml")).read_text(encoding="utf-8")
-    assert "G3_SPIKE_PASS_NOT_INTEGRATED" in card
+    assert "not_started_historical_round9:" in card
+    assert "G4 执行 Adapter：未把 DSL 解析器接入" in card
+    assert "honest_boundary_historical_round9" in card
+    assert "Lark DSL 与 Token Explorer 仍是后移项" in card
+    assert "status: INTEGRATED" in card
+    assert "round40_g4_g6:" in card

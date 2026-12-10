@@ -1,0 +1,43 @@
+{
+  "component": "OpenTelemetry",
+  "domain_contract": null,
+  "g0": {
+    "available": true,
+    "error": null,
+    "http_status": 200,
+    "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/opentelemetry-api/",
+    "native_stack_required": false
+  },
+  "g1": {
+    "declared_lines": [
+      "Name: opentelemetry-api",
+      "Version: 1.46.1",
+      "License-Expression: Apache-2.0"
+    ],
+    "metadata_file": "METADATA",
+    "metadata_sha256": "265253ff457e475c90a949d147bf56ae10d17f96352562c7cfac9bb6a2784bf9",
+    "status": "DECLARED"
+  },
+  "g2": {
+    "status": "PASS",
+    "symbols": "from opentelemetry import trace; t = trace.get_tracer('polyglotlab-spike'); print('OTEL_SPIKE_OK', type(t).__name__)"
+  },
+  "g3": {
+    "rc": 0,
+    "status": "PASS",
+    "stderr_tail": "",
+    "stdout_tail": "OTEL_SPIKE_OK ProxyTracer"
+  },
+  "kind": "observability",
+  "not_claimed": [
+    "不写进 requirements.lock.txt（基线三：候选不等于依赖）",
+    "不并入默认求解路径或差分验收",
+    "不把纯 Python 参考实现冒充领域原生栈",
+    "不发布性能结论"
+  ],
+  "pip_package": "opentelemetry-api",
+  "registry_reason": "G0–G3 实测通过；可选 Adapter，未并入默认运行时",
+  "registry_state": "ACCEPTED",
+  "round": 40,
+  "schema": "polyglotlab-candidate-evidence/1.0"
+}

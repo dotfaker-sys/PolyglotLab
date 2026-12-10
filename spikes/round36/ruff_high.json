@@ -172,10 +172,29 @@
   },
   {
     "cell": null,
+    "code": "S106",
+    "end_location": {
+      "column": 59,
+      "row": 306
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": null,
+    "location": {
+      "column": 42,
+      "row": 306
+    },
+    "message": "Possible hardcoded password assigned to argument: \"token_type\"",
+    "name": "hardcoded-password-func-arg",
+    "noqa_row": 306,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-password-func-arg"
+  },
+  {
+    "cell": null,
     "code": "T201",
     "end_location": {
       "column": 18,
-      "row": 422
+      "row": 475
     },
     "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
     "fix": {
@@ -185,11 +204,11 @@
           "content": "pass",
           "end_location": {
             "column": 60,
-            "row": 430
+            "row": 483
           },
           "location": {
             "column": 13,
-            "row": 422
+            "row": 475
           }
         }
       ],
@@ -197,11 +216,11 @@
     },
     "location": {
       "column": 13,
-      "row": 422
+      "row": 475
     },
     "message": "`print` found",
     "name": "print",
-    "noqa_row": 422,
+    "noqa_row": 475,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/print"
   },
@@ -210,7 +229,7 @@
     "code": "T201",
     "end_location": {
       "column": 18,
-      "row": 433
+      "row": 486
     },
     "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
     "fix": {
@@ -220,11 +239,11 @@
           "content": "",
           "end_location": {
             "column": 1,
-            "row": 434
+            "row": 487
           },
           "location": {
             "column": 1,
-            "row": 433
+            "row": 486
           }
         }
       ],
@@ -232,11 +251,11 @@
     },
     "location": {
       "column": 13,
-      "row": 433
+      "row": 486
     },
     "message": "`print` found",
     "name": "print",
-    "noqa_row": 433,
+    "noqa_row": 486,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/print"
   },
@@ -245,7 +264,7 @@
     "code": "T201",
     "end_location": {
       "column": 18,
-      "row": 436
+      "row": 489
     },
     "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
     "fix": {
@@ -255,453 +274,11 @@
           "content": "",
           "end_location": {
             "column": 1,
-            "row": 437
+            "row": 490
           },
           "location": {
-            "column": 1,
-            "row": 436
-          }
-        }
-      ],
-      "message": "Remove `print`"
-    },
-    "location": {
-      "column": 13,
-      "row": 436
-    },
-    "message": "`print` found",
-    "name": "print",
-    "noqa_row": 436,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/print"
-  },
-  {
-    "cell": null,
-    "code": "T201",
-    "end_location": {
-      "column": 22,
-      "row": 441
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": {
-      "applicability": "unsafe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 445
-          },
-          "location": {
-            "column": 1,
-            "row": 441
-          }
-        }
-      ],
-      "message": "Remove `print`"
-    },
-    "location": {
-      "column": 17,
-      "row": 441
-    },
-    "message": "`print` found",
-    "name": "print",
-    "noqa_row": 441,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/print"
-  },
-  {
-    "cell": null,
-    "code": "T201",
-    "end_location": {
-      "column": 22,
-      "row": 447
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": {
-      "applicability": "unsafe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 448
-          },
-          "location": {
-            "column": 1,
-            "row": 447
-          }
-        }
-      ],
-      "message": "Remove `print`"
-    },
-    "location": {
-      "column": 17,
-      "row": 447
-    },
-    "message": "`print` found",
-    "name": "print",
-    "noqa_row": 447,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/print"
-  },
-  {
-    "cell": null,
-    "code": "T201",
-    "end_location": {
-      "column": 22,
-      "row": 450
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": {
-      "applicability": "unsafe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 455
-          },
-          "location": {
-            "column": 1,
-            "row": 450
-          }
-        }
-      ],
-      "message": "Remove `print`"
-    },
-    "location": {
-      "column": 17,
-      "row": 450
-    },
-    "message": "`print` found",
-    "name": "print",
-    "noqa_row": 450,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/print"
-  },
-  {
-    "cell": null,
-    "code": "T201",
-    "end_location": {
-      "column": 22,
-      "row": 457
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": {
-      "applicability": "unsafe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 458
-          },
-          "location": {
-            "column": 1,
-            "row": 457
-          }
-        }
-      ],
-      "message": "Remove `print`"
-    },
-    "location": {
-      "column": 17,
-      "row": 457
-    },
-    "message": "`print` found",
-    "name": "print",
-    "noqa_row": 457,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/print"
-  },
-  {
-    "cell": null,
-    "code": "T201",
-    "end_location": {
-      "column": 18,
-      "row": 462
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": {
-      "applicability": "unsafe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 463
-          },
-          "location": {
-            "column": 1,
-            "row": 462
-          }
-        }
-      ],
-      "message": "Remove `print`"
-    },
-    "location": {
-      "column": 13,
-      "row": 462
-    },
-    "message": "`print` found",
-    "name": "print",
-    "noqa_row": 462,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/print"
-  },
-  {
-    "cell": null,
-    "code": "T201",
-    "end_location": {
-      "column": 18,
-      "row": 465
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": {
-      "applicability": "unsafe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 466
-          },
-          "location": {
-            "column": 1,
-            "row": 465
-          }
-        }
-      ],
-      "message": "Remove `print`"
-    },
-    "location": {
-      "column": 13,
-      "row": 465
-    },
-    "message": "`print` found",
-    "name": "print",
-    "noqa_row": 465,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/print"
-  },
-  {
-    "cell": null,
-    "code": "T201",
-    "end_location": {
-      "column": 18,
-      "row": 468
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": {
-      "applicability": "unsafe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 469
-          },
-          "location": {
-            "column": 1,
-            "row": 468
-          }
-        }
-      ],
-      "message": "Remove `print`"
-    },
-    "location": {
-      "column": 13,
-      "row": 468
-    },
-    "message": "`print` found",
-    "name": "print",
-    "noqa_row": 468,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/print"
-  },
-  {
-    "cell": null,
-    "code": "T201",
-    "end_location": {
-      "column": 18,
-      "row": 470
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": {
-      "applicability": "unsafe",
-      "edits": [
-        {
-          "content": "pass",
-          "end_location": {
-            "column": 92,
-            "row": 470
-          },
-          "location": {
-            "column": 13,
-            "row": 470
-          }
-        }
-      ],
-      "message": "Remove `print`"
-    },
-    "location": {
-      "column": 13,
-      "row": 470
-    },
-    "message": "`print` found",
-    "name": "print",
-    "noqa_row": 470,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/print"
-  },
-  {
-    "cell": null,
-    "code": "PTH100",
-    "end_location": {
-      "column": 48,
-      "row": 474
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": null,
-    "location": {
-      "column": 33,
-      "row": 474
-    },
-    "message": "`os.path.abspath()` should be replaced by `Path.resolve()`",
-    "name": "os-path-abspath",
-    "noqa_row": 474,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/os-path-abspath"
-  },
-  {
-    "cell": null,
-    "code": "PTH100",
-    "end_location": {
-      "column": 48,
-      "row": 479
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": null,
-    "location": {
-      "column": 33,
-      "row": 479
-    },
-    "message": "`os.path.abspath()` should be replaced by `Path.resolve()`",
-    "name": "os-path-abspath",
-    "noqa_row": 479,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/os-path-abspath"
-  },
-  {
-    "cell": null,
-    "code": "T201",
-    "end_location": {
-      "column": 22,
-      "row": 482
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": {
-      "applicability": "unsafe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
             "column": 1,
             "row": 489
-          },
-          "location": {
-            "column": 1,
-            "row": 482
-          }
-        }
-      ],
-      "message": "Remove `print`"
-    },
-    "location": {
-      "column": 17,
-      "row": 482
-    },
-    "message": "`print` found",
-    "name": "print",
-    "noqa_row": 482,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/print"
-  },
-  {
-    "cell": null,
-    "code": "PTH113",
-    "end_location": {
-      "column": 45,
-      "row": 491
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": null,
-    "location": {
-      "column": 31,
-      "row": 491
-    },
-    "message": "`os.path.isfile()` should be replaced by `Path.is_file()`",
-    "name": "os-path-isfile",
-    "noqa_row": 491,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/os-path-isfile"
-  },
-  {
-    "cell": null,
-    "code": "T201",
-    "end_location": {
-      "column": 22,
-      "row": 492
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": {
-      "applicability": "unsafe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 497
-          },
-          "location": {
-            "column": 1,
-            "row": 492
-          }
-        }
-      ],
-      "message": "Remove `print`"
-    },
-    "location": {
-      "column": 17,
-      "row": 492
-    },
-    "message": "`print` found",
-    "name": "print",
-    "noqa_row": 492,
-    "severity": "error",
-    "url": "https://docs.astral.sh/ruff/rules/print"
-  },
-  {
-    "cell": null,
-    "code": "T201",
-    "end_location": {
-      "column": 18,
-      "row": 504
-    },
-    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
-    "fix": {
-      "applicability": "unsafe",
-      "edits": [
-        {
-          "content": "",
-          "end_location": {
-            "column": 1,
-            "row": 505
-          },
-          "location": {
-            "column": 1,
-            "row": 504
           }
         }
       ],
@@ -709,11 +286,11 @@
     },
     "location": {
       "column": 13,
-      "row": 504
+      "row": 489
     },
     "message": "`print` found",
     "name": "print",
-    "noqa_row": 504,
+    "noqa_row": 489,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/print"
   },
@@ -721,8 +298,113 @@
     "cell": null,
     "code": "T201",
     "end_location": {
-      "column": 18,
-      "row": 509
+      "column": 22,
+      "row": 494
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 498
+          },
+          "location": {
+            "column": 1,
+            "row": 494
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 17,
+      "row": 494
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 494,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 22,
+      "row": 500
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 501
+          },
+          "location": {
+            "column": 1,
+            "row": 500
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 17,
+      "row": 500
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 500,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 22,
+      "row": 503
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 508
+          },
+          "location": {
+            "column": 1,
+            "row": 503
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 17,
+      "row": 503
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 503,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 22,
+      "row": 510
     },
     "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
     "fix": {
@@ -736,7 +418,42 @@
           },
           "location": {
             "column": 1,
-            "row": 509
+            "row": 510
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 17,
+      "row": 510
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 510,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 515
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 516
+          },
+          "location": {
+            "column": 1,
+            "row": 515
           }
         }
       ],
@@ -744,11 +461,313 @@
     },
     "location": {
       "column": 13,
-      "row": 509
+      "row": 515
     },
     "message": "`print` found",
     "name": "print",
-    "noqa_row": 509,
+    "noqa_row": 515,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 518
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 519
+          },
+          "location": {
+            "column": 1,
+            "row": 518
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 518
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 518,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 521
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 522
+          },
+          "location": {
+            "column": 1,
+            "row": 521
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 521
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 521,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 523
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 92,
+            "row": 523
+          },
+          "location": {
+            "column": 13,
+            "row": 523
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 523
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 523,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "PTH100",
+    "end_location": {
+      "column": 48,
+      "row": 527
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 527
+    },
+    "message": "`os.path.abspath()` should be replaced by `Path.resolve()`",
+    "name": "os-path-abspath",
+    "noqa_row": 527,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/os-path-abspath"
+  },
+  {
+    "cell": null,
+    "code": "PTH100",
+    "end_location": {
+      "column": 48,
+      "row": 532
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 532
+    },
+    "message": "`os.path.abspath()` should be replaced by `Path.resolve()`",
+    "name": "os-path-abspath",
+    "noqa_row": 532,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/os-path-abspath"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 22,
+      "row": 535
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 542
+          },
+          "location": {
+            "column": 1,
+            "row": 535
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 17,
+      "row": 535
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 535,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "PTH113",
+    "end_location": {
+      "column": 45,
+      "row": 544
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": null,
+    "location": {
+      "column": 31,
+      "row": 544
+    },
+    "message": "`os.path.isfile()` should be replaced by `Path.is_file()`",
+    "name": "os-path-isfile",
+    "noqa_row": 544,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/os-path-isfile"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 22,
+      "row": 545
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 550
+          },
+          "location": {
+            "column": 1,
+            "row": 545
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 17,
+      "row": 545
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 545,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 557
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 558
+          },
+          "location": {
+            "column": 1,
+            "row": 557
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 557
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 557,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 562
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 564
+          },
+          "location": {
+            "column": 1,
+            "row": 562
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 562
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 562,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/print"
   },
@@ -757,17 +776,17 @@
     "code": "PTH113",
     "end_location": {
       "column": 75,
-      "row": 509
+      "row": 562
     },
     "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
     "fix": null,
     "location": {
       "column": 61,
-      "row": 509
+      "row": 562
     },
     "message": "`os.path.isfile()` should be replaced by `Path.is_file()`",
     "name": "os-path-isfile",
-    "noqa_row": 509,
+    "noqa_row": 562,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/os-path-isfile"
   },
@@ -776,7 +795,7 @@
     "code": "T201",
     "end_location": {
       "column": 14,
-      "row": 512
+      "row": 565
     },
     "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
     "fix": {
@@ -786,11 +805,11 @@
           "content": "",
           "end_location": {
             "column": 1,
-            "row": 514
+            "row": 567
           },
           "location": {
             "column": 1,
-            "row": 512
+            "row": 565
           }
         }
       ],
@@ -798,11 +817,11 @@
     },
     "location": {
       "column": 9,
-      "row": 512
+      "row": 565
     },
     "message": "`print` found",
     "name": "print",
-    "noqa_row": 512,
+    "noqa_row": 565,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/print"
   },
@@ -811,7 +830,7 @@
     "code": "T201",
     "end_location": {
       "column": 14,
-      "row": 516
+      "row": 569
     },
     "filename": "/data/workspace/polyglotlab/src/polyglotlab/cli.py",
     "fix": {
@@ -821,11 +840,11 @@
           "content": "",
           "end_location": {
             "column": 1,
-            "row": 517
+            "row": 570
           },
           "location": {
             "column": 1,
-            "row": 516
+            "row": 569
           }
         }
       ],
@@ -833,13 +852,32 @@
     },
     "location": {
       "column": 9,
-      "row": 516
+      "row": 569
     },
     "message": "`print` found",
     "name": "print",
-    "noqa_row": 516,
+    "noqa_row": 569,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "PERF401",
+    "end_location": {
+      "column": 68,
+      "row": 197
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/dsl.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 195
+    },
+    "message": "Use a list comprehension to create a transformed list",
+    "name": "manual-list-comprehension",
+    "noqa_row": 195,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/manual-list-comprehension"
   },
   {
     "cell": null,
@@ -1190,6 +1228,181 @@
     "noqa_row": 168,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/os-path-abspath"
+  },
+  {
+    "cell": null,
+    "code": "RUF005",
+    "end_location": {
+      "column": 29,
+      "row": 81
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/layers/domains.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "[0.0, *x, 0.0]",
+          "end_location": {
+            "column": 29,
+            "row": 81
+          },
+          "location": {
+            "column": 12,
+            "row": 81
+          }
+        }
+      ],
+      "message": "Replace with `[0.0, *x, 0.0]`"
+    },
+    "location": {
+      "column": 12,
+      "row": 81
+    },
+    "message": "Consider `[0.0, *x, 0.0]` instead of concatenation",
+    "name": "collection-literal-concatenation",
+    "noqa_row": 81,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collection-literal-concatenation"
+  },
+  {
+    "cell": null,
+    "code": "B905",
+    "end_location": {
+      "column": 55,
+      "row": 111
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/layers/domains.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": ", strict=False",
+          "end_location": {
+            "column": 54,
+            "row": 111
+          },
+          "location": {
+            "column": 54,
+            "row": 111
+          }
+        }
+      ],
+      "message": "Add explicit value for parameter `strict=`"
+    },
+    "location": {
+      "column": 42,
+      "row": 111
+    },
+    "message": "`zip()` without an explicit `strict=` parameter",
+    "name": "zip-without-explicit-strict",
+    "noqa_row": 111,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/zip-without-explicit-strict"
+  },
+  {
+    "cell": null,
+    "code": "B905",
+    "end_location": {
+      "column": 56,
+      "row": 146
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/layers/domains.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": ", strict=False",
+          "end_location": {
+            "column": 55,
+            "row": 146
+          },
+          "location": {
+            "column": 55,
+            "row": 146
+          }
+        }
+      ],
+      "message": "Add explicit value for parameter `strict=`"
+    },
+    "location": {
+      "column": 38,
+      "row": 146
+    },
+    "message": "`zip()` without an explicit `strict=` parameter",
+    "name": "zip-without-explicit-strict",
+    "noqa_row": 146,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/zip-without-explicit-strict"
+  },
+  {
+    "cell": null,
+    "code": "B905",
+    "end_location": {
+      "column": 57,
+      "row": 173
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/layers/domains.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": ", strict=False",
+          "end_location": {
+            "column": 56,
+            "row": 173
+          },
+          "location": {
+            "column": 56,
+            "row": 173
+          }
+        }
+      ],
+      "message": "Add explicit value for parameter `strict=`"
+    },
+    "location": {
+      "column": 42,
+      "row": 173
+    },
+    "message": "`zip()` without an explicit `strict=` parameter",
+    "name": "zip-without-explicit-strict",
+    "noqa_row": 173,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/zip-without-explicit-strict"
+  },
+  {
+    "cell": null,
+    "code": "RUF005",
+    "end_location": {
+      "column": 56,
+      "row": 176
+    },
+    "filename": "/data/workspace/polyglotlab/src/polyglotlab/layers/domains.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "[0.0, *f, 0.0]",
+          "end_location": {
+            "column": 56,
+            "row": 176
+          },
+          "location": {
+            "column": 39,
+            "row": 176
+          }
+        }
+      ],
+      "message": "Replace with `[0.0, *f, 0.0]`"
+    },
+    "location": {
+      "column": 39,
+      "row": 176
+    },
+    "message": "Consider `[0.0, *f, 0.0]` instead of concatenation",
+    "name": "collection-literal-concatenation",
+    "noqa_row": 176,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collection-literal-concatenation"
   },
   {
     "cell": null,
@@ -2148,17 +2361,17 @@
     "code": "S108",
     "end_location": {
       "column": 39,
-      "row": 118
+      "row": 128
     },
     "filename": "/data/workspace/polyglotlab/tests/test_reproducibility.py",
     "fix": null,
     "location": {
       "column": 25,
-      "row": 118
+      "row": 128
     },
     "message": "Probable insecure usage of temporary file or directory: \"/tmp/pl_deps\"",
     "name": "hardcoded-temp-file",
-    "noqa_row": 118,
+    "noqa_row": 128,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
   },
@@ -2167,17 +2380,17 @@
     "code": "PERF401",
     "end_location": {
       "column": 44,
-      "row": 120
+      "row": 130
     },
     "filename": "/data/workspace/polyglotlab/tests/test_reproducibility.py",
     "fix": null,
     "location": {
       "column": 21,
-      "row": 120
+      "row": 130
     },
     "message": "Use `list.extend` to create a transformed list",
     "name": "manual-list-comprehension",
-    "noqa_row": 120,
+    "noqa_row": 130,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/manual-list-comprehension"
   },
@@ -2186,17 +2399,17 @@
     "code": "S108",
     "end_location": {
       "column": 62,
-      "row": 149
+      "row": 159
     },
     "filename": "/data/workspace/polyglotlab/tests/test_reproducibility.py",
     "fix": null,
     "location": {
       "column": 48,
-      "row": 149
+      "row": 159
     },
     "message": "Probable insecure usage of temporary file or directory: \"/tmp/pl_deps\"",
     "name": "hardcoded-temp-file",
-    "noqa_row": 149,
+    "noqa_row": 159,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
   },
@@ -2205,17 +2418,17 @@
     "code": "PTH113",
     "end_location": {
       "column": 22,
-      "row": 160
+      "row": 170
     },
     "filename": "/data/workspace/polyglotlab/tests/test_reproducibility.py",
     "fix": null,
     "location": {
       "column": 8,
-      "row": 160
+      "row": 170
     },
     "message": "`os.path.isfile()` should be replaced by `Path.is_file()`",
     "name": "os-path-isfile",
-    "noqa_row": 160,
+    "noqa_row": 170,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/os-path-isfile"
   },
@@ -2500,6 +2713,25 @@
     "noqa_row": 93,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S106",
+    "end_location": {
+      "column": 54,
+      "row": 56
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round40.py",
+    "fix": null,
+    "location": {
+      "column": 37,
+      "row": 56
+    },
+    "message": "Possible hardcoded password assigned to argument: \"token_type\"",
+    "name": "hardcoded-password-func-arg",
+    "noqa_row": 56,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-password-func-arg"
   },
   {
     "cell": null,
@@ -4722,6 +4954,362 @@
     "message": "`print` found",
     "name": "print",
     "noqa_row": 203,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 48,
+      "row": 31
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_candidate_spikes.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 31
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/var/tmp/polyglotlab_spikes\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 31,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S310",
+    "end_location": {
+      "column": 79,
+      "row": 82
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_candidate_spikes.py",
+    "fix": null,
+    "location": {
+      "column": 11,
+      "row": 81
+    },
+    "message": "Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.",
+    "name": "suspicious-url-open-usage",
+    "noqa_row": 81,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/suspicious-url-open-usage"
+  },
+  {
+    "cell": null,
+    "code": "S310",
+    "end_location": {
+      "column": 58,
+      "row": 84
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_candidate_spikes.py",
+    "fix": null,
+    "location": {
+      "column": 14,
+      "row": 84
+    },
+    "message": "Audit URL open for permitted schemes. Allowing use of `file:` or custom schemes is often unexpected.",
+    "name": "suspicious-url-open-usage",
+    "noqa_row": 84,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/suspicious-url-open-usage"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 212
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_candidate_spikes.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 213
+          },
+          "location": {
+            "column": 1,
+            "row": 212
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 212
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 212,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 252
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_candidate_spikes.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 253
+          },
+          "location": {
+            "column": 1,
+            "row": 252
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 252
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 252,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 14,
+      "row": 309
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_candidate_spikes.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 311
+          },
+          "location": {
+            "column": 1,
+            "row": 309
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 9,
+      "row": 309
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 309,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 313
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_candidate_spikes.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 314
+          },
+          "location": {
+            "column": 1,
+            "row": 313
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 313
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 313,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "S106",
+    "end_location": {
+      "column": 51,
+      "row": 55
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_completion.py",
+    "fix": null,
+    "location": {
+      "column": 34,
+      "row": 55
+    },
+    "message": "Possible hardcoded password assigned to argument: \"token_type\"",
+    "name": "hardcoded-password-func-arg",
+    "noqa_row": 55,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-password-func-arg"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 220
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_completion.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 229
+          },
+          "location": {
+            "column": 1,
+            "row": 220
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 220
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 220,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "RUF005",
+    "end_location": {
+      "column": 65,
+      "row": 136
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_stage_acceptance.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "[*recs, dict(recs[0], run_id=\"z\", environment=\"gpu\")]",
+          "end_location": {
+            "column": 65,
+            "row": 136
+          },
+          "location": {
+            "column": 33,
+            "row": 135
+          }
+        }
+      ],
+      "message": "Replace with iterable unpacking"
+    },
+    "location": {
+      "column": 33,
+      "row": 135
+    },
+    "message": "Consider iterable unpacking instead of concatenation",
+    "name": "collection-literal-concatenation",
+    "noqa_row": 135,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collection-literal-concatenation"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 10,
+      "row": 292
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_stage_acceptance.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 296
+          },
+          "location": {
+            "column": 1,
+            "row": 292
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 5,
+      "row": 292
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 292,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/print"
+  },
+  {
+    "cell": null,
+    "code": "T201",
+    "end_location": {
+      "column": 18,
+      "row": 299
+    },
+    "filename": "/data/workspace/polyglotlab/tools/round40_stage_acceptance.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "pass",
+          "end_location": {
+            "column": 81,
+            "row": 299
+          },
+          "location": {
+            "column": 13,
+            "row": 299
+          }
+        }
+      ],
+      "message": "Remove `print`"
+    },
+    "location": {
+      "column": 13,
+      "row": 299
+    },
+    "message": "`print` found",
+    "name": "print",
+    "noqa_row": 299,
     "severity": "error",
     "url": "https://docs.astral.sh/ruff/rules/print"
   },

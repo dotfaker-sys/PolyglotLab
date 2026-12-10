@@ -275,6 +275,57 @@ def _l3(args) -> dict:
                "solution_set": [[1, 0], [0, 1]]}
         mp = layers.semantic.mapping_record(["c[v]"], ["assign(V,C)"])
         return layers.semantic.semantic_diff_report(src, tgt, [mp], evidence_level="V2")
+    if a == "dsl":
+        # 第 40 轮：正式 DSL 接入（lark G4–G6）。--problem 可指向 .pgl 文件；
+        # 未给则用与 examples/map-coloring-001.json 等价的内置算例做差分验收。
+        from pathlib import Path as _Path
+
+        from . import dsl as _dsl
+        default_text = (
+            "problem map-coloring-001 {\n"
+            "  family graph-coloring;\n  mode decision;\n  colors 3;\n"
+            "  nodes A B C;\n  edge A -> B;\n  edge B -> C;\n"
+            "  edge C -> A;\n  seed 20261207;\n}\n")
+        if args.problem:
+            text = _Path(args.problem).read_text(encoding="utf-8")
+            src = args.problem
+        else:
+            text, src = default_text, "<builtin-dsl>"
+        rec = _dsl.parse_dsl(text, src)
+        out = {"schema": "polyglotlab-cli-dsl/1.0", "source": src,
+               "status": rec["status"], "token_count": rec.get("token_count"),
+               "token_violations": rec.get("token_violations"),
+               "rule_level_provenance": rec.get("rule_level_provenance"),
+               "error": rec.get("error")}
+        if rec["status"] == "PASS":
+            out.update({
+                "spec_signature": rec["spec_signature"],
+                "token_stream": _dsl.ledger_jsonl(rec["token_ledger"]),
+                "token_stream_sha256": rec["token_stream_jsonl_sha256"],
+                "token_explorer": _dsl.token_explorer(
+                    rec["token_ledger"], token_type="NAME"),
+                "bundle_embedded": True,
+                "differential": _dsl.differential_json_vs_dsl(
+                    "examples/map-coloring-001.json", text)
+                if src == "<builtin-dsl>" else "SKIPPED_CUSTOM_SOURCE",
+            })
+        return out
+    if a == "domains":
+        from .layers import domains as _domains
+        return _domains.run_all_domains()
+    if a == "boundary":
+        from .layers import boundary as _boundary
+        return _boundary.boundary_manifest()
+    if a == "stages":
+        import json as _json
+        from pathlib import Path as _Path
+        # cli.py 在 src/polyglotlab/，三级 parent 才是仓库根；两级会指到 src/。
+        p = _Path(__file__).resolve().parent.parent.parent / "spikes" / \
+            "round40_stage_acceptance.json"
+        if not p.is_file():
+            return {"status": "EVIDENCE_MISSING",
+                    "note": "请先运行 python3 tools/round40_stage_acceptance.py"}
+        return _json.loads(p.read_text(encoding="utf-8"))
     if a == "registry":
         return layers.registry.default_registry().manifest()
     if a == "cache":
@@ -408,7 +459,9 @@ def main(argv=None) -> int:
     pl3 = sub.add_parser("l3", help="第三层工作包（白皮书 v1.7 中长期路线）")
     pl3.add_argument("action", choices=[
         "semantic", "registry", "cache", "events", "batch", "fuzz", "rank",
-        "dataset", "perf", "science", "workbench", "egraph", "asp", "warehouse"])
+        "dataset", "perf", "science", "workbench", "egraph", "asp", "warehouse",
+          # 第 40 轮：第三层收口（DSL G4–G6 / 领域契约 / 产品边界 / 阶段验收）
+          "dsl", "domains", "boundary", "stages"])
     pl3.add_argument("--problem", default=None)
     pl3.add_argument("--out-dir", default=None)
     # 7.3：JSON Lines 计算核心 + polyglot ui 真交互式终端入口

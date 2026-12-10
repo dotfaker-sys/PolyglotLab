@@ -231,3 +231,31 @@ python3 -m pytest -q tests/test_round36.py
   `claim_gate` 新增 4 字段 + 4 诚实项；`tests/test_round38.py` 12 例。
 
 详见 `docs/第三十八轮_主项目协议AGPL-3.0.md`。
+
+## 第 40 轮：第三层完结（后移 / 排除 / PROPOSED 全部收口）
+
+> 上方快照按只追加不改写保留。用户：「把没做完的第三层做完」。
+
+- **lark `INTEGRATED`（G4–G6）**：正式 `graph-coloring/decision` 文法、
+  `load_problem_dsl()` 并列入口、`l3 dsl`；**36 个语法 token 完整位置化流**
+  （切片回验 + 独立行列重算，0 violations）、Token Explorer、Bundle 内嵌
+  JSONL+SHA-256、G5 与 JSON 的 IR 语义差分、G6 本就在 lock/SBOM。
+  **未引入新包，DSL 不取代默认 JSON 格式**。
+- **8 个 `PROPOSED` 清零**：`/var/tmp` 逐个真实安装 + G0–G3 最小 spike，
+  8 张证据卡；cvc5 1.5.0 按 wheel 内真实 `TermManager` API 修正后真跑出 `sat`；
+  零候选写入 `requirements.lock.txt`；`egglog` 43.6 撤回案复核维持 `REJECTED`。
+- **阶段验收 `1/5 → 5/5`**：31/31 判据（并发/取消/异常/磁盘满注入、准入、
+  fuzz+缩减、原始 run 重算排名、领域契约）；43.6 不以接入库数量替代；
+  磁盘满明确标 `SIMULATED`，不等于生产 SLA。
+- **三领域独立 Adapter 契约**：FEniCSx / OpenFOAM / LAMMPS 各有
+  方程/单位/离散/验证/停止条件 + 纯 CPU 参考实现（收敛阶 2.0005、
+  FVM 守恒残差 3.6e-15、弹簧链残力 8.9e-16）。实现标
+  `REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK`，**不冒充 HPC 原生栈已接入**。
+- **产品边界守卫**：15 项排除项从文档陈述变成机器可校验 `OUT_OF_SCOPE`
+  （`guard` / `assert_in_scope`），未知能力不默认放行。
+- 组件快照：`9 INTEGRATED / 8 ACCEPTED / 0 PROPOSED / 0 SPIKE / 1 REJECTED`。
+
+仍剩 8 类外部事实（KMS 签发主体、L5 法律意见与全量链接图、另一台物理机、
+正式 L6 结论、三套 HPC 原生栈、MiniZinc driver、真实故障演练、lark 可选能力）。
+默认求解路径、AGPL-3.0-only 主项目协议、B 定位与全部历史证据链未动。详见
+`docs/第四十轮_第三层完结.md` 与 `spikes/round40_coverage.json`。
