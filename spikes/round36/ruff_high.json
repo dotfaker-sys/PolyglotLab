@@ -2370,6 +2370,139 @@
   },
   {
     "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 38,
+      "row": 39
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 39
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/tmp/polyglotlab_runtime\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 39,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 39,
+      "row": 40
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 40
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/var/tmp/polyglotlab_runtime\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 40,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 31,
+      "row": 47
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 47
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/tmp/pl_deps\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 47,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 68,
+      "row": 48
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 37,
+      "row": 48
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/tmp/polyglotlab_runtime/deps\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 48,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 57,
+      "row": 81
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 81
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/var/tmp/.polyglotlab_runtime_marker\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 81,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 26,
+      "row": 83
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 83
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/var/tmp\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 83,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 45,
+      "row": 93
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 35,
+      "row": 93
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/var/tmp\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 93,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
     "code": "PTH100",
     "end_location": {
       "column": 72,

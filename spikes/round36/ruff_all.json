@@ -106086,6 +106086,1560 @@
       "column": 1,
       "row": 1
     },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "File `tests/test_round39.py` is part of an implicit namespace package. Add an `__init__.py`.",
+    "name": "implicit-namespace-package",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/implicit-namespace-package"
+  },
+  {
+    "cell": null,
+    "code": "CPY001",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "Missing copyright notice at top of file",
+    "name": "missing-copyright-notice",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-copyright-notice"
+  },
+  {
+    "cell": null,
+    "code": "D415",
+    "end_location": {
+      "column": 4,
+      "row": 5
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": ".",
+          "end_location": {
+            "column": 36,
+            "row": 1
+          },
+          "location": {
+            "column": 36,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Add closing punctuation"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "First line should end with a period, question mark, or exclamation point",
+    "name": "missing-terminal-punctuation",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-terminal-punctuation"
+  },
+  {
+    "cell": null,
+    "code": "D400",
+    "end_location": {
+      "column": 4,
+      "row": 5
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": ".",
+          "end_location": {
+            "column": 36,
+            "row": 1
+          },
+          "location": {
+            "column": 36,
+            "row": 1
+          }
+        }
+      ],
+      "message": "Add period"
+    },
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "First line should end with a period",
+    "name": "missing-trailing-period",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-trailing-period"
+  },
+  {
+    "cell": null,
+    "code": "EXE002",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "The file is executable but no shebang is present",
+    "name": "shebang-missing-executable-file",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/shebang-missing-executable-file"
+  },
+  {
+    "cell": null,
+    "code": "RUF002",
+    "end_location": {
+      "column": 11,
+      "row": 1
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 10,
+      "row": 1
+    },
+    "message": "Docstring contains ambiguous `：` (FULLWIDTH COLON). Did you mean `:` (COLON)?",
+    "name": "ambiguous-unicode-character-docstring",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-docstring"
+  },
+  {
+    "cell": null,
+    "code": "RUF002",
+    "end_location": {
+      "column": 24,
+      "row": 1
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 23,
+      "row": 1
+    },
+    "message": "Docstring contains ambiguous `，` (FULLWIDTH COMMA). Did you mean `,` (COMMA)?",
+    "name": "ambiguous-unicode-character-docstring",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-docstring"
+  },
+  {
+    "cell": null,
+    "code": "RUF002",
+    "end_location": {
+      "column": 4,
+      "row": 3
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 3,
+      "row": 3
+    },
+    "message": "Docstring contains ambiguous `：` (FULLWIDTH COLON). Did you mean `:` (COLON)?",
+    "name": "ambiguous-unicode-character-docstring",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-docstring"
+  },
+  {
+    "cell": null,
+    "code": "RUF002",
+    "end_location": {
+      "column": 20,
+      "row": 3
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 3
+    },
+    "message": "Docstring contains ambiguous `，` (FULLWIDTH COMMA). Did you mean `,` (COMMA)?",
+    "name": "ambiguous-unicode-character-docstring",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-docstring"
+  },
+  {
+    "cell": null,
+    "code": "RUF002",
+    "end_location": {
+      "column": 28,
+      "row": 3
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 27,
+      "row": 3
+    },
+    "message": "Docstring contains ambiguous `？` (FULLWIDTH QUESTION MARK). Did you mean `?` (QUESTION MARK)?",
+    "name": "ambiguous-unicode-character-docstring",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-docstring"
+  },
+  {
+    "cell": null,
+    "code": "RUF002",
+    "end_location": {
+      "column": 16,
+      "row": 4
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 15,
+      "row": 4
+    },
+    "message": "Docstring contains ambiguous `，` (FULLWIDTH COMMA). Did you mean `,` (COMMA)?",
+    "name": "ambiguous-unicode-character-docstring",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-docstring"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 23,
+      "row": 20
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 20
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 20,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S607",
+    "end_location": {
+      "column": 48,
+      "row": 20
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 20
+    },
+    "message": "Starting a process with a partial executable path",
+    "name": "start-process-with-partial-path",
+    "noqa_row": 20,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/start-process-with-partial-path"
+  },
+  {
+    "cell": null,
+    "code": "ANN201",
+    "end_location": {
+      "column": 44,
+      "row": 25
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": " -> None",
+          "end_location": {
+            "column": 46,
+            "row": 25
+          },
+          "location": {
+            "column": 46,
+            "row": 25
+          }
+        }
+      ],
+      "message": "Add return type annotation: `None`"
+    },
+    "location": {
+      "column": 5,
+      "row": 25
+    },
+    "message": "Missing return type annotation for public function `test_runtime_base_is_not_tmp_by_default`",
+    "name": "missing-return-type-public-function",
+    "noqa_row": 25,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-public-function"
+  },
+  {
+    "cell": null,
+    "code": "D103",
+    "end_location": {
+      "column": 44,
+      "row": 25
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 25
+    },
+    "message": "Missing docstring in public function",
+    "name": "undocumented-public-function",
+    "noqa_row": 25,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undocumented-public-function"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 27
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 27
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 27,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 28
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 28
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 28,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 30
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 30
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 30,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "Q000",
+    "end_location": {
+      "column": 49,
+      "row": 30
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "\"${TMPDIR:-/tmp}/polyglotlab_runtime\"",
+          "end_location": {
+            "column": 49,
+            "row": 30
+          },
+          "location": {
+            "column": 12,
+            "row": 30
+          }
+        }
+      ],
+      "message": "Replace single quotes with double quotes"
+    },
+    "location": {
+      "column": 12,
+      "row": 30
+    },
+    "message": "Single quotes found but double quotes preferred",
+    "name": "bad-quotes-inline-string",
+    "noqa_row": 30,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/bad-quotes-inline-string"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 31
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 31
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 31,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "ANN201",
+    "end_location": {
+      "column": 47,
+      "row": 34
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": " -> None",
+          "end_location": {
+            "column": 49,
+            "row": 34
+          },
+          "location": {
+            "column": 49,
+            "row": 34
+          }
+        }
+      ],
+      "message": "Add return type annotation: `None`"
+    },
+    "location": {
+      "column": 5,
+      "row": 34
+    },
+    "message": "Missing return type annotation for public function `test_bootstrap_exports_runtime_outside_tmp`",
+    "name": "missing-return-type-public-function",
+    "noqa_row": 34,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-public-function"
+  },
+  {
+    "cell": null,
+    "code": "D103",
+    "end_location": {
+      "column": 47,
+      "row": 34
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 34
+    },
+    "message": "Missing docstring in public function",
+    "name": "undocumented-public-function",
+    "noqa_row": 34,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undocumented-public-function"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 36
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 36
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 36,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 37
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 37
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 37,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 38
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 38
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 38,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 39
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 39
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 39,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 38,
+      "row": 39
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 12,
+      "row": 39
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/tmp/polyglotlab_runtime\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 39,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 39,
+      "row": 40
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 40
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/var/tmp/polyglotlab_runtime\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 40,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 41
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 41
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 41,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "ANN201",
+    "end_location": {
+      "column": 50,
+      "row": 44
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": " -> None",
+          "end_location": {
+            "column": 52,
+            "row": 44
+          },
+          "location": {
+            "column": 52,
+            "row": 44
+          }
+        }
+      ],
+      "message": "Add return type annotation: `None`"
+    },
+    "location": {
+      "column": 5,
+      "row": 44
+    },
+    "message": "Missing return type annotation for public function `test_no_hardcoded_absolute_paths_in_bootstrap`",
+    "name": "missing-return-type-public-function",
+    "noqa_row": 44,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-public-function"
+  },
+  {
+    "cell": null,
+    "code": "D103",
+    "end_location": {
+      "column": 50,
+      "row": 44
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 44
+    },
+    "message": "Missing docstring in public function",
+    "name": "undocumented-public-function",
+    "noqa_row": 44,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undocumented-public-function"
+  },
+  {
+    "cell": null,
+    "code": "RUF003",
+    "end_location": {
+      "column": 20,
+      "row": 45
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 45
+    },
+    "message": "Comment contains ambiguous `（` (FULLWIDTH LEFT PARENTHESIS). Did you mean `(` (LEFT PARENTHESIS)?",
+    "name": "ambiguous-unicode-character-comment",
+    "noqa_row": 45,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-comment"
+  },
+  {
+    "cell": null,
+    "code": "RUF003",
+    "end_location": {
+      "column": 40,
+      "row": 45
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 39,
+      "row": 45
+    },
+    "message": "Comment contains ambiguous `）` (FULLWIDTH RIGHT PARENTHESIS). Did you mean `)` (RIGHT PARENTHESIS)?",
+    "name": "ambiguous-unicode-character-comment",
+    "noqa_row": 45,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-comment"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 31,
+      "row": 47
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 47
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/tmp/pl_deps\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 47,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 68,
+      "row": 48
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 37,
+      "row": 48
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/tmp/polyglotlab_runtime/deps\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 48,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 49
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 49
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 49,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "ANN201",
+    "end_location": {
+      "column": 48,
+      "row": 52
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": " -> None",
+          "end_location": {
+            "column": 50,
+            "row": 52
+          },
+          "location": {
+            "column": 50,
+            "row": 52
+          }
+        }
+      ],
+      "message": "Add return type annotation: `None`"
+    },
+    "location": {
+      "column": 5,
+      "row": 52
+    },
+    "message": "Missing return type annotation for public function `test_runtime_ok_covers_all_new_dependencies`",
+    "name": "missing-return-type-public-function",
+    "noqa_row": 52,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-public-function"
+  },
+  {
+    "cell": null,
+    "code": "D103",
+    "end_location": {
+      "column": 48,
+      "row": 52
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 52
+    },
+    "message": "Missing docstring in public function",
+    "name": "undocumented-public-function",
+    "noqa_row": 52,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undocumented-public-function"
+  },
+  {
+    "cell": null,
+    "code": "RUF003",
+    "end_location": {
+      "column": 44,
+      "row": 54
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 43,
+      "row": 54
+    },
+    "message": "Comment contains ambiguous `，` (FULLWIDTH COMMA). Did you mean `,` (COMMA)?",
+    "name": "ambiguous-unicode-character-comment",
+    "noqa_row": 54,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/ambiguous-unicode-character-comment"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 58
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 58
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 58,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "ANN201",
+    "end_location": {
+      "column": 43,
+      "row": 61
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": " -> None",
+          "end_location": {
+            "column": 45,
+            "row": 61
+          },
+          "location": {
+            "column": 45,
+            "row": 61
+          }
+        }
+      ],
+      "message": "Add return type annotation: `None`"
+    },
+    "location": {
+      "column": 5,
+      "row": 61
+    },
+    "message": "Missing return type annotation for public function `test_archive_contains_all_new_packages`",
+    "name": "missing-return-type-public-function",
+    "noqa_row": 61,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-public-function"
+  },
+  {
+    "cell": null,
+    "code": "D103",
+    "end_location": {
+      "column": 43,
+      "row": 61
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 61
+    },
+    "message": "Missing docstring in public function",
+    "name": "undocumented-public-function",
+    "noqa_row": 61,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undocumented-public-function"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 64
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 64
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 64,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 48,
+      "row": 64
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "    assert archive.is_file()\n    assert sums.is_file()\n",
+          "end_location": {
+            "column": 1,
+            "row": 65
+          },
+          "location": {
+            "column": 1,
+            "row": 64
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 64
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 64,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 70
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 70
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 70,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S603",
+    "end_location": {
+      "column": 23,
+      "row": 71
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 71
+    },
+    "message": "`subprocess` call: check for execution of untrusted input",
+    "name": "subprocess-without-shell-equals-true",
+    "noqa_row": 71,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S607",
+    "end_location": {
+      "column": 62,
+      "row": 71
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 71
+    },
+    "message": "Starting a process with a partial executable path",
+    "name": "start-process-with-partial-path",
+    "noqa_row": 71,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/start-process-with-partial-path"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 73
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 73
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 73,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 76
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 76
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 76,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "ANN201",
+    "end_location": {
+      "column": 45,
+      "row": 79
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": " -> None",
+          "end_location": {
+            "column": 47,
+            "row": 79
+          },
+          "location": {
+            "column": 47,
+            "row": 79
+          }
+        }
+      ],
+      "message": "Add return type annotation: `None`"
+    },
+    "location": {
+      "column": 5,
+      "row": 79
+    },
+    "message": "Missing return type annotation for public function `test_archive_and_marker_live_outside_tmp`",
+    "name": "missing-return-type-public-function",
+    "noqa_row": 79,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-public-function"
+  },
+  {
+    "cell": null,
+    "code": "D103",
+    "end_location": {
+      "column": 45,
+      "row": 79
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 79
+    },
+    "message": "Missing docstring in public function",
+    "name": "undocumented-public-function",
+    "noqa_row": 79,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undocumented-public-function"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 80
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 80
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 80,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 67,
+      "row": 80
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "    assert ENV_HOME.is_dir()\n    assert str(ENV_HOME).startswith(str(WS))\n",
+          "end_location": {
+            "column": 1,
+            "row": 81
+          },
+          "location": {
+            "column": 1,
+            "row": 80
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 80
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 80,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 57,
+      "row": 81
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 19,
+      "row": 81
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/var/tmp/.polyglotlab_runtime_marker\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 81,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 83
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 83
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 83,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 26,
+      "row": 83
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 16,
+      "row": 83
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/var/tmp\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 83,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "ANN201",
+    "end_location": {
+      "column": 61,
+      "row": 86
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": " -> None",
+          "end_location": {
+            "column": 63,
+            "row": 86
+          },
+          "location": {
+            "column": 63,
+            "row": 86
+          }
+        }
+      ],
+      "message": "Add return type annotation: `None`"
+    },
+    "location": {
+      "column": 5,
+      "row": 86
+    },
+    "message": "Missing return type annotation for public function `test_cross_session_persistence_is_documented_not_claimed`",
+    "name": "missing-return-type-public-function",
+    "noqa_row": 86,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-public-function"
+  },
+  {
+    "cell": null,
+    "code": "D103",
+    "end_location": {
+      "column": 61,
+      "row": 86
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 86
+    },
+    "message": "Missing docstring in public function",
+    "name": "undocumented-public-function",
+    "noqa_row": 86,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undocumented-public-function"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 89
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 89
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 89,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 90
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 90
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 90,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 91
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 91
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 91,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 93
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 93
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 93,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 45,
+      "row": 93
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 35,
+      "row": 93
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/var/tmp\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 93,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 94
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 94
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 94,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "ANN201",
+    "end_location": {
+      "column": 44,
+      "row": 97
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": " -> None",
+          "end_location": {
+            "column": 46,
+            "row": 97
+          },
+          "location": {
+            "column": 46,
+            "row": 97
+          }
+        }
+      ],
+      "message": "Add return type annotation: `None`"
+    },
+    "location": {
+      "column": 5,
+      "row": 97
+    },
+    "message": "Missing return type annotation for public function `test_three_level_fallback_is_documented`",
+    "name": "missing-return-type-public-function",
+    "noqa_row": 97,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-return-type-public-function"
+  },
+  {
+    "cell": null,
+    "code": "D103",
+    "end_location": {
+      "column": 44,
+      "row": 97
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 97
+    },
+    "message": "Missing docstring in public function",
+    "name": "undocumented-public-function",
+    "noqa_row": 97,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/undocumented-public-function"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 99
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 99
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 99,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 56,
+      "row": 99
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "    assert \"restore\" in src\n    assert \"build_and_pack\" in src\n",
+          "end_location": {
+            "column": 1,
+            "row": 100
+          },
+          "location": {
+            "column": 1,
+            "row": 99
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 99
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 99,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 100
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 100
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 100,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 101
+    },
+    "filename": "/data/workspace/polyglotlab/tests/test_round39.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 101
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 101,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "INP001",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
     "filename": "/data/workspace/polyglotlab/tests/test_tui.py",
     "fix": null,
     "location": {

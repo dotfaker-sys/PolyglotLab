@@ -1,18 +1,28 @@
 #!/bin/sh
 # ---------------------------------------------------------------------------
-# PolyglotLab 第 22 轮 · 离线环境引导
+# PolyglotLab 第 39 轮 · 离线环境引导（运行时搬出 /tmp）
 #
-# 为什么不是「把依赖直接装到持久层」：
-#   实测 pip --target 到 virtiofs 直接 rc=2，[Errno 1] Operation not permitted
-#   （utime / hard link 不被支持），22.8 s 只落 9 个文件；同命令装到 overlay2
-#   22.3 s 完整落 8773 个文件 / 364 MB。且持久层配额 500 MB，散装依赖约 444 MB
-#   放不下。故：**持久层只放单个压缩归档（避开散文件），运行时仍在 overlay2**。
+# 第 22 轮旧结论「不能换位置」是**过度概括**，逐项实测拆开后是三件事：
+#   1. /data/workspace 是 fuseblk（virtiofs），**不支持 utime / hardlink**，
+#      pip --target 直接 rc=2 [Errno 1]；9802 个小文件逐个写 150 s 只落 118 MB。
+#   2. 该持久层只剩 350 MB，而散装依赖实测 **608 MB / 9802 文件** → 物理放不下。
+#   3. 但 `/var/tmp` 是 overlayfs、可写、支持 utime+hardlink、9.4 GB 可用，
+#      **且不在 /tmp**。把运行时目录换到这里即可：pip 能直接装、无需归档中转，
+#      也不再随 /tmp 的会话清理一起消失。
+#
+# 持久层 /data/workspace/.polyglotlab_env/ 仍放**单个**压缩归档作离线兜底
+# （实测 2026-12-09 09:44 创建、2026-12-10 09:56 仍在，跨会话留存已证实）。
+# 三级回退：/var/tmp 运行时完好 → 从持久层归档解包到 /var/tmp → 按锁文件联网重装。
+# 第 39 轮顺带修：旧归档是第 22 轮打的，不含第 33/38 轮新增的
+# duckdb / clingo / pyarrow，故 `--rebuild` 刷新为全部 32 个锁定包。
 #
 # 真相源永远是 requirements.lock.txt；归档只是「离线缓存」，不是新真相源。
 # 用法（stdout 只输出 export 语句，日志全走 stderr）：
 #   eval "$(sh tools/bootstrap_env.sh)"
 #   sh tools/bootstrap_env.sh --verify      # 只校验，不写变量
 #   sh tools/bootstrap_env.sh --rebuild     # 强制按锁文件重装并刷新归档
+# 覆盖：POLYGLOTLAB_RUNTIME_BASE=/somewhere sh tools/bootstrap_env.sh
+# 跨会话标记：/var/tmp/.polyglotlab_runtime_marker（下一轮复核）
 # ---------------------------------------------------------------------------
 set -eu
 
@@ -21,7 +31,13 @@ log() { printf '%s\n' "$*" >&2; }
 REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 WORKSPACE=$(CDPATH= cd -- "$(dirname -- "$REPO_ROOT")" && pwd)
 ENV_HOME="$WORKSPACE/.polyglotlab_env"
-RUNTIME_ROOT="${TMPDIR:-/tmp}/polyglotlab_runtime"
+
+# 第 39 轮：默认运行时落在 /var/tmp（overlay2、非 /tmp、支持 utime/hardlink）。
+# 不再读 TMPDIR —— 平台里它恒为 /tmp，正是每轮被清的根因。
+RUNTIME_BASE="${POLYGLOTLAB_RUNTIME_BASE:-/var/tmp}"
+RUNTIME_ROOT="$RUNTIME_BASE/polyglotlab_runtime"
+MARKER="$RUNTIME_BASE/.polyglotlab_runtime_marker"
+
 ARCHIVE="$ENV_HOME/runtime.tar.zst"
 SUMS="$ENV_HOME/RUNTIME.sha256"
 LOCK="$REPO_ROOT/requirements.lock.txt"
@@ -35,7 +51,10 @@ MODE=${1:-}
 runtime_ok() {
     [ -x "$DEVTOOLS/bin/ruff" ] || return 1
     [ -d "$MYPY/mypy" ] || return 1
-    PYTHONPATH="$DEPS" python3 -c 'import z3, ortools, pytest, cryptography' \
+    # 第 39 轮：自检必须覆盖全部新增依赖，否则旧归档会「看起来恢复成功」，
+    # 实际 duckdb / clingo / pyarrow 仍缺失（第 38 轮就踩过）。
+    PYTHONPATH="$DEPS" python3 -c \
+        'import z3, ortools, pytest, cryptography, duckdb, clingo, pyarrow' \
         >/dev/null 2>&1 || return 1
     # 第 23 轮：求解热路径的本地副本也必须就位，否则 health_check 会落回 virtiofs
     [ -x "$RUNTIME_ROOT/third_party/souffle/bin/souffle" ] || return 1
@@ -52,7 +71,7 @@ sync_solver_assets() {
     cp -a "$REPO_ROOT/third_party/souffle" "$RUNTIME_ROOT/third_party/" || return 1
     cp -a "$REPO_ROOT/spikes/souffle_install_result.json" \
           "$RUNTIME_ROOT/spikes/" || return 1
-    log "[bootstrap] 已同步 Soufflé 二进制与 G3 证据到 overlay2 本地盘"
+    log "[bootstrap] 已同步 Soufflé 二进制与 G3 证据到 $RUNTIME_BASE"
     return 0
 }
 
@@ -69,7 +88,7 @@ archive_ok() {
 
 restore() {
     archive_ok || return 1
-    log "[bootstrap] 从持久层归档恢复运行时（离线，无需联网）"
+    log "[bootstrap] 从持久层归档恢复运行时到 $RUNTIME_BASE（离线，无需联网）"
     rm -rf "$RUNTIME_ROOT"
     mkdir -p "$RUNTIME_ROOT"
     # -m 不恢复 mtime：virtiofs 的 utime 缺陷在别处也踩过
@@ -79,7 +98,7 @@ restore() {
 }
 
 build_and_pack() {
-    log "[bootstrap] 归档缺失/校验失败 → 按锁文件重装并刷新归档"
+    log "[bootstrap] 归档缺失/校验失败 → 按锁文件重装到 $RUNTIME_BASE 并刷新归档"
     [ -f "$LOCK" ] || { log "[bootstrap] 缺锁文件 $LOCK"; return 1; }
     rm -rf "$RUNTIME_ROOT"
     mkdir -p "$DEPS" "$DEVTOOLS" "$MYPY" "$ENV_HOME"
@@ -111,6 +130,13 @@ restore_git_config() {
     git -C "$REPO_ROOT" config core.filemode false >/dev/null 2>&1 || true
 }
 
+write_marker() {
+    # 供下一轮/下一会话复核「/var/tmp 是否真的跨会话保留」；只写一次，不覆盖。
+    [ -f "$MARKER" ] && return 0
+    printf 'created=%s\nbase=%s\nnote=第 39 轮：运行时搬出 /tmp，跨会话留存待复核\n' \
+        "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$RUNTIME_BASE" > "$MARKER" 2>/dev/null || true
+}
+
 case "$MODE" in
     --verify)
         if runtime_ok; then
@@ -135,8 +161,10 @@ case "$MODE" in
 esac
 
 restore_git_config
+write_marker
 
 # stdout 只给 export 语句，供 eval 使用
+printf 'export POLYGLOTLAB_RUNTIME_BASE=%s\n' "$RUNTIME_BASE"
 printf 'export POLYGLOTLAB_RUNTIME_ROOT=%s\n' "$RUNTIME_ROOT"
 printf 'export POLYGLOTLAB_DEPS=%s\n' "$DEPS"
 printf 'export POLYGLOTLAB_DEVTOOLS=%s\n' "$DEVTOOLS"

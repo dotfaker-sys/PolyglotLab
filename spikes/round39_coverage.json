@@ -1,0 +1,63 @@
+{
+  "archive": {
+    "bytes": 217626472,
+    "contains_all_32_packages": true,
+    "created": "2026-12-10 09:59",
+    "path": ".polyglotlab_env/runtime.tar.zst",
+    "previous_archive_was_stale": "第 22 轮归档不含 duckdb/clingo/pyarrow",
+    "sha256": "0fdaae5116ff91b99df8479d5e7b16e8f10d3e63879361f0057f3b59aef1cfdf"
+  },
+  "bootstrap_hit_existing_ms": "no-op（无参数引导 0 重装日志）",
+  "bootstrap_rebuild_ms": 36851,
+  "correction": "第 22/23 轮把「持久层不能散装依赖」概括成「不能换位置」，是过度概括；逐项实测后拆成三件独立的事，其中「换位置」完全可做",
+  "date": "2026-12-10",
+  "honest_boundary": [
+    "/var/tmp 是否跨会话保留本轮无法自证，标记已写、待下轮复核；即使被清，持久层 208 MB 归档仍可离线恢复（实测 ~5.8 s），不联网",
+    "/data/workspace 是 fuseblk：不支持 utime/hardlink、只剩 350 MB，散装 608 MB 依赖物理放不下 → 持久层只放单个归档，不放散文件",
+    "TMPDIR 不再作为运行时基目录：平台里它恒为 /tmp",
+    "归档是离线缓存，真相源仍是 requirements.lock.txt",
+    "不把「本次没验证」写成「已保证」"
+  ],
+  "measurements": {
+    "copytree_workspace_150s": "118 MB / 608 MB (超时)",
+    "data_tmpfs": "tmpfs / writable / 2203 MB（备选，持久性未证）",
+    "deps_file_count": 9802,
+    "deps_size_mb": 608,
+    "pip_target_workspace": "rc=2 [Errno 1] shutil.copytree copystat/utime",
+    "usr_local_lib": "overlayfs / writable / 9426 MB（备选）",
+    "var_tmp_avail_mb": 9426,
+    "var_tmp_fs": "overlayfs",
+    "var_tmp_hardlink": "OK",
+    "var_tmp_utime": "OK",
+    "var_tmp_write": "OK",
+    "workspace_avail_mb": 350,
+    "workspace_fs": "fuseblk (virtiofs)",
+    "workspace_hardlink": "NOT_SUPPORTED",
+    "workspace_utime": "NOT_SUPPORTED (Errno 1)"
+  },
+  "not_touched": [
+    "求解引擎",
+    "CLI",
+    "frontend",
+    "capability 注册表",
+    "AGPL-3.0-only 主项目协议",
+    "B 定位（内部研究，不对外分发）",
+    "L5 / KMS / L6 / 跨真实机器等外部门槛"
+  ],
+  "override": "POLYGLOTLAB_RUNTIME_BASE=/somewhere sh tools/bootstrap_env.sh",
+  "persistent_archive_cross_session": "VERIFIED",
+  "persistent_archive_evidence": "旧归档 2026-12-09 09:44 创建，2026-12-10 09:56 仍在；/tmp/polyglotlab_runtime 同期又被清空",
+  "runtime_base": "/var/tmp",
+  "runtime_root": "/var/tmp/polyglotlab_runtime",
+  "runtime_size_mb": 704,
+  "schema": "polyglotlab-round39-coverage/1.0",
+  "three_level_fallback": [
+    "/var/tmp 运行时完好 → 直接用",
+    "持久层归档解包到 /var/tmp → 离线不联网",
+    "按 requirements.lock.txt 联网重装 → 刷新归档"
+  ],
+  "tmp_runtime_removed": true,
+  "trigger": "用户：「现在能避免不在那个区装东西就不装，你不会换位置吗？不要在Tep区装」",
+  "var_tmp_cross_session": "PENDING_NEXT_SESSION",
+  "var_tmp_marker": "/var/tmp/.polyglotlab_runtime_marker（本轮写入，下轮复核）"
+}

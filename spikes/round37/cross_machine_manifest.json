@@ -18,7 +18,7 @@
     ],
     "source_archive_arch_independent": {
       "basis": "构建由 tools/g6_release.py 纯 Python 确定性归档，无编译器 / 无按目标架构生成的文件；ELF 均为随包分发的既有 vendored 二进制，不是构建产物",
-      "members": 305,
+      "members": 308,
       "status": "VERIFIED"
     },
     "vendored_binaries": {
@@ -34,7 +34,7 @@
   "note": "工程内仅稳定摘要；逐成员哈希与 zip sha 在仓外包，不进制品",
   "requirements_lock_sha256": "f5f453a68991ee305e59d81ae4d905d5f351c9b188d28b3180e5f6b026b9fbab",
   "schema": "polyglotlab-cross-machine-manifest-stable/1.0",
-  "source_py_files": 89,
+  "source_py_files": 90,
   "source_py_sha256": {
     "spikes/lark_token_spike/negative.py": "9e3e863606490937bd2aae362d3c30bcda0caf8d2f83dfdd2e9e65e4f72e9d2a",
     "spikes/lark_token_spike/positive.py": "b44e0c5e2f0228d1b5cfceb6cbef05390ae61398d913a4ffa5be5e26acf6b73e",
@@ -103,6 +103,7 @@
     "tests/test_round36.py": "ddf3bd20181a521b1ff654083fd4f428c1a8bcebe99f8b41979d7c5a476b5ae3",
     "tests/test_round37.py": "6d0f3103542b07bb15dd2d3ba5ac3d7589f6abd1aa6b8ab64f20a636bde98a61",
     "tests/test_round38.py": "c1a2c7e9163b9c67deb9f8fc9e557869ea7fc25484aff92c08c0f24cf0621caa",
+    "tests/test_round39.py": "6c1470a203e4d170566540143c3121e8f55ccb0f073c1c7c3a0098430a5aa9f6",
     "tests/test_tui.py": "b89040d75144c2fe47f7035836ade0b97f59e9a4cf877873d09c3bf0e1dfcf21",
     "tests/test_worker.py": "39ba180f8862fec299a99715179e33fe7e05b85c83f8bb084f9ee473193df37b",
     "tools/build_l5_inputs.py": "50e942d88f3756bf35644ac0f0b8daa0b59e0e978efa1fece7240211b692d944",

@@ -93,7 +93,7 @@
     "contract": {
       "actual_src_py_files": 41,
       "claim_checked_fields": null,
-      "claim_regression_passed": 334,
+      "claim_regression_passed": 345,
       "l0_mypy_reported_files": 24,
       "note": "检测到旧 mypy 证据文件数(24) ≠ 真实源码数(41)，本轮把严格口径真跑结果作为新证据留痕，并在 L0 汇总追加第 36 轮说明；历史段落按只追加不改写保留。",
       "stale_evidence_detected": true,
@@ -114,22 +114,22 @@
     "ruff": {
       "all_rules_breakdown": {
         "ANN001": 168,
-        "ANN201": 299,
-        "CPY001": 83,
+        "ANN201": 307,
+        "CPY001": 84,
         "D102": 88,
-        "D103": 346,
-        "D400": 234,
-        "D415": 234,
+        "D103": 354,
+        "D400": 235,
+        "D415": 235,
         "E501": 472,
         "PLR2004": 193,
-        "PT018": 122,
+        "PT018": 125,
         "PTH118": 233,
         "RUF001": 1190,
-        "RUF002": 975,
-        "RUF003": 564,
-        "S101": 1246
+        "RUF002": 981,
+        "RUF003": 567,
+        "S101": 1271
       },
-      "all_rules_total": 7500,
+      "all_rules_total": 7570,
       "fixed_this_round": [
         "B905 ×4：zip() 补 strict=True（warehouse / verifier / test_lark_token_spike）",
         "PLW2901 ×3：for 循环变量被覆盖 → 改用 raw_line / raw_rel",
@@ -139,9 +139,9 @@
         "mypy assignment ×2：rpc.dispatch data 显式标注 dict | None"
       ],
       "full_breakdown": {
-        "EXE002": 89
+        "EXE002": 90
       },
-      "full_findings": 89,
+      "full_findings": 90,
       "gated_findings": 0,
       "high_risk_breakdown": {
         "ICN001": 1,
@@ -160,12 +160,12 @@
         "PTH202": 12,
         "PTH208": 3,
         "RUF005": 2,
-        "S108": 11,
+        "S108": 18,
         "S311": 7,
         "T201": 44,
         "TRY301": 1
       },
-      "high_risk_subset_findings": 213,
+      "high_risk_subset_findings": 220,
       "policy": "风格 / 文档 / 注解类（D/ANN/RUF001-003/E501/S101/PTH 等）按基线六『不以代码量、规则数为准』不强制清零；安全与正确性类（B905 / PLW2901 / S202 / S324 等）逐项核对并真修。",
       "status": "PASS"
     }

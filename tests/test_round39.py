@@ -1,0 +1,101 @@
+"""第 39 轮：运行时目录搬出 /tmp，且归档必须含全部锁定包。
+
+用户：「能避免不在那个区装东西就不装，你不会换位置吗？不要在 Tep 区装」。
+本轮固定旧结论被推翻后的事实，防止以后又悄悄改回 /tmp。
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WS = ROOT.parent
+BOOT = ROOT / "tools" / "bootstrap_env.sh"
+ENV_HOME = WS / ".polyglotlab_env"
+
+
+def _sh(*args: str) -> tuple[int, str, str]:
+    r = subprocess.run(["sh", str(BOOT), *args], cwd=ROOT,
+                       capture_output=True, text=True, check=False)
+    return r.returncode, r.stdout, r.stderr
+
+
+def test_runtime_base_is_not_tmp_by_default():
+    src = BOOT.read_text(encoding="utf-8")
+    assert 'RUNTIME_BASE="${POLYGLOTLAB_RUNTIME_BASE:-/var/tmp}"' in src
+    assert 'RUNTIME_ROOT="$RUNTIME_BASE/polyglotlab_runtime"' in src
+    # 旧写法不能再出现
+    assert '${TMPDIR:-/tmp}/polyglotlab_runtime' not in src
+    assert '"$TMPDIR"' not in src
+
+
+def test_bootstrap_exports_runtime_outside_tmp():
+    rc, out, err = _sh()
+    assert rc == 0, err
+    assert "export POLYGLOTLAB_RUNTIME_BASE=/var/tmp" in out
+    assert "export POLYGLOTLAB_RUNTIME_ROOT=/var/tmp/polyglotlab_runtime" in out
+    assert "/tmp/polyglotlab_runtime" not in out.replace(
+        "/var/tmp/polyglotlab_runtime", "")
+    assert "export POLYGLOTLAB_DEPS=/var/tmp/polyglotlab_runtime/deps" in out
+
+
+def test_no_hardcoded_absolute_paths_in_bootstrap():
+    # 制品不得夹带本机绝对路径（第 12/18/21 轮反复守住的纪律）
+    src = BOOT.read_text(encoding="utf-8")
+    for bad in ("/tmp/pl_deps", "/data/workspace/polyglotlab",
+                "/opt/yb/runtimes", "/tmp/polyglotlab_runtime/deps"):
+        assert bad not in src, bad
+
+
+def test_runtime_ok_covers_all_new_dependencies():
+    src = BOOT.read_text(encoding="utf-8")
+    # 旧自检只查 z3/ortools/pytest/cryptography，导致第 22 轮归档缺
+    # duckdb/clingo/pyarrow 却「看起来恢复成功」
+    for name in ("z3", "ortools", "pytest", "cryptography",
+                 "duckdb", "clingo", "pyarrow"):
+        assert name in src.split("runtime_ok()")[1].split("return 0")[0], name
+
+
+def test_archive_contains_all_new_packages():
+    archive = ENV_HOME / "runtime.tar.zst"
+    sums = ENV_HOME / "RUNTIME.sha256"
+    assert archive.is_file() and sums.is_file()
+    expect = sums.read_text(encoding="utf-8").split()[0]
+    h = hashlib.sha256()
+    with archive.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    assert h.hexdigest() == expect
+    r = subprocess.run(["tar", "--zstd", "-tf", str(archive)],
+                       capture_output=True, text=True, check=False)
+    assert r.returncode == 0
+    names = r.stdout
+    for pkg in ("duckdb", "clingo", "pyarrow"):
+        assert f"deps/{pkg}-" in names, f"归档缺 {pkg}"
+
+
+def test_archive_and_marker_live_outside_tmp():
+    assert ENV_HOME.is_dir() and str(ENV_HOME).startswith(str(WS))
+    marker = Path("/var/tmp/.polyglotlab_runtime_marker")
+    if marker.is_file():
+        assert "/var/tmp" in marker.read_text(encoding="utf-8")
+
+
+def test_cross_session_persistence_is_documented_not_claimed():
+    cov = json.loads((ROOT / "spikes" / "round39_coverage.json").read_text(
+        encoding="utf-8"))
+    assert cov["persistent_archive_cross_session"] == "VERIFIED"
+    assert cov["var_tmp_cross_session"] == "PENDING_NEXT_SESSION"
+    assert any("PENDING" in x or "待下轮复核" in x or "无法自证" in x
+               for x in cov["honest_boundary"])
+    assert cov["runtime_base"] == "/var/tmp"
+    assert cov["tmp_runtime_removed"] is True
+
+
+def test_three_level_fallback_is_documented():
+    src = BOOT.read_text(encoding="utf-8")
+    assert "restore" in src and "build_and_pack" in src
+    assert "三级回退" in src
+    assert "POLYGLOTLAB_RUNTIME_BASE" in src

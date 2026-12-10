@@ -9,7 +9,7 @@
     "cpu_model": {
       "source": "/proc/cpuinfo:model name",
       "status": "AVAILABLE",
-      "value": "AMD EPYC 9754 128-Core Processor"
+      "value": "AMD EPYC 9K65 192-Core Processor"
     },
     "cpu_topology": {
       "note": "只采拓扑计数，不采随负载变化的频率与利用率",
