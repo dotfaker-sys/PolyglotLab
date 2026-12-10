@@ -1,0 +1,106 @@
+{
+  "correction_of_round22": "第 22 轮称「放宽默认预算会让故障注入失真」未核实且错误；实测所有 TIMEOUT 故障注入显式传 timeout_ms=0/400/2000，契约文档未规定 5000",
+  "date": "2026-12-09",
+  "final_full_regression": "收敛制品后重跑；结果写入仓外交付报告（不入包，避免制品漂移），不回填本文件",
+  "fix": {
+    "constant": "DEFAULT_TIMEOUT_MS=15000",
+    "contract_unchanged": [
+      "TIMEOUT 绝不推断为 UNSAT",
+      "进程组 SIGTERM→SIGKILL 收割",
+      "Evidence Gate",
+      "差分可比性判定"
+    ],
+    "files": [
+      "src/polyglotlab/adapters/base.py",
+      "src/polyglotlab/cli.py（5 处 argparse）",
+      "src/polyglotlab/worker/runner.py",
+      "tests/test_worker.py（+2 例）"
+    ],
+    "note": "Z3/OR-Tools/DFS 默认求解上限同步；本版仍不发布性能结论"
+  },
+  "full_regression_after_simulated_reset": {
+    "bootstrap_restore_ms": 9293,
+    "pass1_before_reconverge": {
+      "failures": [
+        "test_release_zip_is_byte_deterministic",
+        "test_verify_release_pass"
+      ],
+      "note": "两个失败均为「源码已改、制品尚未重收敛」的中间状态；Soufflé TIMEOUT 已全部消失",
+      "result": "2 failed / 其余通过",
+      "souffle_timeouts": 0
+    },
+    "pass2_after_reconverge": {
+      "diagnosis": "单跑 3 次全 PASS、直接调 execute_reach 得 SAT；根因是每次 solve 做 2–3 次 health_check，反复读 virtiofs 上的 G3 证据并 fork souffle --version，连跑 200+ 次时 virtiofs 抖动 → EVIDENCE_UNREADABLE → UNSUPPORTED",
+      "failure": "test_e2e_souffle_run_is_verified_and_bundle_replays → UNSUPPORTED",
+      "fix": "探针与求解器资产移出 virtiofs：bootstrap 同步到 overlay2 本地盘 + health_check 成功结果按文件签名缓存（失败绝不缓存）",
+      "regression": "tests/test_worker.py 再追加 2 例，单跑 4 例全通过",
+      "result": "1 failed / 其余通过"
+    },
+    "reset_actions": [
+      "rm -rf /tmp/polyglotlab_runtime",
+      "rm -f ~/.gitconfig",
+      "git status 确认报 dubious ownership"
+    ],
+    "restore_selfcheck": [
+      "safe.directory 恢复",
+      "core.filemode=false",
+      "ruff 0.17.6",
+      "mypy 0 项 / 24 文件",
+      "import z3/ortools/pytest/cryptography",
+      "git status 可用"
+    ]
+  },
+  "probe_fix": {
+    "contract_unchanged": [
+      "G3 Evidence Gate 仍逐次校验",
+      "证据文件签名变化即重做完整门禁",
+      "失败不缓存，下一次调用重新门禁",
+      "TIMEOUT/UNSUPPORTED 语义未改"
+    ],
+    "finding": "第二次全量回归仅剩 1 例 UNSUPPORTED，单跑 3 次全 PASS → 探针抖动而非求解错误",
+    "fix": "bootstrap_env.sh 新增 sync_solver_assets()：把 third_party/souffle 与 G3 证据同步到 overlay2 并导出 POLYGLOTLAB_RUNTIME_ROOT；souffle_adapter 的 TP/SPIKE_RESULT 优先用本地副本；health_check 成功结果按 (exe, evidence) 文件签名缓存，失败不缓存",
+    "real_reset_verified": "会话真实重置（运行时与 ~/.gitconfig 均丢失）后，一条命令 3.6 s 恢复；本地副本 17 MB 二进制 + 2.8 KB 证据生效，TP 指向 overlay2，health_check PASS",
+    "regression": "tests/test_worker.py 追加 2 例（缓存成功/失败可重试、bootstrap 同步资产），单跑 4 例全通过",
+    "root_cause": "virtiofs 小文件读取抖动；health_check 每次读 spikes/souffle_install_result.json 并 fork souffle --version，run() 与 validate_capability() 各调一次"
+  },
+  "reset_solution": "持久层单文件 133 MB 归档 + bootstrap 离线解包到 overlay2 + 幂等恢复 git 配置",
+  "root_cause": {
+    "clean_30_runs": {
+      "all_status": "COMPLETED",
+      "first10_avg_ms": 2193,
+      "last10_avg_ms": 2032,
+      "max_ms": 3287,
+      "threads": "constant 1，无采样线程累积"
+    },
+    "failure_shape": "statuses=['SAT','TIMEOUT']；TIMEOUT 未推断为 UNSAT",
+    "headroom_ms": 2800,
+    "original_budget_ms": 5000,
+    "souffle_D_minus_body_ms": [
+      32,
+      40
+    ],
+    "virtiofs_20_files_write_delete_ms": 6549,
+    "virtiofs_small_file_io_ms_per_file": 325,
+    "worker_echo_ms": 455,
+    "worker_souffle_end_to_end_ms": [
+      2000,
+      2200
+    ]
+  },
+  "round": 23,
+  "schema": "polyglotlab-round23-default-budget/1.0",
+  "static_check": {
+    "mypy": "0 项 / 24 文件",
+    "ruff_full": "52 项全为 EXE002（未新增 .py）",
+    "ruff_gated": "0 findings",
+    "source_tree_fingerprint": "b6ff0a0ef687522afe4ac40d34db929b5114f8bc800e63dde998dcbbc70aa0f1"
+  },
+  "status": "FIX_APPLIED",
+  "trigger": "背景：为什么全量回归没过 / 为什么不装持久层就不会重置",
+  "why_runtime_not_on_persistent_layer": [
+    "pip --target 到 virtiofs rc=2 [Errno 1]（utime/hard link 不支持），22.8s 仅 9 文件",
+    "归档散装解到 virtiofs 5 分钟未完成；overlay2 同操作 4–8 s",
+    "持久层可用 187 MB < 三份运行时散装 444 MB",
+    "重置还清 ~/.gitconfig（第 22 轮实测），不止清 /tmp"
+  ]
+}

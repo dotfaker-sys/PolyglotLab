@@ -22,8 +22,8 @@ OUT_DIR = os.path.join(ROOT, "supply_chain")
 def _roots() -> list[str]:
     roots = []
     with open(LOCK, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
+        for raw_line in f:
+            line = raw_line.strip()
             if not line or line.startswith("#"):
                 continue
             m = re.match(r"^([A-Za-z0-9_.-]+)==([^\s#]+)", line)

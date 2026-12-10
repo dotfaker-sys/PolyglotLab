@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-09",
+  "honest_boundary": [
+    "跨机器 / 跨架构 / 换 Python 版本仍须按锁文件重装（归档内是 cp312 manylinux x86_64 wheel）",
+    "git 与归档都不消灭临时层回收；改的是回收后的恢复成本：联网 pip 22.3 s → 离线解包 7.75 s",
+    "持久层配额 500 MB，归档占 133 MB；若连归档也丢，兜底联网重装仍可用",
+    "归档位于仓库外，不受 git 跟踪，也不被 g6_release 扫进制品",
+    "求解逻辑、Evidence Card、L5、regen_cross_kernel、L6 性能结论全部未变",
+    "宿主内核不可升级（平台运行时提供，无 root / 无 /boot / 无 CAP_SYS_MODULE）；内核维度仍用第 20 轮 TCG guest 方案"
+  ],
+  "post_reset_full_regression": {
+    "after_reset": "6 例失败：2 个 four_samples、3 个 reach_compare、1 个 100-seed",
+    "before_reset": "228 passed（同一份 src/，r22z_final.log）",
+    "classification": "ENVIRONMENT_FLAKY_NOT_CODE_REGRESSION",
+    "decision": "不调大默认预算交付：test_worker/test_reachability/test_polyglotlab 有多组 TIMEOUT 故障注入用例，改预算会改变契约语义。按基线四挂起，下一轮单独做「冷启动预算与故障注入解耦」",
+    "evidence": [
+      "souffle --version ×3 = 555-574 ms",
+      "souffle -D- ×3 = 2773/3438/4526 ms",
+      "单样例 ×5 = 25.2/26.0/26.5/27.5/30.6 s，3 失败 2 通过",
+      "git diff 未碰 src/；重置前同 src 为 228 passed"
+    ],
+    "failure_shape": "statuses=[\"SAT\",\"TIMEOUT\"]；TIMEOUT 未被推断成 UNSAT",
+    "open_item": "FLKY_SOUFFLE_COLD_START_BUDGET",
+    "root_cause": "环境重置后 souffle -D- 真实执行 2773/3438/4526 ms（--version 仅 555-574 ms）；Worker 默认 timeout_ms=5000 覆盖不了冷启动 + Worker 启动 + 采样 + 收割宽限",
+    "status": "FAILED_6_SOUFFLE_TIMEOUTS"
+  },
+  "reproducibility_recheck": {
+    "A": "归档恢复的运行时生成一次",
+    "A_sha256": "a8604bfb2f7f270f5493448b350d06555d91783521069d2d8cc8795a3c1224a8",
+    "B": "同一份依赖复制到另一路径后生成一次",
+    "B_sha256": "a8604bfb2f7f270f5493448b350d06555d91783521069d2d8cc8795a3c1224a8",
+    "identical": true,
+    "note": "A/B 是同一份工程输入（含新增 bootstrap 脚本与测试、但尚未写入本证据文件）的中间生成值；本证据入包后输入改变，最终制品哈希以 SHA256SUMS 为准",
+    "purpose": "换依赖位置是否改制品（复验第 12 轮 A/F/G 组）",
+    "release_zip_members": 214
+  },
+  "root_cause": {
+    "persistent_layer_fs": "virtiofs（500 MB 配额，已用约 308 MB）",
+    "pip_to_persistent": {
+      "bytes": 33792,
+      "cause": "shutil.copytree 设 mtime；virtiofs 不支持 utime / hard link（与第 15 轮归因修正同源）",
+      "elapsed_ms": 22795,
+      "error": "[Errno 1] Operation not permitted",
+      "files": 9,
+      "rc": 2
+    },
+    "pip_to_temporary": {
+      "bytes_uncompressed": 381681664,
+      "elapsed_ms": 22339,
+      "files": 8773,
+      "note": "三份运行时散装合计约 444 MB，持久层物理上也放不下",
+      "rc": 0
+    },
+    "temporary_layer_fs": "overlay2（10 GB 本地盘）"
+  },
+  "round": 22,
+  "schema": "polyglotlab-offline-runtime-bootstrap/1.0",
+  "self_caught_regressions": [
+    "首轮用简化 PYTHONPATH 跑 mypy 报 1 error（缺 types-PyYAML stub）；按第 17 轮固定口径补齐 devtools 后 0 项，并把 devtools 加入 bootstrap 导出的 PYTHONPATH",
+    "virtiofs 实测失败后未直接把依赖搬过去，避免用一个看似合理但装不动的方案交付",
+    "新增回归测试误把 ROOT 当 Path 用导致 TypeError；改为 Path(ROOT) 后通过，并按第 17 轮规矩重跑固定口径、重落证据、重算源码树指纹",
+    "收尾时环境再次重置，HOME 下 git 全局配置也被清空；bootstrap 补幂等 restore_git_config()，完整重置一条命令恢复（9.0 s）"
+  ],
+  "solution": {
+    "archive": "持久层仓库同级隐藏目录中的单个 runtime.tar.zst",
+    "archive_build_ms": 4176,
+    "archive_bytes": 138489126,
+    "archive_sha256": "0c4e546d40f19797f3511fb4b964b75163a25edaf6fef40435dd99fbdd0ab23a",
+    "bootstrap": "tools/bootstrap_env.sh（相对推导路径，stdout 只给 export，日志走 stderr）",
+    "fallback": "归档缺失或 SHA-256 不符 → 拒绝解包，回退按锁文件 pip 重装",
+    "git_config_self_heal": {
+      "finding": "收尾时环境又重置，HOME 下 ~/.gitconfig 被清空，safe.directory 丢失，git status 直接报 dubious ownership——归档解决了依赖，却漏了 git 全局配置",
+      "fix": "bootstrap 增加幂等 restore_git_config()：恢复 global safe.directory，并兜底设仓库级 core.filemode=false（virtiofs 0o777）",
+      "full_reset_restore_ms": 9006,
+      "verified": [
+        "git status 可用",
+        "safe.directory 条目数 1（重复执行不累积）",
+        "core.filemode=false",
+        "ruff 0.17.6",
+        "mypy 0 项 24 文件"
+      ]
+    },
+    "modes": [
+      "无参数：运行时缺失才从归档恢复",
+      "--verify：只校验",
+      "--rebuild：按锁文件重装并刷新归档"
+    ],
+    "offline_restore_ms": 7750,
+    "offline_restore_ms_note": "纯依赖解包 7750 ms；含 git 配置自愈的完整重置恢复 9006 ms",
+    "restore_selfcheck": [
+      "ruff 0.17.6 可执行",
+      "mypy 1.18.2 可执行",
+      "import z3/ortools/pytest/cryptography 通过"
+    ],
+    "runtime": "解包到 overlay2 临时层的 polyglotlab_runtime/{deps,devtools,mypy}",
+    "truth_source": "requirements.lock.txt（归档只是本机缓存，不入库、不进制品、不是新真相源）"
+  },
+  "static_check": {
+    "mypy": "Success: no issues found in 24 source files",
+    "regression_added": "tests/test_reproducibility.py 追加 2 例（脚本自足、无本机绝对路径、归档不进制品）",
+    "ruff_full": "52 项全为 EXE002（未新增 .py 文件）",
+    "ruff_gated": "0 findings（exit 0）"
+  },
+  "status": "COMPLETE",
+  "trigger": "复核问题：依赖为什么不换个位置装、为什么一定要在临时层安装"
+}

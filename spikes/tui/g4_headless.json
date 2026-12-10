@@ -1,0 +1,1 @@
+{"schema":"polyglotlab-tui-headless/1.0","status":"PASS","runtime":"bun 1.4.0","headless_no_tty":true,"frame_width":100,"panels_expected":["Token Explorer","AST-IR","Backend Matrix","Run Diff"],"panels_missing":[],"has_header":true,"has_footer":true,"renderer_disposed":true}

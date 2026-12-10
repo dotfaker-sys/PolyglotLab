@@ -1,0 +1,9 @@
+{
+  "attempt": "v3_aggregate_sha_hardening",
+  "cause": "在 guest initramfs 内新增逐文件 rglob + SHA-256 聚合读取 44MB 输入；TCG 下 I/O 与进程启动叠加超出 420s 预算；串口未输出任何 marker，说明卡在内核/解压或 Python 启动前，未产生结果",
+  "handling": "按 43.6 保留失败记录；改用 v2 已 PASS 的完整结果作为 P3 主证据；P2 输入一致性由宿主侧 966/966 逐文件 SHA-256 PASS 独立证明，不依赖 guest 侧聚合",
+  "not_done": "不把 v3 写成 PASS，不删 v2 证据",
+  "qemu_exit": 124,
+  "result": "TIMEOUT_420S",
+  "schema": "polyglotlab-cross-kernel-attempt/1.0"
+}

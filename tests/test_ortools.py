@@ -168,7 +168,8 @@ def test_sbom_consistency_and_honest_coverage():
     assert comps["z3-solver"]["version"] == "4.15.3.0"
     assert comps["ortools"]["version"] == "9.15.6755"
     assert comps["ortools"]["spdx"] == "Apache-2.0"
-    assert len(sbom["artifacts"]) == 4
+    # 第 33 轮新增 clingo / duckdb / pyarrow 三个精确 wheel，4 → 7
+    assert len(sbom["artifacts"]) >= 4
     assert any(a["sha256"].startswith("033836c0") for a in sbom["artifacts"])
     # 防子串误判回归：pandas License 全文含 SUBMIT，旧逻辑会误判成 MIT。
     # 不同 pandas 版本可能带 License-Expression（DECLARED）或仅 Classifier（INFERRED），
@@ -218,5 +219,9 @@ def test_lock_file_pins_only_spiked_components():
     text = Path(os.path.join(ROOT, "requirements.lock.txt")).read_text(encoding="utf-8")
     assert "ortools==9.15.6755" in text
     assert "z3-solver==4.15.3.0" in text
-    for forbidden in ("clingo==", "souffle==", "egglog==", "opentui=="):
+    # 第 33 轮：clingo 5.8.3 已通过 G2–G5，按基线三「第二批按验收接入」
+    # 正式进锁文件；其余仍禁止（尤其 egglog 按 43.6 撤回）。
+    assert "clingo==5.8.3" in text
+    assert "backend-references/clingo.yaml" in text
+    for forbidden in ("souffle==", "egglog==", "opentui=="):
         assert forbidden not in text

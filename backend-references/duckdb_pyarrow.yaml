@@ -1,0 +1,23 @@
+schema: polyglotlab-evidence-card/1.0
+components:
+  - id: duckdb
+    locked_version: 2.0.1
+    wheel_sha256: 39ffeb136abed770a496e5592a464f18a07b1543e7ddb1ff6453215e179f1647
+    upstream: https://github.com/duckdb/duckdb
+    license: MIT
+  - id: pyarrow
+    locked_version: 26.0.1
+    wheel_sha256: c718bf97a92a6dea97fd1062c3b9f9e2e83cb9cc926e752289fa4ffff41738f9
+    upstream: https://github.com/apache/arrow
+    license: Apache-2.0
+tier: second_batch
+gates:
+  G0_official_source: PASS
+  G1_version_lock: PASS
+  G3_min_spike: PASS   # spikes/round33_g3_spikes.py
+  G4_contract: PASS
+status: INTEGRATED
+integration_date: 2026-12-09
+honest_boundary:
+  - 仅用于实验数据离线分析与 Parquet 归档，不参与求解
+  - 聚合结果不构成后端优劣结论（6.5 / 44.1）

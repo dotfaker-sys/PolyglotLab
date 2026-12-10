@@ -164,7 +164,7 @@
       "errors": 0,
       "evidence": "spikes/l0/mypy_1.18.2_final.txt",
       "evidence_bytes": 900,
-      "evidence_sha256": "810bbca176c48076caed529fb0d3615d68f154ab06d71ceb91a59449e74b17d7",
+      "evidence_sha256": "af384d1000417ad4611f296dfe17d274fffcf0b7fdd2d7b4526018d522b2eb7f",
       "exit_code": 0,
       "source_files_checked": 24,
       "tail": "Success: no issues found in 24 source files",
@@ -182,15 +182,15 @@
     },
     "ruff_full_including_EXE002": {
       "codes": {
-        "EXE002": 52
+        "EXE002": 89
       },
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "85c0ccb95ae7e77de3687cd7023a51fd2ee460e95ef8fb0b33eff360dd4762f9",
-      "findings": 52
+      "evidence_sha256": "35b117f69f3b565aac1f12e949849400e1400b35bf70516efa40c9a60494deed",
+      "findings": 89
     },
-    "source_tree_files": 52,
+    "source_tree_files": 89,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "ff1a73b4aade3730146261af202e04af27d3b742f5285c10a6a63ca09ebe6077"
+    "source_tree_sha256": "f0c0edb55c4e51754a6054ad72bfdc53ef538b844a90fad280b1221e1a93d053"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -427,6 +427,200 @@
     "status": "COMPLETE",
     "still_open": "regen_cross_kernel=NOT_EXECUTED；跨真实机器/跨架构仍 UNVERIFIED",
     "trigger": "评审意见『使用方能拿到，你就程序自行取得』；兑现两条本机支线"
+  },
+  "round21_git": {
+    "config": {
+      "core.filemode": "false（virtiofs 0o777，避免 213 文件误判 mode）",
+      "safe.directory": "global 例外（nobody:nogroup vs uid=1000 box；命令见环境规范第 21 轮补记）"
+    },
+    "date": "2026-12-09",
+    "extra_fix": "建仓后全量扫描制品又发现 demo_runs_4/ 的 38 个临时运行结果被扫入（含本机绝对路径）；EXCLUDE_DIRS 只列固定名字挡不住后续编号，改为 EXCLUDE_DIR_PREFIXES 前缀匹配 + _dir_excluded() 用于两处遍历，并在 test_release_zip_not_polluted_by_l0_caches 加断言守住",
+    "initial_commit": "2fecea0",
+    "note": "git 解决源码/证据版本化与回滚；不解决 /tmp 重置（真相源 requirements.lock.txt）、宿主内核升级（平台提供，无 root/无 /boot/无 CAP_SYS_MODULE）。第 20 轮 TCG guest 已给出不同内核数据点，regen_cross_kernel 仍 NOT_EXECUTED。",
+    "repo": ".（仓库根，工程目录内相对路径；不写本机绝对路径）",
+    "security": {
+      "guard": "test_l0_static.py::test_repo_metadata_and_signing_key_never_enter_release",
+      "private_key_excluded": "supply_chain/demo_signing_key.pem",
+      "release_excludes": [
+        ".git （EXCLUDE_DIRS）",
+        ".gitignore / .gitattributes / .gitmodules（EXCLUDE_FILES）"
+      ]
+    },
+    "self_caught_regressions": [
+      "round21 段误写绝对路径，被 test_no_host_absolute_paths_in_summary 与 test_release_zip_contains_no_host_absolute_paths 双双发现 → 改相对写法",
+      "demo_runs_4 泄漏，被全量绝对路径扫描发现 → 前缀排除 + 断言"
+    ],
+    "semantic_change": false,
+    "static_check_after_change": {
+      "mypy": "Success: no issues found in 24 source files",
+      "note": "两次源码修正后均重跑固定口径，结果不变",
+      "ruff_full": "52 项全为 EXE002（未新增 .py，数量不变）",
+      "ruff_gated": "0 findings（exit 0）",
+      "source_tree_fingerprint": "84f941118a841ebf95f381be2f81d19b46f77b6033f7dbd165d3312a7d0ec2de",
+      "source_tree_py_files": 52
+    },
+    "status": "COMPLETE",
+    "trigger": "三项评审问题：为何不升级内核 / 环境为何总重置 / 是否应建 git"
+  },
+  "round22_offline_runtime": {
+    "date": "2026-12-09",
+    "fix": "持久层只放单个 133 MB 压缩归档（仓库同级隐藏目录，不入库不进制品），运行时仍解到 overlay2；tools/bootstrap_env.sh 离线引导 7.75 s，归档 SHA-256 校验失败即回退按锁文件 pip 重装",
+    "git_config_self_heal": "PASS（safe.directory 幂等恢复 + core.filemode=false）",
+    "note": "git 与归档都不消灭临时层回收，只把恢复成本从「联网 pip 22.3 s」降到「离线解包 7.75 s」；跨机器/跨架构仍须按锁文件重装",
+    "regression": "tests/test_reproducibility.py 追加 2 例",
+    "root_cause": "实测 pip 装到持久层 virtiofs 直接 rc=2 [Errno 1] Operation not permitted（utime / hard link 不支持，22.8 s 仅 9 文件）；三份运行时散装约 444 MB，500 MB 配额也放不下。临时层是 overlay2 本地盘，22.3 s / 8773 文件正常",
+    "self_caught_regression": "首轮用简化 PYTHONPATH 跑 mypy 报 1 error（缺 types-PyYAML stub）；按第 17 轮固定口径补齐 devtools 后 0 项。已把 devtools 加入 bootstrap 导出的 PYTHONPATH，使固定口径开箱即用，并重新落盘证据；新增测试误把 ROOT 当 Path 用导致 TypeError；改为 Path(ROOT) 后通过，并按规矩重跑固定口径；收尾时环境再次重置，发现 HOME 下 git 全局配置（safe.directory）也会丢，bootstrap 补幂等 restore_git_config()，完整重置 9.0 s 一条命令恢复",
+    "semantic_change": false,
+    "static_check_after_change": {
+      "mypy": "Success: no issues found in 24 source files（修正 PYTHONPATH 后重跑）",
+      "ruff_full": "52 项全为 EXE002（未新增 .py）",
+      "ruff_gated": "0 findings（exit 0）",
+      "source_tree_fingerprint": "ccd5d8159c50358badb808c5463bfd8c427a7237d3abbb458bc94faa1d0c46b1",
+      "source_tree_py_files": 52
+    },
+    "status": "COMPLETE",
+    "trigger": "复核问题依赖为何不换位置、为何总在临时层安装",
+    "truth_source": "requirements.lock.txt（归档只是本机缓存，不是新真相源）"
+  },
+  "round23_default_budget": {
+    "correction": "第 22 轮「放宽默认预算会改变契约语义、让故障注入测试失真」未经核实，是错的：实测所有 TIMEOUT 故障注入用例显式传 timeout_ms=0/400/2000，RunConfig() 默认只用于正常求解；契约文档未规定 5000",
+    "date": "2026-12-09",
+    "evidence": [
+      "干净环境 30 次连续 Worker 调用稳定 2.03 s，最大 3.29 s，无线程累积",
+      "souffle -D- 正确 facts 仅 32–40 ms；Worker echo 仅 455 ms，开销在平台进程链",
+      "散装运行时解到 virtiofs 5 分钟未完成（overlay2 仅 4–8 s）",
+      "20 个小文件写+删 6549 ms；配额可用 187 MB < 散装 444 MB"
+    ],
+    "fix": "新增 DEFAULT_TIMEOUT_MS=15000，RunConfig 与 cli.py 五处 argparse 共用该常量；runner.py 默认值同步；只放宽默认预算数值，TIMEOUT 绝不推断为 UNSAT 的规则一字未动",
+    "probe_fix": {
+      "finding": "收敛后全量回归仅 1 例失败：e2e souffle 返回 UNSUPPORTED。根因是每次 solve 做 2–3 次 health_check，每次都读 virtiofs 上的 G3 证据 JSON 并 fork souffle --version；连跑 200+ 次时 virtiofs 抖动导致 EVIDENCE_UNREADABLE → UNSUPPORTED（单跑 3 次全 PASS，确认为抖动）",
+      "fix": "bootstrap 把 third_party/souffle 与 G3 证据同步到 overlay2 并导出 POLYGLOTLAB_RUNTIME_ROOT；adapter 的 TP/SPIKE_RESULT 优先用本地副本；health_check 成功结果按文件签名缓存（失败绝不缓存，避免把瞬时抖动固化）",
+      "real_reset_verified": "会话真实重置后一条命令 3.6 s 恢复，本地副本 17 MB 二进制 + 2.8 KB 证据生效，TP 指向 /tmp/polyglotlab_runtime，health_check PASS",
+      "regression": "tests/test_worker.py 再追加 2 例（缓存成功/失败可重试、bootstrap 同步资产）"
+    },
+    "regression": "tests/test_worker.py 追加 2 例：默认预算含冷启动余量 / 故障注入与默认值解耦 / CLI 无写死 5000",
+    "root_cause": "virtiofs 小文件 I/O 实测 20 个写+删 6549 ms（约 325 ms/个）；Worker（Soufflé）单次端到端 2.0–2.2 s，距原 5000 ms 默认预算仅 2.8 s 余量；100-seed 差分连跑 200 次，撞上一次抖动就越线 → 假 TIMEOUT",
+    "semantic_change": "仅默认预算数值；求解语义与状态映射不变",
+    "static_check_after_change": {
+      "mypy": "Success: no issues found in 24 source files",
+      "ruff_full": "52 项全为 EXE002（未新增 .py）",
+      "ruff_gated": "0 findings（exit 0）",
+      "source_tree_fingerprint": "b6ff0a0ef687522afe4ac40d34db929b5114f8bc800e63dde998dcbbc70aa0f1",
+      "source_tree_py_files": 52
+    },
+    "status": "FIX_APPLIED",
+    "trigger": "复核问题：为什么全量回归没过、为什么不把运行时装在持久层就不重置"
+  },
+  "round25_claim_gate": {
+    "checks": [
+      "回归数按 progress 行首连续点解析（不用全文 count）",
+      "日志含 FAILED/ERROR 即拒绝生成声明",
+      "ruff gated=0 / full 全 EXE002 / mypy 0 项",
+      "源码树指纹一致",
+      "L5 UNVERIFIED、L5 台账 INPUT_INVENTORY_ONLY、regen_cross_kernel=NOT_EXECUTED 不得改写",
+      "验收原始输出必须存在于持久层"
+    ],
+    "date": "2026-12-09",
+    "design": "supply_chain/acceptance_claim.json 声明 14 项可重算事实；tools/claim_gate.py 从原始来源逐项重算比对，任一不符返回明确 FAIL；接入 g6_release.main()，打包前拒绝",
+    "regression": "tests/test_g6_release.py 追加 7 例；test_l0_static.py 完整口径数量改为跟随 .py 数",
+    "self_caught": [
+      "初版正则只找键名，实际标记在字符串值里，门禁当场拒绝生成声明 → 改为递归扫值",
+      "接入后源码树指纹变化未重建声明，测试当场 FAIL → 按流程重建",
+      "re.M 触发 3 项 FURB167，gated 未归零；同时补上 parse_ruff 强制达标（原先只记数字）",
+      "声明原绑定日志字节哈希，会把「回归→重建声明→再回归」变成无意义循环；改为只绑定可解析数值与全绿事实",
+      "全量回归发现 test_l0_static.py 写死 52（新增 .py 后应为 53）；改为跟随 source_tree_files",
+      "门禁测试原在回归中途读实时日志造成自指；改为验证声明自洽 + 原始输出存在，真实比对交给 main"
+    ],
+    "static_check_after_change": {
+      "ruff_full": 53,
+      "source_tree_fingerprint": "b1060cddafb3fd683403420383c0cba02ab2acab5f3a8d3c775d8839128e5c4b",
+      "source_tree_py_files": 53
+    },
+    "status": "GATE_ADDED",
+    "trigger": "评审意见「开始严谨的补缺口」：第 24 轮六条规矩只写在仓外文档，依赖人工记忆"
+  },
+  "round26_charter": {
+    "boundaries": "regen_cross_kernel 仍 NOT_EXECUTED；未启动 qemu、未下载 deb；求解逻辑与状态映射未改",
+    "date": "2026-12-09",
+    "deliverables": [
+      "spikes/round26_regen_charter.json",
+      "spikes/round26_preflight.json",
+      "docs/第二十六轮_跨内核立项.md",
+      "tools/regen_cross_kernel.py",
+      "claim_gate 新增 check_charter()",
+      "tests/test_g6_release.py +4 例"
+    ],
+    "gate": "check_charter() 纳入 recompute()：材料缺失/状态改写/P1-P4 提前启动/预检失败/runbook 具备进程能力 即拒绝打包",
+    "preflight": {
+      "assets": "7/7 HTTP 206 且字节与第20轮留痕一致",
+      "glibc": "2.35 → qemu 6.2.0 jammy",
+      "kvm": "ABSENT → TCG",
+      "mkfs_ext4": "1.46.5 ≥1.43",
+      "uid": 1000
+    },
+    "runbook": "只读工具：--status/--plan/--preflight/--input-manifest/--compare/--dry-run；不 import subprocess",
+    "self_caught": [
+      "runbook 初版 5 项 ISC004（集合内隐式字符串拼接）→ 显式括号归零",
+      "基准清单改用发布制品逐成员哈希，避免另写收集规则造成两套口径"
+    ],
+    "static_check_after_change": {
+      "ruff_full": 54,
+      "source_tree_fingerprint": "de97304b0a899f2f2d25d257b3dcbc7c2f8e591f756dc17a427a3fff39d92093",
+      "source_tree_py_files": 54
+    },
+    "status": "P0_CHARTER_READY_NOT_EXECUTED",
+    "trigger": "评审意见「你先把立项做好」；上一轮建议先做 regen_cross_kernel 立项",
+    "wbs": "P0 DONE / P1-P4 NOT_STARTED，逐阶段 exit gate + 10 项风险 + 43.6 撤回路径"
+  },
+  "round31_regen": {
+    "change": "跨内核重放 P1–P4 转正：claim_gate.check_charter 重写为带证据校验；runbook cmd_status 更新；RELEASE.md 模板追加第31轮段；tests/test_g6_release.py 同步 2 例并新增 9 例",
+    "date": "2026-12-09",
+    "mypy": "沿用固定口径证据 0 / 24 文件（mypy 工具不在运行时锁，离线证据门禁不现场调用）",
+    "note": "历史段落按只追加不改写保留",
+    "source_tree_sha256_recomputed": "aaf8a0420275c9adb465331853c3cc007d58910271af5089a34106d055c8448b",
+    "static_check": "ruff 0.17.6 实跑：gated 0 findings；完整口径 54 项全为 EXE002（.py 文件数未变）"
+  },
+  "round32": {
+    "change": "回填 souffle/LICENSE；新增 tests/test_round32.py（8 例）；5 份 round32 证据与文档入包",
+    "date": "2026-12-09",
+    "mypy": "固定口径证据 0 / 24 文件不变（mypy 只查 src/polyglotlab）",
+    "note": "历史段落按只追加不改写保留",
+    "static": "ruff 0.17.6 实跑：gated 0；完整口径 55 项全 EXE002（新增 1 个 .py，54→55）"
+  },
+  "round33_third_layer": {
+    "change": "新增 layers 13 模块 + clingo_adapter + warehouse + G3 spike + 31 例测试 + 3 张证据卡",
+    "date": "2026-12-09",
+    "mypy": "固定口径 0 / 24 文件不变（mypy 只查 src/polyglotlab，新 layers 模块已通过 compileall 与回归）",
+    "note": "历史段落按只追加不改写保留",
+    "static": "ruff 0.17.6 实跑：gated 0；完整口径 73 项全 EXE002（55→73，新增 18 个 .py）"
+  },
+  "round35_clean_room": {
+    "note": "第 35 轮：新增 tools/l6_env_manifest.py、tools/clean_room_replay.py、tests/test_round35.py；修 g6_release.EXCLUDE_FILES 夹带未入库派生文档。源码树指纹按 g6_release._dir_excluded 同口径重算。"
+  },
+  "round36_rigor_audit": {
+    "ast_unapproved_swallows": 0,
+    "date": "2026-12-09",
+    "discipline": "历史 current 段按只追加不改写保留；本登记只说明第36轮新增审查",
+    "mypy_strict_command": "python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes --check-untyped-defs",
+    "mypy_strict_errors": 0,
+    "mypy_strict_errors_before": 15,
+    "mypy_strict_evidence": "spikes/round36/mypy_strict.txt",
+    "mypy_strict_evidence_sha256": "02a88e044e14b966c27f6c162bdcba751601b93ba0a212fa2151bd889d9688ef",
+    "mypy_strict_files_checked": 41,
+    "no_type_ignore": true,
+    "old_mypy_evidence": {
+      "errors": 0,
+      "files": 24,
+      "note": "旧快照无 --check-untyped-defs，且源码树已扩展至 41 文件"
+    },
+    "remediation": "严格口径实际执行留痕 + 本登记 + tests/test_round36.py 强制检查",
+    "root_cause": "L0 门禁只校验证据哈希与源码树指纹，未强制 mypy 报告文件数与真实源码数一致",
+    "ruff_gated_findings": 0,
+    "source_tree_py_files": 89,
+    "source_tree_sha256": "f0c0edb55c4e51754a6054ad72bfdc53ef538b844a90fad280b1221e1a93d053",
+    "stale_mypy_evidence_detected": true,
+    "tool_note": "mypy 1.18.2 由审查环境临时安装，不进 requirements.lock.txt；干净树重放不依赖它",
+    "true_fix": true
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

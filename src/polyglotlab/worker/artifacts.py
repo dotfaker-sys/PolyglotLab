@@ -52,8 +52,8 @@ class ArtifactStore:
 
         tmp = tempfile.mkdtemp(prefix=f".tmp-{run_id}-", dir=self.root)
         written: list[str] = []
-        for rel, value in files.items():
-            rel = rel.replace("\\", "/").lstrip("/")
+        for raw_rel, value in files.items():
+            rel = raw_rel.replace("\\", "/").lstrip("/")
             if not rel or ".." in rel.split("/"):
                 raise ValueError(f"UNSAFE_ARTIFACT_PATH: {rel!r}")
             target = os.path.join(tmp, rel)
@@ -95,8 +95,8 @@ class ArtifactStore:
             return {"status": "FAIL", "reason": "MISSING_CHECKSUM_FILE"}
         expected: dict[str, str] = {}
         with open(cs, encoding="utf-8") as f:
-            for line in f:
-                line = line.rstrip("\n")
+            for raw_line in f:
+                line = raw_line.rstrip("\n")
                 if not line:
                     continue
                 try:

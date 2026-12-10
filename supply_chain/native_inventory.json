@@ -630,6 +630,11 @@
         "sha256": "3be749cafae4439a9886101377ead71bfdd7f79af2d7904084f85d060abcde2d"
       },
       {
+        "bytes": 1868,
+        "path": "third_party/souffle/LICENSE",
+        "sha256": "a8fa2b59b71f4bf1aaf8713e9fd8015becf1dcab9d77330799f0641135367526"
+      },
+      {
         "bytes": 322,
         "path": "third_party/souffle/SHA256SUMS",
         "sha256": "92241d3c60930a9e28f6aabf7122f3b070c48c2ecfb98d4dc21b32f090cdbfd2"

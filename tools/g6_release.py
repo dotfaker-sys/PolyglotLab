@@ -41,10 +41,29 @@ PRIVATE_KEY = os.path.join(SC, "demo_signing_key.pem")
 PUBLIC_KEY = os.path.join(SC, "signing_public_key.pem")
 
 # zip 内排除：缓存、临时运行结果、以及所有发布产物（否则签名会让制品内容循环变化）
-EXCLUDE_DIRS = { ".mypy_cache", ".ruff_cache", "__pycache__", ".pytest_cache", ".hypothesis", "demo_runs", "runs_workspace", ".git"}
+EXCLUDE_DIRS = { ".mypy_cache", ".ruff_cache", "__pycache__", ".pytest_cache", ".hypothesis", "runs_workspace", ".git",
+    # 第 34 轮：Bun 运行期依赖树不进制品；tui/ 的源码与 bun.lock 仍入库、仍进制品
+    "node_modules"}
+# 临时运行结果目录按前缀排除（第 21 轮：demo_runs_4 曾把 38 个含本机绝对路径的
+# 运行结果扫进制品；只列固定名字挡不住 demo_runs_5，故用前缀）
+EXCLUDE_DIR_PREFIXES = ("demo_runs",)
+
+
+def _dir_excluded(name: str) -> bool:
+    return name in EXCLUDE_DIRS or name.startswith(EXCLUDE_DIR_PREFIXES)
 EXCLUDE_FILES = {
     "SHA256SUMS", "SHA256SUMS.sig", "signing_public_key.pem", "demo_signing_key.pem",
     "RELEASE.md", "VERIFY.md", "release_manifest.json",
+    # 第 35 轮干净树重放暴露：以下三份也是 g6_release 生成的派生物且被
+    # .gitignore 排除（不在 git 里）。此前漏出 EXCLUDE_FILES，导致制品夹带
+    # 3 个「只能靠本机残留重建」的文件，干净 checkout 重放无法字节一致。
+    "SBOM.md", "NOTICE.md", "native_component_audit.md",
+    # 第 37 轮：跨机器清单记录「当前制品的逐成员哈希与 zip SHA-256」，
+    # 若它自己进制品就构成自指循环（清单变→制品变→清单过期）。排除后
+    # 变成单向依赖；仓外 PolyglotLab_跨机器一键重放包/ 才是交付物。
+    "cross_machine_manifest.json",
+    # 第 21 轮：仓库元数据不进发布制品（EXCLUDE_DIRS 已排除 .git，这里补隐藏文件）
+    ".gitignore", ".gitattributes", ".gitmodules",
 }
 EXCLUDE_SUFFIX = (".pyc", ".pyo", ".sig")
 
@@ -68,6 +87,16 @@ def _purl(name: str, version: str) -> str:
 
 
 # ── 1. CycloneDX 1.6 ────────────────────────────────────────────
+def _primary_spdx() -> str:
+    """主项目 SPDX 表达式从独立声明文件读，不硬编码在构建器里。"""
+    d = json.loads(Path(os.path.join(SC, "primary_license.json")).read_text(
+        encoding="utf-8"))
+    spdx = d["spdx_expression"]
+    if d.get("legal_opinion") != "NOT_RENDERED":
+        raise ValueError("主项目声明不得写成法律意见")
+    return spdx
+
+
 def build_cyclonedx(sbom: dict) -> dict:
     # 确定性 serialNumber：由 SBOM 内容派生，不用随机 uuid
     raw = json.dumps(sbom, sort_keys=True, ensure_ascii=False).encode("utf-8")
@@ -114,7 +143,8 @@ def build_cyclonedx(sbom: dict) -> dict:
             "timestamp": "2026-12-08T00:00:00Z",
             "tools": [{"vendor": "PolyglotLab", "name": "tools/g6_release.py", "version": "1.0.0"}],
             "component": {"type": "application", "name": "PolyglotLab", "version": "0.1.0",
-                          "bom-ref": "pkg:generic/polyglotlab@0.1.0"},
+                          "bom-ref": "pkg:generic/polyglotlab@0.1.0",
+                          "licenses": [{"license": {"id": _primary_spdx()}}]},
             "properties": [{"name": "polyglotlab:sbom_coverage",
                             "value": "python-distribution-metadata + pinned-root-wheels"}],
         },
@@ -579,6 +609,115 @@ def sign_release(zip_info: dict) -> dict:
                 "**L5 仍 UNVERIFIED**。`g6_release.main()` 强制校验台账存在并纳入 "
                 "`SHA256SUMS`。另在源码变更后按第 12 轮同口径复验 7 组环境扰动，"
                 "结果见 `spikes/round19_repro_matrix.json`；跨机器/跨内核仍 NOT_EXECUTED。\n\n"
+                "第 20 轮（自行下载与跨内核启动）：18 个文件 / 122.5 MB 全部自行取得。"
+                "Node v26.4.0 路径实测 `RUNTIME_UNSUPPORTED`（engines 满足但原生 FFI 未实现，"
+                "负例 exit 2 是假通过、不计 G3 错误态）；qemu 6.2.0 以 TCG 无 KVM 启动 "
+                "6.8.0-155-generic guest（宿主 6.6.69），initrd /init 执行并正常关机，"
+                "跨内核 guest 启动 PASS。排障根因留案：`qemu-system-common` 未解包会缺 "
+                "`accel-tcg-x86_64.so` 导致 accel 初始化断言失败。"
+                "**`regen_cross_kernel` 仍 NOT_EXECUTED**：guest 内未重生成制品、未比对字节。\n\n"
+                "第 21 轮（纳入 git 管理）：设 `core.filemode=false` 应对 virtiofs 的 `0o777`，"
+                "`safe.directory` 应对属主差异；本地自签名私钥由 `.gitignore` 首条排除，"
+                "仓库元数据不进制品。全量回归自己发现两处回归并修正：证据段误写本机绝对路径、"
+                "`demo_runs_4/` 的 38 个临时运行结果混入制品（改为目录前缀排除）。\n\n"
+                "第 22 轮（离线运行时引导）：实测 pip 装到 virtiofs 直接 "
+                "`rc=2 [Errno 1] Operation not permitted`（utime / hard link 不支持），"
+                "且持久层配额放不下散装依赖；故持久层只放 **单个** `runtime.tar.zst` "
+                "（133 MB，含 deps/devtools/mypy），运行时仍在 overlay2 本地盘。"
+                "`tools/bootstrap_env.sh` 在环境重置后离线解包恢复，实测 **7.75 s**"
+                "（对比按锁文件 pip 重装 22.3 s），归档哈希校验失败则回退按锁文件重装。"
+                "真相源仍是 `requirements.lock.txt`，归档只是本机缓存，不入库、不进制品。\n\n"
+                "第 23 轮（flaky 闭环与重置实证）：第 22 轮把 Soufflé flaky 挂起的理由"
+                "（「放宽默认预算会让故障注入失真」）经核实是错的——实测所有 TIMEOUT "
+                "故障注入用例显式传 `timeout_ms=0/400/2000`，契约文档未规定 5000。"
+                "真因是 virtiofs 小文件 I/O（20 个写+删实测 6,549 ms）叠加 Worker "
+                "单次 2.0–2.2 s、原 5 s 预算仅剩 2.8 s 余量；100-seed 连跑 200 次"
+                "偶发越线得假 TIMEOUT。新增 `DEFAULT_TIMEOUT_MS=15000`，RunConfig 与 "
+                "CLI 五处 argparse 共用，TIMEOUT 绝不推断为 UNSAT 的规则一字未动；"
+                "`tests/test_worker.py` 追加 2 例守住解耦。另实测「运行时装持久层」"
+                "不可行：pip 直接装 rc=2、散装解包 5 分钟未完成、可用配额 187 MB < 444 MB；"
+                "且重置还清 ~/.gitconfig。改为在**模拟完整重置后**用 bootstrap 一条命令"
+                "9.3 s 恢复，再跑全量回归，证明重置已不影响工程。\n\n"
+                "第 31 轮（跨内核重放 P1–P4）：项目授权继续施工，重建第 20 轮被重置的 qemu 资产，"
+                "在 TCG guest（宿主 6.6.69 → guest 6.8.0-155-generic）内以同一份仓库输入"
+                "调用 `build_release_zip()`，产物逐成员与第 26 轮基线 **SAME**（226/226，0 差异），"
+                "zip SHA-256 `4437791c…`。boot log 九项 marker 齐、PYTHON_EXIT=0、正常关机。"
+                "P2 输入一致性由宿主侧 966/966 逐文件 SHA-256 独立证明；"
+                "v3 加固启动 TIMEOUT_420S 按 43.6 保留失败记录，不改写为 PASS。"
+                "**`regen_cross_kernel` 转正为 PASS（仅跨内核）**；"
+                "上文第 19/20 轮写的 NOT_EXECUTED 是当时快照，按只追加不改写保留。"
+                "**跨真实机器 / 跨架构仍 UNVERIFIED**，L5、正式发布信任链、L6 性能结论、"
+                "TUI/DSL 的 G4–G6 均不变。"
+                "第 30 轮 B 决策锁定的是对外发布定位，不是冻结工程；本轮证据入包后"
+                "制品哈希变化来自输入变化，不是环境漂移。\n\n"
+                "第 33 轮（第三层补全）：按 v1.7 修订基线 + 37–46 章把中长期路线的"
+                "平台自研部分落地——ASP 范式由 clingo 5.8.3 真实接入（第四路径，"
+                "不并入默认三路径差分）；等价饱和由平台自研最小 e-graph 工作台提供，"
+                "egglog 14.0.0 按 43.6 撤回且未进锁文件；43 章 II–V 工作包、"
+                "26.1 v1.4 验收清单、14 章六层缓存、18 章 Semantic Observatory、"
+                "23 章 Adapter SDK、45.1 Dataset Manifest、46 章组件状态机、"
+                "24 章 DuckDB/Parquet 实验仓库、L6 受控测量框架全部有可运行实现。"
+                "**L6 仍不发布性能结论**（44.4 字段不全）；交互式 TUI 仍未接入。"
+                "第 38 轮（主项目协议）：项目选型「协议使用AGPL-3.0」。按 SPDX 3.0 起"
+                "`AGPL-3.0` 已弃用、GNU 官方要求明确 `-only` / `-or-later` 的规则，"
+                "取最小授权 `AGPL-3.0-only`（未选 `AGPL-3.0-or-later`，切换方式写在"
+                "`supply_chain/primary_license.json`）。根目录新增 `LICENSE` 全文"
+                "（34020 B，SHA-256 `d8a6cc31...`，取自 SPDX license-list-data 官方仓库），"
+                "并与 GNU 官方 agpl-3.0.html 的 §13 首段做逐字规范化比对，五项校验全过。"
+                "CycloneDX 主组件标注该 SPDX；声明明确只适用于自研源码/文档，"
+                "**不改变、不覆盖、不重新许可** 32 个 Python 组件与 vendored 二进制的"
+                "既有许可证；`legal_opinion` 与 `compatibility_assessment` 均 "
+                "`NOT_RENDERED`，§13 网络交互源码提供义务作事实转录不作合规结论。"
+                "公开源码发行定位不变。详见 "
+                "`docs/第三十八轮_主项目协议AGPL-3.0.md`。\n\n"
+                "第 37 轮（完成剩余边界项）：纠正把六件本机能做的事打包成外部条件的"
+                "过度保守。L5 逐项判定落地为「事实转录 + 文本指纹」：32 项 Python "
+                "组件 31 项带维护者声明 SPDX、duckdb 留空；40 份归档原文逐文件哈希 "
+                "与文本指纹（36 命中、4 混合待逐文件读），`legal_opinion=NOT_RENDERED`，"
+                "静态链接完整清单仍 PARTIAL_NOT_FULL_REBUILD。对已发布 OR-Tools wheel "
+                "的 .so 做 readelf -d/-r + nm -DC 符号级实读：Gurobi/Xpress 为 dlopen "
+                "适配层、GLPK 为 protobuf 参数消息（glp_ 本体符号 0）、Soplex 未构建、"
+                "SCIP 随 wheel、Eigen/pybind11 为 header-only 符号证据。"
+                "`tools/external_signature.py` 建立外部签名接收链路并用模拟外部密钥对"
+                "跑通 9 例（1 正向 + 8 负向），`trust_level` 仍 DEMO_SELF_SIGNED 不冒充"
+                "转正。`tools/cross_machine_replay.py` 生成自足一键重放包，把不同物理机"
+                "重放降为一条命令，架构拆成源码归档 VERIFIED 无关与 4 ELF+6 官方包 "
+                "X86_64_ONLY 两层。`tools/l6_measure.py` 在项目授权下开展 44.4 受限观测，"
+                "结论 SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE、排名 NOT_PUBLISHED。"
+                "门禁双重校验上述证据，缺任一项即拒绝打包。详见 "
+                "`docs/第三十七轮_关键边界完成.md`。\n\n"
+                "第 36 轮（严谨审查与开源三层溯源）：实际执行 mypy 严格口径发现旧 L0 "
+                "证据停留在 24 文件快照、源码已 41 文件且有 15 个类型错误；全部真修"
+                "（不用 type: ignore）后 41 文件 0 错误，证据与补救登记入 L0 汇总。"
+                "`tools/code_rigor_audit.py` 固化 mypy / ruff 四口径 / AST 白皮书纪律 / "
+                "契约一致性审查，gated 0、未登记豁免 0。`tools/license_evidence.py` 建立"
+                "三层证据台账：L1 本地 dist-info 一手元数据 32 项、L2 归档原文 35 份带"
+                "SHA-256、L3 联网官方声明与变更节点 7 项；独立 21 轮溯源报告入库。"
+                "**`spdx_determination: LEFT_BLANK_BY_DESIGN`**，L5 仍 UNVERIFIED、"
+                "信任链仍 DEMO_SELF_SIGNED、不发布性能结论。详见 "
+                "`docs/第三十六轮_严谨审查与开源溯源.md`。\n\n"
+                "第 35 轮（干净重放与 44.4 字段清单）：用 `git archive HEAD` 干净树重放"
+                "暴露并修掉制品夹带 3 份未入库派生 Markdown（SBOM.md / NOTICE.md / "
+                "native_component_audit.md）的缺陷，现强制制品成员 ⊆ 入库文件；"
+                "`tools/clean_room_replay.py` 验同机 / 同解释器 / 干净源码树的 L0 门禁、"
+                "两次构建字节一致与制品比对，**不冒充跨真实机器 / 跨架构可复现**。"
+                "`tools/l6_env_manifest.py` 按 44.4 把 15 个性能声明字段标成"
+                "AVAILABLE/UNAVAILABLE/NOT_CONDUCTED，读不到的不伪造、未做实验的不填"
+                "占位数字。**仍不发布任何 L6 性能结论**；KMS 仍 DEMO_SELF_SIGNED、"
+                "L5 逐项 SPDX 与跨机器仍 UNVERIFIED。详见 "
+                "`docs/第三十五轮_干净重放与L6字段清单.md`。\n\n"
+                "第 34 轮（交互式 TUI）：按 7.3 把 OpenTUI Core 0.9.17 接成唯一 TUI "
+                "渲染框架，运行时为 Bun 1.4.0；`polyglot ui` 进终端，`polyglot rpc` 是 "
+                "Python 计算核心，双方走 JSON Lines over stdio（request_id / event_type / "
+                "progress / diagnostic / cancel）。pty 真 TTY 键盘交互实测：四面板切换、"
+                "Enter 触发后端执行与差分、SAT/comparable 回屏、`ESC[?1049l` 与 "
+                "`ESC[?25h` 终端恢复、无 Compute Core 孤儿进程。Node v26.4.0 的 "
+                "RUNTIME_UNSUPPORTED 负例保留，不外推。`bun.lock` exact + integrity，"
+                "16 份内嵌许可原文归档 `third_party/opentui_licenses/`，"
+                "`node_modules/` 不入库不进制品。**逐项 SPDX 判定与 L5 静态链接组件"
+                "仍 UNVERIFIED；L6 性能结论仍不发布。**详见 "
+                "`docs/第三十四轮_真交互式TUI.md` 与 `spikes/tui/`。\n\n"
+                "详见 `docs/第三十三轮_第三层补全.md` 与 `spikes/round33_coverage.json`。\n\n"
                 "仍未覆盖：**跨真实机器 / 跨内核的字节级可复现构建**（官方 deb 与 "
                 "vendored 产物是不同构建、不同字节，不因取得 deb 而变一致）、"
                 "密钥托管与轮换、静态链接组件完整清单与逐项 SPDX/法律复核、"
@@ -622,7 +761,7 @@ def check_l0_gate() -> dict:
     for sub in ("src", "tools", "tests", "spikes"):
         base = os.path.join(ROOT, sub)
         for dirpath, dirnames, filenames in os.walk(base):
-            dirnames[:] = sorted(x for x in dirnames if x not in EXCLUDE_DIRS)
+            dirnames[:] = sorted(x for x in dirnames if not _dir_excluded(x))
             for fn in sorted(filenames):
                 if not fn.endswith(".py"):
                     continue
@@ -639,9 +778,44 @@ def check_l0_gate() -> dict:
             "mode": "OFFLINE_EVIDENCE_GATE"}
 
 
+def _claim_gate_module():
+    """按文件路径加载同目录门禁，避免依赖调用方的 sys.path 设置。"""
+    import importlib.util
+    p = os.path.join(os.path.dirname(__file__), "claim_gate.py")
+    spec = importlib.util.spec_from_file_location("polyglotlab_claim_gate", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
 def main() -> None:
     os.makedirs(SC, exist_ok=True)
     l0_gate = check_l0_gate()
+    # 第 38 轮：主项目协议 AGPL-3.0-only 是权利人指定的事实，但必须
+    # 「LICENSE 全文 + 独立声明 + §13 官方原文交叉验证 + 不做法律意见」四项齐备，
+    # 缺一或任一被改写即拒绝打包。
+    pl_path = os.path.join(SC, "primary_license.json")
+    lic_path = os.path.join(ROOT, "LICENSE")
+    if not os.path.isfile(pl_path) or not os.path.isfile(lic_path):
+        raise FileNotFoundError("缺少 LICENSE 或 supply_chain/primary_license.json；"
+                                "请先运行 python3 tools/primary_license.py")
+    pl = json.loads(Path(pl_path).read_text(encoding="utf-8"))
+    lic_bytes = Path(lic_path).read_bytes()
+    if hashlib.sha256(lic_bytes).hexdigest() != pl["license_text"]["sha256"]:
+        raise ValueError("LICENSE 全文与 primary_license.json 记录的 SHA-256 不符")
+    if pl["spdx_expression"] != "AGPL-3.0-only":
+        raise ValueError("主项目 SPDX 表达式必须为 AGPL-3.0-only")
+    if pl.get("legal_opinion") != "NOT_RENDERED" \
+       or pl.get("compatibility_assessment") != "NOT_RENDERED":
+        raise ValueError("主项目声明不得写成法律意见或兼容性结论")
+    if pl.get("distribution") != "PUBLIC_SOURCE_RELEASE":
+        raise ValueError("公开源码发行定位不得被改写")
+    if not pl["license_text"]["cross_check_result"]["section_13_matches_gnu_official"]:
+        raise ValueError("§13 未与 GNU 官方原文交叉验证通过")
+    # 第 25 轮：结论纪律不再依赖人工记忆。声明与原始证据重算不符 → 拒绝打包。
+    claim = _claim_gate_module().check_claim_gate()
+    if claim["status"] != "PASS":
+        raise ValueError(f"验收声明门禁：{claim['mismatches']}")
     # 第 11 轮：分层审计是独立前置步骤（strings/readelf 较重），
     # 制品生成必须校验它存在，绝不静默跳过或伪造。
     audit_path = os.path.join(SC, "native_component_audit.json")
@@ -650,8 +824,41 @@ def main() -> None:
             "缺少 supply_chain/native_component_audit.json；"
             "请先运行 PYTHONPATH=<deps> python3 tools/native_audit.py")
     audit = json.loads(Path(audit_path).read_text(encoding="utf-8"))
-    if audit["layers"]["L5_static_linked_full_inventory"]["status"] != "UNVERIFIED":
-        raise ValueError("分层审计 L5 必须保持 UNVERIFIED，不得包装成已核验")
+    if audit["layers"]["L5_static_linked_full_inventory"]["status"] not in (
+            "UNVERIFIED", "PARTIAL_NOT_FULL_REBUILD"):
+        raise ValueError("分层审计 L5 静态链接完整清单不得包装成已核验")
+    # 第 37 轮：逐项 SPDX 判定是「事实转录 + 文本指纹」，与上面的
+    # 「静态链接完整清单」是两个不同层级，必须同时存在且都不越界。
+    det_path = os.path.join(SC, "l5_determinations.json")
+    if not os.path.isfile(det_path):
+        raise FileNotFoundError("缺少 supply_chain/l5_determinations.json；"
+                                "请先运行 python3 tools/l5_determinations.py")
+    det = json.loads(Path(det_path).read_text(encoding="utf-8"))
+    if det.get("legal_opinion") != "NOT_RENDERED":
+        raise ValueError("逐项判定不得写成法律意见")
+    if det.get("l5_status") != "PARTIAL_DETERMINED_NO_LEGAL_OPINION":
+        raise ValueError("L5 逐项判定状态不得被改写")
+    if det["layers"]["static_linked_full_inventory"]["status"] != "PARTIAL_NOT_FULL_REBUILD":
+        raise ValueError("静态链接完整清单仍须标 PARTIAL_NOT_FULL_REBUILD")
+    if det["layers"]["declared_python_packages"]["left_blank"] != ["duckdb"]:
+        raise ValueError("duckdb 无本地维护者声明，必须保持留空")
+    # 第 37 轮：外部签名接收链路 / L6 受限观测 / 跨机器重放包 / 符号证据
+    # 都必须存在，缺任一项即拒绝打包（不写 PASS，只写「证据齐备」）。
+    for rel in ("spikes/round37/external_signature_replay.json",
+                "spikes/round37/symbol_linkage.json",
+                "spikes/round37/cross_machine_manifest.json",
+                "supply_chain/l6_observation.json"):
+        if not os.path.isfile(os.path.join(ROOT, rel)):
+            raise FileNotFoundError(f"第 37 轮证据缺失：{rel}")
+    sig = json.loads(Path(os.path.join(ROOT, "spikes/round37",
+        "external_signature_replay.json")).read_text(encoding="utf-8"))
+    if sig.get("status") != "PASS" or not sig.get("receiver_ready"):
+        raise ValueError("外部签名接收链路未实测通过")
+    l6 = json.loads(Path(os.path.join(SC, "l6_observation.json")).read_text(
+        encoding="utf-8"))
+    if l6.get("performance_conclusion") != "SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE" \
+       or l6.get("comparative_ranking") != "NOT_PUBLISHED":
+        raise ValueError("L6 不得发布外推性能结论或后端排名")
     # 第 19 轮：L5 输入台账是独立前置步骤，制品生成必须校验它存在
     l5_path = os.path.join(SC, "l5_input_inventory.json")
     if not os.path.isfile(l5_path):
@@ -660,6 +867,9 @@ def main() -> None:
             "请先运行 python3 tools/build_l5_inputs.py")
     sbom = json.loads(Path(os.path.join(SC, "sbom.json")).read_text(encoding="utf-8"))
     cdx = build_cyclonedx(sbom)
+    cdx_lic = cdx["metadata"]["component"].get("licenses")
+    if not cdx_lic or cdx_lic[0]["license"]["id"] != pl["spdx_expression"]:
+        raise ValueError("CycloneDX 主组件未正确标注主项目 SPDX")
     _dump(os.path.join(SC, "cyclonedx.json"), cdx)
     wh = collect_wheel_hashes(sbom)
     _dump(os.path.join(SC, "wheel_hashes.json"), wh)

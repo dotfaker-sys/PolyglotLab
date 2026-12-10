@@ -50,7 +50,7 @@ def verify_solution(ir: GraphIR, solution: dict | None) -> VerificationReport:
 
 def _assignments(ir: GraphIR) -> Iterable[dict[str, int]]:
     for combo in itertools.product(range(ir.num_colors), repeat=len(ir.nodes)):
-        yield dict(zip(ir.nodes, combo))
+        yield dict(zip(ir.nodes, combo, strict=True))
 
 
 def enumerate_all_solutions(ir: GraphIR) -> tuple[list[dict], bool]:

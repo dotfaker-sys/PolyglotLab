@@ -1,0 +1,1211 @@
+{
+  "discipline": {
+    "l5_status": "UNVERIFIED_UNCHANGED",
+    "no_absence_claim_from_unreadable_source": true,
+    "no_inferred_promotion": true,
+    "no_performance_conclusion": true,
+    "spdx_determination": "LEFT_BLANK_BY_DESIGN",
+    "statement": "本台账只回答『有哪些可引用的一手证据』；逐项 SPDX 判定、静态链接链接方式、法律义务仍须由有权主体给出。",
+    "trust_level": "DEMO_SELF_SIGNED_UNCHANGED"
+  },
+  "divergences": [],
+  "generated_by": "tools/license_evidence.py",
+  "layers": {
+    "L1_artifact_metadata": {
+      "absent": 0,
+      "classifier_only": 1,
+      "count": 32,
+      "declared_expression": 21,
+      "legacy_field": 10,
+      "normalization": {
+        "note": "仅显式同义映射，不做通用推断；原文字段完整保留",
+        "table": {
+          "3-Clause BSD License": "BSD-3-Clause",
+          "Apache 2.0": "Apache-2.0",
+          "Apache Software License (Apache 2.0)": "Apache-2.0",
+          "Apache-2.0": "Apache-2.0",
+          "Apache2": "Apache-2.0",
+          "BSD license.": "BSD-3-Clause",
+          "BSD-2-Clause": "BSD-2-Clause",
+          "BSD-3-Clause": "BSD-3-Clause",
+          "MIT": "MIT",
+          "MIT License": "MIT",
+          "MIT license": "MIT",
+          "MPL-2.0": "MPL-2.0"
+        }
+      },
+      "records": {
+        "PyYAML": {
+          "evidence_level": "ARTIFACT_METADATA_LEGACY",
+          "installed_version": "6.0.4",
+          "license_classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license_expression": [],
+          "license_field": "MIT",
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "ad52ca347a4edcd0d4e10b51cd2e6e7107842313fa10c9206a70ce44ed65a760",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "6.0.4",
+          "version_match": true
+        },
+        "Pygments": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "2.21.0",
+          "license_classifiers": [],
+          "license_expression": [
+            "BSD-2-Clause"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "AUTHORS",
+            "LICENSE"
+          ],
+          "license_files_declared_count": 2,
+          "metadata_sha256": "1dde075570136774c706bf0009183a793fe0ee262e4a5590cc6eff8453eedd43",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "2.21.0",
+          "version_match": true
+        },
+        "absl-py": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "2.5.1",
+          "license_classifiers": [
+            "License :: OSI Approved :: Apache Software License"
+          ],
+          "license_expression": [
+            "Apache-2.0"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "AUTHORS",
+            "LICENSE"
+          ],
+          "license_files_declared_count": 2,
+          "metadata_sha256": "f4423215be1e33c57b319888bdff71fa3a909930bfdbb0d705dffe77dae3eee7",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "2.5.1",
+          "version_match": true
+        },
+        "attrs": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "26.1.0",
+          "license_classifiers": [],
+          "license_expression": [
+            "MIT"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "4cd40e690f23bf37cbcad34efd6758e062df1df07c86833f7e3ce95bf1fa38cc",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "26.1.0",
+          "version_match": true
+        },
+        "cffi": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "2.1.1",
+          "license_classifiers": [],
+          "license_expression": [
+            "MIT-0"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "558bafb9093a8e790175d9ecff9688382981d744877dad86fd6770db0f4dc918",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "2.1.1",
+          "version_match": true
+        },
+        "clingo": {
+          "evidence_level": "ARTIFACT_METADATA_LEGACY",
+          "installed_version": "5.8.3",
+          "license_classifiers": [],
+          "license_expression": [],
+          "license_field": "MIT",
+          "license_files_declared": [],
+          "license_files_declared_count": 0,
+          "metadata_sha256": "b016e6791aef92ea1d38aeec50f42044b77434c5df736e6441eca1cb6992fc5e",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "5.8.3",
+          "version_match": true
+        },
+        "cryptography": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "50.0.2",
+          "license_classifiers": [],
+          "license_expression": [
+            "Apache-2.0 OR BSD-3-Clause"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE",
+            "LICENSE.APACHE",
+            "LICENSE.BSD"
+          ],
+          "license_files_declared_count": 3,
+          "metadata_sha256": "047cfc71226409de4318b360aef15c63a2adf609731e3dcf7fe932f14ea042ee",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "50.0.2",
+          "version_match": true
+        },
+        "duckdb": {
+          "evidence_level": "ARTIFACT_METADATA_CLASSIFIER_ONLY",
+          "installed_version": "2.0.1",
+          "license_classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license_expression": [],
+          "license_field": null,
+          "license_files_declared": [],
+          "license_files_declared_count": 0,
+          "metadata_sha256": "9f534ce88d9fa6ef2fd6b43e1c6cf3e79f9dc1f170a3af555dead8099a1bd8e3",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "2.0.1",
+          "version_match": true
+        },
+        "hypothesis": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "6.148.0",
+          "license_classifiers": [],
+          "license_expression": [
+            "MPL-2.0"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE.txt"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "75ab9dddb6d8a476b1830e5ce4ca256415007142179337e3f8acfb40a4ceeb2c",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "6.148.0",
+          "version_match": true
+        },
+        "immutabledict": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "4.3.1",
+          "license_classifiers": [],
+          "license_expression": [
+            "MIT"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "e2b030b0dc3c1c8e3448365999eecf77003dae6bb36bc58b495ed0ea17040c66",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "4.3.1",
+          "version_match": true
+        },
+        "iniconfig": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "2.3.1",
+          "license_classifiers": [],
+          "license_expression": [
+            "MIT"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "47c2c35d936f5c649d8074c6464719a42966a67b5cebad01e3e5784cf090cfb6",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "2.3.1",
+          "version_match": true
+        },
+        "jsonschema": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "4.26.0",
+          "license_classifiers": [],
+          "license_expression": [
+            "MIT"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "COPYING"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "05b189866ca98a96da3934bf6b83687ced3ff85325273b77e16b705f6d8b26d2",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "4.26.0",
+          "version_match": true
+        },
+        "jsonschema-specifications": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "2025.9.1",
+          "license_classifiers": [],
+          "license_expression": [
+            "MIT"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "COPYING"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "35abd41757f32b4ea24756920ded47b70173d77cbc052a5a6d3ab583b2e8d89d",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "2025.9.1",
+          "version_match": true
+        },
+        "lark": {
+          "evidence_level": "ARTIFACT_METADATA_LEGACY",
+          "installed_version": "1.3.1",
+          "license_classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license_expression": [],
+          "license_field": "MIT",
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "730d3f056045a9096bc0a65e4faccae53fe7f3634055174d4b8245cd19cb4cde",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "1.3.1",
+          "version_match": true
+        },
+        "networkx": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "3.7",
+          "license_classifiers": [],
+          "license_expression": [
+            "BSD-3-Clause"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE.txt"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "ffcf42a343af6ffc54ff9cc4c09cf9638cd73b131370f395abd11b630186c90c",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "3.7",
+          "version_match": true
+        },
+        "numpy": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "2.5.5",
+          "license_classifiers": [],
+          "license_expression": [
+            "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE.txt",
+            "numpy/_core/include/numpy/libdivide/LICENSE.txt",
+            "numpy/_core/src/common/pythoncapi-compat/COPYING",
+            "numpy/_core/src/highway/LICENSE",
+            "numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+            "numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+            "numpy/_core/src/umath/svml/LICENSE",
+            "numpy/fft/pocketfft/LICENSE.md",
+            "numpy/linalg/lapack_lite/LICENSE.txt",
+            "numpy/ma/LICENSE",
+            "numpy/random/LICENSE.md",
+            "numpy/random/src/distributions/LICENSE.md",
+            "numpy/random/src/mt19937/LICENSE.md",
+            "numpy/random/src/pcg64/LICENSE.md",
+            "numpy/random/src/philox/LICENSE.md",
+            "numpy/random/src/sfc64/LICENSE.md",
+            "numpy/random/src/splitmix64/LICENSE.md"
+          ],
+          "license_files_declared_count": 17,
+          "metadata_sha256": "b184c8d5951f32a8b8b080ff80744e0b80523783061402446a5dcaf52dc40bff",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "2.5.5",
+          "version_match": true
+        },
+        "ortools": {
+          "evidence_level": "ARTIFACT_METADATA_LEGACY",
+          "installed_version": "9.15.6755",
+          "license_classifiers": [
+            "License :: OSI Approved :: Apache Software License"
+          ],
+          "license_expression": [],
+          "license_field": "Apache 2.0",
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "fb373ef11eed8e84ba0b59675ec06489ff6d317f6b2a773396e1f6ad8cd0b598",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "9.15.6755",
+          "version_match": true
+        },
+        "packaging": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "26.4",
+          "license_classifiers": [],
+          "license_expression": [
+            "Apache-2.0 OR BSD-2-Clause"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE",
+            "LICENSE.APACHE",
+            "LICENSE.BSD"
+          ],
+          "license_files_declared_count": 3,
+          "metadata_sha256": "f2fe7a3440ed0e67f703ec9cf0275c9f9b27be0eae3844258606caa7b0c56d62",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "26.4",
+          "version_match": true
+        },
+        "pandas": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "3.1.2",
+          "license_classifiers": [],
+          "license_expression": [
+            "BSD-3-Clause"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE",
+            "LICENSES/BOTTLENECK_LICENCE",
+            "LICENSES/DATEUTIL_LICENSE",
+            "LICENSES/HAVEN_LICENSE",
+            "LICENSES/HAVEN_MIT",
+            "LICENSES/KLIB_LICENSE",
+            "LICENSES/MUSL_LICENSE",
+            "LICENSES/NUMPY_LICENSE",
+            "LICENSES/PACKAGING_LICENSE",
+            "LICENSES/PSF_LICENSE",
+            "LICENSES/PYPERCLIP_LICENSE",
+            "LICENSES/PYUPGRADE_LICENSE",
+            "LICENSES/SAS7BDAT_LICENSE",
+            "LICENSES/STATSBASE_JL_LICENSE",
+            "LICENSES/ULTRAJSON_LICENSE",
+            "LICENSES/XSIMD_LICENSE",
+            "subprojects/fast_float-8.2.10/LICENSE-APACHE",
+            "subprojects/fast_float-8.2.10/LICENSE-BOOST",
+            "subprojects/fast_float-8.2.10/LICENSE-MIT"
+          ],
+          "license_files_declared_count": 19,
+          "metadata_sha256": "463b38570e8d529533e710e4026aba73a541a3a40a3edbbad31a6c68a30f0e49",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "3.1.2",
+          "version_match": true
+        },
+        "pluggy": {
+          "evidence_level": "ARTIFACT_METADATA_LEGACY",
+          "installed_version": "1.7.0",
+          "license_classifiers": [
+            "License :: OSI Approved :: MIT License"
+          ],
+          "license_expression": [],
+          "license_field": "MIT",
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "20ac8237e37f1d6e7e75500cd663015177ba80c1a1a595ff6bae18a539ff8a2c",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "1.7.0",
+          "version_match": true
+        },
+        "protobuf": {
+          "evidence_level": "ARTIFACT_METADATA_LEGACY",
+          "installed_version": "6.33.6",
+          "license_classifiers": [],
+          "license_expression": [],
+          "license_field": "3-Clause BSD License",
+          "license_files_declared": [],
+          "license_files_declared_count": 0,
+          "metadata_sha256": "6f3b31fd64380f5e60ed10f5a2954699bcc1f6266eb74316f0ba96702d30546f",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "6.33.6",
+          "version_match": true
+        },
+        "psutil": {
+          "evidence_level": "ARTIFACT_METADATA_LEGACY",
+          "installed_version": "7.2.2",
+          "license_classifiers": [],
+          "license_expression": [],
+          "license_field": "BSD-3-Clause",
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "525f8ba78523cf7bc3759d62a105e7c57fd679ea702402b9449fb0746aa0217f",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "7.2.2",
+          "version_match": true
+        },
+        "pyarrow": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "26.0.1",
+          "license_classifiers": [],
+          "license_expression": [
+            "Apache-2.0"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE.txt",
+            "NOTICE.txt"
+          ],
+          "license_files_declared_count": 2,
+          "metadata_sha256": "266e9de74290f2dae9851af87d34a1fbb727e238615af836aebd82a1b0bb2d1a",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "26.0.1",
+          "version_match": true
+        },
+        "pycparser": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "3.12",
+          "license_classifiers": [],
+          "license_expression": [
+            "BSD-3-Clause"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "ad8db5fe2b0e0a3b0e8419fe5041b80be92470a40b06bd9c1462a0a8bb637c92",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "3.12",
+          "version_match": true
+        },
+        "pytest": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "9.0.1",
+          "license_classifiers": [],
+          "license_expression": [
+            "MIT"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "19003c7d9e932ffd20b2897df2d33a7f4f558ca360ada8486ed8ca111149462b",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "9.0.1",
+          "version_match": true
+        },
+        "python-dateutil": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "4.0.0",
+          "license_classifiers": [],
+          "license_expression": [
+            "BSD-3-Clause"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "AUTHORS.md",
+            "LICENSE"
+          ],
+          "license_files_declared_count": 2,
+          "metadata_sha256": "39adffb0c736bb6b6839f89fd158bb9b9ad54a3a795e0ea2ea53e79e1f821907",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "4.0.0",
+          "version_match": true
+        },
+        "referencing": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "0.37.0",
+          "license_classifiers": [],
+          "license_expression": [
+            "MIT"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "COPYING"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "c93b00e6ab1524fd60848376604c189a114374776475c25a31d57be47b29de6a",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "0.37.0",
+          "version_match": true
+        },
+        "rpds-py": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "2026.9.1",
+          "license_classifiers": [],
+          "license_expression": [
+            "MIT"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "5d72dca2e387c8d2b4180b68ee87c15b64751e059100a6db58891ec9995445c3",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "2026.9.1",
+          "version_match": true
+        },
+        "sortedcontainers": {
+          "evidence_level": "ARTIFACT_METADATA_LEGACY",
+          "installed_version": "2.4.0",
+          "license_classifiers": [
+            "License :: OSI Approved :: Apache Software License"
+          ],
+          "license_expression": [],
+          "license_field": "Apache 2.0",
+          "license_files_declared": [],
+          "license_files_declared_count": 0,
+          "metadata_sha256": "eedf115109e215001e904da0882851beae50b03c0b0161a8b9e74b7cfd679473",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "2.4.0",
+          "version_match": true
+        },
+        "typing_extensions": {
+          "evidence_level": "ARTIFACT_METADATA_DECLARED",
+          "installed_version": "4.16.0",
+          "license_classifiers": [],
+          "license_expression": [
+            "PSF-2.0"
+          ],
+          "license_field": null,
+          "license_files_declared": [
+            "LICENSE"
+          ],
+          "license_files_declared_count": 1,
+          "metadata_sha256": "b05084ca1d50879865178d9fff9fabeab61bdfb1f361bfbde95421ffc8f9be46",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "4.16.0",
+          "version_match": true
+        },
+        "tzdata": {
+          "evidence_level": "ARTIFACT_METADATA_LEGACY",
+          "installed_version": "2026.6",
+          "license_classifiers": [],
+          "license_expression": [],
+          "license_field": "Apache-2.0",
+          "license_files_declared": [
+            "LICENSE",
+            "licenses/LICENSE_APACHE"
+          ],
+          "license_files_declared_count": 2,
+          "metadata_sha256": "8173da8700dd125e60c9caf7663d02ee3318851ee60d387b2b080f23a74a86a8",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "2026.6",
+          "version_match": true
+        },
+        "z3-solver": {
+          "evidence_level": "ARTIFACT_METADATA_LEGACY",
+          "installed_version": "4.15.3.0",
+          "license_classifiers": [],
+          "license_expression": [],
+          "license_field": "MIT License",
+          "license_files_declared": [],
+          "license_files_declared_count": 0,
+          "metadata_sha256": "e5a244a17591d12a517dfa1a7fbeb78bc1a2d40a074da32b3b5f0ef39d3a4210",
+          "note": "dist-info 由维护者随 wheel 上传，随 wheel 哈希固定；本层是文件级一手证据，不是网页推断",
+          "pinned_version": "4.15.3.0",
+          "version_match": true
+        }
+      }
+    },
+    "L2_archived_text": {
+      "count": 35,
+      "missing": 0,
+      "records": [
+        {
+          "bytes": 1868,
+          "component": "Soufflé 2.5",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "官方 tag 2.5 原文，与 BUILD.md 双官方域记录逐字一致",
+          "path": "third_party/souffle/LICENSE",
+          "sha256": "a8fa2b59b71f4bf1aaf8713e9fd8015becf1dcab9d77330799f0641135367526",
+          "spdx_hint": "UPL-1.0"
+        },
+        {
+          "bytes": 1096,
+          "component": "Z3 4.15.3.0 (sdist)",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "sdist 内 core/LICENSE.txt",
+          "path": "PolyglotLab_L5_推导证据/z3_sdist/z3_solver-4.15.3.0/core/LICENSE.txt",
+          "sha256": "e617cad2ab9347e3129c2b171e87909332174e17961c5c3412d0799469111337",
+          "spdx_hint": "MIT"
+        },
+        {
+          "bytes": 1096,
+          "component": "Z3 tag z3-4.15.3",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "上游 tag LICENSE.txt，与 sdist 逐字节相同",
+          "path": "PolyglotLab_L5_推导证据/z3_upstream_z3-4.15.3_LICENSE.txt",
+          "sha256": "e617cad2ab9347e3129c2b171e87909332174e17961c5c3412d0799469111337",
+          "spdx_hint": "MIT"
+        },
+        {
+          "bytes": 11358,
+          "component": "SCIP v10.0.0",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "上游仓库 LICENSE；变更节点见 UPSTREAM_WEB 备注",
+          "path": "PolyglotLab_L5_推导证据/fetched_licenses/scip-v10.0.0__LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "spdx_hint": "Apache-2.0"
+        },
+        {
+          "bytes": 16726,
+          "component": "Eigen (master)",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "MASTER_BRANCH_ONLY_NOT_EXACT_TAG，不冒充 3.4.0",
+          "path": "PolyglotLab_L5_推导证据/fetched_licenses/eigen-MASTER__COPYING.MPL2",
+          "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+          "spdx_hint": "MPL-2.0"
+        },
+        {
+          "bytes": 1516,
+          "component": "Eigen (master)",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "多许可证结构之一，按文件看",
+          "path": "PolyglotLab_L5_推导证据/fetched_licenses/eigen-MASTER__COPYING.BSD",
+          "sha256": "4f877e5ae4672568ef82cfd0023e2cef4a7cf55d867ab249efc9569a7eb9e5b1",
+          "spdx_hint": "BSD"
+        },
+        {
+          "bytes": 26530,
+          "component": "Eigen (master)",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "多许可证结构之一，按文件看",
+          "path": "PolyglotLab_L5_推导证据/fetched_licenses/eigen-MASTER__COPYING.LGPL",
+          "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+          "spdx_hint": "LGPL"
+        },
+        {
+          "bytes": 2187,
+          "component": "pybind11_abseil",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "原文已取，SPDX 判定留空",
+          "path": "PolyglotLab_L5_推导证据/fetched_licenses/pybind11_abseil-v202402.0__LICENSE",
+          "sha256": "30470db027ad848158ad97147d9320d428ca3a40143eef37e4296b46e9432cae",
+          "spdx_hint": "BSD-style"
+        },
+        {
+          "bytes": 2187,
+          "component": "pybind11_protobuf",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "原文已取，SPDX 判定留空",
+          "path": "PolyglotLab_L5_推导证据/fetched_licenses/pybind11_protobuf-f02a2b76__LICENSE",
+          "sha256": "30470db027ad848158ad97147d9320d428ca3a40143eef37e4296b46e9432cae",
+          "spdx_hint": "BSD-style"
+        },
+        {
+          "bytes": 1063,
+          "component": "OpenTUI 平台包内嵌 LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE",
+          "sha256": "d9c397a5dc5ac77a2a08fc967ea06a65317a4b5b8de48f6f732ffcb21737e3d2",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 26517,
+          "component": "OpenTUI 平台包内嵌 LICENSE-FFMPEG",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-FFMPEG",
+          "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1218,
+          "component": "OpenTUI 平台包内嵌 LICENSE-GDTOA",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-GDTOA",
+          "sha256": "f3bc00540535c0167032fcf3d2e4bda2221274a76c63c2b1ca8c2822d148b883",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 5831,
+          "component": "OpenTUI 平台包内嵌 LICENSE-GHOSTTY",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-GHOSTTY",
+          "sha256": "e3c017838d3f532f52fc2361ffd5528fd0d7dc158ea34e0f169d40185845c920",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1080,
+          "component": "OpenTUI 平台包内嵌 LICENSE-LCMS2",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-LCMS2",
+          "sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1496,
+          "component": "OpenTUI 平台包内嵌 LICENSE-LIBWEBP",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-LIBWEBP",
+          "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 16703,
+          "component": "OpenTUI 平台包内嵌 LICENSE-LLVM",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-LLVM",
+          "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 2326,
+          "component": "OpenTUI 平台包内嵌 LICENSE-MINGW-W64",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-MINGW-W64",
+          "sha256": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 2510,
+          "component": "OpenTUI 平台包内嵌 LICENSE-STB",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-STB",
+          "sha256": "bebfe904b14301657e4e5d655c811d51fd31b97c455b9cc2d8600d6bac6cff63",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 10174,
+          "component": "OpenTUI 平台包内嵌 LICENSE-WUFFS",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-WUFFS",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1086,
+          "component": "OpenTUI 平台包内嵌 LICENSE-YOGA",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-YOGA",
+          "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1080,
+          "component": "OpenTUI 平台包内嵌 LICENSE-ZIG",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-ZIG",
+          "sha256": "5c537d6853e005298a285d508cff9ac7192cea23576c840d485b2b586a7ff177",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1002,
+          "component": "OpenTUI 平台包内嵌 LICENSE-ZLIB",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "逐项 SPDX 判定 UNVERIFIED，仅归档原文",
+          "path": "third_party/opentui_licenses/LICENSE-ZLIB",
+          "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 13673,
+          "component": "OR-Tools 上游 Cbc-2.10.12__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/Cbc-2.10.12__LICENSE",
+          "sha256": "5af94e656b0a51f0694901e8ee715dfb738ab65b88e8e2b9c52fa80340fa1500",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 13673,
+          "component": "OR-Tools 上游 Cgl-0.60.9__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/Cgl-0.60.9__LICENSE",
+          "sha256": "5af94e656b0a51f0694901e8ee715dfb738ab65b88e8e2b9c52fa80340fa1500",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 13673,
+          "component": "OR-Tools 上游 Clp-1.17.10__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/Clp-1.17.10__LICENSE",
+          "sha256": "5af94e656b0a51f0694901e8ee715dfb738ab65b88e8e2b9c52fa80340fa1500",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 13673,
+          "component": "OR-Tools 上游 CoinUtils-2.11.12__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/CoinUtils-2.11.12__LICENSE",
+          "sha256": "5af94e656b0a51f0694901e8ee715dfb738ab65b88e8e2b9c52fa80340fa1500",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1062,
+          "component": "OR-Tools 上游 HiGHS-v1.12.0__LICENSE.txt",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/HiGHS-v1.12.0__LICENSE.txt",
+          "sha256": "10b39dba7b7731175f0705398b6db4320b64add1bd2ed9f9ec5b512a9ef1bd95",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 13673,
+          "component": "OR-Tools 上游 Osi-0.108.11__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/Osi-0.108.11__LICENSE",
+          "sha256": "5af94e656b0a51f0694901e8ee715dfb738ab65b88e8e2b9c52fa80340fa1500",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1732,
+          "component": "OR-Tools 上游 Protobuf-v33.1__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/Protobuf-v33.1__LICENSE",
+          "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1558,
+          "component": "OR-Tools 上游 Re2-2025-08-12__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/Re2-2025-08-12__LICENSE",
+          "sha256": "6040cda75d90b1738292a631d89934c411ef7ffd543c4d6a1b7edfc8edf29449",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1002,
+          "component": "OR-Tools 上游 ZLIB-1.3.1__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/ZLIB-1.3.1__LICENSE",
+          "sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 11361,
+          "component": "OR-Tools 上游 abseil-cpp-20250814.1__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/abseil-cpp-20250814.1__LICENSE",
+          "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 11358,
+          "component": "OR-Tools 上游 benchmark-v1.9.2__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/benchmark-v1.9.2__LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1475,
+          "component": "OR-Tools 上游 googletest-v1.17.0__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/googletest-v1.17.0__LICENSE",
+          "sha256": "9702de7e4117a8e2b20dafab11ffda58c198aede066406496bef670d40a22138",
+          "spdx_hint": null
+        },
+        {
+          "bytes": 1684,
+          "component": "OR-Tools 上游 pybind11-v2.13.6__LICENSE",
+          "evidence_level": "ARCHIVED_TEXT_VERIFIED",
+          "note": "来源见 third_party/ortools_upstream/upstream_license_inventory.json",
+          "path": "third_party/ortools_upstream/LICENSES/pybind11-v2.13.6__LICENSE",
+          "sha256": "83965b843b98f670d3a85bd041ed4b372c8ec50d7b4a5995a83ac697ba675dcb",
+          "spdx_hint": null
+        }
+      ],
+      "verified": 35
+    },
+    "L3_upstream_web": {
+      "boundary": "联网检索为 THIRD_PARTY_READ / UPSTREAM_WEB_READ；未经文件级实读的不得写成 OFFICIAL_DECLARED，『未确认』不等于『上游不存在』",
+      "change_nodes": [
+        {
+          "component": "SCIP",
+          "node": "8.0.2 及之前 ZIB Academic License；8.0.3 起 Apache-2.0",
+          "note": "第 34 轮评审判断得到官方原文支持；子 agent 因站点不可读曾标 NOT_CONFIRMED",
+          "quote": "The Apache 2.0 License applies from Version 8.0.3 onwards.",
+          "retrieved": "2026-12-09",
+          "source_kind": "OFFICIAL_DOWNLOAD_PAGE_AND_RELEASE_NOTES",
+          "status": "OFFICIAL_DECLARED",
+          "urls": [
+            "https://www.scipopt.org/download.php",
+            "https://scipopt.org/doc-8.0.3/html/RN80.php"
+          ]
+        },
+        {
+          "component": "Soufflé",
+          "node": "UPL-1.0（非 OSI 批准的宽松许可，含明示专利授权）",
+          "note": "与工程内 third_party/souffle/LICENSE 1868 B / a8fa2b59… 逐字对应",
+          "quote": "The Universal Permissive License (UPL), Version 1.0",
+          "retrieved": "2026-12-09",
+          "source_kind": "OFFICIAL_LICENSE_TEXT",
+          "status": "OFFICIAL_DECLARED",
+          "urls": [
+            "https://github.com/souffle-lang/souffle/blob/master/LICENSE"
+          ]
+        },
+        {
+          "component": "@opentui/core-linux-x64",
+          "node": "core MIT / 平台包 MIT AND LGPL-2.1-or-later",
+          "note": "第三方索引页且显示版本 0.9.9，非 0.9.17；不作官方声明，以工程内 tarball 实测 package.json 字段为准",
+          "quote": "Licence MIT AND LGPL-2.1-or-later",
+          "retrieved": "2026-12-09",
+          "source_kind": "NPM_INDEX_PAGE",
+          "status": "THIRD_PARTY_INFERRED",
+          "urls": [
+            "https://npm.io/package/@opentui/core-linux-x64"
+          ]
+        }
+      ],
+      "count": 4,
+      "records": {
+        "clingo": {
+          "note": "Potassco 官方指南；该页针对 clingo 6 主线，5.8.3 的绑定层许可证仍以 wheel dist-info 与随包文本为准，不据此收敛",
+          "quote": "clingo is written in C++ and released under the MIT License.",
+          "source_kind": "OFFICIAL_GUIDE",
+          "spdx_stated": "MIT",
+          "url": "http://www.potassco.org/guide"
+        },
+        "ortools": {
+          "note": "仅主库；内嵌第三方层另计，NOTICE 404 在本环境未实证",
+          "quote": "made available as open source under the Apache 2.0 License",
+          "source_kind": "PYPI_MAINTAINER_METADATA",
+          "spdx_stated": "Apache-2.0",
+          "url": "https://pypi.org/project/ortools/9.15.6755/"
+        },
+        "packaging": {
+          "note": "OR 表达式不得收敛为单一 ID",
+          "quote": "Apache-2.0 OR BSD-2-Clause",
+          "source_kind": "PYPI_LICENSE_EXPRESSION",
+          "spdx_stated": "Apache-2.0 OR BSD-2-Clause",
+          "url": "https://pypi.org/project/packaging/26.4/"
+        },
+        "z3-solver": {
+          "note": "上游 README 明确指向 LICENSE.txt；与本地 sdist/tag 原文哈希一致",
+          "quote": "It is licensed under the MIT license (LICENSE.txt).",
+          "source_kind": "UPSTREAM_README",
+          "spdx_stated": "MIT",
+          "url": "https://github.com/Z3Prover/z3"
+        }
+      }
+    }
+  },
+  "open_items": [
+    "OR-Tools wheel 内 SCIP/GLPK/abseil/pybind11 的静态链接与链接方式",
+    "16 份 OpenTUI 内嵌 LICENSE 的逐项 SPDX 与组件映射",
+    "Z3 wheel dist-info 无独立 LICENSE（sdist/tag 原文已归档）",
+    "clingo 5.8.3 绑定层与 C++ 主库许可证是否一致",
+    "跨真实机器复现 / KMS 信任链 / 正式 L6 结论（均非本台账范围）"
+  ],
+  "purpose": "开源组件许可证三层事实溯源（45.2），非 SPDX 判定、非法律意见",
+  "sbom_consistency": {
+    "PyYAML": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "Pygments": {
+      "local_declared": "BSD-2-Clause",
+      "local_normalized": "BSD-2-Clause",
+      "sbom_spdx": "BSD-2-Clause",
+      "status": "CONSISTENT"
+    },
+    "absl-py": {
+      "local_declared": "Apache-2.0",
+      "local_normalized": "Apache-2.0",
+      "sbom_spdx": "Apache-2.0",
+      "status": "CONSISTENT"
+    },
+    "attrs": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "cffi": {
+      "local_declared": "MIT-0",
+      "local_normalized": "MIT-0",
+      "sbom_spdx": "MIT-0",
+      "status": "CONSISTENT"
+    },
+    "clingo": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "cryptography": {
+      "local_declared": "Apache-2.0 OR BSD-3-Clause",
+      "local_normalized": "Apache-2.0 OR BSD-3-Clause",
+      "sbom_spdx": "Apache-2.0 OR BSD-3-Clause",
+      "status": "CONSISTENT"
+    },
+    "duckdb": {
+      "local_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "note": "本地 wheel 无维护者许可字段；SBOM 的 INFERRED 只能来自 classifier 或外部推断，不得升级",
+      "sbom_source": "INFERRED",
+      "sbom_spdx": "MIT",
+      "status": "NO_LOCAL_DECLARATION"
+    },
+    "hypothesis": {
+      "local_declared": "MPL-2.0",
+      "local_normalized": "MPL-2.0",
+      "sbom_spdx": "MPL-2.0",
+      "status": "CONSISTENT"
+    },
+    "immutabledict": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "iniconfig": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "jsonschema": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "jsonschema-specifications": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "lark": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "networkx": {
+      "local_declared": "BSD-3-Clause",
+      "local_normalized": "BSD-3-Clause",
+      "sbom_spdx": "BSD-3-Clause",
+      "status": "CONSISTENT"
+    },
+    "numpy": {
+      "local_declared": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "local_normalized": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "sbom_spdx": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "status": "CONSISTENT"
+    },
+    "ortools": {
+      "local_declared": "Apache 2.0",
+      "local_normalized": "Apache-2.0",
+      "sbom_spdx": "Apache-2.0",
+      "status": "CONSISTENT"
+    },
+    "packaging": {
+      "local_declared": "Apache-2.0 OR BSD-2-Clause",
+      "local_normalized": "Apache-2.0 OR BSD-2-Clause",
+      "sbom_spdx": "Apache-2.0 OR BSD-2-Clause",
+      "status": "CONSISTENT"
+    },
+    "pandas": {
+      "local_declared": "BSD-3-Clause",
+      "local_normalized": "BSD-3-Clause",
+      "sbom_spdx": "BSD-3-Clause",
+      "status": "CONSISTENT"
+    },
+    "pluggy": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "protobuf": {
+      "local_declared": "3-Clause BSD License",
+      "local_normalized": "BSD-3-Clause",
+      "sbom_spdx": "BSD-3-Clause",
+      "status": "CONSISTENT"
+    },
+    "psutil": {
+      "local_declared": "BSD-3-Clause",
+      "local_normalized": "BSD-3-Clause",
+      "sbom_spdx": "BSD-3-Clause",
+      "status": "CONSISTENT"
+    },
+    "pyarrow": {
+      "local_declared": "Apache-2.0",
+      "local_normalized": "Apache-2.0",
+      "sbom_spdx": "Apache-2.0",
+      "status": "CONSISTENT"
+    },
+    "pycparser": {
+      "local_declared": "BSD-3-Clause",
+      "local_normalized": "BSD-3-Clause",
+      "sbom_spdx": "BSD-3-Clause",
+      "status": "CONSISTENT"
+    },
+    "pytest": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "python-dateutil": {
+      "local_declared": "BSD-3-Clause",
+      "local_normalized": "BSD-3-Clause",
+      "sbom_spdx": "BSD-3-Clause",
+      "status": "CONSISTENT"
+    },
+    "referencing": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "rpds-py": {
+      "local_declared": "MIT",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    },
+    "sortedcontainers": {
+      "local_declared": "Apache 2.0",
+      "local_normalized": "Apache-2.0",
+      "sbom_spdx": "Apache-2.0",
+      "status": "CONSISTENT"
+    },
+    "typing_extensions": {
+      "local_declared": "PSF-2.0",
+      "local_normalized": "PSF-2.0",
+      "sbom_spdx": "PSF-2.0",
+      "status": "CONSISTENT"
+    },
+    "tzdata": {
+      "local_declared": "Apache-2.0",
+      "local_normalized": "Apache-2.0",
+      "sbom_spdx": "Apache-2.0",
+      "status": "CONSISTENT"
+    },
+    "z3-solver": {
+      "local_declared": "MIT License",
+      "local_normalized": "MIT",
+      "sbom_spdx": "MIT",
+      "status": "CONSISTENT"
+    }
+  },
+  "schema": "polyglotlab-license-evidence/1.0"
+}

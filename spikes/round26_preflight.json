@@ -1,0 +1,90 @@
+{
+  "assets": [
+    {
+      "bytes_match_round20": true,
+      "content_range_total_bytes": 10072524,
+      "file": "qemu-system-x86_6.2%2bdfsg-2ubuntu6.32_amd64.deb",
+      "http_code": 206,
+      "range_supported": true,
+      "round20_recorded_bytes": 10072524,
+      "status": "PASS",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/q/qemu/qemu-system-x86_6.2%2bdfsg-2ubuntu6.32_amd64.deb"
+    },
+    {
+      "bytes_match_round20": true,
+      "content_range_total_bytes": 15390912,
+      "file": "linux-image-unsigned-6.8.0-155-generic_6.8.0-155.155_amd64.deb",
+      "http_code": 206,
+      "range_supported": true,
+      "round20_recorded_bytes": 15390912,
+      "status": "PASS",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/l/linux/linux-image-unsigned-6.8.0-155-generic_6.8.0-155.155_amd64.deb"
+    },
+    {
+      "bytes_match_round20": true,
+      "content_range_total_bytes": 39321792,
+      "file": "linux-modules-6.8.0-155-generic_6.8.0-155.155_amd64.deb",
+      "http_code": 206,
+      "range_supported": true,
+      "round20_recorded_bytes": 39321792,
+      "status": "PASS",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/l/linux/linux-modules-6.8.0-155-generic_6.8.0-155.155_amd64.deb"
+    },
+    {
+      "bytes_match_round20": true,
+      "content_range_total_bytes": 1031300,
+      "file": "busybox-static_1.37.0-7ubuntu1.2_amd64.deb",
+      "http_code": 206,
+      "range_supported": true,
+      "round20_recorded_bytes": 1031300,
+      "status": "PASS",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/b/busybox/busybox-static_1.37.0-7ubuntu1.2_amd64.deb"
+    },
+    {
+      "bytes_match_round20": true,
+      "content_range_total_bytes": 2049076,
+      "file": "qemu-system-common_6.2+dfsg-2ubuntu6.32_amd64.deb",
+      "http_code": 206,
+      "range_supported": true,
+      "round20_recorded_bytes": 2049076,
+      "status": "PASS",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/q/qemu/qemu-system-common_6.2+dfsg-2ubuntu6.32_amd64.deb"
+    },
+    {
+      "bytes_match_round20": true,
+      "content_range_total_bytes": 1430040,
+      "file": "qemu-system-data_6.2+dfsg-2ubuntu6.32_all.deb",
+      "http_code": 206,
+      "range_supported": true,
+      "round20_recorded_bytes": 1430040,
+      "status": "PASS",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/q/qemu/qemu-system-data_6.2+dfsg-2ubuntu6.32_all.deb"
+    },
+    {
+      "bytes_match_round20": true,
+      "content_range_total_bytes": 174072,
+      "file": "seabios_1.15.0-1_all.deb",
+      "http_code": 206,
+      "range_supported": true,
+      "round20_recorded_bytes": 174072,
+      "status": "PASS",
+      "url": "https://mirrors.cloud.tencent.com/ubuntu/pool/main/s/seabios/seabios_1.15.0-1_all.deb"
+    }
+  ],
+  "date": "2026-12-09",
+  "host_capability": {
+    "dev_kvm": "ABSENT → TCG 必需",
+    "glibc": "2.35 (Ubuntu GLIBC 2.35-0ubuntu3.18)",
+    "host_kernel": "6.6.69-cube.guest.3.3.1.2-gb0027f4cd117",
+    "mkfs_ext4": "mke2fs 1.46.5 ≥1.43（支持 -d 从目录灌镜像）",
+    "persistent_free_at_check": "202 MB（实测值，不作为不变式；P1 需控制资产体积）",
+    "uid": 1000
+  },
+  "note": "预检只取 HTTP 头与 Range 总长，不下载 deb 本体。下载属于 P1 执行阶段，不属 P0 立项；持久层配额有限且大文件散装解包慢。",
+  "phase": "P0_CHARTER",
+  "purpose": "立项预检（只读，不下载大文件、不启动 qemu）",
+  "round": 26,
+  "round20_bytes_match": "7/7",
+  "schema": "polyglotlab-regen-preflight/1.0",
+  "status": "PASS"
+}

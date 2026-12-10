@@ -1,0 +1,72 @@
+{
+  "cases": {
+    "01_valid_simulated": {
+      "key_id": "sha256:36d76621ec90e86182252ff4",
+      "note": "验签只证明清单未被改动；信任根的主体、密钥托管与轮换由签发方治理，不由本工具断言",
+      "signed_at": "2026-12-10T00:58:32.530712+00:00",
+      "signer": "SIMULATED_EXTERNAL_SIGNER_NOT_A_REAL_TRUST_ROOT",
+      "status": "PASS",
+      "sums_sha256": "b419f43062be08fa3cb16b902e4935ce7c2c546a15116106e1cdd0706371d878",
+      "trust_level": "SIMULATED_EXTERNAL_ROOT_NOT_A_TRUST_ROOT"
+    },
+    "02_tampered_sums_must_fail": {
+      "reason": "SIGNATURE_INVALID",
+      "status": "FAIL"
+    },
+    "03_wrong_public_key_must_fail": {
+      "actual": "sha256:569cb8175d49c20b67833b5b",
+      "expected": "sha256:36d76621ec90e86182252ff4",
+      "reason": "KEY_ID_MISMATCH",
+      "status": "FAIL"
+    },
+    "04_revoked_key_must_fail": {
+      "key_id": "sha256:36d76621ec90e86182252ff4",
+      "reason": "KEY_REVOKED",
+      "status": "FAIL"
+    },
+    "05_key_id_mismatch_must_fail": {
+      "actual": "sha256:36d76621ec90e86182252ff4",
+      "expected": "sha256:000000000000000000000000",
+      "reason": "KEY_ID_MISMATCH",
+      "status": "FAIL"
+    },
+    "06_missing_meta_field_must_fail": {
+      "missing": [
+        "signer"
+      ],
+      "reason": "META_MISSING_REQUIRED_FIELDS",
+      "status": "FAIL"
+    },
+    "07_invalid_base64_must_fail": {
+      "reason": "INVALID_BASE64_SIGNATURE",
+      "status": "FAIL"
+    },
+    "08_broken_pem_must_fail": {
+      "reason": "INVALID_PUBLIC_KEY_PEM",
+      "status": "FAIL"
+    },
+    "09_plaintext_signature_must_fail": {
+      "reason": "SIGNATURE_INVALID",
+      "status": "FAIL"
+    }
+  },
+  "cases_total": 9,
+  "cases_unexpected": {},
+  "generated_by": "tools/external_signature.py --replay",
+  "honest_boundary": [
+    "模拟密钥对明确标 SIMULATED_EXTERNAL_ROOT_NOT_A_TRUST_ROOT",
+    "工程制品的 trust_level 仍 DEMO_SELF_SIGNED，本工具不改变它",
+    "真实转正需要签发方在 KMS/HSM 里签；私钥不进沙盒",
+    "密钥托管 / 轮换 / 撤销策略属治理证据，不由验签器断言"
+  ],
+  "receiver_files": [
+    "SHA256SUMS.external.sig",
+    "external_public_key.pem",
+    "external_signature_meta.json"
+  ],
+  "receiver_ready": true,
+  "schema": "polyglotlab-external-signature-replay/1.0",
+  "status": "PASS",
+  "switch_command": "python3 tools/external_signature.py --verify （三文件就位后；否则返回 RECEIVER_EMPTY_NOT_A_FAILURE）",
+  "trust_level_engineering_artifact": "DEMO_SELF_SIGNED_UNCHANGED"
+}

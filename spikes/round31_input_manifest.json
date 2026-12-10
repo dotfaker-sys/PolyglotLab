@@ -1,0 +1,912 @@
+{
+  "base_zip": "PolyglotLab_release.zip",
+  "base_zip_sha256": "4437791cb4dd9ad3655913bf75de322a3788fe0ccf108188c086e29dd79e0cf8",
+  "member_count": 226,
+  "members": [
+    {
+      "name": "polyglotlab/AGENTS.md",
+      "sha256": "2b8ebde3f1ce5e762e4f6cc7404579fe79bd1d1571b705d85a57d870f0965561"
+    },
+    {
+      "name": "polyglotlab/README.md",
+      "sha256": "94edfa56f9f93e0d5f6e69449ec53db9f3092260f5c90b75e95c1da1f7cc3cdf"
+    },
+    {
+      "name": "polyglotlab/backend-references/lark.yaml",
+      "sha256": "b5f79d66ef62b100e76996cc95f68613c73f2da79dab54ca5ba37b3d5ef433f4"
+    },
+    {
+      "name": "polyglotlab/backend-references/opentui.yaml",
+      "sha256": "154b2493c2e4c4553430bdcc0954c9de46a33ccb3efa09bf1094e444e0733b9f"
+    },
+    {
+      "name": "polyglotlab/backend-references/ortools.yaml",
+      "sha256": "bc89a3df783172f88e60af2fb73828315dd06741ee547c374092b389677f524e"
+    },
+    {
+      "name": "polyglotlab/backend-references/souffle.yaml",
+      "sha256": "8825f5fedff7ddcaec31ff9d42bf3531d38f1272432a92777521c75341c18cbe"
+    },
+    {
+      "name": "polyglotlab/backend-references/z3.yaml",
+      "sha256": "ad9d999137d475c254fe9031438092a53a630d49f693141ef04dd7ec1e6ea841"
+    },
+    {
+      "name": "polyglotlab/benchmarks/README.md",
+      "sha256": "d3da17a34624450e5929745aeb2461a7de242fd26d8047c00a84d4b258c2cd3b"
+    },
+    {
+      "name": "polyglotlab/benchmarks/manifest.json",
+      "sha256": "98ca8d5cbcc1c10141e163245b02d77f6902856f8cbfd3806dc10f09316b8344"
+    },
+    {
+      "name": "polyglotlab/docs/contracts/graph_ir.schema.json",
+      "sha256": "9457008d688e5481e7251595a5337541cf1002654a733193471cba0ed1ae22ad"
+    },
+    {
+      "name": "polyglotlab/docs/contracts/jsonl_envelope.schema.json",
+      "sha256": "5eb0f5c9658e5ac9ca0a63509373380553fbfc7e162a2aea22af5e70fdabce62"
+    },
+    {
+      "name": "polyglotlab/docs/contracts/problem.schema.json",
+      "sha256": "8216f5e4a513d5f63d7926e8172879935168476776810e4b6f1ddb582715bc4a"
+    },
+    {
+      "name": "polyglotlab/docs/contracts/reachability_problem.schema.json",
+      "sha256": "1b5f037cc7826808f774b1b7ab69efcb74b3997ed1b641d40e228275b23a8b6d"
+    },
+    {
+      "name": "polyglotlab/docs/contracts/result_envelope.schema.json",
+      "sha256": "273ef91958d7fd12db39ed2725f6dab62b63b2f4205afbda5a085ba73aa42a08"
+    },
+    {
+      "name": "polyglotlab/docs/全文校对清单.md",
+      "sha256": "a1fc08d0b0978d3d917b81c3d1aacc36b26147e74abaf5989c592de7801821a4"
+    },
+    {
+      "name": "polyglotlab/docs/官方制品获取尝试记录.md",
+      "sha256": "b0344c44ac6ae30307479ccdf9a77ddf26f3953a202922b86b1e27a710fdd43e"
+    },
+    {
+      "name": "polyglotlab/docs/施工流程.md",
+      "sha256": "81957ba611f1cdf8076497894bb949c5ff34975887d8e57fa45f946b173a725e"
+    },
+    {
+      "name": "polyglotlab/docs/环境规范_批量IO与跨内核分工.md",
+      "sha256": "fde44bc4316902dcb935ec0a1aa56ce18e00497e0f02d2541d283ec0814a9f58"
+    },
+    {
+      "name": "polyglotlab/docs/第七轮_官方校验链重建.md",
+      "sha256": "ff1aa6df8a1ab8b3376f28910478b8800e43eb91e3cc137687d91673a8642c22"
+    },
+    {
+      "name": "polyglotlab/docs/第九轮_TUI_EvidenceCard与最小spike.md",
+      "sha256": "3903324dbc0ce53e4a47e9abd8401cb707b52d0a8c30333c764fb3a0ee3a5d69"
+    },
+    {
+      "name": "polyglotlab/docs/第九轮_TUI证据门禁.md",
+      "sha256": "8a020edd5146d1c133c543c973dd3ce540f4c9c0a5afdcc9dc29b13807fbfe3f"
+    },
+    {
+      "name": "polyglotlab/docs/第二十三轮_对外报告.md",
+      "sha256": "d354afbd138474fcbb1162f5a079f17f357a1f7bdf4a4ab69f13d62008739dce"
+    },
+    {
+      "name": "polyglotlab/docs/第二十二轮_对外报告.md",
+      "sha256": "76b32e032a6d601d82721c895981ab36830492dc27bbbec49ff050563448c00a"
+    },
+    {
+      "name": "polyglotlab/docs/第二十五轮_证据门禁加固.md",
+      "sha256": "ccbdde7e3066c24f77b95cd8db9ce08fbe018095e34d289c4752f12c284bf7d6"
+    },
+    {
+      "name": "polyglotlab/docs/第二十六轮_跨内核立项.md",
+      "sha256": "c6fc6d9f6a5e97a23b140fdd60d165abba2b8853e7d8efa3acfd50560f8f5fd2"
+    },
+    {
+      "name": "polyglotlab/docs/第二十轮_对外报告.md",
+      "sha256": "a0a51e2cc5c5a5c1bead7f49542afd60c5281f7d75d49a46b50bb7b621266cd2"
+    },
+    {
+      "name": "polyglotlab/docs/第二十轮_自行下载与跨内核启动.md",
+      "sha256": "f58d74f677d1af20704704e6b6bbaeffef4fec8ce0c543ace143d918b407bbd6"
+    },
+    {
+      "name": "polyglotlab/docs/第五轮_官方制品多路径复核.md",
+      "sha256": "e85cb7c023a8aa6a30c6f1dbdc90aa27bd04d0443276bc405e295f5d512245ff"
+    },
+    {
+      "name": "polyglotlab/docs/第八轮_阶段I工作包.md",
+      "sha256": "46939d01a0d583f9abcc6daef03fbfd1fd365da0aae6d20e1f65d1fcd9bb2dc8"
+    },
+    {
+      "name": "polyglotlab/docs/第六轮_PRroot与Ubuntu容器实测.md",
+      "sha256": "cda2b740c786889fe6aa71377f00df52de4e61a866c727fe12491088a148c145"
+    },
+    {
+      "name": "polyglotlab/docs/第六轮_PRroot实测.md",
+      "sha256": "9f3fade88914b55e104058e9f823f91eb029987eae323799ac757c0442be6657"
+    },
+    {
+      "name": "polyglotlab/docs/第十一轮_原生二进制分层审计.md",
+      "sha256": "420191110f60169c3333b892d84fbe0227085cadaf9eb8ada807cef439d57747"
+    },
+    {
+      "name": "polyglotlab/docs/第十七轮_L0整改与门禁接入.md",
+      "sha256": "ee14e81a1105a7cdf99307a34d4205407ddb943db5ef0e6e729a225a7db2c79b"
+    },
+    {
+      "name": "polyglotlab/docs/第十七轮_对外报告.md",
+      "sha256": "9592465f215f1eefd9baf92d35797b505a162213e467f480450428d9b7044ba0"
+    },
+    {
+      "name": "polyglotlab/docs/第十九轮_L5输入台账与可复现性复验.md",
+      "sha256": "6cf494017fb94083a2726b360d05ec66d3fce00d6d49eb7120bda841fffb79e1"
+    },
+    {
+      "name": "polyglotlab/docs/第十九轮_对外报告.md",
+      "sha256": "07b1efd3673ed599f9cae08d0f764c8db8be6c3fc46ecfb728fb7420d6490f5c"
+    },
+    {
+      "name": "polyglotlab/docs/第十二轮_可复现构建第一层.md",
+      "sha256": "3756e56f5db974399ff72bd2a84d05258adafe6c87bfeb9b3328ed37500e17f4"
+    },
+    {
+      "name": "polyglotlab/docs/第十二轮_对外报告.md",
+      "sha256": "c6f308534be7bf51856ad2b3ba676373bb459c6a89f7a5099c878393e8e18f7e"
+    },
+    {
+      "name": "polyglotlab/docs/第十五轮_对外报告.md",
+      "sha256": "cfef94c2ba7d887995e91efd33ad5029194784ef74a7ea090e9c82546622632a"
+    },
+    {
+      "name": "polyglotlab/docs/第十五轮_归因修正与SBOM输入补齐.md",
+      "sha256": "fc235d2034150ae0fad51df632b912031046d673300bee8635c1521d3658becf"
+    },
+    {
+      "name": "polyglotlab/docs/第十八轮_代码严谨度收尾.md",
+      "sha256": "fa99c407737b21324b38082512064cf3184618b7a63deb7a7f5a10b50778c51b"
+    },
+    {
+      "name": "polyglotlab/docs/第十八轮_对外报告.md",
+      "sha256": "d392ee74a6940f11774dea1f6cbcebb77c8bc3df6c616dec77698145cb4ed0fb"
+    },
+    {
+      "name": "polyglotlab/docs/第十六轮_L0静态检查基线.md",
+      "sha256": "644ee2d60d3c0f961eb69729fbe189cbfad3d2b39fd4eb663e97f1a23689d00e"
+    },
+    {
+      "name": "polyglotlab/docs/第十四轮_官方release校验链完成.md",
+      "sha256": "58fbc9fd190171e5139b23e415adf2cb90d25095952d16eaf9bd8b077fa5dbb7"
+    },
+    {
+      "name": "polyglotlab/docs/第十四轮_对外报告.md",
+      "sha256": "e1234fca5ee93ec30bcd34d51b608c814151aa918401ebac80994824448d0b1d"
+    },
+    {
+      "name": "polyglotlab/docs/第十轮_DSL_Token溯源.md",
+      "sha256": "556f360300cfd2903bf23e4b5db6717378ea531cff75c527cd17c4c62d439587"
+    },
+    {
+      "name": "polyglotlab/docs/第十轮_DSL_Token溯源证据门禁.md",
+      "sha256": "bae465412db5c4c7c5ebec2c70a61edf092e57fb237824acbce079f663248e17"
+    },
+    {
+      "name": "polyglotlab/docs/问题契约.md",
+      "sha256": "46e3d2cc32f5621cee632bedf156435d2ccdd9547a62abad070422b8caf98392"
+    },
+    {
+      "name": "polyglotlab/docs/问题契约_关系可达性.md",
+      "sha256": "b3ec152bf925ae2871bed3c96ddb8afbaa0b49e463c7566e79591432b39be9b5"
+    },
+    {
+      "name": "polyglotlab/docs/阶段I_Worker协议与Artifact管理.md",
+      "sha256": "471e4ab0aaab0546536f4a18efa19a2255d0e372dd3e36ef5912a287eff066fb"
+    },
+    {
+      "name": "polyglotlab/examples/isolated.json",
+      "sha256": "5a44e758ad813cefd46cccaa75451bded05ca51baeb05944281bc0ff8be92afb"
+    },
+    {
+      "name": "polyglotlab/examples/map-coloring-001.json",
+      "sha256": "c1f75a0c927e8a541a8301f77da0f7eb3bc5ccea7e7584a0ee6440a3226a1c30"
+    },
+    {
+      "name": "polyglotlab/examples/path4.json",
+      "sha256": "97519628af812d6b72fecc27df93f89071a71527d74046a6986e50ce49ea9530"
+    },
+    {
+      "name": "polyglotlab/examples/reach-chain-001.json",
+      "sha256": "849dba27f344195e3da998048e636dab61727725a0cf298ef4c45153d95edd7b"
+    },
+    {
+      "name": "polyglotlab/examples/reach-cycle-001.json",
+      "sha256": "cbc25a55dea512226eea6c6f5c00d7c0c2db08f0b74e15a709e342d9c04dad36"
+    },
+    {
+      "name": "polyglotlab/examples/reach-self-001.json",
+      "sha256": "49841703d2d8f5c7c86fd4a3731e9e78dd2a3b5449e66a019f7d3ebc624ae3a4"
+    },
+    {
+      "name": "polyglotlab/examples/reach-unreachable-001.json",
+      "sha256": "0295d5e3c261bf36dde9df491467c94daeba385b3c0bb69101a5d153f8d62998"
+    },
+    {
+      "name": "polyglotlab/examples/triangle-k2-unsat.json",
+      "sha256": "d5139eb3658c28ec7404fad40f4113c2990a5ca0093206141f7395fb977af8ee"
+    },
+    {
+      "name": "polyglotlab/pyproject.toml",
+      "sha256": "e49a1a3e5762c6123bf6396d0327191f7b2dc4efa440dc31f1a85b3c1b37c526"
+    },
+    {
+      "name": "polyglotlab/requirements.lock.txt",
+      "sha256": "ef0cd443b7698dafc87f3c8c9285c56d12925ce1a6f5049a186bec80162ceea0"
+    },
+    {
+      "name": "polyglotlab/spikes/l0/exe002_environment_analysis.json",
+      "sha256": "0c00369bbf1db5e65bdc47da0d6ddb39939977e7bf439bb6c8be7d45d1c15895"
+    },
+    {
+      "name": "polyglotlab/spikes/l0/mypy_1.18.2.txt",
+      "sha256": "8ec1046e66f46f5c7db8816123e8987424e227c345ef3606eff6f1b70c16e200"
+    },
+    {
+      "name": "polyglotlab/spikes/l0/mypy_1.18.2_final.txt",
+      "sha256": "af384d1000417ad4611f296dfe17d274fffcf0b7fdd2d7b4526018d522b2eb7f"
+    },
+    {
+      "name": "polyglotlab/spikes/l0/mypy_2.4.1_cachedir_overlay2.txt",
+      "sha256": "9e29001c8da602f9a6689b83d5ef80d4a8d3eceb3accbd1bd2e60532bd802d96"
+    },
+    {
+      "name": "polyglotlab/spikes/l0/mypy_2.4.1_crash.txt",
+      "sha256": "c55cf55aaf457a1145674f7137a820306af08777e4850b3d2af447a053066962"
+    },
+    {
+      "name": "polyglotlab/spikes/l0/mypy_2.4.1_noincremental.txt",
+      "sha256": "c55cf55aaf457a1145674f7137a820306af08777e4850b3d2af447a053066962"
+    },
+    {
+      "name": "polyglotlab/spikes/l0/ruff_0.17.6.json",
+      "sha256": "ca9384e4c117f78da5b3a92a393659e52e8b140521ee71bd69fce9c9f930c63b"
+    },
+    {
+      "name": "polyglotlab/spikes/l0/ruff_0.17.6_final.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "polyglotlab/spikes/l0/ruff_0.17.6_final_full.json",
+      "sha256": "a80b32fa505b12a911396293bf7472533bc570abc0ede39db2c356568c5e9cd1"
+    },
+    {
+      "name": "polyglotlab/spikes/lark_token_spike/README.md",
+      "sha256": "73c34f1b60f1e77dd94cff5e567da21856cff91e8af0cdeb350a28536c0051cd"
+    },
+    {
+      "name": "polyglotlab/spikes/lark_token_spike/artifact_integrity.json",
+      "sha256": "905a98c2f05e47f0ad4a6454dc2ec3f2db2c1346351977c4b40fc225e43e6013"
+    },
+    {
+      "name": "polyglotlab/spikes/lark_token_spike/negative.err",
+      "sha256": "179ac32362160468bdc846cce3b8d128f4263f5ed325ab8ac3d9320d86bc66b8"
+    },
+    {
+      "name": "polyglotlab/spikes/lark_token_spike/negative.py",
+      "sha256": "9e3e863606490937bd2aae362d3c30bcda0caf8d2f83dfdd2e9e65e4f72e9d2a"
+    },
+    {
+      "name": "polyglotlab/spikes/lark_token_spike/positive.out",
+      "sha256": "24b130a8c7eeb8a090ade5647b3397c5775746c8aa5746461cadb8105a6bcf66"
+    },
+    {
+      "name": "polyglotlab/spikes/lark_token_spike/positive.py",
+      "sha256": "b44e0c5e2f0228d1b5cfceb6cbef05390ae61398d913a4ffa5be5e26acf6b73e"
+    },
+    {
+      "name": "polyglotlab/spikes/opentui_spike/README.md",
+      "sha256": "87ba781d6680f265bad3669b6d9d463447f5190140ff821ab3b15e3cf5677635"
+    },
+    {
+      "name": "polyglotlab/spikes/opentui_spike/artifact_integrity.json",
+      "sha256": "5f1d15c48047360e049dbdd657a040e3169b952b02211af7ea21999676b66158"
+    },
+    {
+      "name": "polyglotlab/spikes/opentui_spike/bunfig.toml",
+      "sha256": "ecd34c2e58d3c4c016974eeff063dc87710b05c1cb956c536c3a61df63f84b0d"
+    },
+    {
+      "name": "polyglotlab/spikes/opentui_spike/negative.ts",
+      "sha256": "3db4033a4e019648837f8567e33464fc43429b98b24010175f84b8ae7bf53562"
+    },
+    {
+      "name": "polyglotlab/spikes/opentui_spike/node26_g3_result.json",
+      "sha256": "2813895f5e294e4e54a98de37712bcefc4e074352a6006a6a11210211925f48d"
+    },
+    {
+      "name": "polyglotlab/spikes/opentui_spike/package.json",
+      "sha256": "580860eebd39547cba59ca33a189948188f472c248cfc176c4c94376aa42918c"
+    },
+    {
+      "name": "polyglotlab/spikes/opentui_spike/positive.ts",
+      "sha256": "7db171e8cc67685ed3d7380a5a9ae51fe1ee008a43e52d258a46d6fb03ca3c2d"
+    },
+    {
+      "name": "polyglotlab/spikes/ortools_evidence_probe.json",
+      "sha256": "562b0339beff74f6408c66f7c0e6d459245363156af1ad874969f43ccfbb71e9"
+    },
+    {
+      "name": "polyglotlab/spikes/ortools_min_spike.py",
+      "sha256": "8a2acfcd8e5d31f2625a8a5efb3e3c6ad0d8feef5d6e236d6460656db0355fca"
+    },
+    {
+      "name": "polyglotlab/spikes/ortools_params_probe.json",
+      "sha256": "3d5c69384be2d796921e90f851551164f708bb6759e0527fba77586ea524dffe"
+    },
+    {
+      "name": "polyglotlab/spikes/ortools_spike_result.json",
+      "sha256": "fd3323d929c6dbfe82c1d084ab5e3a7f3cc6c89e17772da96aafe72c16035b42"
+    },
+    {
+      "name": "polyglotlab/spikes/round19_repro_matrix.json",
+      "sha256": "b26070fc3eba3d38606168ce4fd8dcb47a0eda26acc259b557015907fe26b97b"
+    },
+    {
+      "name": "polyglotlab/spikes/round20_cross_kernel_boot.log",
+      "sha256": "c475fca17219cbf7f117ca91e244c6963ef373b005e17ae635178694984794d0"
+    },
+    {
+      "name": "polyglotlab/spikes/round20_self_download_evidence.json",
+      "sha256": "b22f7479b336c9835651d1f10fc5acb4dfcba9f56d2334b46b7c86184ff0cddf"
+    },
+    {
+      "name": "polyglotlab/spikes/round22_env_bootstrap.json",
+      "sha256": "7b8995532e922995c71f1758c4220f48e93a327369c371b972716b0c533b33c7"
+    },
+    {
+      "name": "polyglotlab/spikes/round23_default_budget.json",
+      "sha256": "eec9aa3a954f2d4453db010e79d12d06c2e9980616f51311dfbf5327ef5540b3"
+    },
+    {
+      "name": "polyglotlab/spikes/round25_regen_scope.json",
+      "sha256": "ce1813e49aaeb9a85e7dc1a443f887682cff0d97161a6c4fecfc7d3b041e44f1"
+    },
+    {
+      "name": "polyglotlab/spikes/round26_preflight.json",
+      "sha256": "2f3317b0935fda9e881b427dda341a3b32c93b0a34578acc7a97c205c65ef971"
+    },
+    {
+      "name": "polyglotlab/spikes/round26_regen_charter.json",
+      "sha256": "d96005e5f5c7e703b5a0dd0dfbc528e9bb4d81a145c32dfba755abee65c691bb"
+    },
+    {
+      "name": "polyglotlab/spikes/souffle_install_result.json",
+      "sha256": "844df6ce5635bf6df2f346c5bf338f6da9f6cd4b3c6050716380f0c85d0421cd"
+    },
+    {
+      "name": "polyglotlab/spikes/souffle_install_spike.py",
+      "sha256": "e790891b3b7bb81ed7732551e4be17b1d6989f3d62a96cf6ed676094a704bbfe"
+    },
+    {
+      "name": "polyglotlab/spikes/souffle_source_probe.json",
+      "sha256": "b3cd7c813d1e1a5edfe6e2221d5f5b4615d49830deb1640195072cb236802a02"
+    },
+    {
+      "name": "polyglotlab/spikes/souffle_tag_probe.json",
+      "sha256": "e826a8ec8acc5ce14f5f481d9597477262587730e1917dc4d6ff1bdea60ed81b"
+    },
+    {
+      "name": "polyglotlab/spikes/wheel_sha256.json",
+      "sha256": "29a80f1bb38d5eac1874b1cc4f3c2223e47099fbb0b089a099c20f4563a3b8ac"
+    },
+    {
+      "name": "polyglotlab/spikes/z3_evidence_probe.json",
+      "sha256": "6a10d368743ef0e4ae1bd3746548e25a57bbb86087312499218037015182c37f"
+    },
+    {
+      "name": "polyglotlab/spikes/z3_min_spike.py",
+      "sha256": "2b8ff9583c96c4e8b620c4de1a61f764e31f991279af523bcb42e815ce710bd8"
+    },
+    {
+      "name": "polyglotlab/spikes/z3_spike_result.json",
+      "sha256": "e5f1437085890cb6d3a27a2ca47b755c147cb2c0e66df3554f17e4ad233db0ad"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/__init__.py",
+      "sha256": "c292e780695d459302af08085c0cbd17dd51c8c93b5a7b4e45a91ace688a56c0"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/adapters/__init__.py",
+      "sha256": "0abbdadf98bf9ec33c52b6b3d7249f566cdee5eb13cf5450f915bee82ce86e08"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/adapters/base.py",
+      "sha256": "5f6ec9192fef72df6c91e96ff5bbdc802ec3b224cc0695c6dc0ea5018db0fba0"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/adapters/native_bfs.py",
+      "sha256": "7138efd075f5d141875857acbc72838c2ee3eb4f53091b503ac6418c85033593"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/adapters/native_dfs.py",
+      "sha256": "1d119afdfab4a013d56415bd276fa9f00e35a84cd074fa951d07e7ff7a0c4e41"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/adapters/ortools_adapter.py",
+      "sha256": "30d44d1375a3743c2fd416fc3031f417d12e67d3b42aa71f4ae4956e9575fbcf"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/adapters/souffle_adapter.py",
+      "sha256": "e1a1ae4c43230ff44b874f07eacf6a903df91ea218c7599362b7613f36c7ea63"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/adapters/z3_adapter.py",
+      "sha256": "28991ed28315abd751daa90f637e03ba9efa888baf50f6a1e834bcf2fd72dd9e"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/capability.py",
+      "sha256": "6b198ac4bd467345786494f5aff84f18bba49154836bbfbd78cb19f643ed5e89"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/checksums.py",
+      "sha256": "822c6e494f809032adf49c3e55b367025416fa1f72a0579a2e5815437c0530f0"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/cli.py",
+      "sha256": "f36d124d22b10e3c54f233a98981ea98cb2dfa57d807cded232e1af685612370"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/contracts.py",
+      "sha256": "a8fb882b04196cfce76670f4842dc2a71e48e271f4623b25852fe1d895f3c7a6"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/diff.py",
+      "sha256": "dabe2d8874f191203ade9723e5701021de3009917e3d57b51611d5378e9f5ef8"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/env.py",
+      "sha256": "4b3c9242ba16e720aca56cf970f39724b5e41481c1600792efa8eaa86e3ec382"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/experiment.py",
+      "sha256": "30126136d5846e7af0034fceb6c70735892065f677185dd72a42b6bcd6d60897"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/frontend.py",
+      "sha256": "73543abb875e75f4daec097fe40def95d3706cef1c8677fcb4351a88aa40effc"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/ir.py",
+      "sha256": "f3b0d7895edbc6dac76c9fb58f61f7e8ea02dd3e58ad5c4e849cb752b2bd91b6"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/report.py",
+      "sha256": "e40015cb7c9243d0f1635c4391d0e00019a7913ccf533e45e9debfba80db4247"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/verifier.py",
+      "sha256": "52007cf05a3d496a88eec5fcd93d3631a504a3bf29515a6fcd280d3a4050bf0b"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/worker/__init__.py",
+      "sha256": "7dfc30c22447cf81cad8508a56bcb7312c38662833ee5e959c5aca53acc9a58a"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/worker/artifacts.py",
+      "sha256": "fd67cb78b2c4c0002df23fa4e898fe2921739bc729e1fe5b683c38e548150eba"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/worker/protocol.py",
+      "sha256": "018acc20ce2088e5dfc46379dd4b102ad8b11fa1098c970bfd3e91d04479a501"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/worker/runner.py",
+      "sha256": "0bdb9ae2df033f50f620296d2554c70a0095369734e65c0f7d78db8cbe712bc3"
+    },
+    {
+      "name": "polyglotlab/src/polyglotlab/worker/task.py",
+      "sha256": "6a2550bdac8d39cb81b82c606b5055cb320598dae624631ec6af5e69c25d4bf3"
+    },
+    {
+      "name": "polyglotlab/supply_chain/NOTICE.md",
+      "sha256": "f9ad7d912307fe31d3f9e7e9af3661cd0b132f5eb4055d5dd63f6814a2a3da3d"
+    },
+    {
+      "name": "polyglotlab/supply_chain/SBOM.md",
+      "sha256": "0732b06c40df3a66eaa656e4437b00bfccb8f5733ccdd22f9c71bd6800cfc1c2"
+    },
+    {
+      "name": "polyglotlab/supply_chain/acceptance_claim.json",
+      "sha256": "88bab802af45e1ef088e301d15e02c3e81f0d378d7437d7599afb37172c40ffb"
+    },
+    {
+      "name": "polyglotlab/supply_chain/cyclonedx.json",
+      "sha256": "5f8c67d1d6f8af6a892e7f64ca717332b9817039937cf9d9a7fe1ed7fe204b61"
+    },
+    {
+      "name": "polyglotlab/supply_chain/l0_static_check.json",
+      "sha256": "412b5c5fa258cf3670bb6665a759d6d16a467a37c1aefc1236684ec4a38a1059"
+    },
+    {
+      "name": "polyglotlab/supply_chain/l5_input_inventory.json",
+      "sha256": "5ef7bc4e0e60129fdb9f89062736b2dd471d27993473b5ad9fb7a84969f2bac0"
+    },
+    {
+      "name": "polyglotlab/supply_chain/native_component_audit.json",
+      "sha256": "01add2d7887e70c730ff65f31a566e9e7eb883e21198118abbbc0bded538e691"
+    },
+    {
+      "name": "polyglotlab/supply_chain/native_component_audit.md",
+      "sha256": "056ff8a3d205bcce89cefc9aa54f21a99d6e133b1c5b1e4cc56a2a4647ec0a55"
+    },
+    {
+      "name": "polyglotlab/supply_chain/native_inventory.json",
+      "sha256": "37145cd931a28645d6db36fba9f622e5b3a381704c8c09826a6796f71eb33056"
+    },
+    {
+      "name": "polyglotlab/supply_chain/sbom.json",
+      "sha256": "d1ea091ffd75b643df6d88db096a1f92574e34926e792c1fe3f6af621953645f"
+    },
+    {
+      "name": "polyglotlab/supply_chain/wheel_hashes.json",
+      "sha256": "04cee76359b13fe4401afb5274607c8cf17a883cfe353808380ef7781f21a654"
+    },
+    {
+      "name": "polyglotlab/tests/conftest.py",
+      "sha256": "5c85126747fcb05e3dbff9fd9f8dc0f369d26df192aeb9f5da14fe663829bcc1"
+    },
+    {
+      "name": "polyglotlab/tests/test_checksum_hardening.py",
+      "sha256": "0017ffd42f05384f5f878a05a2d8f35e546316257babacba1e2e37e9e322abb4"
+    },
+    {
+      "name": "polyglotlab/tests/test_g6_release.py",
+      "sha256": "85eca6335a36ec9d2d08f6a9afbf06345e87af7b1c4403936370b16e7a6445be"
+    },
+    {
+      "name": "polyglotlab/tests/test_l0_static.py",
+      "sha256": "3ea7d90544347f9635954193f31f02bf829e0f1c644c568ca868aa5c53471a44"
+    },
+    {
+      "name": "polyglotlab/tests/test_l5_inputs.py",
+      "sha256": "1944722339dac572fa97fee7ce40cdaa207a9ae0a8472ddac1af94de16bf18a0"
+    },
+    {
+      "name": "polyglotlab/tests/test_lark_token_spike.py",
+      "sha256": "e18bd2848ec31f1ee8d6333cfc9d63e4892f4c3e83bff3a295b21f537c92a725"
+    },
+    {
+      "name": "polyglotlab/tests/test_native_audit.py",
+      "sha256": "06df5b6b937e4aba07fe93a0e296b123099dd13d5a45b63e6bf24e054fdcf6e6"
+    },
+    {
+      "name": "polyglotlab/tests/test_official_release.py",
+      "sha256": "551a1d7b5c425a992ff815e8053539b58e730368380c794b098e2be5760d2450"
+    },
+    {
+      "name": "polyglotlab/tests/test_ortools.py",
+      "sha256": "932a7807efa49ccfbafeb2127b39a80cc5cd8253ba52665bf7b2985e4b7b878c"
+    },
+    {
+      "name": "polyglotlab/tests/test_polyglotlab.py",
+      "sha256": "7f494b70e9a50b19b86dc2376e3e8f95ec480f36c7d350ea5e5ba7c30f2d8a77"
+    },
+    {
+      "name": "polyglotlab/tests/test_reachability.py",
+      "sha256": "c26003473d88a3276a5af7885f0c50365c9474d1051a64ea715233660995df15"
+    },
+    {
+      "name": "polyglotlab/tests/test_reproducibility.py",
+      "sha256": "42805f51de90a326dc2833f18869ba8a3f2057e01c8c16a3002accd525593635"
+    },
+    {
+      "name": "polyglotlab/tests/test_round15.py",
+      "sha256": "ba9ff0ae1cbdd9f5f414330b474a7f20210ee80252f92c88dc795fc63eba97fa"
+    },
+    {
+      "name": "polyglotlab/tests/test_round20.py",
+      "sha256": "946ae235f7871b1c92f54f0e3e8303775c7b5f446d1d7195b6319287f989d168"
+    },
+    {
+      "name": "polyglotlab/tests/test_worker.py",
+      "sha256": "39ba180f8862fec299a99715179e33fe7e05b85c83f8bb084f9ee473193df37b"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/AUTHORS-LIBWEBP",
+      "sha256": "f251be89fd442bd9d701360730aea163cc8e2076ff03528f59267dc2c4f8b60a"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/FFMPEG-SOURCE.md",
+      "sha256": "aac99b4cb876a54b3e17234dcbd186bd54289f84457205776f0f3040c28fd023"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/INVENTORY.json",
+      "sha256": "a3f9e7c5b6ad37599e4f7eb657b930388648db84b0bdeef6361392298ee99cc4"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE",
+      "sha256": "d9c397a5dc5ac77a2a08fc967ea06a65317a4b5b8de48f6f732ffcb21737e3d2"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-FFMPEG",
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-GDTOA",
+      "sha256": "f3bc00540535c0167032fcf3d2e4bda2221274a76c63c2b1ca8c2822d148b883"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-GHOSTTY",
+      "sha256": "e3c017838d3f532f52fc2361ffd5528fd0d7dc158ea34e0f169d40185845c920"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-LCMS2",
+      "sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-LIBWEBP",
+      "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-LLVM",
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-MINGW-W64",
+      "sha256": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-STB",
+      "sha256": "bebfe904b14301657e4e5d655c811d51fd31b97c455b9cc2d8600d6bac6cff63"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-WUFFS",
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-YOGA",
+      "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-ZIG",
+      "sha256": "5c537d6853e005298a285d508cff9ac7192cea23576c840d485b2b586a7ff177"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/LICENSE-ZLIB",
+      "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/PATENTS-LIBWEBP",
+      "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/locks/LOCKS.json",
+      "sha256": "787f8240e42bfc361af3e92180fc0cf9a04d07780a6fb1147d1e0c080891da67"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/locks/bun.lock",
+      "sha256": "c557e96af4dc30a3a1a90960de36a5717e55b0668fbbfe629405a7201e25abda"
+    },
+    {
+      "name": "polyglotlab/third_party/opentui_licenses/locks/packages__rust__Cargo.lock",
+      "sha256": "97f37fee7e0d72769d055ccac62fcfbd6124badbd6d0c9058b0c1c449dd6d573"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/Dependencies.txt",
+      "sha256": "8bee2c9f405419e01989d9e6f6de981f4c0316a319d25f98ccc9eff804fefcf5"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/Cbc-2.10.12__LICENSE",
+      "sha256": "5af94e656b0a51f0694901e8ee715dfb738ab65b88e8e2b9c52fa80340fa1500"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/Cgl-0.60.9__LICENSE",
+      "sha256": "5af94e656b0a51f0694901e8ee715dfb738ab65b88e8e2b9c52fa80340fa1500"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/Clp-1.17.10__LICENSE",
+      "sha256": "5af94e656b0a51f0694901e8ee715dfb738ab65b88e8e2b9c52fa80340fa1500"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/CoinUtils-2.11.12__LICENSE",
+      "sha256": "5af94e656b0a51f0694901e8ee715dfb738ab65b88e8e2b9c52fa80340fa1500"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/HiGHS-v1.12.0__LICENSE.txt",
+      "sha256": "10b39dba7b7731175f0705398b6db4320b64add1bd2ed9f9ec5b512a9ef1bd95"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/Osi-0.108.11__LICENSE",
+      "sha256": "5af94e656b0a51f0694901e8ee715dfb738ab65b88e8e2b9c52fa80340fa1500"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/Protobuf-v33.1__LICENSE",
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/Re2-2025-08-12__LICENSE",
+      "sha256": "6040cda75d90b1738292a631d89934c411ef7ffd543c4d6a1b7edfc8edf29449"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/ZLIB-1.3.1__LICENSE",
+      "sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/abseil-cpp-20250814.1__LICENSE",
+      "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/benchmark-v1.9.2__LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/googletest-v1.17.0__LICENSE",
+      "sha256": "9702de7e4117a8e2b20dafab11ffda58c198aede066406496bef670d40a22138"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/LICENSES/pybind11-v2.13.6__LICENSE",
+      "sha256": "83965b843b98f670d3a85bd041ed4b372c8ec50d7b4a5995a83ac697ba675dcb"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/README.md",
+      "sha256": "25a6e2cb6187a52224344d4b02796ec21ba9ddc7c5308188c1ca444400709d48"
+    },
+    {
+      "name": "polyglotlab/third_party/ortools_upstream/upstream_license_inventory.json",
+      "sha256": "a0f0da29a189e2ca020781f4dd090a7328b2c3f0a36f64e80904fe3430bebf61"
+    },
+    {
+      "name": "polyglotlab/third_party/round15_evidence/MEASUREMENTS.json",
+      "sha256": "de889f263a5e7f6541bc0956d4a78b0b447bf5666da712f39340c59761832347"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/BUILD.md",
+      "sha256": "3be749cafae4439a9886101377ead71bfdd7f79af2d7904084f85d060abcde2d"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/bin/mcpp",
+      "sha256": "d603cce7b93a91b4e49e65703a4fab9b91be12accc06ee8cc1becfa25358afd0"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/bin/souffle",
+      "sha256": "ae6730cb026459b828cb84495fcfc040c5c24d12d3028c33f95e21f512255a8c"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/lib/libmcpp.so.0",
+      "sha256": "a39deca891b1e6d50a61edff3f839ca4cf7d6470fe1c9d767f614dc2e5dd99aa"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/lib/libsigsegv.so.2",
+      "sha256": "8762f5d6ce036f2ccc6afe676533627d8fc7aedfe018ec512d918eec58a1c8b6"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/official_ppa_evidence/InRelease",
+      "sha256": "7b0ba6e96971e5a48a5d253f29b7bbdf387cee8c9f0d2d71bdf0e569f4ad16d9"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/official_ppa_evidence/Packages",
+      "sha256": "4142e901325267b92ef98463e8f0a9e8b9017b0150f40b50048a45097149e01f"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/official_ppa_evidence/Packages.gz",
+      "sha256": "7a9072c6f200f4b8614ee36de92681d8a0832478e2e726ac9005e4cba934fa26"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/official_ppa_evidence/Release",
+      "sha256": "5dd31f61f736cb4e39ad889ab4111aeb5b49ada3f335dd96f50d0732d2d244ba"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/official_ppa_evidence/Release.gpg",
+      "sha256": "ca3c4c7f401e79fb6624e3620341dd996f7810cef5df871dd134ecbbe5cabbca"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/official_ppa_evidence/VERIFICATION.json",
+      "sha256": "b25d896f91b2432b87406f28c9bcc8e9554bf54726db2b0bae997bd81c95a750"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle/official_ppa_evidence/souffle-key.public",
+      "sha256": "d86fbd7d581c267d8d4b6407f10656fa2bdc06dfa37611e600bdcdfc8e977903"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/README.md",
+      "sha256": "ae80bcd8a1b772a5443785fabaea10109a413a771f934e8a9e8a52f31290e35f"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/REPLAY_diff.py",
+      "sha256": "6b2440b8b16244ae7f9f4c64e3ef337dad903c6a6700109630c604db4b8a6a9d"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/VERIFICATION.json",
+      "sha256": "c44f7cf7991544b241b087fea0596480d397766734ebefa73a62ad210df666bf"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/control",
+      "sha256": "cae642e436fbfbb439d0828d25e1e759154245029f65e647c0f639ae6f87dd36"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/copyright",
+      "sha256": "e37982495b854b5ee789038c6bb5fe54d0834cc31cb62fe7284b073285d1855e"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/official_2404_userland.json",
+      "sha256": "3676c7d5e18018aff2a31f9de9a595bdf85e90c408017dd29f05f1a0471e0d50"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/official_binary_differential.json",
+      "sha256": "56e0d6802eeaef64c8ce2bcf84bab1fbd7707b62aae1abe23dd4e86bec45bd51"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/sha512sum.txt",
+      "sha256": "c0b06f97242944623c7944209a98df5d161ba2b29c6f35282a2b60eedd3b36a7"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/x86_64-fedora-39-souffle-2.5-Linux.rpm",
+      "sha256": "73143d6cd2295c5459f12edef031f0e632d0102f5206a453ee6ce417c1daf80d"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/x86_64-fedora-40-souffle-2.5-Linux.rpm",
+      "sha256": "3369c90b982f8e2872c2288dda5d8747308b2207902a03cb22db595a97eb7798"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/x86_64-fedora-41-souffle-2.5-Linux.rpm",
+      "sha256": "19c9199711b05eb6702d745f734a0585a94d48d9c2310f781711da0db749b72a"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/x86_64-oraclelinux-9-souffle-2.5-Linux.rpm",
+      "sha256": "08db4242aa7008647e5737403ff0833f7108fffaf6df51688c869419197de13f"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/x86_64-ubuntu-2204-souffle-2.5-Linux.deb",
+      "sha256": "7543cd52d6f3a90e4854a3a43123121ff8863e0810752a3586d22c8fb583a6fb"
+    },
+    {
+      "name": "polyglotlab/third_party/souffle_official_release/x86_64-ubuntu-2404-souffle-2.5-Linux.deb",
+      "sha256": "c7e9dd1349506bbb23c4dcf89e87396198006235f79b1cc516c0a2b67ac067bc"
+    },
+    {
+      "name": "polyglotlab/tools/bootstrap_env.sh",
+      "sha256": "4e6711b658f733638348f968f166509046047c0f7ec5727cb4269ce1baf5548d"
+    },
+    {
+      "name": "polyglotlab/tools/build_l5_inputs.py",
+      "sha256": "50e942d88f3756bf35644ac0f0b8daa0b59e0e978efa1fece7240211b692d944"
+    },
+    {
+      "name": "polyglotlab/tools/claim_gate.py",
+      "sha256": "a2eac2e43eb4a3c688cefe832683fb322dbf894d7f6eac8ce37a18a376115264"
+    },
+    {
+      "name": "polyglotlab/tools/extract_opentui_licenses.py",
+      "sha256": "3b118251aed66ff9e3e71314abe9a8618d7c1a01a351b802c1399d7583aa9a62"
+    },
+    {
+      "name": "polyglotlab/tools/fetch_upstream_licenses.py",
+      "sha256": "142e24303876dcebdcb337e552ca8d62fdaa28fe86ff6136bf6b5f25240260a6"
+    },
+    {
+      "name": "polyglotlab/tools/g6_release.py",
+      "sha256": "ec00ed68d9aba231a2c52c80fbc86b1e6ad2998e533b92fabe34fc5ebf358234"
+    },
+    {
+      "name": "polyglotlab/tools/generate_benchmark_manifest.py",
+      "sha256": "3ca9fadd7c3c6696bdc5f6beb4c15c267235dd8e76c2d4d0e8a10e076dd7fb14"
+    },
+    {
+      "name": "polyglotlab/tools/native_audit.py",
+      "sha256": "3cd263aeac0ba3c2be931d4432c254600897c28410ee4a5522d65688ace7a133"
+    },
+    {
+      "name": "polyglotlab/tools/regen_cross_kernel.py",
+      "sha256": "9aaf193f5e80e8a23fb1f534a27cbe658524c6a5ef80047db4011ac6eb600867"
+    },
+    {
+      "name": "polyglotlab/tools/sbom.py",
+      "sha256": "e703d1ffd7ce2dcf1f978db39f325c95896064e7c8dd793cb0fd28d9320ccbfb"
+    },
+    {
+      "name": "polyglotlab/tools/verify_release.py",
+      "sha256": "0fea82cb9976063a195681af77e4202d45b8e5448c896a8992ca859a275eb5fb"
+    }
+  ],
+  "schema": "polyglotlab-regen-input-manifest/1.0"
+}

@@ -91,6 +91,34 @@
       "version": "2.1.1"
     },
     {
+      "bom-ref": "pkg:pypi/clingo@5.8.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "clingo",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "INFERRED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-text/Classifier"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/clingo@5.8.3",
+      "type": "library",
+      "version": "5.8.3"
+    },
+    {
       "bom-ref": "pkg:pypi/cryptography@50.0.2",
       "licenses": [
         {
@@ -117,6 +145,34 @@
       "purl": "pkg:pypi/cryptography@50.0.2",
       "type": "library",
       "version": "50.0.2"
+    },
+    {
+      "bom-ref": "pkg:pypi/duckdb@2.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "duckdb",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "INFERRED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-text/Classifier"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/duckdb@2.0.1",
+      "type": "library",
+      "version": "2.0.1"
     },
     {
       "bom-ref": "pkg:pypi/hypothesis@6.148.0",
@@ -511,6 +567,34 @@
       "version": "7.2.2"
     },
     {
+      "bom-ref": "pkg:pypi/pyarrow@26.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "pyarrow",
+      "properties": [
+        {
+          "name": "polyglotlab:spdx_status",
+          "value": "DECLARED"
+        },
+        {
+          "name": "polyglotlab:spdx_source",
+          "value": "License-Expression"
+        },
+        {
+          "name": "polyglotlab:evidence",
+          "value": "importlib.metadata (offline)"
+        }
+      ],
+      "purl": "pkg:pypi/pyarrow@26.0.1",
+      "type": "library",
+      "version": "26.0.1"
+    },
+    {
       "bom-ref": "pkg:pypi/pycparser@3.12",
       "licenses": [
         {
@@ -859,6 +943,26 @@
       "hashes": [
         {
           "alg": "SHA-256",
+          "content": "cfef8ebf5044e2859d4b48b49d82f3b65fafd2f3255c92d473291990b3e3f488"
+        }
+      ],
+      "name": "clingo-5.8.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "type": "file"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "39ffeb136abed770a496e5592a464f18a07b1543e7ddb1ff6453215e179f1647"
+        }
+      ],
+      "name": "duckdb-2.0.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "type": "file"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
           "content": "bacb28721d1d3c1fd0b7bed82723f716635875a755726ab3f6e5f60cea6c1b4d"
         }
       ],
@@ -873,6 +977,16 @@
         }
       ],
       "name": "ortools-9.15.6755-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "type": "file"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c718bf97a92a6dea97fd1062c3b9f9e2e83cb9cc926e752289fa4ffff41738f9"
+        }
+      ],
+      "name": "pyarrow-26.0.1-cp312-cp312-manylinux_2_28_x86_64.whl",
       "type": "file"
     },
     {
@@ -899,6 +1013,13 @@
   "metadata": {
     "component": {
       "bom-ref": "pkg:generic/polyglotlab@0.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "AGPL-3.0-only"
+          }
+        }
+      ],
       "name": "PolyglotLab",
       "type": "application",
       "version": "0.1.0"
@@ -918,7 +1039,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:a7c4b5d6-cd78-9b92-9fc9-3476e86c4903",
+  "serialNumber": "urn:uuid:5f263eec-fcd6-2668-c4c1-501f0214e174",
   "specVersion": "1.6",
   "version": 1
 }

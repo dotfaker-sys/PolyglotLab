@@ -1,22 +1,37 @@
 [
   {
+    "bytes": 0,
+    "file": "clingo-5.8.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "sha256": "cfef8ebf5044e2859d4b48b49d82f3b65fafd2f3255c92d473291990b3e3f488"
+  },
+  {
+    "bytes": 0,
+    "file": "duckdb-2.0.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "sha256": "39ffeb136abed770a496e5592a464f18a07b1543e7ddb1ff6453215e179f1647"
+  },
+  {
+    "bytes": 535691,
     "file": "hypothesis-6.148.0-py3-none-any.whl",
-    "sha256": "bacb28721d1d3c1fd0b7bed82723f716635875a755726ab3f6e5f60cea6c1b4d",
-    "bytes": 535691
+    "sha256": "bacb28721d1d3c1fd0b7bed82723f716635875a755726ab3f6e5f60cea6c1b4d"
   },
   {
+    "bytes": 29838435,
     "file": "ortools-9.15.6755-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
-    "sha256": "033836c0eb33bc72697a299e0caedbb25fc9d1cee0b13832d69cb30405f57b3e",
-    "bytes": 29838435
+    "sha256": "033836c0eb33bc72697a299e0caedbb25fc9d1cee0b13832d69cb30405f57b3e"
   },
   {
+    "bytes": 0,
+    "file": "pyarrow-26.0.1-cp312-cp312-manylinux_2_28_x86_64.whl",
+    "sha256": "c718bf97a92a6dea97fd1062c3b9f9e2e83cb9cc926e752289fa4ffff41738f9"
+  },
+  {
+    "bytes": 373668,
     "file": "pytest-9.0.1-py3-none-any.whl",
-    "sha256": "67be0030d194df2dfa7b556f2e56fb3c3315bd5c8822c6951162b92b32ce7dad",
-    "bytes": 373668
+    "sha256": "67be0030d194df2dfa7b556f2e56fb3c3315bd5c8822c6951162b92b32ce7dad"
   },
   {
+    "bytes": 29056003,
     "file": "z3_solver-4.15.3.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
-    "sha256": "a9afd9ceb290482097474d43f08415bcc1874f433189d1449f6c1508e9c68384",
-    "bytes": 29056003
+    "sha256": "a9afd9ceb290482097474d43f08415bcc1874f433189d1449f6c1508e9c68384"
   }
 ]

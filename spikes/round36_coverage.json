@@ -1,0 +1,89 @@
+{
+  "code_rigor": {
+    "ast_audit": {
+      "approved_register": 7,
+      "policy": "容错降级允许但必须逐条登记理由并带 noqa",
+      "unapproved": 0
+    },
+    "mypy_strict": {
+      "command": "mypy --check-untyped-defs",
+      "errors_after": 0,
+      "errors_before": 15,
+      "files": 41,
+      "no_type_ignore": true,
+      "true_fixes": true
+    },
+    "ruff": {
+      "all_rules_style_not_forced": "基线六：不以规则数/代码量为准",
+      "fixed": [
+        "B905 zip strict ×4",
+        "PLW2901 循环变量 ×3",
+        "I001/ISC004/SIM114/PIE810 格式 ×4"
+      ],
+      "full_findings_are_EXE002": true,
+      "gated_findings": 0
+    },
+    "stale_evidence_incident": {
+      "found": "旧 L0 证据写 mypy 0 / 24 文件，但源码已 41 文件且严格口径有 15 个错误",
+      "remediation": "按严格口径实际执行留痕 + L0 汇总追加第36轮登记 + 测试强制检查",
+      "root_cause": "L0 门禁只校验证据哈希与源码树指纹，不强制 mypy 文件数与真实源码数一致"
+    }
+  },
+  "code_rigor_status": "PASS",
+  "date": "2026-12-09",
+  "discipline": [
+    "不把 INFERRED 写成 OFFICIAL_DECLARED",
+    "不把读不到写成上游不存在",
+    "不把联网摘要当法律意见",
+    "L5 仍 UNVERIFIED",
+    "信任链仍 DEMO_SELF_SIGNED",
+    "不发布任何 L6 性能结论",
+    "历史证据段落只追加不改写"
+  ],
+  "license_evidence": {
+    "L1_artifact_metadata": {
+      "absent": 0,
+      "classifier_only": 1,
+      "count": 32,
+      "declared_expression": 21,
+      "legacy_field": 10,
+      "note": "本地 dist-info 一手证据，随 wheel 哈希固定；比网页摘要硬"
+    },
+    "L2_archived_text": {
+      "count": 35,
+      "missing": 0,
+      "note": "含 OR-Tools 上游 14 份、OpenTUI 13 份、Soufflé UPL、Z3 sdist/tag 双份、SCIP/Eigen/COIN-OR",
+      "verified": 35
+    },
+    "L3_upstream_web": {
+      "change_nodes": 3,
+      "components": 4,
+      "note": "SCIP 8.0.3 官方下载页 + release note、Z3 README、Soufflé LICENSE、Potassco 指南、npm.io 索引（标 THIRD_PARTY_INFERRED）"
+    },
+    "divergences_after_normalization": 0,
+    "duckdb": "本地 wheel 仅 classifier、无维护者许可字段 → NO_LOCAL_DECLARATION，不升级",
+    "independent_report": "docs/第三十六轮_开源依赖溯源核验.md（21 轮联网检索，36 条来源）"
+  },
+  "license_evidence_layers": 3,
+  "mypy_strict_errors": 0,
+  "not_touched": [
+    "lark 仍 SPIKE（v1.7 基线：不提前建设 DSL / Token Ledger）",
+    "Token Explorer 无完整 token stream（9.1）",
+    "后续候选 8 库 PROPOSED 不变（基线三：候选不等于依赖）",
+    "egglog 仍 REJECTED（43.6）",
+    "多用户服务 / 集群调度（v1.5/v1.6 明确排除）"
+  ],
+  "remaining_gaps": [
+    "KMS/HSM 信任链：仍 DEMO_SELF_SIGNED，需你在 KMS 里签、私钥不进沙盒",
+    "L5 逐项 SPDX：仍 UNVERIFIED，需有权主体逐项判定与签字",
+    "跨真实机器 / 跨架构可复现：仍 UNVERIFIED，需另一台物理机",
+    "正式 L6 性能结论：需受控重复实验 + 授权立项",
+    "OR-Tools wheel 内静态链接组件与链接方式：需构建机符号扫描 + 法务",
+    "16 份 OpenTUI 内嵌 LICENSE 逐项映射：需 tarball 实读",
+    "FEniCSx / OpenFOAM / LAMMPS：基线五逐个领域建立",
+    "B 决策锁定的「公开源码发行」定位成立"
+  ],
+  "schema": "polyglotlab-round36-coverage/1.0",
+  "spdx_determination": "LEFT_BLANK_BY_DESIGN",
+  "trigger": "背景：按交付流程继续，把需要写代码的部分全部做完；代码严谨度严格审查；开源项目搜索极其严谨"
+}

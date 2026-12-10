@@ -146,8 +146,12 @@ def test_exe002_is_environment_finding_not_fixed_code():
     assert e["enabled_rules_unchanged"] == 408
     assert "规则集" in e["decision"] and "--ignore EXE002" in e["decision"]
     assert "EXE001" in e["round16_report_correction"]
-    full = _d()["current"]["ruff_full_including_EXE002"]
-    assert full["findings"] == 52 and full["codes"] == {"EXE002": 52}
+    d = _d()
+    full = d["current"]["ruff_full_including_EXE002"]
+    # virtiofs 把每个 .py 都标成 EXE002，所以完整口径数量恒等于源码树 .py 数。
+    # 第 25 轮新增 claim_gate.py 后从 52 变 53，不再写死常量。
+    n_py = d["current"]["source_tree_files"]
+    assert full["findings"] == n_py and full["codes"] == {"EXE002": n_py}
     assert hashlib.sha256(
         Path(ROOT, full["evidence"]).read_bytes()).hexdigest() == full["evidence_sha256"]
 
@@ -240,3 +244,29 @@ def test_release_zip_not_polluted_by_l0_caches():
     assert '".mypy_cache"' in src and '".ruff_cache"' in src
     assert '"supply_chain/l0_static_check.json"' in src
     assert "spikes/l0/ruff_0.17.6_final.json" in src
+    # 第 21 轮：临时运行结果目录按前缀排除，38 个含本机绝对路径的
+    # demo_runs_4 文件曾混入制品；固定名字挡不住后续编号
+    assert "EXCLUDE_DIR_PREFIXES" in src and "_dir_excluded" in src
+    assert not [x for x in names if "/demo_runs" in x]
+
+
+def test_repo_metadata_and_signing_key_never_enter_release():
+    """第 21 轮：建 git 仓库后守住三条边界。"""
+    # 1. 仓库元数据不进制品（EXCLUDE_DIRS 已有 .git，隐藏文件补在 EXCLUDE_FILES）
+    src = _t("tools/g6_release.py")
+    assert '".git"' in src
+    for name in (".gitignore", ".gitattributes", ".gitmodules"):
+        assert f'"{name}"' in src, f"{name} 必须排除出发布制品"
+    names = zipfile.ZipFile(
+        os.path.join(os.path.dirname(ROOT), "PolyglotLab_release.zip")
+    ).namelist()
+    assert not [x for x in names if "/.git/" in x or x.endswith("/.gitignore")]
+
+    # 2. 本地自签名私钥绝不可入库、也不可进制品
+    gi = _t(".gitignore")
+    assert "demo_signing_key.pem" in gi
+    assert "demo_signing_key.pem" in src
+    assert not [x for x in names if "demo_signing_key" in x]
+
+    # 3. virtiofs 0o777 的应对写进忽略规则说明，避免后人误开 filemode
+    assert "core.filemode" in gi

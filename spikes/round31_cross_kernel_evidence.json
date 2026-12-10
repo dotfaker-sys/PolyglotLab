@@ -1,0 +1,68 @@
+{
+  "boundaries": [
+    "本次是跨内核（宿主 6.6.69 → guest 6.8.0-155）字节级 SAME，不是跨真实机器；跨真实机器仍 UNVERIFIED",
+    "guest 重放的基准是第26轮制品 4437791c…（226 成员）；P4 新增证据入包后制品哈希自然变化，哈希变化来自输入变化，不是环境漂移（第12轮口径）",
+    "未调用 sign_release / main；未改求解逻辑、状态映射、差分判定；不发布任何 L6 性能结论",
+    "TCG 无 KVM；initramfs 在 guest 内存盘，virtiofs 小文件抖动不参与",
+    "P2 输入一致性由宿主侧 966/966 逐文件 SHA-256 独立证明，不依赖 v3 的 guest 侧聚合实验"
+  ],
+  "date": "2026-12-09",
+  "decision": "评审意见「开始做吧」→ 执行 regen_cross_kernel P1–P4",
+  "evidence_files": [
+    "spikes/round31_cross_kernel_boot.log",
+    "spikes/round31_guest_replay.json",
+    "spikes/round31_input_manifest.json",
+    "spikes/round31_asset_manifest.json",
+    "spikes/round31_v3_timeout.json",
+    "spikes/round31_cross_kernel_evidence.json"
+  ],
+  "gates": {
+    "P1": {
+      "checks": {
+        "bios": "bios-microvm.bin PRESENT",
+        "dependency_reverse_lookup": "6/6 按第20轮 SHA-256 从 jammy Packages 索引反查命中",
+        "guest_boot": "Linux version 6.8.0-155-generic；Run /init；BOOT_MARKER；BOOT_OK；poweroff；qemu exit=0",
+        "main_debs": "7/7 HTTP 200，字节与 SHA-256 对第20轮留痕 7/7 一致",
+        "qemu": "QEMU emulator version 6.2.0 可运行",
+        "tcg_module": "accel-tcg-x86_64.so PRESENT（第20轮 abort 根因已规避）",
+        "transitive": "补 libndctl6 / libdaxctl1 后 ldd 零缺失",
+        "vmlinuz": "PRESENT"
+      },
+      "status": "PASS"
+    },
+    "P2": {
+      "checks": {
+        "bytecode": "guest 以 -B 禁止写 .pyc，避免输入树变化",
+        "input": "同一份仓库复制到 overlay2，宿主侧逐文件 SHA-256 核对 966/966，仅宿主 0 / 仅副本 0 / 内容不同 0",
+        "python": "最小 Python 3.12.12 + stdlib + cryptography 副本，PYTHONHOME 层级修正后 guest 内 import g6_release 成功"
+      },
+      "status": "PASS"
+    },
+    "P3": {
+      "checks": {
+        "base_member_count": 226,
+        "comparison": "SAME",
+        "content_changed": [],
+        "files": 226,
+        "guest_kernel": "6.8.0-155-generic",
+        "guest_member_count": 226,
+        "operation": "g6_release.build_release_zip()（未调用 sign_release / main）",
+        "python_exit": "PYTHON_EXIT=0",
+        "zip_sha256": "4437791cb4dd9ad3655913bf75de322a3788fe0ccf108188c086e29dd79e0cf8"
+      },
+      "status": "PASS"
+    },
+    "P4": {
+      "checks": "boot log / guest 结果 / 输入清单 / 资产清单 / v3 超时记录 / Evidence Card 入包；门禁、声明、回归、签名重收敛",
+      "status": "PASS"
+    }
+  },
+  "positioning_note": "第30轮 B 决策锁定的是对外发布定位（不签名发布二进制），不是冻结工程；本轮为公开源码发行基线的继续施工，P4 入包会改变制品哈希，属输入变化而非环境漂移",
+  "round": 31,
+  "schema": "polyglotlab-cross-kernel-evidence/1.0",
+  "withdrawal_path_43_6": {
+    "on_failure": "任一 gate 失败 → 保持 NOT_EXECUTED，记录真实原因",
+    "primary_evidence": "v2（第二次启动）完整结果：9 个 marker 齐、PYTHON_EXIT=0、逐成员 SAME",
+    "v3_attempt": "第三次加固启动（guest 侧额外 rglob 聚合 SHA）qemu exit=124 / 420s timeout，日志只到内核 TSC 初始化、未产生任何 marker；按 43.6 保留真实失败记录，不改写为 PASS、不删除"
+  }
+}

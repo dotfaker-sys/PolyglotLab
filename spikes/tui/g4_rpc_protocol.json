@@ -1,0 +1,48 @@
+{
+  "all_envelopes_valid": true,
+  "boundary": "stdout 只承载协议流；日志走 stderr；TUI 不承担求解语义",
+  "command": "python3 -m polyglotlab.cli rpc (JSON Lines over stdio)",
+  "date": "2026-12-09",
+  "event_counts": {
+    "diagnostic": 4,
+    "progress": 11,
+    "result": 5
+  },
+  "methods_exercised": [
+    "ping",
+    "doctor",
+    "compile",
+    "run",
+    "compare"
+  ],
+  "results": {
+    "g4-1": {
+      "agreement": null,
+      "method": "ping",
+      "status": null
+    },
+    "g4-2": {
+      "agreement": null,
+      "method": "doctor",
+      "status": null
+    },
+    "g4-3": {
+      "agreement": null,
+      "method": "compile",
+      "status": null
+    },
+    "g4-4": {
+      "agreement": null,
+      "method": "run",
+      "status": "SAT"
+    },
+    "g4-5": {
+      "agreement": true,
+      "method": "compare",
+      "status": null
+    }
+  },
+  "schema": "polyglotlab-g4-rpc-protocol/1.0",
+  "stderr_is_log_only": true,
+  "stdout_line_count": 20
+}

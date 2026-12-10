@@ -1,0 +1,44 @@
+{
+  "boundaries": [
+    "不修改求解逻辑",
+    "不把 NOT_EXECUTED 改写为 PASS",
+    "不删除任何挂起标记"
+  ],
+  "comparison_contract": {
+    "expected": "两次输出的 zip SHA-256 相同；若不同，逐成员比对并列出差异，不得笼统写 UNVERIFIED",
+    "input": "同一份仓库文件（源码 + supply_chain 证据 + spikes + third_party + docs），逐字节一致",
+    "kernel_role": "内核只影响进程执行，不进入 zip 内容；因此不同内核仍是有效数据点",
+    "must_not": "不得为了得到 SAME 而删减成员、排除环境指纹字段或压缩验收口径",
+    "operation": "build_release_zip()（不调用 sign_release、不调用 main）"
+  },
+  "corrected_claim": "此前把 regen_cross_kernel 挂起为「guest 里要放 Python + 依赖 + 工程源码」，隐含假设是重生成需要全套依赖与私钥。核实后：只需能 import 标准库（用于 import g6_release 则需 cryptography 可导入，可用本地运行时副本），加同一份仓库输入，即可重放 build_release_zip 并比对 SHA-256。跨内核字节级一致在本项目制品定义下原理上可达。",
+  "date": "2026-12-09",
+  "download_urls_source": "spikes/round20_self_download_evidence.json（18 项资产 URL / 字节 / SHA-256 留痕；腾讯镜像已实测 200）",
+  "guest_prerequisites": [
+    "qemu-system-x86 6.2.0（jammy 版，宿主 glibc 2.35 可跑）+ qemu-system-common 的 accel-tcg-x86_64.so 动态模块",
+    "linux-image-unsigned-6.8.0-155-generic + linux-modules-6.8.0-155-generic（第 20 轮已验证该内核可在 TCG 下启动）",
+    "自造 initramfs（busybox-static + /init），或 mkfs.ext4 -d 的完整 rootfs 镜像",
+    "guest 内可用的 Python 3.12 解释器 + 标准库；cryptography 仅用于 import g6_release，可由本地运行时副本提供",
+    "同一份仓库输入复制到 guest 可写文件系统（virtiofs 不参与，避免小文件抖动）",
+    "输出 zip SHA-256 经串口或共享盘回传宿主比对"
+  ],
+  "next_action": "立项重建 qemu 6.2.0 + 6.8.0-155 guest，按 comparison_contract 重放并逐成员比对",
+  "not_executed_reason": "第 20 轮下载的 qemu / 内核资产位于临时层，会话重置后已清空（证据留痕仍在）。重建需下载 8+ 个 deb、补 8 个依赖 .so、造 initramfs / ext4 镜像、在 guest 内放置 Python 与仓库，属独立立项；本轮先把口径钉死并把结论纪律做成自动门禁，不把未跑的 guest 写成 PASS。",
+  "round": 25,
+  "round31_result": {
+    "comparison": "SAME",
+    "member_count": 226,
+    "note": "原 not_executed_reason 是第25轮当时快照，按只追加不改写保留；本段为第31轮执行结果",
+    "status": "PASS"
+  },
+  "schema": "polyglotlab-regen-cross-kernel-scope/1.0",
+  "status": "SCOPE_VERIFIED_GUEST_EXECUTED_SAME",
+  "trigger": "评审意见「开始严谨的补缺口」：regen_cross_kernel 挂起多轮，但从未核实「字节级」指什么",
+  "verified_facts": [
+    "发布制品 PolyglotLab_release.zip 的成员里没有 SHA256SUMS / SHA256SUMS.sig / RELEASE.md / VERIFY.md / signing_public_key.pem / demo_signing_key.pem（发布侧元数据由 EXCLUDE_FILES 排除）",
+    "environment.json 只写在 Experiment Bundle（experiment.py），发布制品不含运行时采集的环境指纹",
+    "build_release_zip() 是纯确定性归档：固定 mtime=1980-01-01、权限 0644、文件名排序、排除缓存与发布产物",
+    "sign_release() 是独立后置步骤，不进 zip；因此重生成制品不需要私钥，也不产生签名",
+    "g6_release.py 顶层 import 除标准库外只有 cryptography（仅 sign_release 用）；单跑 build_release_zip 不需要全套求解依赖（z3/ortools/pytest）"
+  ]
+}

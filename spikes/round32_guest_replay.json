@@ -1,0 +1,35 @@
+{
+  "comparison": {
+    "base_member_count": 234,
+    "content_changed": [],
+    "guest_member_count": 234,
+    "note": "SAME 表示逐成员一致；DIFF 必须附此差异表查真实原因，不得删成员凑 SAME、不得笼统写 UNVERIFIED",
+    "only_in_base": [],
+    "only_in_guest": [],
+    "status": "SAME"
+  },
+  "environment": {
+    "cwd": "/regen/polyglotlab",
+    "dont_write_bytecode": true,
+    "encodings_import": "PASS",
+    "guest_kernel": "6.8.0-155-generic",
+    "python": "3.12.12",
+    "pythonhome": "/python"
+  },
+  "replay": {
+    "bytes": 26493864,
+    "determinism": "固定 mtime=1980-01-01、权限 0644、文件名排序、排除缓存与发布产物",
+    "files": 234,
+    "path": "/regen/PolyglotLab_release.zip",
+    "sha256": "e41258050667f8bb31ee4a9eb09ac0a977b87a78bb0f1d3dfcf20a06167ff000"
+  },
+  "schema": "polyglotlab-round32-replay/1.0",
+  "v1_encodings_fix": "PASS",
+  "v3_aggregate_sha_experiment": {
+    "guest_files": 419,
+    "guest_sha256": "3b41d193e80a72a68c1d2c676d17337f8e705f16f765867df5d09f5506c005e0",
+    "host_files": 419,
+    "host_sha256": "3b41d193e80a72a68c1d2c676d17337f8e705f16f765867df5d09f5506c005e0",
+    "match": true
+  }
+}

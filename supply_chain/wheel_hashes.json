@@ -1,9 +1,9 @@
 {
   "batch_download_exit": 0,
   "coverage": {
-    "components": 29,
+    "components": 32,
     "full_transitive_wheel_hashes": true,
-    "verified": 29
+    "verified": 32
   },
   "generated_by": "tools/g6_release.py · pip download --no-deps --only-binary=:all:",
   "individual_errors": {},
@@ -37,6 +37,15 @@
       "wheel": "cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
     },
     {
+      "bytes": 1983441,
+      "name": "clingo",
+      "reason": null,
+      "sha256": "cfef8ebf5044e2859d4b48b49d82f3b65fafd2f3255c92d473291990b3e3f488",
+      "status": "VERIFIED",
+      "version": "5.8.3",
+      "wheel": "clingo-5.8.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
       "bytes": 4752576,
       "name": "cryptography",
       "reason": null,
@@ -44,6 +53,15 @@
       "status": "VERIFIED",
       "version": "50.0.2",
       "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl"
+    },
+    {
+      "bytes": 24944619,
+      "name": "duckdb",
+      "reason": null,
+      "sha256": "39ffeb136abed770a496e5592a464f18a07b1543e7ddb1ff6453215e179f1647",
+      "status": "VERIFIED",
+      "version": "2.0.1",
+      "wheel": "duckdb-2.0.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
     },
     {
       "bytes": 535691,
@@ -170,6 +188,15 @@
       "status": "VERIFIED",
       "version": "7.2.2",
       "wheel": "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "bytes": 55043763,
+      "name": "pyarrow",
+      "reason": null,
+      "sha256": "c718bf97a92a6dea97fd1062c3b9f9e2e83cb9cc926e752289fa4ffff41738f9",
+      "status": "VERIFIED",
+      "version": "26.0.1",
+      "wheel": "pyarrow-26.0.1-cp312-cp312-manylinux_2_28_x86_64.whl"
     },
     {
       "bytes": 62600,

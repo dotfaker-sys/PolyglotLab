@@ -1,0 +1,183 @@
+{
+  "audits": {
+    "ast": {
+      "approved_count": 7,
+      "approved_register": [
+        {
+          "file": "src/polyglotlab/adapters/native_dfs.py",
+          "line": 82,
+          "reason": "resource.getrusage 探测失败 → peak_rss_mb 保持 None，明确降级而非伪造数值（8.3）"
+        },
+        {
+          "file": "src/polyglotlab/adapters/z3_adapter.py",
+          "line": 45,
+          "reason": "importlib.metadata 查询失败 → 版本门禁保守返回 False 分支，不静默放行"
+        },
+        {
+          "file": "src/polyglotlab/cli.py",
+          "line": 107,
+          "reason": "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据"
+        },
+        {
+          "file": "src/polyglotlab/env.py",
+          "line": 22,
+          "reason": "psutil 缺失 → memory_total_mb 为 None，环境指纹明确标不可用"
+        },
+        {
+          "file": "src/polyglotlab/experiment.py",
+          "line": 189,
+          "reason": "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理"
+        },
+        {
+          "file": "tests/test_tui.py",
+          "line": 169,
+          "reason": "pty 键盘写入时子进程已退出属预期终止条件；测试随后显式断言退出码与 trace"
+        },
+        {
+          "file": "tests/test_tui.py",
+          "line": 186,
+          "reason": "pty 读余量时管道关闭属预期；退出后余量已尽力读完，不影响断言"
+        }
+      ],
+      "counts": {
+        "EXCEPT_PASS": 7
+      },
+      "findings": [
+        {
+          "approved": true,
+          "file": "src/polyglotlab/adapters/native_dfs.py",
+          "kind": "EXCEPT_PASS",
+          "line": 82
+        },
+        {
+          "approved": true,
+          "file": "src/polyglotlab/adapters/z3_adapter.py",
+          "kind": "EXCEPT_PASS",
+          "line": 45
+        },
+        {
+          "approved": true,
+          "file": "src/polyglotlab/cli.py",
+          "kind": "EXCEPT_PASS",
+          "line": 107
+        },
+        {
+          "approved": true,
+          "file": "src/polyglotlab/env.py",
+          "kind": "EXCEPT_PASS",
+          "line": 22
+        },
+        {
+          "approved": true,
+          "file": "src/polyglotlab/experiment.py",
+          "kind": "EXCEPT_PASS",
+          "line": 189
+        },
+        {
+          "approved": true,
+          "file": "tests/test_tui.py",
+          "kind": "EXCEPT_PASS",
+          "line": 169
+        },
+        {
+          "approved": true,
+          "file": "tests/test_tui.py",
+          "kind": "EXCEPT_PASS",
+          "line": 186
+        }
+      ],
+      "policy": "容错降级允许存在，但必须逐条登记理由并带 noqa；未登记的裸 except / except:pass / eval / shell=True 一律 FAIL",
+      "status": "PASS",
+      "unapproved": []
+    },
+    "contract": {
+      "actual_src_py_files": 41,
+      "claim_checked_fields": null,
+      "claim_regression_passed": 334,
+      "l0_mypy_reported_files": 24,
+      "note": "检测到旧 mypy 证据文件数(24) ≠ 真实源码数(41)，本轮把严格口径实际执行结果作为新证据留痕，并在 L0 汇总追加第 36 轮说明；历史段落按只追加不改写保留。",
+      "stale_evidence_detected": true,
+      "stale_evidence_remediation": "本轮严格口径实际执行 41 文件 0 错误，证据落 spikes/round36/mypy_strict.txt；旧 24 文件快照按只追加不改写保留",
+      "status": "PASS"
+    },
+    "mypy": {
+      "command": "python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes --check-untyped-defs",
+      "error_count": 0,
+      "evidence_file": "spikes/round36/mypy_strict.txt",
+      "evidence_sha256": "02a88e044e14b966c27f6c162bdcba751601b93ba0a212fa2151bd889d9688ef",
+      "files_checked_reported": 41,
+      "note": "第 36 轮修正：旧 L0 证据为 24 文件 / 无 --check-untyped-defs 的过期快照，实际执行曾暴露 15 个类型错误；本轮全部真修后为 41 文件 0 错误。工具由审查环境临时提供（不进锁文件），证据留痕可复放。",
+      "result_line": "Success: no issues found in 41 source files",
+      "source_files_in_tree": 41,
+      "status": "PASS"
+    },
+    "ruff": {
+      "all_rules_breakdown": {
+        "ANN001": 168,
+        "ANN201": 299,
+        "CPY001": 83,
+        "D102": 88,
+        "D103": 346,
+        "D400": 234,
+        "D415": 234,
+        "E501": 472,
+        "PLR2004": 193,
+        "PT018": 122,
+        "PTH118": 233,
+        "RUF001": 1190,
+        "RUF002": 975,
+        "RUF003": 564,
+        "S101": 1246
+      },
+      "all_rules_total": 7500,
+      "fixed_this_round": [
+        "B905 ×4：zip() 补 strict=True（warehouse / verifier / test_lark_token_spike）",
+        "PLW2901 ×3：for 循环变量被覆盖 → 改用 raw_line / raw_rel",
+        "mypy arg-type/return-value ×2：benchmark.py sort key 显式 cast",
+        "mypy ×9：egraph._Node.args 标注由 tuple[_Node,...] 改为 tuple[int,...]（实现本就按索引）",
+        "mypy union-attr ×2：clingo 动态 Configuration 显式判空窄化",
+        "mypy assignment ×2：rpc.dispatch data 显式标注 dict | None"
+      ],
+      "full_breakdown": {
+        "EXE002": 89
+      },
+      "full_findings": 89,
+      "gated_findings": 0,
+      "high_risk_breakdown": {
+        "ICN001": 1,
+        "PERF401": 15,
+        "PLW0603": 1,
+        "PTH100": 24,
+        "PTH103": 14,
+        "PTH105": 3,
+        "PTH107": 1,
+        "PTH110": 4,
+        "PTH112": 4,
+        "PTH113": 52,
+        "PTH116": 1,
+        "PTH117": 4,
+        "PTH119": 4,
+        "PTH202": 12,
+        "PTH208": 3,
+        "RUF005": 2,
+        "S108": 11,
+        "S311": 7,
+        "T201": 44,
+        "TRY301": 1
+      },
+      "high_risk_subset_findings": 213,
+      "policy": "风格 / 文档 / 注解类（D/ANN/RUF001-003/E501/S101/PTH 等）按基线六『不以代码量、规则数为准』不强制清零；安全与正确性类（B905 / PLW2901 / S202 / S324 等）逐项核对并真修。",
+      "status": "PASS"
+    }
+  },
+  "generated_by": "tools/code_rigor_audit.py",
+  "honest_boundary": [
+    "mypy 由审查环境临时安装（不进 requirements.lock.txt）；留痕可复放，干净树重放不依赖它",
+    "ruff ALL 口径有数千项风格命中，不追求清零，按基线六不以规则数为准",
+    "AST 审查覆盖本工程 Python 源码；TypeScript / Bash 不在此工具范围内",
+    "本审查不改变 L5 / KMS / 跨机器 / L6 的状态"
+  ],
+  "overall_status": "PASS",
+  "purpose": "第 36 轮代码严谨度审查：实际执行、真修、豁免逐条登记",
+  "schema": "polyglotlab-code-rigor/1.0"
+}

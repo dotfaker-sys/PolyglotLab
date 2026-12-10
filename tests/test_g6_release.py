@@ -116,3 +116,296 @@ def test_release_docs_do_not_claim_full_trust():
     ver = Path(os.path.join(SC, "VERIFY.md")).read_text(encoding="utf-8")
     assert "UNVERIFIED" in rel and "DEMO" in rel
     assert "自签名" in ver and "不构成发布信任" in ver
+
+# ---------- 第 25 轮：验收声明门禁（声明 vs 原始证据重算） ----------
+def _claim_gate():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "claim_gate_for_test", os.path.join(ROOT, "tools", "claim_gate.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_claim_gate_passes_against_real_evidence():
+    """声明自洽 + 规矩 6 原始输出在持久层。
+
+    不在这里调用 check_claim_gate() 比对实时日志：回归本身会重写日志，
+    那会造成「声明必须等于正在生成的这份日志」的自指。真实的声明-实测
+    比对由 g6_release.main() 在发布时执行（见 main 门禁测试）。
+    """
+    cg = _claim_gate()
+    declared = json.loads(Path(cg.CLAIM_PATH).read_text(encoding="utf-8"))
+    assert declared["schema"] == "polyglotlab-acceptance-claim/1.0"
+    for k in ("regression_passed", "ruff_gated_findings", "ruff_full_exe002",
+              "ruff_full_total", "mypy_source_files", "source_tree_sha256",
+              "honest_items", "not_executed_markers_found"):
+        assert k in declared, k
+    assert declared["ruff_gated_findings"] == 0
+    assert declared["ruff_full_exe002"] == declared["ruff_full_total"]
+    assert declared["honest_items"] == []
+    assert declared["not_executed_markers_found"] >= 1
+    assert os.path.isfile(cg.REGRESSION_LOG), "验收原始输出必须落在持久层"
+    # 篡改声明仍必须被真实门禁拒绝
+    bad = dict(declared, regression_passed=242)
+    import tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        json.dump(bad, f)
+        tmp = f.name
+    try:
+        orig = cg.CLAIM_PATH
+        cg.CLAIM_PATH = tmp
+        r = cg.check_claim_gate()
+    finally:
+        cg.CLAIM_PATH = orig
+        os.unlink(tmp)
+    assert r["status"] == "FAIL"
+    assert any(x["item"] == "regression_passed" for x in r["mismatches"]), r
+
+
+def test_claim_gate_rejects_tampered_declaration(monkeypatch, tmp_path):
+    """把声明里的回归数改成 242（第 24 轮那个错误值）必须被拒。"""
+    cg = _claim_gate()
+    declared = json.loads(Path(cg.CLAIM_PATH).read_text(encoding="utf-8"))
+    declared["regression_passed"] = 242
+    fake = tmp_path / "acceptance_claim.json"
+    fake.write_text(json.dumps(declared), encoding="utf-8")
+    monkeypatch.setattr(cg, "CLAIM_PATH", str(fake))
+    r = cg.check_claim_gate()
+    assert r["status"] == "FAIL"
+    assert any(x["item"] == "regression_passed" and x["declared"] == 242
+               for x in r["mismatches"]), r
+
+
+def test_claim_gate_rejects_failed_regression_log(monkeypatch, tmp_path):
+    """日志里有 FAILED 就不得生成声明，杜绝带着失败发布。"""
+    cg = _claim_gate()
+    log = tmp_path / "bad.log"
+    log.write_text("....F..... [100%]\nFAILED tests/test_x.py::test_y\n", encoding="utf-8")
+    monkeypatch.setattr(cg, "REGRESSION_LOG", str(log))
+    r = cg.parse_regression_log(str(log))
+    assert r["status"] == "FAIL"
+    assert "REGRESSION_NOT_GREEN" in r["reason"]
+
+
+def test_claim_gate_parses_only_progress_dots(monkeypatch, tmp_path):
+    """全文 count('.') 会把 Python 3.16 的点算进去；只认行首连续点。"""
+    cg = _claim_gate()
+    log = tmp_path / "dots.log"
+    log.write_text("Python 3.16 warning\n....  [100%]\n", encoding="utf-8")
+    monkeypatch.setattr(cg, "REGRESSION_LOG", str(log))
+    r = cg.parse_regression_log(str(log))
+    assert r["status"] == "PASS", r
+    assert r["passed"] == 4, r   # 不是 5
+    text = log.read_text(encoding="utf-8")
+    assert text.count(".") > 4     # 确认这个反例确实能骗过朴素计数
+
+
+def test_claim_gate_rejects_completed_honesty_items(monkeypatch, tmp_path):
+    """把 L5 挂起项改成 PASS 必须被拒，不许包装成完成。"""
+    cg = _claim_gate()
+    audit_path = Path(ROOT) / "supply_chain" / "native_component_audit.json"
+    audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    audit["layers"]["L5_static_linked_full_inventory"]["status"] = "PASS"
+    fake = tmp_path / "native_component_audit.json"
+    fake.write_text(json.dumps(audit), encoding="utf-8")
+    real_p = cg._p
+    monkeypatch.setattr(cg, "_p", lambda rel: str(fake) if rel.endswith("native_component_audit.json") else real_p(rel))
+    r = cg.check_honest_items()
+    assert r["status"] == "FAIL"
+    assert any("L5_static" in x["item"] for x in r["violations"]), r
+
+
+def test_g6_release_main_enforces_claim_gate(monkeypatch):
+    """门禁真的接进 main()，不是只写了个模块没人调。"""
+    import importlib
+    import sys
+    import types
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    g6 = importlib.import_module("g6_release")
+    monkeypatch.setattr(g6, "check_l0_gate", lambda: {"status": "PASS"})
+    fake = types.SimpleNamespace(
+        check_claim_gate=lambda: {"status": "FAIL", "mismatches": [{"item": "x"}]})
+    monkeypatch.setattr(g6, "_claim_gate_module", lambda: fake)
+    with pytest.raises(ValueError, match="验收声明门禁"):
+        g6.main()
+
+def test_claim_gate_rejects_non_exe002_ruff_findings(monkeypatch, tmp_path):
+    """静态检查没真归零时，门禁必须拒绝，不能只把数字记进账本。"""
+    cg = _claim_gate()
+    real_gated, real_full = cg.RUFF_GATED, cg.RUFF_FULL
+    bad = tmp_path / "ruff_full.json"
+    bad.write_text(json.dumps([{"code": "FURB167"}, {"code": "EXE002"}]), encoding="utf-8")
+    empty = tmp_path / "ruff_gated.json"
+    empty.write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(cg, "RUFF_FULL", str(bad))
+    monkeypatch.setattr(cg, "RUFF_GATED", str(empty))
+    r = cg.parse_ruff()
+    assert r["status"] == "FAIL"
+    assert "FURB167" in r["reason"], r
+    assert real_gated and real_full  # 确认原常量确实被替换过
+
+# ---------- 第 26 轮：regen_cross_kernel 立项守门 ----------
+def _regen_runbook():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "regen_runbook_for_test", os.path.join(ROOT, "tools", "regen_cross_kernel.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_charter_executed_and_guest_replay_passed():
+    rb = _regen_runbook()
+    s = rb.cmd_status()
+    assert s["phase"] == "P4"
+    assert s["charter_status"] == "EXECUTED_PASS_SAME"
+    assert s["regen_cross_kernel"] == "PASS"
+    assert s["guest_executed"] is True
+    plan = rb.cmd_plan()
+    phases = {x["phase"]: x["status"] for x in plan["phases"]}
+    assert all(phases[p] == "DONE" for p in ("P0", "P1", "P2", "P3", "P4"))
+    assert plan["risks"] >= 10
+
+
+def test_runbook_is_documentation_only_and_preflight_passes():
+    import ast
+    rb = _regen_runbook()
+    src = Path(os.path.join(ROOT, "tools", "regen_cross_kernel.py")).read_text(
+        encoding="utf-8")
+    tree = ast.parse(src)
+    imports = {n.module for n in ast.walk(tree)
+               if isinstance(n, ast.ImportFrom) and n.module}
+    assert "subprocess" not in imports, "立项工具不得具备启动进程能力"
+    dry = rb.cmd_dry_run()
+    assert dry["executed"] is False and dry["qemu_launched"] is False
+    assert dry["downloads_performed"] is False
+    assert len(dry["commands"]) >= 8
+    pre = rb.cmd_preflight()
+    assert pre["status"] == "PASS", pre
+    assert pre["checks"]["round20_bytes_match"] == "7/7"
+
+
+def test_input_manifest_and_compare_are_usable(tmp_path):
+    """基准清单直接取发布制品逐成员哈希；同一份制品比对必须 SAME。"""
+    import zipfile
+    rb = _regen_runbook()
+    mf = rb.input_manifest()
+    assert mf["member_count"] > 200
+    with zipfile.ZipFile(rb.BASE_ZIP) as z:
+        assert mf["member_count"] == len(z.namelist())
+        assert mf["base_zip_sha256"] == __import__("hashlib").sha256(
+            rb.BASE_ZIP.read_bytes()).hexdigest()
+    dest = tmp_path / "manifest.json"
+    dest.write_text(json.dumps(mf), encoding="utf-8")
+    r = rb.cmd_compare(rb.BASE_ZIP, dest)
+    assert r["status"] == "SAME", r
+    assert r["content_changed"] == [] and r["only_in_base"] == []
+
+
+def test_claim_gate_rejects_charter_without_evidence(monkeypatch, tmp_path):
+    """PASS 不是改个字符串就算：回退状态或删掉证据目录都必须被门禁拒绝。"""
+    cg = _claim_gate()
+    charter = json.loads(Path(cg.CHARTER).read_text(encoding="utf-8"))
+    charter["status"] = "CHARTER_READY_NOT_EXECUTED"
+    charter["current_state"]["regen_cross_kernel"] = "NOT_EXECUTED"
+    fake = tmp_path / "charter.json"
+    fake.write_text(json.dumps(charter), encoding="utf-8")
+    monkeypatch.setattr(cg, "CHARTER", str(fake))
+    r = cg.check_charter()
+    assert r["status"] == "FAIL"
+    assert any(x["item"] == "charter.status" for x in r["violations"]), r
+
+    real_charter = os.path.join(ROOT, "spikes", "round26_regen_charter.json")
+    monkeypatch.setattr(cg, "CHARTER", real_charter)
+    monkeypatch.setattr(cg, "REGEN_EVIDENCE", str(tmp_path / "empty_spikes"))
+    r2 = cg.check_charter()
+    assert r2["status"] == "FAIL"
+    assert any("MISSING_REGEN_EVIDENCE" in str(x["reason"])
+               for x in r2["violations"]), r2
+
+
+# ---------- 第 31 轮：跨内核重放证据守门 ----------
+BASELINE_SHA = "4437791cb4dd9ad3655913bf75de322a3788fe0ccf108188c086e29dd79e0cf8"
+
+
+def _r31(rel):
+    return json.loads((Path(ROOT) / rel).read_text(encoding="utf-8"))
+
+
+def test_round31_boot_log_markers():
+    t = (Path(ROOT) / "spikes" / "round31_cross_kernel_boot.log").read_text(
+        encoding="utf-8", errors="replace")
+    for marker in ("Linux version 6.8.0-155-generic", "Run /init",
+                   "POLYGLOTLAB_CROSS_KERNEL_BOOT_MARKER", "BOOT_OK",
+                   "REGEN_RESULT_BEGIN", "PYTHON_EXIT=0", "MARKER_END",
+                   "reboot: Power down"):
+        assert marker in t, marker
+
+
+def test_round31_guest_kernel_differs_from_host():
+    import platform
+    d = _r31("spikes/round31_guest_replay.json")
+    assert d["environment"]["guest_kernel"] == "6.8.0-155-generic"
+    assert d["environment"]["guest_kernel"] != platform.release()
+
+
+def test_round31_replay_same_and_matches_baseline():
+    d = _r31("spikes/round31_guest_replay.json")
+    c2 = d["comparison"]
+    assert c2["status"] == "SAME"
+    assert c2["base_member_count"] == c2["guest_member_count"] == 226
+    assert c2["only_in_base"] == [] and c2["only_in_guest"] == []
+    assert c2["content_changed"] == []
+    assert d["replay"]["sha256"] == BASELINE_SHA
+
+
+def test_round31_input_manifest_is_baseline():
+    m = _r31("spikes/round31_input_manifest.json")
+    assert m["member_count"] == 226
+    assert m["base_zip_sha256"] == BASELINE_SHA
+    assert len(m["members"]) == 226
+
+
+def test_round31_v3_timeout_record_kept():
+    v = _r31("spikes/round31_v3_timeout.json")
+    assert v["qemu_exit"] == 124
+    assert "TIMEOUT" in v["result"]
+    assert "不把 v3 写成 PASS" in json.dumps(v, ensure_ascii=False)
+
+
+def test_round31_evidence_boundaries():
+    e = _r31("spikes/round31_cross_kernel_evidence.json")
+    assert e["gates"]["P1"]["status"] == "PASS"
+    assert e["gates"]["P2"]["status"] == "PASS"
+    assert e["gates"]["P3"]["status"] == "PASS"
+    joined = " ".join(e["boundaries"])
+    assert "跨真实机器仍 UNVERIFIED" in joined
+    assert "不是环境漂移" in joined
+    assert e["withdrawal_path_43_6"]["primary_evidence"]
+
+
+def test_round31_charter_and_scope_status():
+    c2 = _r31("spikes/round26_regen_charter.json")
+    s = _r31("spikes/round25_regen_scope.json")
+    assert c2["status"] == "EXECUTED_PASS_SAME"
+    assert c2["current_state"]["regen_cross_kernel"] == "PASS"
+    assert c2["round31_execution"]["result"] == "PASS"
+    assert s["status"] == "SCOPE_VERIFIED_GUEST_EXECUTED_SAME"
+    assert "not_executed_reason" in s
+
+
+def test_round31_claim_gate_charter_pass():
+    cg = _claim_gate()
+    r = cg.check_charter()
+    assert r["status"] == "PASS", r["violations"]
+    assert r["charter_status"] == "EXECUTED_PASS_SAME"
+    assert r["regen_cross_kernel"] == "PASS"
+
+
+def test_round31_asset_manifest():
+    a = _r31("spikes/round31_asset_manifest.json")
+    assert a["total_debs"] >= 15
+    assert a["qemu"].startswith("6.2.0")
+    assert a["guest_kernel"] == "6.8.0-155-generic"
+    assert all(len(x["sha256"]) == 64 for x in a["assets"])

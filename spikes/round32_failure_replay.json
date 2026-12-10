@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "failed": 0,
+  "note": "原红灯日志保留：PolyglotLab_第三十一轮_引导期回归红灯.log / _半成品日志红灯.log",
+  "passed": 4,
+  "root_causes": [
+    "制品/声明尚未重收敛（收敛后自然全绿）",
+    "pytest stdout 直接重定向到持久层日志造成测试读到半成品（改为写 /tmp 后覆盖）"
+  ],
+  "round": 32,
+  "schema": "polyglotlab-failure-replay/1.0",
+  "scope": "第31轮引导期两次红灯中的全部 4 个不同失败用例（覆盖 6 次失败记录：4+2）",
+  "status": "PASS",
+  "tests": [
+    "test_release_zip_is_byte_deterministic",
+    "test_verify_release_pass",
+    "test_claim_gate_passes_against_real_evidence",
+    "test_claim_gate_rejects_tampered_declaration"
+  ]
+}

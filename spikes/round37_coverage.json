@@ -1,0 +1,65 @@
+{
+  "correction": "第 36 轮把五项挂起打包成「外部条件」是又一次过度保守；逐项复核后发现其中五件在本机可做，只有「真实信任根签发主体」是密码学事实",
+  "date": "2026-12-09",
+  "discipline": [
+    "不把事实转录写成法律意见",
+    "不把读不到写成不存在",
+    "不把模拟外部根写成真实信任根",
+    "不把沙盒观测外推为性能结论",
+    "不发布后端优劣排名（44.1 / 6.5）",
+    "历史证据段落只追加不改写",
+    "白皮书基线明确后移项（lark / 候选库 / egglog / 多用户服务）不为「继续」改变既有结论"
+  ],
+  "items_resolved": 6,
+  "l5_legal_opinion": "NOT_RENDERED",
+  "not_touched": [
+    "lark 仍 SPIKE",
+    "Token Explorer 无完整 token stream",
+    "8 个候选库 PROPOSED",
+    "egglog REJECTED",
+    "B 定位：公开源码发行"
+  ],
+  "performance_conclusion": "SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE",
+  "remaining_physical_facts": [
+    "真实发布信任根的签发主体：自签不能自证，必须由签发方在 KMS/HSM 内签名；私钥不进沙盒（接收链路已零工作量，但主体不是我能指定的）",
+    "不同物理机上的重放执行：包已备好，需真的在另一台机器上跑一次",
+    "非 x86_64 上执行 vendored 二进制：4 ELF + 6 官方包为 x86_64",
+    "-Wl,-Map + -MMD 全量重建的静态链接完整链接图：需 cmake 与内存，本环境未执行",
+    "密钥托管 / 轮换 / 撤销治理证据：属签发方治理，不由验签器断言"
+  ],
+  "resolved": [
+    {
+      "after": "32 项 Python 组件逐项事实转录（31 项带维护者声明 SPDX、duckdb 留空）；40 份归档原文逐文件文本指纹（36 命中、4 混合待逐文件读）；legal_opinion=NOT_RENDERED，静态链接完整清单仍 PARTIAL_NOT_FULL_REBUILD",
+      "before": "36 行/988 条全留空、称需法律团签字",
+      "item": "L5 逐项 SPDX"
+    },
+    {
+      "after": "原文就在 third_party/opentui_licenses/，直接读；含审查提及的 FFMPEG-SOURCE.md（LGPL 合规）+ PATENTS-LIBWEBP 关联材料",
+      "before": "称需 tarball 实读",
+      "item": "16 份 OpenTUI 内嵌 LICENSE 逐项映射"
+    },
+    {
+      "after": "对已发布 wheel 的 .so 实读 readelf -d/-r + nm -DC + strings；GLPK 按 glp_ 精确前缀判参数消息（非本体、非 dlopen 桩）、Soplex soplex::/spx_ 0 命中、Gurobi/Xpress 坐实 dlopen 适配层、SCIP 随 wheel 分发、Eigen/pybind11 header-only 符号证据",
+      "before": "字符串线索 PARTIAL",
+      "item": "OR-Tools 静态链接组件"
+    },
+    {
+      "after": "tools/external_signature.py 接收三文件即切换外部信任根；模拟外部密钥对端到端 9 例（1 正向 + 8 负向）全 PASS；trust_level 仍 DEMO_SELF_SIGNED 不冒充转正",
+      "before": "零接收代码、称只能你签我验",
+      "item": "KMS/HSM 信任链"
+    },
+    {
+      "after": "生成自足一键重放包（297 成员逐成员 SHA-256 + 源码树 86 个 .py 哈希 + replay.sh）；架构拆成「源码归档 VERIFIED 架构无关」与 「4 ELF+6 官方包 X86_64_ONLY」两层；不同物理机仍 NOT_EXECUTED",
+      "before": "称需另一台物理机",
+      "item": "跨真实机器 / 跨架构"
+    },
+    {
+      "after": "任务约束视为授权；44.4 十五字段填实、预热2/重复9、median/mean/p95/min/max/stdev 全给出，失败样本不丢弃；结论限定 SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE，排名 NOT_PUBLISHED",
+      "before": "未开展、称需授权立项",
+      "item": "L6 性能"
+    }
+  ],
+  "schema": "polyglotlab-round37-coverage/1.0",
+  "trigger": "背景：「推进剩余边界项」",
+  "trust_level": "DEMO_SELF_SIGNED"
+}

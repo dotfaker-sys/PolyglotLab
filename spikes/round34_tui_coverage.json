@@ -1,0 +1,65 @@
+{
+  "correction": "第 33 轮把 OpenTUI 写成「需 TTY 且 Node 26 RUNTIME_UNSUPPORTED」，表述不完整：Node 路径确实不支持，但 Bun 1.4.0 路径从第 9 轮起 G3 就 PASS。本轮按 7.3「首选 Bun 路线」真接入。",
+  "date": "2026-12-09",
+  "gates": {
+    "G0_G1_G2_G3": "已有证据卡，Bun 路径 PASS",
+    "G4": "headless createTestRenderer 帧 + JSONL 协议 8 方法 + Adapter 契约",
+    "G5": "pty 真 TTY 键盘交互：四面板、SAT、comparable、终端恢复 ANSI、无孤儿进程",
+    "G6": "bun.lock exact+integrity、frozen install 字节不变、16 份内嵌许可归档、node_modules 不入库不进制品"
+  },
+  "goal": "补上第 33 轮清单里唯一被列为「需真实 TTY」的缺口：交互式 TUI",
+  "honest_boundaries": [
+    "交互式 TUI 只在 Bun 1.4.0 路径验证；Node v26.4.0 的 FFI 负例保留",
+    "16 份内嵌许可逐项 SPDX 判定仍 UNVERIFIED；L5 静态链接组件仍 UNVERIFIED",
+    "Token Explorer 无完整 token stream（本版 JSON 输入，9.1）；面板如实标注",
+    "L6 性能结论仍不发布；第 30 轮 B 定位不变",
+    "制品不含 node_modules 与原生 .so，使用方需按 bun.lock 重建 TUI 运行时"
+  ],
+  "implementation": {
+    "cli": "polyglot ui（需 TTY）/ polyglot rpc（计算核心）",
+    "keys": "Tab/1-4 切面板、↑↓/jk 选后端、Enter 执行、r 刷新、c 取消、q/Esc/Ctrl+C 退出",
+    "lifecycle": "exitOnCtrlC=false；所有退出路径 destroy renderer → await renderer.closed → 停 Compute Core 进程树（stdin.end / kill / SIGKILL / reader.cancel）",
+    "panels": [
+      "Token Explorer",
+      "AST-IR",
+      "Backend Matrix",
+      "Run Diff"
+    ],
+    "process_boundary": "JSON Lines over stdio：src/polyglotlab/rpc.py（Python Compute Core） ↔ tui/src/protocol.ts（RpcClient）",
+    "renderer": "OpenTUI Core @opentui/core 0.9.17（唯一 TUI 框架，7.3）",
+    "runtime": "Bun 1.4.0"
+  },
+  "remaining_gaps_after_r34": [
+    "KMS 信任链",
+    "L5 逐项 SPDX",
+    "跨真实机器/架构可复现",
+    "正式 L6 性能结论",
+    "FEniCSx/OpenFOAM/LAMMPS 领域套件",
+    "后续候选 7 库",
+    "多用户服务与集群（v1.5/v1.6 明确排除）"
+  ],
+  "schema": "polyglotlab-round34-tui/1.0",
+  "third_party_license_archive": {
+    "count": 17,
+    "dir": "third_party/opentui_licenses/",
+    "files": [
+      "AUTHORS-LIBWEBP",
+      "FFMPEG-SOURCE.md",
+      "INVENTORY.json",
+      "LICENSE",
+      "LICENSE-FFMPEG",
+      "LICENSE-GDTOA",
+      "LICENSE-GHOSTTY",
+      "LICENSE-LCMS2",
+      "LICENSE-LIBWEBP",
+      "LICENSE-LLVM",
+      "LICENSE-MINGW-W64",
+      "LICENSE-STB",
+      "LICENSE-WUFFS",
+      "LICENSE-YOGA",
+      "LICENSE-ZIG",
+      "LICENSE-ZLIB",
+      "PATENTS-LIBWEBP"
+    ]
+  }
+}

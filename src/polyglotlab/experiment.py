@@ -131,8 +131,8 @@ def verify_bundle(path: str) -> dict:
     bad = []
     malformed = []
     with open(cs, encoding="utf-8") as f:
-        for line in f:
-            line = line.rstrip("\n")
+        for raw_line in f:
+            line = raw_line.rstrip("\n")
             if not line:
                 continue
             try:

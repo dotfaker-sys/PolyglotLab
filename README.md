@@ -80,3 +80,154 @@ G3 未通过时按基线三延长周期，不压缩验收、不伪造多路径�
 - **第 18 轮代码严谨度**：新增 `src/polyglotlab/checksums.py` 统一三处校验清单（Bundle / Artifact / 独立验签）的行解析与路径安全；畸形行、绝对路径、`..`、非法哈希一律明确 FAIL 而非崩溃或越界读文件。修正 `assert` 守卫与 JSONL 句柄泄漏。独立验签脚本保持不依赖运行时锁，靠回归测试守住两套实现同规则。
 - **第 19 轮 L5 输入台账**：`tools/build_l5_inputs.py` 把 OR-Tools 19 项版本声明、13 份上游 LICENSE、`bun.lock` 749 包、`Cargo.lock` 204 crate、OpenTUI 16 份内嵌许可原文结构化为 **988 条**逐项可复核台账，一律 `REQUIRES_MANUAL_REVIEW`。`Cargo.lock` 不含 license 字段、cargo deny/about 未跑，故不填任何许可证；**L5 仍 UNVERIFIED**。另在新快照上按第 12 轮口径复验 10 组环境扰动，全 SAME。
 - **第 20 轮自行下载**：18 文件 / 122.5 MB 全部自行取得（由程序自行取得）。Node v26.4.0 路径实测为 `RUNTIME_UNSUPPORTED`（engines 满足但 FFI 未实现，负例假通过留案）；qemu 6.2.0 TCG 成功启动 **6.8.0-155-generic** guest（宿主 6.6.69），跨内核 guest 启动 PASS。`regen_cross_kernel` 仍 `NOT_EXECUTED`。详见 `docs/第二十轮_自行下载与跨内核启动.md`。
+- **第 21 轮版本控制**：工程已纳入 git（`core.filemode=false` 应对 virtiofs `0o777`，`safe.directory` 应对 nobody/box 属主差异）。本地自签名私钥 `.gitignore` 首条排除，仓库元数据不进发布制品。git 解决源码/证据版本化与回滚，不解决 `/tmp` 重置——真相源是 `requirements.lock.txt`。详见 `docs/环境规范_批量IO与跨内核分工.md` 第 21 轮补记。
+- **第 22 轮离线环境引导**：实测 pip 装到 virtiofs 直接 `rc=2 [Errno 1]`（utime/hard link 不支持），且 444 MB 散装依赖放不进 500 MB 配额，故持久层只放单个 133 MB `runtime.tar.zst`，运行时仍在 overlay2。`tools/bootstrap_env.sh` 在环境重置后离线解包恢复（7.75 s，对比 pip 重装 22.3 s）；真相源仍是 `requirements.lock.txt`，归档不入库、不进制品。用法：`eval "$(sh tools/bootstrap_env.sh)"`。
+- **第 23 轮默认预算修正**：第 22 轮把 Soufflé flaky 挂起的理由（「改默认预算会让故障注入失真」）经核实是错的——所有 TIMEOUT 故障注入用例都显式传 `timeout_ms`，契约也未规定 5000。真因是 virtiofs 小文件抖动（20 个写+删 6.5 s）叠加 Worker 单次 2.0–2.2 s、5 s 预算余量过薄。新增 `DEFAULT_TIMEOUT_MS=15000` 并让 CLI 五处共用，TIMEOUT 映射规则一字未动；`tests/test_worker.py` 追加 2 例守住解耦。另在模拟完整重置（删运行时 + 删 HOME git 配置）后重跑全量回归，证明重置已不影响工程。
+
+## 第 33 轮：白皮书第三层补全（2026-12-09）
+
+> 上方「明确未开工」是第 26 轮快照，按只追加不改写保留；本节为实时状态。
+
+- **六范式 6/6**：ASP 由 `clingo 5.8.3` 真实接入（`adapters/clingo_adapter.py`，第四路径，
+  不并入默认三路径差分）；等价饱和由 `layers/egraph.py` 平台自研最小 e-graph 工作台提供。
+  `egglog 14.0.0` 按 43.6 撤回，未进锁文件，运行时已移除，证据见
+  `backend-references/egglog_withdrawn.yaml`。
+- **43 章 22 个工作包**全部有可运行实现：II-B/C/D、III-C/D、IV-A/B/D、V-A～V-E
+  （一维 Poisson 有限差分，含解析解/残差/收敛阶/可复现 Bundle）。
+- **26.1 v1.4 验收清单 11 条**全部有实现：Semantic Observatory、Adapter SDK、
+  Benchmark/Dataset Manifest、Counterexample Laboratory、六层缓存、性能分阶段、仓库边界。
+- **24 章实验数据仓库**：`duckdb 2.0.1` SQL 聚合 + `pyarrow 26.0.1` Parquet round-trip。
+- **46 章组件状态机**：六态 + 合法迁移拒绝，18 个组件真实状态。
+- **L6 框架**：受控重复测量 + 44.4 声明完整性检查；**仍不发布任何性能结论**。
+- **7.2 文本工作台**：`l3 workbench` 输出四面板快照，明确标 `TEXT_WORKBENCH_NOT_OPENTUI`；
+  交互式 OpenTUI 仍未接入。
+- 统一入口：`PYTHONPATH=src python -m polyglotlab.cli l3 <action>`，14 个 action。
+
+仍未开工（白皮书明确排除或需外部条件）：交互式 TUI、FEniCSx/OpenFOAM/LAMMPS、
+多用户服务与集群调度（v1.5/v1.6 明确排除）、跨真实机器可复现、L5 逐项 SPDX、
+KMS 信任链、正式 L6 性能结论。详见 `docs/第三十三轮_第三层补全.md`。
+
+## 第 34 轮：交互式 TUI（OpenTUI Core / Bun）
+
+> 第 33 轮「明确未开工」里的 TUI 项在本轮结清；上方快照按只追加不改写保留。
+
+- **唯一 TUI 框架**：`@opentui/core 0.9.17` + **Bun 1.4.0**（7.3 首选路线）。
+  Node v26.4.0 路径实测 `RUNTIME_UNSUPPORTED` 的负例原样保留，不外推。
+- **进程边界**：`polyglot rpc` 是 Python Compute Core（JSON Lines over stdio，
+  request_id / event_type / progress / diagnostic / cancel）；`polyglot ui` 进 TUI。
+  TUI **不承担求解、IR 语义或后端适配逻辑**。
+- **真交互**：`Tab`/`1-4` 切四面板、`↑↓`/`jk` 选后端、`Enter` 执行 run/compare、
+  `r` 刷新、`c` 取消、`q`/`Esc`/`Ctrl+C` 退出。pty 实测键盘驱动、
+  SAT 与 comparable 回屏、`ESC[?1049l` / `ESC[?25h` 终端恢复、无孤儿进程。
+- **生命周期**：所有退出路径 `destroy renderer → await renderer.closed → 停进程树`。
+- **无 TTY 明确降级**：`polyglot ui` 返回 `NO_TTY`（exit 2），普通 CLI 子命令仍可运行（9.1）。
+- **供应链**：`tui/bun.lock` exact + integrity、frozen install 字节不变；
+  16 份内嵌许可原文归档 `third_party/opentui_licenses/`；`node_modules/` 不入库不进制品。
+
+```sh
+cd tui && bun install --frozen-lockfile && cd ..
+PYTHONPATH=src python3 -m polyglotlab.cli ui    # 需真 TTY
+bun tui/src/headless.ts                         # 无 TTY 帧断言
+python3 -m pytest -q tests/test_tui.py          # 协议 + pty 真交互
+```
+
+详见 `docs/第三十四轮_真交互式TUI.md` 与 `backend-references/opentui.yaml`。
+
+## 第 35 轮：干净树可复现重放 + 44.4 字段清单
+
+> 评审意见「继续」。上方快照按只追加不改写保留。**本轮不发布任何性能结论。**
+
+- **修掉一个真实缺陷**：干净树重放发现制品夹带 3 份未入库的派生文档
+  （`SBOM.md` / `NOTICE.md` / `native_component_audit.md`），它们被
+  `.gitignore` 排除却漏出 `EXCLUDE_FILES`，导致「只能靠本机残留重建」。
+  已补进排除清单，并强制「制品成员 ⊆ 入库文件」。
+- **干净树重放**：`tools/clean_room_replay.py` 用 `git archive HEAD` 导出隔离树，
+  同解释器重建制品，验 L0 门禁、两次构建字节一致、与主仓制品比对。
+  **同机 / 同解释器 / 干净源码树**，不冒充跨真实机器 / 跨架构。
+- **44.4 字段清单**：`tools/l6_env_manifest.py` 把性能声明模板的 15 个字段
+  逐项标成 `AVAILABLE`(9) / `UNAVAILABLE`(1) / `NOT_CONDUCTED`(5)，
+  读不到的不伪造、没做实验的不填占位数字；输出确定性，进制品。
+  `gate: L6_NOT_CLAIMED`、`performance_conclusion: NONE`。
+- **没动**：KMS 仍 `DEMO_SELF_SIGNED`、L5 逐项 SPDX 仍 `UNVERIFIED`、
+  跨机器仍 `UNVERIFIED`、lark 仍 `SPIKE`、Token Explorer 无完整 token stream
+  （v1.7 基线明确后移，不为「继续」擅自改变既有结论）。
+
+```sh
+python3 tools/l6_env_manifest.py
+python3 tools/clean_room_replay.py
+python3 -m pytest -q tests/test_round35.py
+```
+
+详见 `docs/第三十五轮_干净重放与L6字段清单.md` 与 `spikes/round35_coverage.json`。
+
+## 第 36 轮：严谨代码审查 与 开源依赖三层溯源
+
+> 任务要求「代码严谨度严格审查、开源项目搜索极其严谨」。上方快照按只追加不改写保留。
+
+- **发现并修复 L0 证据过期**：旧证据写 mypy `0 / 24 文件`，按严格口径实际执行
+  （`--check-untyped-defs`，41 文件）曾有 **15 个类型错误**。全部真修，
+  **不用 `# type: ignore`**；egraph 的 `args` 标注按实现改为 `tuple[int, ...]`。
+- **审查工具** `tools/code_rigor_audit.py`：mypy / ruff 四口径 / AST 白皮书纪律 /
+  契约一致性 四类可复放；容错降级允许但**必须逐条登记理由**，未登记即 FAIL。
+  gated ruff 0、AST 未登记豁免 0。
+- **开源三层证据** `tools/license_evidence.py` → `supply_chain/license_evidence.json`：
+  L1 本地 dist-info 一手元数据 32 项（随 wheel 哈希固定）、L2 归档原文 35 份带 SHA-256、
+  L3 联网官方声明 + 变更节点 7 项。独立 21 轮联网溯源报告入库
+  `docs/第三十六轮_开源依赖溯源核验.md`。SCIP 8.0.3 许可变更取得 ZIB 官方原文。
+- **写死的边界**：`spdx_determination: LEFT_BLANK_BY_DESIGN`，L5 仍 `UNVERIFIED`，
+  信任链仍 `DEMO_SELF_SIGNED`，不把推断升级为官方声明、不把读不到写成不存在、
+  不发布性能结论。
+
+```sh
+python3 tools/license_evidence.py
+python3 tools/code_rigor_audit.py
+python3 -m pytest -q tests/test_round36.py
+```
+
+详见 `docs/第三十六轮_严谨审查与开源溯源.md` 与 `spikes/round36_coverage.json`。
+
+## 第 37 轮：完成剩余边界项（纠正「外部条件」的过度保守）
+
+> 上方快照按只追加不改写保留。评审意见「推进剩余边界项」后逐项复核，
+> 发现第 36 轮把六件本机能做的事打包成了外部条件。
+
+- **L5 逐项判定落地**：32 项 Python 组件逐项转录维护者声明（31 带 SPDX，
+  `duckdb` 留空）；40 份归档原文逐文件文本指纹（36 命中、4 混合不硬填）；
+  **16 份 OpenTUI 内嵌 LICENSE 与 `FFMPEG-SOURCE.md` 本来就在本地**，不需「等 tarball」。
+  `legal_opinion: NOT_RENDERED`，静态链接完整清单仍 `PARTIAL_NOT_FULL_REBUILD`。
+- **符号级二进制实读**：`readelf -d/-r` + `nm -DC` 对已发布 wheel 判定
+  Gurobi/Xpress 为 dlopen 适配层、**GLPK 为 protobuf 参数消息（非本体非桩）**、
+  Soplex 未构建、SCIP 随 wheel、Eigen/pybind11 header-only 符号证据。
+- **外部签名接收链路**：三文件即切换外部信任根，模拟外部密钥对端到端
+  9 例（1 正向 + 8 负向）全对；`trust_level` 仍 `DEMO_SELF_SIGNED` 不冒充。
+- **跨机器零准备**：`PolyglotLab_跨机器一键重放包/` 含 309 成员逐成员哈希与
+  `replay.sh`；架构拆成「源码归档 VERIFIED 无关」/「4 ELF+6 包 X86_64_ONLY」。
+- **L6 受限观测**（任务约束视为 44.4 的授权例外）：预热 2 / 重复 9，
+  44.4 字段填实；结论 `SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE`，
+  排名 `NOT_PUBLISHED`，不承诺 SLA。
+
+真实剩下的只有物理/密码学事实：信任根签发主体、另一台物理机、非 x86_64
+执行、全量重建链接图、密钥治理证据。详见
+`docs/第三十七轮_关键边界完成.md` 与 `spikes/round37_coverage.json`。
+
+## 第 38 轮：主项目协议 AGPL-3.0
+
+> 上方快照按只追加不改写保留。背景：「协议使用AGPL-3.0」。
+
+- 按 SPDX 规则落为 **`AGPL-3.0-only`**：`AGPL-3.0` 这个短标识符自
+  License List 3.0 起已弃用，GNU 官方要求明确 `-only` / `-or-later`；
+  原始要求未指定「或更新版本」，取最小授权。`AGPL-3.0-or-later` 记 `NOT_SELECTED`，
+  切换方式写在 `supply_chain/primary_license.json`。
+- 根目录 `LICENSE`：AGPL-3.0 全文 34020 B，`SHA-256 d8a6cc31…`，取自
+  SPDX 官方文本库；与 GNU 官方 `agpl-3.0.html` 的 §13 首段做逐字规范化比对，
+  5 项校验全过（gnu.org 的 .txt 直链在本沙盒 403，如实记录）。
+- **只适用于自研源码 / 文档**：32 个 Python 组件、`third_party/` 40 份上游
+  LICENSE 原文、vendored 二进制与 6 个官方 deb/rpm **全部保持原许可，
+  不重新许可、不覆盖**；测试会检查这一点。
+- `legal_opinion: NOT_RENDERED`、`compatibility_assessment: NOT_RENDERED`：
+  不出具合规或兼容性结论。§13 网络交互源码提供义务作事实转录；
+  公开源码发行定位不变。
+- CycloneDX 主组件标注 SPDX；`g6_release` 六项校验缺一拒打包；
+  `claim_gate` 新增 4 字段 + 4 诚实项；`tests/test_round38.py` 12 例。
+
+详见 `docs/第三十八轮_主项目协议AGPL-3.0.md`。

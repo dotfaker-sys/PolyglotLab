@@ -143,5 +143,10 @@ def test_builder_build_matches_on_disk_file():
 
 def test_tui_integration_state_is_not_overclaimed():
     card = (ROOT / "backend-references" / "opentui.yaml").read_text(encoding="utf-8")
-    assert "G3_SPIKE_PASS_NOT_INTEGRATED" in card or "NOT_INTEGRATED" in card
+    # 第 34 轮：交互式 TUI 已按 7.3 接入（Bun 1.4.0），不再宣称 NOT_INTEGRATED。
+    assert "status: INTEGRATED" in card
+    assert "G3_SPIKE_PASS_NOT_INTEGRATED" not in card
+    # 但逐项 SPDX 与 L5 静态链接组件仍 UNVERIFIED，不得因接入而转正
+    assert "逐项 SPDX 判定仍 UNVERIFIED" in card
+    # 历史 L5 台账的「G4–G6 未做」是当时快照，按只追加不改写保留
     assert any("G4–G6 未做" in x for x in _d()["honest_boundary"])
