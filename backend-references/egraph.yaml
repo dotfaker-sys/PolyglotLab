@@ -1,0 +1,40 @@
+# egraph · 等价饱和自研参考实现 · 状态卡
+# 第 47 轮状态盘点补建。目的：为「egglog REJECTED → SPIKE」下的自研替代实现
+# 提供独立状态来源，避免 README / lock / Registry 各写各的。
+schema: polyglotlab-component-status/1.0
+component: egraph
+path: src/polyglotlab/layers/egraph.py
+status: INTEGRATED_REFERENCE_IMPLEMENTATION
+status_note: >-
+  平台自研纯 Python 参考实现，不是第三方后端；不与其他后端做速度排名。
+  egglog 14.0.0 为 REJECTED → SPIKE（能力具备但成本理由未消除，不进锁文件、不标 INTEGRATED），
+  等价饱和范式由本模块提供可运行实现。两者是不同东西，不得混写为同一状态。
+upstream_relation:
+  third_party: egglog
+  third_party_status: "REJECTED → SPIKE"
+  third_party_evidence: backend-references/egglog_readmission_spike.json
+  g3_retest: "PASS（官方 tut_1_basics.py / parse_program，澄清 include() 失败为 API 误用）"
+  g5_diff: "PASS 4/4（与自研 egraph.py 在 (2+0)*1→2 语义一致，round46_egglog_g5_diff.json）"
+  cost_reason: "black + 7 wheels + graphviz 传递链维护成本未消除 → 维持 SPIKE，不进 requirements.lock.txt"
+rules:
+  - add_zero
+  - mul_one
+  - mul_zero
+  - double_add
+verification:
+  method: "平台自有测试 + 与 egglog 官方实现的 G5 语义差分"
+  evidence:
+    - spikes/round46_egglog_g5_diff.json
+    - backend-references/egglog_readmission_spike.json
+  note: "不主张与 egglog 的性能等价，只主张语义差分一致（4/4）"
+license:
+  spdx: "AGPL-3.0-only（本仓库自研代码，随主项目协议）"
+  external_dependencies: NONE
+boundaries:
+  - "参考实现，非白皮书阶段 V 的领域求解器；不与 Z3/OR-Tools/Soufflé 同列排名"
+  - "AST 节点级 provenance 未实现；当前溯源到 token 级 + 规则级"
+  - "法律意见 NOT_RENDERED 不变"
+status_sources:
+  - README.md 当前状态表（as-of 2026-12-12）
+  - docs/第四十六轮_A类集成收口与冻结决定.md
+last_reviewed: 2026-12-12

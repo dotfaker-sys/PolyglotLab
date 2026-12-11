@@ -1,7 +1,32 @@
-# PolyglotLab · 施工启动仓库（v1.7 首个切片）
+# PolyglotLab · 多后端可复现求解与独立验证研究原型
 
-> 状态：设计规格的**施工启动**，不是已完成产品。本仓库仅实现《PolyglotLab 白皮书 v1.7》
-> 「修订基线」裁定的首个闭环；实现状态以本仓库代码、`pytest` 结果和可重放 Experiment Bundle 为准。
+> 标题说明：早期快照称「v1.7 首个切片」，按只追加不改写保留；截至第 47 轮，实现范围已远超
+> 首个切片（见下方状态表与文末 42–47 轮节）。当前状态以本节 + 最后一轮 + 代码 + Evidence Card 为准。
+
+## 当前状态（as-of 2026-12-12，第 47 轮）
+
+> 这是 append-only 轮次日志的**状态索引**。下方「本轮已经落地」及后续各轮为历史快照，按只追加不改写保留；
+> 同一事实若与本节冲突，以本节为准。状态词来自各组件 Evidence Card（`backend-references/*.yaml`）。
+
+| 组件 / 能力 | 状态 | 依据 |
+|---|---|---|
+| 图着色三路径（Native DFS + Z3 + OR-Tools CP-SAT） | **INTEGRATED**（首个闭环） | `backend-references/{z3,ortools}.yaml`、100 实例差分回归 |
+| 可达性双路径（Native BFS + Soufflé 2.5 Datalog） | **INTEGRATED** | `backend-references/souffle.yaml`、100 随机图对照 Floyd–Warshall |
+| Lark DSL / Token Explorer（36 token ledger） | **INTEGRATED** | `backend-references/lark.yaml` G4–G6、`tui/src/token_probe.ts` |
+| OpenTUI 展示层（Bun 1.4.x） | **INTEGRATED**（Bun）/ `RUNTIME_UNSUPPORTED`（Node） | `backend-references/opentui.yaml`；Node FFI 负例不外推 |
+| DuckDB / PyArrow 离线分析 | **INTEGRATED** | `requirements.lock.txt` 第 33 轮第二批、`layers/warehouse.py` |
+| clingo（ASP 第四路径） | **INTEGRATED**（独立验收，非默认路径） | `backend-references/clingo.yaml` |
+| egglog 14.0.0 | **REJECTED → SPIKE**（能力具备、成本理由未消除，不进锁文件、不标 INTEGRATED） | `docs/第四十六轮_A类集成收口与冻结决定.md`、`layers/egraph.py`（自研参考实现） |
+| 四栈（MiniZinc / OpenFOAM / LAMMPS / FEniCSx） | **SPIKE**（独立 Adapter 候选，白皮书阶段 V，非默认路径） | 同上第 46 轮冻结决定 |
+| 科学性实现（`layers/science.py`） | `REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK` | 纯 CPU 参考实现，不冒充 HPC |
+
+**测试口径（并列，不覆盖）**：施工机声明 `417 passed / 0 failed`（`supply_chain/acceptance_claim.json`，
+回归日志哈希锁定）；独立 Docker 隔离实测 `410 passed / 3 failed / 4 skipped / 0 errors`
+（详见文末 42–47 轮节与审计报告）。3 项失败全属沙箱边界（无 `/dev/kvm`、容器 glibc ≠ 宿主快照），非源码缺陷。
+
+**已知未完成 / 诚实边界**：正式 KMS 信任链（当前 `DEMO_SELF_SIGNED`）、L5 法律意见与逐项 SPDX
+（当前 `NOT_RENDERED` / `UNVERIFIED`）、跨真实物理机字节级复现、正式 L6 性能结论、
+AST 节点级 provenance（当前做到 token 级 + 规则级）。法律与供应链结论需外部主体，本仓库不伪造。
 
 ## 本轮已经落地
 
