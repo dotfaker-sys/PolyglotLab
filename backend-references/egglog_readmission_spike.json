@@ -1,0 +1,43 @@
+{
+  "schema": "polyglotlab-egglog-readmission-spike/2.0",
+  "round": "independent-spike-2026-12-11",
+  "methodology": "复用 GitHub 官方已验证实现，不自创 API 写法",
+  "discipline": [
+    "只举证不改状态",
+    "不进锁文件",
+    "不改制品哈希",
+    "不覆盖旧证据"
+  ],
+  "sources": {
+    "repo": "https://github.com/egraphs-good/egglog-python",
+    "files": [
+      "docs/tutorials/tut_1_basics.py",
+      "docs/how-to-guides/parsing-and-running-program-strings.md"
+    ],
+    "retrieved_via": "GitHub Contents API (authenticated)",
+    "retrieved_at": "2026-12-11"
+  },
+  "environment": {
+    "python": "3.12.12",
+    "egglog_version": "14.0.0"
+  },
+  "recheck_original_include": "STILL_FAIL: NotImplementedError: Not implemented yet, because we don't have a way of registering the types with Python",
+  "official_parse_api": {
+    "bindings_has_parse_program": true,
+    "bindings_has_run_program": true,
+    "bindings_has_parse_and_run_program": true,
+    "parse_program_check": "PASS",
+    "parse_and_run_program": "PASS"
+  },
+  "g3_saturation_official_design": {
+    "source": "docs/tutorials/tut_1_basics.py (原样复用)",
+    "api": "Expr.__init__ + converter + @egraph.register/yield rewrite + egraph.run + egraph.check",
+    "input": [
+      "expr1 = 2*(x*3)",
+      "expr2 = 6*x"
+    ],
+    "check_expr1_eq_expr2": "PASS",
+    "extract_expr1": "Num(6) * Num.var(\"x\")"
+  },
+  "conclusion": "当年 include() NotImplementedError 是用错 API：官方解析入口是 egglog.bindings.EGraph.parse_program / parse_and_run_program，实测可用；等价饱和用官方 tut_1_basics.py 设计（converter + register + run + check）在 14.0.0 上真实跑通，G3 能力具备。建议状态 REJECTED -> SPIKE，不足以 ACCEPTED/INTEGRATED（需 ADR + G0-G6 + G5 差分 + G6 锁定）。"
+}

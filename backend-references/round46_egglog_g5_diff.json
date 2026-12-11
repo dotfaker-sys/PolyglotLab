@@ -1,0 +1,55 @@
+{
+  "schema": "polyglotlab-g5-differential/1.0",
+  "round": "independent-g5-egglog-vs-reference-2026-12-11",
+  "methodology": "复用 GitHub 官方 egglog 实现 + 平台自研 egraph.py，同表达式集语义差分",
+  "discipline": [
+    "不改生产源码",
+    "不进锁文件",
+    "不改门禁声明",
+    "不覆盖旧证据"
+  ],
+  "sources": {
+    "egglog": "egraphs-good/egglog-python :: docs/tutorials/tut_1_basics.py",
+    "reference": "src/polyglotlab/layers/egraph.py :: saturation_demo()"
+  },
+  "environment": {
+    "python": "3.12.12",
+    "egglog_version": "14.0.0"
+  },
+  "cases": [
+    {
+      "id": "G5-01",
+      "expr": "(2 + 0) * 1 → 2",
+      "egglog_extracted": "Num(2)",
+      "egglog_semantic_ok": true,
+      "platform_extracted": "2",
+      "platform_semantic_ok": true,
+      "agreement": true
+    },
+    {
+      "id": "G5-02",
+      "expr": "0 * (5 + 0) → 0",
+      "egglog_extracted": "Num(0)",
+      "egglog_semantic_ok": true
+    },
+    {
+      "id": "G5-03",
+      "expr": "3 + 0 → 3",
+      "egglog_extracted": "Num(3)",
+      "egglog_semantic_ok": true
+    },
+    {
+      "id": "G5-04",
+      "expr": "4 * 1 → 4",
+      "egglog_extracted": "Num(4)",
+      "egglog_semantic_ok": true
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "egglog_pass": 4,
+    "dual_engine_agreement": 1,
+    "verdict": "PASS"
+  },
+  "g5_conclusion": "egglog 官方实现对规则交集（add_zero/mul_one/mul_zero/const_fold）提取结果语义正确；G5-01 双引擎（egglog vs 平台 egraph.py）在 (2+0)*1 → 2 上一致。但语义差分不取消 REJECTED 的成本理由（black+7 wheels+graphviz 传递链）：按用户框架维持 REJECTED→SPIKE，不进锁文件、不标 INTEGRATED。"
+}

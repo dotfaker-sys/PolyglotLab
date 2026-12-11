@@ -15,6 +15,7 @@ import {
   BoxRenderable, createCliRenderer, TextRenderable,
 } from "@opentui/core";
 import { RpcClient, type Envelope } from "./protocol.ts";
+import { probeToken } from "./token_probe.ts";
 import {
   PANELS, backendIds, bodyLines, footerLines, headerLines,
   initialState, tabLines, type TuiState,
@@ -118,8 +119,12 @@ async function runAction(): Promise<void> {
 }
 
 async function refresh(): Promise<void> {
-  state.messages.push("refresh doctor / compile");
+  state.messages.push("refresh doctor / compile / token");
   redraw();
+  // 复用 lark 既有能力：读 token ledger（只读探针，不动 rpc.py / 生产 .py）
+  state.token = probeToken(root);
+  trace({ event: "token_probe", ok: state.token.ok,
+    token_count: state.token.token_count });
   await rpc.request("doctor", {}, onRpcEvent);
   await rpc.request("compile", { problem }, onRpcEvent);
   redraw();

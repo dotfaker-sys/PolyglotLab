@@ -287,3 +287,33 @@ python3 -m pytest -q tests/test_round36.py
 它们缺的是物理/法律/外部主体条件，不是本机代码；每项都已给实测封口证据与
 一键对接契约。详见 `docs/第四十一轮_剩余项封口.md` 与
 `spikes/round41_coverage.json`。
+
+## 第 42–47 轮：对抗审查、冻结决定与不成熟代码盘点（2026-12-10 ~ 12-11）
+
+> 上方快照按只追加不改写保留。本节是截至第 47 轮的实时状态；版本与声明均按实测口径陈述。
+
+- **第 42–43 轮 对抗性严谨审查**：不信任上一轮全绿结论，先列可证伪假设再逐条实测
+  （验签覆盖范围、验证器是否读自己写的文件、制品是否含私钥、测试是否被 skip、
+  接收方能否真验签），证伪项也留痕。修复了「声明与旧快照自洽但过期」的自证循环：
+  `claim_gate.py` 改为从原始证据重算声明，任一不符拒打包。
+- **第 44–45 轮 不成熟代码盘点**：对 `src/`/`tools/`/`tui/`/`tests/` 全量扫描占位标记，
+  按 A 成熟复用件 / B 真占位 / C 设计自研件三分类处理。
+- **第 46 轮 A 类集成收口（方案 A 冻结）**：egglog 维持 `REJECTED → SPIKE`，
+  MiniZinc/OpenFOAM/LAMMPS/FEniCSx 四栈保持独立 Adapter 候选，均**不进默认路径、
+  不进 `requirements.lock.txt`**。理由：四栈属白皮书阶段 V 独立领域（CSP/CFD/MD/FEM），
+  与默认路径的图着色三路径 + 可达性双路径非同一问题族，塞进默认路径是架构错误。
+- **第 47 轮 GitHub 成熟方案替换**：遵循「不成熟功能不由 AI 自行编写、先复用 GitHub
+  已验证实现」原则；正式文法解析用 `lark 1.3.1`（36 token 位置化 ledger），
+  展示层用现成 `@opentui/core`（Bun 1.4.5），运行时探针 `token_probe.ts` 直接复用
+  `l3 dsl` 能力，不另写解析器。当前 `claim_gate` 36 字段 PASS，源码树指纹 `c3608de…`。
+
+**声明口径（诚实边界）**：施工机自述 `417 passed / 0 failed`，隔离为唯一口径的
+`src/tools/tests/spikes` 下 `.py`。在独立 Docker 隔离环境（audit-runner，非 root、
+断网）重算为 **410 通过 / 3 失败 / 4 跳过 / 0 错误**；3 项失败全属沙箱边界（无
+`/dev/kvm` 致跨内核预检如实报 `ABSENT_TCG_REQUIRED`、容器 glibc 2.41 ≠ 宿主快照
+记录值），非源码缺陷。正式发布信任链（KMS/硬件密钥，当前 `DEMO_SELF_SIGNED`）、
+L5 法律意见（`NOT_RENDERED`）、跨真实物理机字节级复现、正式 L6 性能结论、
+AST 节点级 provenance（当前做到 token 级 + 规则级）仍未验证。
+详见 `docs/第四十六轮_A类集成收口与冻结决定.md`、
+`docs/第四十七轮_不成熟代码盘点与GitHub成熟方案替换清单.md` 与
+`docs/大创申报材料框架.md`。

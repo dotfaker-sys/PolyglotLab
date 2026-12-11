@@ -21,6 +21,7 @@ export interface TuiState {
   backends: any;
   runResult: any;
   compareResult: any;
+  token: import("./token_probe.ts").TokenProbeResult | null;
   protocolEvents: string[];
 }
 
@@ -28,7 +29,7 @@ export function initialState(): TuiState {
   return { panel: 0, backendIndex: 0, status: "READY", progress: "",
     messages: ["polyglot ui · OpenTUI Core / Bun → Python JSONL 计算核心"],
     ir: null, backends: null, runResult: null, compareResult: null,
-    protocolEvents: [] };
+    token: null, protocolEvents: [] };
 }
 
 export function backendIds(state: TuiState): string[] {
@@ -52,19 +53,32 @@ export function bodyLines(state: TuiState, height = 14): string[] {
   const panel = PANELS[state.panel].name;
   lines.push(`  === ${panel} ===`);
   if (panel === "Token Explorer") {
-    lines.push("  本版采用 JSON 输入，未启用完整 token stream（9.1）。");
-    lines.push("  Token 级前端检查与溯源属后续阶段；此处显示契约占位与诊断通道。");
+    const t = state.token;
+    if (!t || !t.ok) {
+      lines.push("  token 探针待执行；按 r 刷新读取 lark token 流。");
+      lines.push(`  ${t?.note ?? "等待 refresh"}`);
+    } else {
+      lines.push(`  engine   : lark 1.3.1 · ${t.status} · ${t.note.slice(0, 26)}`);
+      lines.push(`  tokens   : ${t.token_count} total / ${t.matched} NAME / ${t.token_violations} violations`);
+      lines.push(`  stream   : sha256:${t.token_stream_sha256}…`);
+      lines.push("  idx  type        value                line:col  span_ok");
+      for (const r of t.rows) {
+        const flag = r.slice_matches && r.line_col_matches ? "OK" : "FAIL";
+        lines.push(`  ${String(r.index).padStart(3)}  ${r.type.padEnd(11)} ${r.value.slice(0, 19).padEnd(20)} ${String(r.line).padStart(2)}:${String(r.column).padEnd(3)}   ${flag}`);
+      }
+    }
     lines.push(`  IR schema : ${state.ir?.ir_schema_version ?? "待 compile"}`);
     lines.push(`  problem_id: ${state.ir?.problem_id ?? "待 compile"}`);
-    lines.push(`  hash      : ${String(state.ir?.problem_hash ?? "待 compile").slice(0, 40)}`);
-    lines.push("  Enter → 重新 compile（计算核心返回规范化 IR）");
+    lines.push("  Enter → 重新 compile；r → 重读 token 流");
   } else if (panel === "AST-IR") {
+    const t = state.token;
     lines.push(`  schema   : ${state.ir?.ir_schema_version ?? "待 compile"}`);
     lines.push(`  domain   : ${state.ir?.domain_name ?? "graph-coloring"}`);
     lines.push(`  nodes    : ${JSON.stringify(state.ir?.nodes ?? []).slice(0, 70)}`);
     lines.push(`  edges    : ${JSON.stringify(state.ir?.edges ?? []).slice(0, 70)}`);
     lines.push(`  colors   : ${state.ir?.num_colors ?? "?"}`);
-    lines.push("  完整 Token→AST→IR provenance 属后续前端阶段（9.1）");
+    lines.push(`  token→IR : ${t?.ok ? `${t.token_count} tokens / rule_meta.line=${t.rule_meta_line}` : "待 r 刷新"}`);
+    lines.push(`  JSON≟DSL : ${t?.diff_equivalent === true ? "equivalent (语义差分 PASS)" : t?.diff_equivalent === false ? "NOT equivalent" : "待 r 刷新"}`);
     lines.push("  Enter → 重新 compile");
   } else if (panel === "Backend Matrix") {
     lines.push("  ↑/↓ 或 j/k 选择后端；Enter 执行；c 取消在飞请求");

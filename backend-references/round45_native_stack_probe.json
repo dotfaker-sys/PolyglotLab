@@ -1,0 +1,91 @@
+{
+  "schema": "polyglotlab-native-stack-probe/1.0",
+  "generated_at": "2026-12-11T02:01:58.643576+00:00",
+  "discipline": [
+    "只报告实测：二进制版本、真实运行返回码、真实数值结果",
+    "通过判据才标 PASS；跑不通如实写 FAIL/UNVERIFIED",
+    "不改默认求解路径、不并进主锁文件、不发布性能结论"
+  ],
+  "stacks": {
+    "MiniZinc": {
+      "stack": "MiniZinc",
+      "binary": "/usr/bin/minizinc",
+      "version": "MiniZinc to FlatZinc converter, version 2.8.2",
+      "solver_run": {
+        "cmd": [
+          "/usr/bin/minizinc",
+          "/tmp/pl_minizinc_probe.mzn"
+        ],
+        "rc": 0,
+        "stdout": "x=4 y=3\n----------\n==========\n",
+        "stderr": ""
+      },
+      "parsed_solution": {
+        "x": 4,
+        "y": 3
+      },
+      "expected": {
+        "x": 4,
+        "y": 3
+      },
+      "status": "PASS",
+      "evidence_sha256": "cc1dd3f2bf28b922b2e36ed34456aec9ef1848e0e7c9b3931076665e21947148"
+    },
+    "OpenFOAM": {
+      "stack": "OpenFOAM",
+      "binary": "/usr/bin/laplacianFoam",
+      "mesh_rc": 0,
+      "solve_rc": 0,
+      "solver_tail": "ial residual = 4.039303614e-16, Final residual = 4.039303614e-16, No Iterations 0\nExecutionTime = 0 s  ClockTime = 0 s\n\nTime = 8\n\nDICPCG:  Solving for T, Initial residual = 4.039303614e-16, Final residual = 4.039303614e-16, No Iterations 0\nExecutionTime = 0 s  ClockTime = 0 s\n\nTime = 9\n\nDICPCG:  Solving for T, Initial residual = 4.039303614e-16, Final residual = 4.039303614e-16, No Iterations 0\nExecutionTime = 0 s  ClockTime = 0 s\n\nTime = 10\n\nDICPCG:  Solving for T, Initial residual = 4.039303614e-16, Final residual = 4.039303614e-16, No Iterations 0\nExecutionTime = 0 s  ClockTime = 0 s\n\nEnd\n\n",
+      "cells": 20,
+      "max_abs_error": 0.0,
+      "analytic": "phi(x)=x at cell centers",
+      "status": "PASS",
+      "evidence_sha256": "fdd144c74d9fab0fd76263f52a2709395c63d1f80f621189dcb33474e470313d"
+    },
+    "LAMMPS": {
+      "stack": "LAMMPS",
+      "binary": "/usr/bin/lmp",
+      "version": "",
+      "run": {
+        "cmd": [
+          "/usr/bin/lmp",
+          "-in",
+          "/tmp/pl_lmp_probe.in",
+          "-log",
+          "none"
+        ],
+        "rc": 0,
+        "stdout": "LAMMPS (7 Feb 2024 - Update 1)\n  using 1 OpenMP thread(s) per MPI task\nLattice spacing in x,y,z = 1 1 1\nCreated orthogonal box = (0 0 0) to (2 2 2)\n  1 by 1 by 1 MPI processor grid\nCreated 8 atoms\n  using lattice units in orthogonal box = (0 0 0) to (2 2 2)\n  create_atoms CPU = 0.000 seconds\nWARNING: No fixes with time integration, atoms won't move (src/verlet.cpp:60)\nGenerated 0 of 0 mixed pair_coeff terms from geometric mixing rule\nNeighbor list info ...\n  update: every = 1 steps, delay = 0 steps, check = yes\n  max neighbors/atom: 2000, page size: 100000\n  master list distance cutoff = 2.8\n  ghost atom cutoff = 2.8\n  binsize = 1.4, bins = 2 2 2\n  1 neighbor lists, perpetual/occasional/extra = 1 0 0\n  (1) pair lj/cut, perpetual\n      attributes: half, newton on\n      pair build: half/bin/atomonly/newton\n      stencil: half/bin/3d\n      bin: standard\nSetting up Verlet run ...\n  Unit style    : lj\n  Current step  : 0\n  Time step     : 0.005\nPer MPI rank memory allocation (min/avg/max) = 2.959 | 2.959 | 2.959 Mbytes\n   Step          Temp          E_pair         E_mol          TotEng         Press     \n         0   0             -3.9823364      0             -3.9823364      16.843284    \nLoop time of 1.09e-06 on 1 procs for 0 steps with 8 atoms\n\n91.7% CPU use with 1 MPI tasks x 1 OpenMP threads\n\nMPI task timing breakdown:\nSection |  min time  |  avg time  |  max time  |%varavg| %total\n---------------------------------------------------------------\nPair    | 0          | 0          | 0          |   0.0 |  0.00\nNeigh   | 0          | 0          | 0          |   0.0 |  0.00\nComm    | 0          | 0          | 0          |   0.0 |  0.00\nOutput  | 0          | 0          | 0          |   0.0 |  0.00\nModify  | 0          | 0          | 0          |   0.0 |  0.00\nOther   |            | 1.09e-06   |            |       |100.00\n\nNlocal:              8 ave           8 max           8 min\nHistogram: 1 0 0 0 0 0 0 0 0 0\nNghost:            335 ave         335 max         335 min\nHistogram: 1 0 0 0 0 0 0 0 0 0\nNeighs:            320 ave         320 max         320 min\nHistogram: 1 0 0 0 0 0 0 0 0 0\n\nTotal # of neighbors = 320\nAve neighs/atom = 40\nNeighbor list builds = 0\nDangerous builds = 0\nLMP_PROBE_OK\nTotal wall time: 0:00:00\n",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "scope": "原生二进制可执行 + 真实 LJ run 0；弹簧链静力精确解仍需单独收敛调参",
+      "evidence_sha256": "a7f7a9839f6f4bea2d3008fbf20639ec1e2f579e1d868fbc09947ae968a6707f"
+    },
+    "FEniCSx": {
+      "stack": "FEniCSx",
+      "python": "/root/miniconda/envs/pl_fenics2/bin/python",
+      "version_dolfinx": "0.11.0",
+      "run": {
+        "cmd": [
+          "/root/miniconda/envs/pl_fenics2/bin/python",
+          "/tmp/pl_fem_probe.py"
+        ],
+        "rc": 0,
+        "stdout": "FEM_MAX_ERR 1.4238377143982461e-10\nDOLFINX_VER 0.11.0\n",
+        "stderr": ""
+      },
+      "max_abs_error": 1.4238377143982461e-10,
+      "analytic": "u=sin(pi x)",
+      "status": "PASS",
+      "evidence_sha256": "66e6c3431015290f494d9f68682b5aba2762da8f98b16482abad4355f9faabfd"
+    }
+  },
+  "summary": {
+    "MiniZinc": "PASS",
+    "OpenFOAM": "PASS",
+    "LAMMPS": "PASS",
+    "FEniCSx": "PASS"
+  }
+}
