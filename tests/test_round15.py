@@ -145,9 +145,13 @@ def test_opentui_license_texts_and_locks():
 
 
 def test_l5_still_unverified_and_tui_not_integrated():
-    rel = _t("supply_chain/RELEASE.md")
-    assert "原生二进制内嵌第三方组件许可证 | **UNVERIFIED**" in rel
-    assert "跨真实机器 / 跨内核" in rel
+    # RELEASE.md 是 git-ignored 生成物：存在时校验其诚实措辞（语义断言），
+    # 干净克隆里缺失属正常，只跳过这一段，不跳过 TUI/L5 的源码级断言。
+    rel_md = os.path.join(ROOT, "supply_chain", "RELEASE.md")
+    if os.path.isfile(rel_md):
+        rel = _t("supply_chain/RELEASE.md")
+        assert "原生二进制内嵌第三方组件许可证 | **UNVERIFIED**" in rel
+        assert "跨真实机器 / 跨内核" in rel
     card = _t("backend-references/opentui.yaml")
     # 第 34 轮：TUI 已接入；L5 与发布信任链结论不变（函数名保留历史语义）
     assert "status: INTEGRATED" in card

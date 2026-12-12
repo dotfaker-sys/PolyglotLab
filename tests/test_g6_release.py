@@ -21,6 +21,20 @@ pytestmark = pytest.mark.skipif(
     reason="先运行 python tools/g6_release.py 生成发布门禁产物")
 
 
+def _skip_if_no_release():
+    """第 48 轮：发布制品（release.zip / SHA256SUMS / 签名 / RELEASE.md）
+    都是 git-ignored 生成物，干净克隆里正常缺失。跳过这些「依赖制品」的
+    测试，但不跳过纯源码/文档的诚实语义断言（它们永远运行）。"""
+    needed = ("SHA256SUMS", "SHA256SUMS.sig", "RELEASE.md", "VERIFY.md",
+              "signing_public_key.pem")
+    missing = [n for n in needed if not os.path.isfile(os.path.join(SC, n))]
+    if not os.path.isfile(os.path.join(WORKSPACE, "PolyglotLab_release.zip")):
+        missing.append("PolyglotLab_release.zip")
+    if missing:
+        pytest.skip("RELEASE_ARTIFACTS_ABSENT_IN_CLEAN_CLONE: " +
+                    ",".join(missing) + "；跑 tools/g6_release.py 可重建")
+
+
 def test_cyclonedx_standard_format():
     d = json.loads(Path(os.path.join(SC, "cyclonedx.json")).read_text(encoding="utf-8"))
     assert d["bomFormat"] == "CycloneDX"
@@ -77,6 +91,7 @@ def test_native_inventory_is_honest_about_embedded_components():
 
 
 def test_release_zip_is_byte_deterministic():
+    _skip_if_no_release()
     import importlib
     import sys
     sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -92,6 +107,7 @@ def test_release_zip_is_byte_deterministic():
 
 
 def test_verify_release_pass():
+    _skip_if_no_release()
     import importlib
     import sys
     sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -104,6 +120,7 @@ def test_verify_release_pass():
 
 
 def test_signature_rejects_tampered_checksum_manifest():
+    _skip_if_no_release()
     sig = base64.b64decode(Path(os.path.join(SC, "SHA256SUMS.sig")).read_text(encoding="utf-8").strip())
     pub = serialization.load_pem_public_key(
         Path(os.path.join(SC, "signing_public_key.pem")).read_bytes())
@@ -112,6 +129,7 @@ def test_signature_rejects_tampered_checksum_manifest():
 
 
 def test_release_docs_do_not_claim_full_trust():
+    _skip_if_no_release()
     rel = Path(os.path.join(SC, "RELEASE.md")).read_text(encoding="utf-8")
     ver = Path(os.path.join(SC, "VERIFY.md")).read_text(encoding="utf-8")
     assert "UNVERIFIED" in rel and "DEMO" in rel
@@ -288,6 +306,7 @@ def test_runbook_is_documentation_only_and_preflight_passes():
 
 def test_input_manifest_and_compare_are_usable(tmp_path):
     """基准清单直接取发布制品逐成员哈希；同一份制品比对必须 SAME。"""
+    _skip_if_no_release()
     import zipfile
     rb = _regen_runbook()
     mf = rb.input_manifest()

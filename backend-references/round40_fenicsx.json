@@ -1,0 +1,39 @@
+{
+  "component": "FEniCSx",
+  "domain_contract": {
+    "checks": {
+      "error_decreased": true,
+      "order_in_band": true
+    },
+    "contract_only": true,
+    "contract_status": "PASS",
+    "evidence_sha256": "0c1f42d17bc514bc28a8d5d0aa4b68e0d642600273e9c3e77374fe3dc0d46109",
+    "implementation_kind": "REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK",
+    "native_stack_integrated": false
+  },
+  "g0": {
+    "available": false,
+    "error": "HTTP Error 404: Not Found",
+    "http_status": 404,
+    "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/fenics-dolfinx/",
+    "native_stack_required": false
+  },
+  "g1": null,
+  "g2": null,
+  "g3": {
+    "reason": "G0_INDEX_UNAVAILABLE",
+    "status": "NOT_EXECUTED"
+  },
+  "kind": "domain-stack",
+  "not_claimed": [
+    "不写进 requirements.lock.txt（基线三：候选不等于依赖）",
+    "不并入默认求解路径或差分验收",
+    "不把纯 Python 参考实现冒充领域原生栈",
+    "不发布性能结论"
+  ],
+  "pip_package": "fenics-dolfinx",
+  "registry_reason": "阶段 V 独立 Adapter 契约 + 纯 CPU 参考实现验收 PASS；CONTRACT_ONLY_NATIVE_STACK_NOT_INTEGRATED",
+  "registry_state": "ACCEPTED",
+  "round": 40,
+  "schema": "polyglotlab-candidate-evidence/1.0"
+}

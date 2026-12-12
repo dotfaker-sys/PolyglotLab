@@ -1,0 +1,42 @@
+{
+  "component": "cvc5",
+  "domain_contract": null,
+  "g0": {
+    "available": true,
+    "error": null,
+    "http_status": 200,
+    "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/cvc5/",
+    "native_stack_required": false
+  },
+  "g1": {
+    "declared_lines": [
+      "Name: cvc5",
+      "Version: 1.5.0"
+    ],
+    "metadata_file": "METADATA",
+    "metadata_sha256": "10bdc7b303c34c19679b3b7ac0218d186853b09719fe0fc29b278911b8eb2561",
+    "status": "CLASSIFIER_ONLY"
+  },
+  "g2": {
+    "status": "PASS",
+    "symbols": "import cvc5; tm = cvc5.TermManager(); s = cvc5.Solver(tm); s.setLogic('QF_LIA'); x = tm.mkConst(tm.getIntegerSort(), 'x'); f = tm.mkTerm(cvc5.Kind.GT, x, tm.mkI"
+  },
+  "g3": {
+    "rc": 0,
+    "status": "PASS",
+    "stderr_tail": "",
+    "stdout_tail": "CVC5_SPIKE_OK sat"
+  },
+  "kind": "solver",
+  "not_claimed": [
+    "不写进 requirements.lock.txt（基线三：候选不等于依赖）",
+    "不并入默认求解路径或差分验收",
+    "不把纯 Python 参考实现冒充领域原生栈",
+    "不发布性能结论"
+  ],
+  "pip_package": "cvc5",
+  "registry_reason": "G0–G3 实测通过；可选 Adapter，未并入默认运行时",
+  "registry_state": "ACCEPTED",
+  "round": 40,
+  "schema": "polyglotlab-candidate-evidence/1.0"
+}

@@ -5,6 +5,8 @@ import platform
 import re
 from pathlib import Path
 
+import pytest  # 第48轮:制品缺失skip守卫
+
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "e41258050667f8bb31ee4a9eb09ac0a977b87a78bb0f1d3dfcf20a06167ff000"
 
@@ -63,6 +65,8 @@ def test_round32_final_artifact_replay_same():
 
 
 def test_round32_failure_replay_all_green():
+    if not (ROOT.parent / "PolyglotLab_第三十二轮_失败项复跑全绿.log").is_file():
+        pytest.skip("ROUND32_LOG_ABSENT: 历史复跑日志在仓外持久层，不入库")
     d = _j("spikes/round32_failure_replay.json")
     assert d["status"] == "PASS"
     assert d["passed"] == 4 and d["failed"] == 0

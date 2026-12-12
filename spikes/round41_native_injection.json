@@ -1,0 +1,115 @@
+{
+  "absent": {
+    "available": 0,
+    "count": 4,
+    "implementation_status": "INJECTABLE_NOT_BUNDLED",
+    "not_claimed": [
+      "不把注入路径存在写成原生栈已集成",
+      "不下载 / 不安装任何系统级软件",
+      "不把 NOT_AVAILABLE 改写成待办"
+    ],
+    "schema": "polyglotlab-native-stack-contract/1.0",
+    "stacks": {
+      "FEniCSx": {
+        "env_var": "POLYGLOTLAB_FENICSX_PY",
+        "expect": "可 import 的 dolfinx Python 包路径",
+        "native_stack_integrated": false,
+        "note": "实测不可得；不是待办，是外部条件",
+        "round40_finding": "PyPI 镜像 /simple/fenics-dolfinx/ 实测 HTTP 404",
+        "stack": "FEniCSx",
+        "status": "NOT_AVAILABLE"
+      },
+      "LAMMPS": {
+        "env_var": "POLYGLOTLAB_LAMMPS_BIN",
+        "expect": "lmp / lmp_serial 可执行文件",
+        "native_stack_integrated": false,
+        "note": "实测不可得；不是待办，是外部条件",
+        "round40_finding": "PyPI 包可装且 import 通过；系统二进制 command -v NOT_FOUND",
+        "stack": "LAMMPS",
+        "status": "NOT_AVAILABLE"
+      },
+      "MiniZincDriver": {
+        "env_var": "POLYGLOTLAB_MINIZINC_DRIVER",
+        "expect": "minizinc 系统求解器 driver 可执行文件",
+        "native_stack_integrated": false,
+        "note": "实测不可得；不是待办，是外部条件",
+        "round40_finding": "Python 包装器 import 通过，default_driver=None（实测）",
+        "stack": "MiniZincDriver",
+        "status": "NOT_AVAILABLE"
+      },
+      "OpenFOAM": {
+        "env_var": "POLYGLOTLAB_OPENFOAM_BIN",
+        "expect": "simpleFoam 等求解器可执行文件",
+        "native_stack_integrated": false,
+        "note": "实测不可得；不是待办，是外部条件",
+        "round40_finding": "系统级 CFD 软件，无 PyPI 发行包；command -v 实测 NOT_FOUND",
+        "stack": "OpenFOAM",
+        "status": "NOT_AVAILABLE"
+      }
+    }
+  },
+  "checks": {
+    "absent_all_not_available": true,
+    "bad_path_rejected": true,
+    "four_stacks_declared": true,
+    "injection_not_claimed_integrated": true,
+    "mock_injection_accepted": true
+  },
+  "injected": {
+    "available": 1,
+    "count": 4,
+    "implementation_status": "INJECTABLE_NOT_BUNDLED",
+    "not_claimed": [
+      "不把注入路径存在写成原生栈已集成",
+      "不下载 / 不安装任何系统级软件",
+      "不把 NOT_AVAILABLE 改写成待办"
+    ],
+    "schema": "polyglotlab-native-stack-contract/1.0",
+    "stacks": {
+      "FEniCSx": {
+        "env_var": "POLYGLOTLAB_FENICSX_PY",
+        "expect": "可 import 的 dolfinx Python 包路径",
+        "native_stack_integrated": false,
+        "note": "实测不可得；不是待办，是外部条件",
+        "round40_finding": "PyPI 镜像 /simple/fenics-dolfinx/ 实测 HTTP 404",
+        "stack": "FEniCSx",
+        "status": "NOT_AVAILABLE"
+      },
+      "LAMMPS": {
+        "native_stack_integrated": false,
+        "note": "仅表示外部二进制可被调用；领域契约验收仍须重跑，不把路径存在冒充求解器已集成",
+        "path": "/var/tmp/polyglotlab_native_mock/fake_lmp",
+        "stack": "LAMMPS",
+        "status": "AVAILABLE_INJECTED"
+      },
+      "MiniZincDriver": {
+        "native_stack_integrated": false,
+        "path": "/var/tmp/polyglotlab_native_mock/does_not_exist",
+        "stack": "MiniZincDriver",
+        "status": "INVALID_INJECTED_PATH"
+      },
+      "OpenFOAM": {
+        "env_var": "POLYGLOTLAB_OPENFOAM_BIN",
+        "expect": "simpleFoam 等求解器可执行文件",
+        "native_stack_integrated": false,
+        "note": "实测不可得；不是待办，是外部条件",
+        "round40_finding": "系统级 CFD 软件，无 PyPI 发行包；command -v 实测 NOT_FOUND",
+        "stack": "OpenFOAM",
+        "status": "NOT_AVAILABLE"
+      }
+    }
+  },
+  "mock_note": "fake_lmp 是 MOCK 可执行文件，只验通道分发，不验求解",
+  "not_claimed": [
+    "不把 mock 注入写成 HPC 栈已集成",
+    "不把 driver 缺失写成待办"
+  ],
+  "schema": "polyglotlab-native-injection-drill/1.0",
+  "status": "PASS",
+  "system_binaries_measured": {
+    "dolfinx": "NOT_FOUND",
+    "lmp_serial": "NOT_FOUND",
+    "minizinc": "NOT_FOUND",
+    "simpleFoam": "NOT_FOUND"
+  }
+}

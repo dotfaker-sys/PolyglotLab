@@ -1,7 +1,38 @@
-# PolyglotLab · 施工启动仓库（v1.7 首个切片）
+# PolyglotLab · 多后端可复现求解与独立验证研究原型
 
-> 状态：设计规格的**施工启动**，不是已完成产品。本仓库仅实现《PolyglotLab 白皮书 v1.7》
-> 「修订基线」裁定的首个闭环；实现状态以本仓库代码、`pytest` 结果和可重放 Experiment Bundle 为准。
+> 标题说明：早期快照称「v1.7 首个切片」，按只追加不改写保留；截至第 49 轮，实现范围已远超
+> 首个切片（见下方状态表与文末轮次节）。当前状态以本节 + 最后一轮 + 代码 + Evidence Card 为准。
+
+## 当前状态（as-of 2026-12-12，第 49 轮）
+
+> 这是 append-only 轮次日志的**状态索引**。下方「本轮已经落地」及后续各轮为历史快照，按只追加不改写保留；
+> 同一事实若与本节冲突，以本节为准。状态词来自各组件 Evidence Card（`backend-references/*.yaml`）。
+
+| 组件 / 能力 | 状态 | 依据 |
+|---|---|---|
+| 图着色三路径（Native DFS + Z3 + OR-Tools CP-SAT） | **INTEGRATED**（首个闭环） | `backend-references/{z3,ortools}.yaml`、100 实例差分回归 |
+| 可达性双路径（Native BFS + Soufflé 2.5 Datalog） | **INTEGRATED** | `backend-references/souffle.yaml`、100 随机图对照 Floyd–Warshall |
+| Lark DSL / Token Explorer（36 token ledger） | **INTEGRATED** | `backend-references/lark.yaml` G4–G6、`tui/src/token_probe.ts` |
+| OpenTUI 展示层（Bun 1.4.x） | **INTEGRATED**（Bun）/ `RUNTIME_UNSUPPORTED`（Node） | `backend-references/opentui.yaml`；Node FFI 负例不外推 |
+| DuckDB / PyArrow 离线分析 | **INTEGRATED** | `requirements.lock.txt` 第 33 轮第二批、`layers/warehouse.py` |
+| clingo（ASP 第四路径） | **INTEGRATED**（独立验收，非默认路径） | `backend-references/clingo.yaml` |
+| egglog 14.0.0 | **REJECTED → SPIKE**（能力具备、成本理由未消除，不进锁文件、不标 INTEGRATED） | `docs/第四十六轮_A类集成完成与冻结决定.md`、`layers/egraph.py`（自研参考实现） |
+| 四栈（MiniZinc / OpenFOAM / LAMMPS / FEniCSx） | **SPIKE**（独立 Adapter 候选，白皮书阶段 V，非默认路径） | 同上第 46 轮冻结决定 |
+| 科学性实现（`layers/science.py`） | `REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK` | 纯 CPU 参考实现，不冒充 HPC |
+| UNSAT 机检证书（CaDiCaL DRAT + drat-trim 独立检查） | **G3 SPIKE PASS**（未接入 G4/G5/G6，契约未改） | `backend-references/{cadical,drat_trim}.yaml`；125 节点真实图上 UNSAT 证书 `s VERIFIED` + 篡改反例 |
+
+**测试口径（并列，不覆盖）**：施工机全量 `427 collected / 391 passed / 36 skipped / 0 failed`
+（`supply_chain/claims.json` 活证据 + `spikes/evidence/junit.xml` 权威计数，
+`claim_gate --claims` 自校验 PASS；第 48 轮实测）。36 项跳过全部带理由：制品
+（release.zip/SHA256SUMS/RELEASE.md 等 git-ignored 生成物）在干净克隆正常缺失、
+无 `/dev/kvm`、`bun` 不在 PATH、`duckdb` 未装、lock 目标 Python≥3.12 而本机 3.11 等
+环境边界，非源码缺陷；诚实语义断言（不把 UNVERIFIED 写成 PASS、私钥不入库）永远跑。
+独立 Docker 隔离历史实测 `410 passed / 3 failed / 4 skipped / 0 errors`（详见文末 42–47 轮节），
+3 项失败属沙箱边界，非源码缺陷。
+
+**已知未完成 / 限制与边界**：正式 KMS 信任链（当前 `DEMO_SELF_SIGNED`）、L5 法律意见与逐项 SPDX
+（当前 `NOT_RENDERED` / `UNVERIFIED`）、跨真实物理机字节级复现、正式 L6 性能结论、
+AST 节点级 provenance（当前做到 token 级 + 规则级）。法律与供应链结论需外部主体，本仓库不伪造。
 
 ## 本轮已经落地
 
@@ -231,3 +262,131 @@ python3 -m pytest -q tests/test_round36.py
   `claim_gate` 新增 4 字段 + 4 诚实项；`tests/test_round38.py` 12 例。
 
 详见 `docs/第三十八轮_主项目协议AGPL-3.0.md`。
+
+## 第 40 轮：第三层完结（后移 / 排除 / PROPOSED 全部完成）
+
+> 上方快照按只追加不改写保留。背景：「把没做完的第三层做完」。
+
+- **lark `INTEGRATED`（G4–G6）**：正式 `graph-coloring/decision` 文法、
+  `load_problem_dsl()` 并列入口、`l3 dsl`；**36 个语法 token 完整位置化流**
+  （切片回验 + 独立行列重算，0 violations）、Token Explorer、Bundle 内嵌
+  JSONL+SHA-256、G5 与 JSON 的 IR 语义差分、G6 本就在 lock/SBOM。
+  **未引入新包，DSL 不取代默认 JSON 格式**。
+- **8 个 `PROPOSED` 清零**：`/var/tmp` 逐个真实安装 + G0–G3 最小 spike，
+  8 张证据卡；cvc5 1.5.0 按 wheel 内真实 `TermManager` API 修正后实际执行发现 `sat`；
+  零候选写入 `requirements.lock.txt`；`egglog` 43.6 撤回案复核维持 `REJECTED`。
+- **阶段验收 `1/5 → 5/5`**：31/31 判据（并发/取消/异常/磁盘满注入、准入、
+  fuzz+缩减、原始 run 重算排名、领域契约）；43.6 不以接入库数量替代；
+  磁盘满明确标 `SIMULATED`，不等于生产 SLA。
+- **三领域独立 Adapter 契约**：FEniCSx / OpenFOAM / LAMMPS 各有
+  方程/单位/离散/验证/停止条件 + 纯 CPU 参考实现（收敛阶 2.0005、
+  FVM 守恒残差 3.6e-15、弹簧链残力 8.9e-16）。实现标
+  `REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK`，**不冒充 HPC 原生栈已接入**。
+- **产品边界守卫**：15 项排除项从文档陈述变成机器可校验 `OUT_OF_SCOPE`
+  （`guard` / `assert_in_scope`），未知能力不默认放行。
+- 组件快照：`9 INTEGRATED / 8 ACCEPTED / 0 PROPOSED / 0 SPIKE / 1 REJECTED`。
+
+仍剩 8 类外部事实（KMS 签发主体、L5 法律意见与全量链接图、另一台物理机、
+正式 L6 结论、三套 HPC 原生栈、MiniZinc driver、真实故障演练、lark 可选能力）。
+默认求解路径、AGPL-3.0-only 主项目协议、B 定位与全部历史证据链未动。详见
+`docs/第四十轮_第三层完结.md` 与 `spikes/round40_coverage.json`。
+
+## 第 41 轮：剩余 8 类事实推到本机极限
+
+> 上方快照按只追加不改写保留。背景：「核实并推进项目剩余项」。
+
+- **真实故障演练**（`fake_injection_count=0`）：`/dev/full` 内核真 ENOSPC(28)、
+  `RLIMIT_FSIZE` 真 EFBIG(27)、空指针真 SIGSEGV(-11)、真超时与排队 Future
+  真取消、Bundle 写路径 ENOSPC 显式上抛。第 40 轮的 `SIMULATED` 被真实
+  内核/进程错误取代；集群故障仍属 46 章边界，不伪装演练。
+- **L6 真测**：20 次/后端重复 + 3 次预热，中位数/标准差/p95/bootstrap 95% CI；
+  `performance_conclusion=NONE`、`SANDBOX_ONLY`、不发布排名与 SLA。
+- **lark 可选能力全实测**：5 种解析策略全 PASS、standalone 真生成 130201 B
+  并编译、save/load 往返、两层溯源对照；4 个 extras 未装未审计并核实。
+  `CYK`/歧义用独立小文法，不冒充正式 DSL 文法支持。
+- **L5 全量链接图**：`readelf`/`nm` 实扫全部 116 个 `.so`，逐文件哈希与
+  NEEDED 边；`legal_opinion=NOT_RENDERED` 不变。目标机契约 +
+  `tools/target_verify.py` 一键预检（本机自检不冒充第二台物理机）。
+- **KMS / 原生栈 / driver**：外部签名接收通道复核 + 模拟密钥切换演练 +
+  KMS 接入契约（不改 `DEMO_SELF_SIGNED`）；4 个外部栈环境变量注入契约，
+  缺失 `NOT_AVAILABLE`、mock 注入验通道、系统二进制实测 NOT_FOUND 核实。
+- **第 39 轮复核点**：`/var/tmp` 为 `PARTIAL_PERSISTENCE`（runtime 留住、
+  marker 与探针目录被清），持久层 208 MB 归档仍是兜底。
+
+仍缺 7 类**外部事实**：真 KMS 私钥、L5 法律意见与构建机链接图、第二台
+物理机、正式 L6 发布、三套 HPC 原生二进制、MiniZinc driver、真实集群故障。
+它们缺的是物理/法律/外部主体条件，不是本机代码；每项都已给实测核实证据与
+一键对接契约。详见 `docs/第四十一轮_剩余项核实完成.md` 与
+`spikes/round41_coverage.json`。
+
+## 第 42–47 轮：对抗审查、冻结决定与不成熟代码盘点（2026-12-10 ~ 12-11）
+
+> 上方快照按只追加不改写保留。本节是截至第 47 轮的实时状态；版本与声明均按实测口径陈述。
+
+- **第 42–43 轮 对抗性严谨审查**：不信任上一轮全绿结论，先列可证伪假设再逐条实测
+  （验签覆盖范围、验证器是否读自己写的文件、制品是否含私钥、测试是否被 skip、
+  接收方能否真验签），证伪项也留痕。修复了「声明与旧快照自洽但过期」的自证循环：
+  `claim_gate.py` 改为从原始证据重算声明，任一不符拒打包。
+- **第 44–45 轮 不成熟代码盘点**：对 `src/`/`tools/`/`tui/`/`tests/` 全量扫描占位标记，
+  按 A 成熟复用件 / B 真占位 / C 设计自研件三分类处理。
+- **第 46 轮 A 类集成完成（方案 A 冻结）**：egglog 维持 `REJECTED → SPIKE`，
+  MiniZinc/OpenFOAM/LAMMPS/FEniCSx 四栈保持独立 Adapter 候选，均**不进默认路径、
+  不进 `requirements.lock.txt`**。理由：四栈属白皮书阶段 V 独立领域（CSP/CFD/MD/FEM），
+  与默认路径的图着色三路径 + 可达性双路径非同一问题族，塞进默认路径是架构错误。
+- **第 47 轮 GitHub 成熟方案替换**：遵循「不成熟功能不由 AI 自行编写、先复用 GitHub
+  已验证实现」原则；正式文法解析用 `lark 1.3.1`（36 token 位置化 ledger），
+  展示层用现成 `@opentui/core`（Bun 1.4.5），运行时探针 `token_probe.ts` 直接复用
+  `l3 dsl` 能力，不另写解析器。当前 `claim_gate` 36 字段 PASS，源码树指纹 `c3608de…`。
+
+**声明口径（限制与边界）**：施工机自述 `417 passed / 0 failed`，隔离为唯一口径的
+`src/tools/tests/spikes` 下 `.py`。在独立 Docker 隔离环境（audit-runner，非 root、
+断网）重算为 **410 通过 / 3 失败 / 4 跳过 / 0 错误**；3 项失败全属沙箱边界（无
+`/dev/kvm` 致跨内核预检如实报 `ABSENT_TCG_REQUIRED`、容器 glibc 2.41 ≠ 宿主快照
+记录值），非源码缺陷。正式发布信任链（KMS/硬件密钥，当前 `DEMO_SELF_SIGNED`）、
+L5 法律意见（`NOT_RENDERED`）、跨真实物理机字节级复现、正式 L6 性能结论、
+AST 节点级 provenance（当前做到 token 级 + 规则级）仍未验证。
+详见 `docs/第四十六轮_A类集成完成与冻结决定.md`、
+`docs/第四十七轮_不成熟代码盘点与GitHub成熟方案替换清单.md`。
+
+## 第 48 轮：解冻换规则 + 一条命令重建活证据（2026-12-12）
+
+> 依据第二轮独立评审，最高优先级「干净克隆能跑通」，并把「诚实」变成可重复执行的命令。
+
+- **`rebuild_evidence.py` 一条命令重建活证据**：环境预检 → ruff → pytest（JUnit 权威计数）→
+  声明树指纹 → 限制与边界 → 写 `claims.json` → `claim_gate --claims` 自校验。
+  本机实测 `REBUILT` + `self_check PASS`；版本低于 lock 目标时如实标注 `WARN` 不阻断证据计算。
+  声明由脚本从原始事实重算，RED 不作修饰。
+- **干净克隆 skip-with-reason**：11 个依赖 git-ignored 制品的测试改为带理由跳过，
+  诚实语义断言（UNVERIFIED 不转正、私钥不入库、排除规则）永远跑，不靠制品存在才成立。
+- **6 个 bug 行为级修复**（egraph 恒假守卫 / scheduler 空资源误判 / fuzz 按值删重复 /
+  clingo 异常误映射 / verify_bundle 坏 JSON 崩溃 / rpc.compare 缺门禁），
+  9 个回归测试锁死，见 `tests/test_defect_fixes_48.py`。
+- **冻结源码树指纹**：L0 门禁 / 回归 marker / 验收声明三处随本轮 `.py` 改动重建，
+  用真实全绿日志经 `mark_regression.py` + `claim_gate --build` 绑定。修复门禁自身 4 个真实
+  缺陷（mismatch 结构、日志路径绑定、JUnit 状态键冲突、派生声明自指扫描）。
+- **口径澄清**：`mypy_1.18.2_final.txt` 是第 18 轮弱口径历史快照（24 文件）保留原值，
+  当前严格口径 46 文件由 `round36/mypy_strict.txt` 承担；EXE002 环境伪告警两种环境都登记。
+
+本轮实测 **427 收集 / 391 通过 / 36 跳过（带理由）/ 0 失败**，ruff 0 findings，
+`claim_gate` / `verify_claims` / `check_regression_marker` 全 PASS，源码树指纹四处一致。
+详见 `docs/第四十八轮_解冻换规则与证据重建.md`。
+
+## 第 49 轮：UNSAT 机检证书 G3 最小 spike（2026-12-12）
+
+> 去玩具化第一步。验证「求解器出 DRAT 证明 + 独立检查器验证」替代穷举的可行性。
+
+- **链路跑通**：DIMACS 真实图 DSJC125.5（125 节点/3891 边）k=3 UNSAT，CaDiCaL 1.7.3
+  输出 1416 字节 DRAT，drat-trim 独立验证 `s VERIFIED`（core 仅 28/11798 子句）；
+  DSJC125.1 k=12 SAT，witness 经项目 `verify_solution` 逐边 PASS。
+  3^125 ≈ 10^59 赋值穷举不可行，证书 0.041 秒验完。
+- **反例守卫**：删证明前 5 行 lemma → `s NOT VERIFIED`（rc=1），证明检查器有判别力。
+- **来源可信**：CaDiCaL 来自 Ubuntu noble deb（MIT）；drat-trim 来自 DRAT 提出者
+  `marijnheule/drat-trim` tag v05.22.2023（MIT，源码 tarball 哈希固定）；
+  实例来自 CMU COLOR 数据集镜像。二进制/数据集逐项 SHA-256 见
+  `third_party/SHA256SUMS.cadical_drat.txt`，重建配方见 `third_party/BUILD_cadical_drat.md`。
+- **限制与边界**：两张 Evidence Card（`cadical.yaml` / `drat_trim.yaml`）标 G1/G2/G3 PASS；
+  上游 tag/commit SHA 未核验项、L5 原生二进制内嵌组件审计仍 UNVERIFIED 如实登记；
+  不发布性能结论；**本轮仅 G3 spike，未接入 G4 Adapter / G5 差分 / G6 锁文件，
+  契约 `not_in_scope` 未改**，不把 spike 写成已集成能力。
+
+详见 `docs/第四十九轮_UNSAT机检证书G3 spike.md` 与 `spikes/drat_certificate_spike_result.json`。

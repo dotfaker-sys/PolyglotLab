@@ -147,9 +147,23 @@ def verify_bundle(path: str) -> dict:
             with open(fp, "rb") as g:
                 if sha256_hex(g.read()) != expected:
                     bad.append(rel)
-    manifest = json.loads(Path(os.path.join(path, "manifest.json")).read_text(encoding="utf-8"))
+    # 第 48 轮修复：manifest 是非法 JSON / 不可读时旧写法直接抛异常，
+    # 使 verify_bundle 崩溃而非返回明确 FAIL。损坏 bundle 应得到
+    # {"status": "FAIL", "reason": "MANIFEST_UNREADABLE"}。
+    manifest: dict = {}
+    manifest_reason = None
+    try:
+        manifest = json.loads(
+            Path(os.path.join(path, "manifest.json")).read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError, ValueError) as exc:
+        manifest_reason = f"MANIFEST_UNREADABLE: {exc!r}"
     version_ok = manifest.get("schema_version") == SCHEMA_VERSION and \
                  manifest.get("protocol_version") == PROTOCOL_VERSION
+    if manifest_reason:
+        return {"status": "FAIL", "reason": manifest_reason,
+                "corrupted": bad, "malformed": malformed,
+                "schema_version": None, "protocol_version": None,
+                "checked_files": len(Path(cs).read_text(encoding="utf-8").splitlines())}
     return {"status": "PASS" if not bad and not malformed and version_ok else "FAIL",
             "corrupted": bad, "malformed": malformed,
             "schema_version": manifest.get("schema_version"),

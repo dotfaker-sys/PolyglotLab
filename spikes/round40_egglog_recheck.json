@@ -1,0 +1,22 @@
+{
+  "card_present": true,
+  "card_status": "REJECTED",
+  "component": "egglog 14.0.0",
+  "in_main_lock": false,
+  "no_retrial": "43.6 已实测传递依赖链与 NotImplementedError；本轮不重复安装",
+  "not_claimed": [
+    "不把复核写成改变既有结论",
+    "不把 REJECTED 改成 PROPOSED 待办"
+  ],
+  "original_actions": [
+    "未写入 requirements.lock.txt",
+    "运行时目录 14 个相关包/dist-info 已移除",
+    "SBOM 按锁文件 roots 做闭包，自然不含",
+    "撤回证据 backend-references/egglog_withdrawn.yaml"
+  ],
+  "original_reason": "传递依赖链 black+7 wheels+graphviz；最小等价饱和 spike 抛 NotImplementedError",
+  "recheck_method": "只读复核第 33 轮撤回证据与当前锁文件；不重新引入依赖",
+  "round": 40,
+  "schema": "polyglotlab-egglog-recheck/1.0",
+  "status": "REJECTED_CONFIRMED"
+}

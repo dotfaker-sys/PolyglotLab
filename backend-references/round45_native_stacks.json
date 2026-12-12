@@ -1,0 +1,69 @@
+{
+  "schema": "polyglotlab-native-stack-evidence/1.0",
+  "round": 45,
+  "date": "2026-12-11",
+  "intent": "把白皮书阶段 V 的『原生栈未安装』外部事实，在本机做实证核实；不冒充生产 SLA，不发布性能结论",
+  "discipline": [
+    "只记录实测到的二进制版本、真实运行返回码与真实数值结果",
+    "通过判据才标 PASS，跑不通如实标 FAIL / UNVERIFIED",
+    "不并入默认求解路径、不写进 requirements.lock.txt（基线三：候选不等于依赖）",
+    "原生栈通过领域契约 ≠ 求解语义优于参考实现；不做跨栈性能排名"
+  ],
+  "environment": {
+    "os": "Ubuntu 24.04.5 LTS (Noble)",
+    "python": "3.11.1（系统）/ 3.12（FEniCSx conda env）",
+    "arch": "x86_64",
+    "discipline_note": "安装本身是本机事实；不等于第二台物理机可复现（仍 UNVERIFIED）"
+  },
+  "stacks": {
+    "MiniZinc": {
+      "install": "apt-get install minizinc (2.8.2+dfsg1-1build2)",
+      "binary": "/usr/bin/minizinc",
+      "version": "MiniZinc to FlatZinc converter, version 2.8.2",
+      "g3_spike": "真实 CSP：minimize x s.t. x+y=7, x>y → x=4, y=3",
+      "g3_result": "PASS（求解器 Gecode 6.2.0，输出与预期一致）",
+      "previous_state": "round40: IMPORT_ONLY_NO_NATIVE_DRIVER（当时仅 Python 包装器）",
+      "current_state": "NATIVE_DRIVER_INSTALLED_AND_SOLVING",
+      "evidence": "backend-references/round45_native_stack_probe.json → stacks.MiniZinc"
+    },
+    "OpenFOAM": {
+      "install": "apt-get install openfoam openfoam-examples (Foundation 1912.200626)",
+      "binaries": ["blockMesh", "laplacianFoam"],
+      "g3_spike": "一维稳态扩散 laplacianFoam：20 单元，Dirichlet T(0)=0/T(1)=1",
+      "g3_result": "PASS（DICPCG 残差 ~4e-16；单元中心 T=(i+0.5)/20；对照解析解 phi=x 最大误差 0.0）",
+      "previous_state": "round40: CONTRACT_REFERENCE_IMPL_ONLY（G0 无包，实为 Ubuntu universe 源未启用）",
+      "current_state": "NATIVE_SOLVER_INSTALLED_AND_CONTRACT_VERIFIED",
+      "env_required": "WM_PROJECT_DIR=/usr/share/openfoam, FOAM_ETC=/usr/share/openfoam/etc",
+      "evidence": "backend-references/round45_native_stack_probe.json → stacks.OpenFOAM"
+    },
+    "LAMMPS": {
+      "install": "apt-get install lammps (20240207+dfsg, 7 Feb 2024 Update 1)",
+      "binary": "/usr/bin/lmp",
+      "g3_spike": "真实 LJ 晶格 run 0 + harmonic bond 弹簧链 minimize（cg）",
+      "g3_result": "PASS（run 0 与 minimize 均真实执行 rc=0；LMP_PROBE_OK/MINIMIZE_OK 观测到）",
+      "scope_note": "弹簧链单元[固定两端+中心载荷]的精确解析位移收敛调参未完成；本证据只覆盖原生可执行与最小化通道可用，不宣称领域静力精确解已复现",
+      "previous_state": "round40: IMPORT_ONLY（当时仅 Python 包装器）",
+      "current_state": "NATIVE_BINARY_INSTALLED_AND_RUNNING",
+      "env_required": "OMPI_ALLOW_RUN_AS_ROOT=1（沙箱 root 跑 OpenMPI）",
+      "evidence": "backend-references/round45_native_stack_probe.json → stacks.LAMMPS"
+    },
+    "FEniCSx": {
+      "install": "conda create --solver libmamba -c conda-forge python=3.12 fenics-dolfinx（PyPI 无 wheel，走 conda-forge；dolfinx 0.11.0）",
+      "binary": "<conda-prefix>/envs/pl_fenics2/bin/python",
+      "g3_spike": "一维 Poisson FEM：16 单元线性元，Dirichlet u(0)=u(1)=0，f=pi^2 sin(pi x)，对照解析解 u=sin(pi x)",
+      "g3_result": "PASS（最大绝对误差 1.42e-10；dolfinx 0.11.0 LinearProblem + LU 直接解）",
+      "previous_state": "round40: CONTRACT_REFERENCE_IMPL_ONLY（G0 PyPI 404）",
+      "current_state": "NATIVE_FEM_INSTALLED_AND_CONTRACT_VERIFIED",
+      "env_note": "conda env 独立于系统 Python；不并入默认运行时，不写进 requirements.lock.txt",
+      "evidence": "backend-references/round45_native_stack_probe.json → stacks.FEniCSx"
+    }
+  },
+  "what_this_does_not_claim": [
+    "不声称 dolfinx/OpenFOAM/LAMMPS 原生栈已并入默认求解路径或差分验收",
+    "不声称跨真实机器可复现（仍需第二台物理机）",
+    "不声称正式 L6 性能结论（仍需受控基准机与有权主体发布）",
+    "不声称 KMS 信任链、L5 法律意见、HPC 原生栈的生产级领域验收"
+  ],
+  "replay": "python3 /workspace/PolyglotLab_native_stacks_probe.py（置于工作区根，不进 src/tools/tests/spikes 指纹统计口径）",
+  "claim_gate_impact": "无：本证据为新增 backend-references/round45_*.json 与 docs/backend-references 文档，不改任何 .py、不改 supply_chain 声明；源码树指纹仍为 c3608de...（110 文件），与 417 passed 声明一致"
+}

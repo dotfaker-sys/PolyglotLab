@@ -9,20 +9,28 @@
     "cpu_model": {
       "source": "/proc/cpuinfo:model name",
       "status": "AVAILABLE",
-      "value": "AMD EPYC 9754 128-Core Processor"
+      "value": {
+        "observed_type": "str",
+        "snapshot_ref": "PolyglotLab_第42轮_宿主快照.json",
+        "stability": "HOST_DEPENDENT_EXCLUDED_FROM_RELEASE"
+      },
+      "volatility": "HOST_DEPENDENT"
     },
     "cpu_topology": {
       "note": "只采拓扑计数，不采随负载变化的频率与利用率",
       "source": "os.cpu_count / sched_getaffinity / sysfs node / platform.machine",
       "status": "AVAILABLE",
       "value": {
-        "affinity_cpus": 3,
-        "logical_cpus": 3,
-        "machine": "x86_64",
-        "numa_node_ids": [
-          "node0"
-        ]
-      }
+        "observed_keys": [
+          "affinity_cpus",
+          "logical_cpus",
+          "machine",
+          "numa_node_ids"
+        ],
+        "snapshot_ref": "PolyglotLab_第42轮_宿主快照.json",
+        "stability": "HOST_DEPENDENT_EXCLUDED_FROM_RELEASE"
+      },
+      "volatility": "HOST_DEPENDENT"
     },
     "dataset_input_hashes": {
       "note": "44.4 要求的输入哈希；数据集划分见 45.1 Dataset Manifest",
@@ -52,13 +60,19 @@
       "source": "/proc/meminfo:MemTotal",
       "status": "AVAILABLE",
       "value": {
-        "mem_total_kib": 4511796
-      }
+        "observed_keys": [
+          "mem_total_kib"
+        ],
+        "snapshot_ref": "PolyglotLab_第42轮_宿主快照.json",
+        "stability": "HOST_DEPENDENT_EXCLUDED_FROM_RELEASE"
+      },
+      "volatility": "HOST_DEPENDENT"
     },
     "motherboard": {
       "reason": "DMI board_* 不可读（容器/沙盒无权限）；44.4 要求主板型号，硬件计数器不可用时不得伪造",
       "status": "UNAVAILABLE",
-      "value": null
+      "value": null,
+      "volatility": "HOST_DEPENDENT_NO_VALUE"
     },
     "numa_topology": {
       "note": "仅节点枚举；跨节点内存访问需硬件计数器，未采集",
@@ -70,24 +84,29 @@
       "source": "/sys/devices/system/node",
       "status": "AVAILABLE",
       "value": {
-        "node_count": 1,
-        "node_ids": [
-          "node0"
-        ]
-      }
+        "observed_keys": [
+          "node_count",
+          "node_ids"
+        ],
+        "snapshot_ref": "PolyglotLab_第42轮_宿主快照.json",
+        "stability": "HOST_DEPENDENT_EXCLUDED_FROM_RELEASE"
+      },
+      "volatility": "HOST_DEPENDENT"
     },
     "os_kernel": {
       "source": "platform.system/release/platform/libc_ver",
       "status": "AVAILABLE",
       "value": {
-        "libc": [
-          "glibc",
-          "2.35"
+        "observed_keys": [
+          "libc",
+          "platform",
+          "release",
+          "system"
         ],
-        "platform": "Linux-6.6.69-cube.guest.3.3.1.2-gb0027f4cd117-x86_64-with-glibc2.35",
-        "release": "6.6.69-cube.guest.3.3.1.2-gb0027f4cd117",
-        "system": "Linux"
-      }
+        "snapshot_ref": "PolyglotLab_第42轮_宿主快照.json",
+        "stability": "HOST_DEPENDENT_EXCLUDED_FROM_RELEASE"
+      },
+      "volatility": "HOST_DEPENDENT"
     },
     "repetitions": {
       "reason": "44.4：未开展受控重复实验，不填重复次数",
@@ -99,27 +118,16 @@
       "source": "resource.getrlimit（固定四项）",
       "status": "AVAILABLE",
       "value": {
-        "RLIMIT_AS": {
-          "hard": -1,
-          "soft": -1,
-          "unlimited": -1
-        },
-        "RLIMIT_CPU": {
-          "hard": -1,
-          "soft": -1,
-          "unlimited": -1
-        },
-        "RLIMIT_NOFILE": {
-          "hard": 1000000,
-          "soft": 1000000,
-          "unlimited": false
-        },
-        "RLIMIT_NPROC": {
-          "hard": 17600,
-          "soft": 17600,
-          "unlimited": false
-        }
-      }
+        "observed_keys": [
+          "RLIMIT_AS",
+          "RLIMIT_CPU",
+          "RLIMIT_NOFILE",
+          "RLIMIT_NPROC"
+        ],
+        "snapshot_ref": "PolyglotLab_第42轮_宿主快照.json",
+        "stability": "HOST_DEPENDENT_EXCLUDED_FROM_RELEASE"
+      },
+      "volatility": "HOST_DEPENDENT"
     },
     "software_versions": {
       "note": "完整锁定版本以 sbom.json / wheel_hashes.json 为准",
@@ -128,14 +136,14 @@
       "value": {
         "clingo": "5.8.3",
         "cryptography": "50.0.2",
-        "duckdb": "2.0.1",
+        "duckdb": "NOT_INSTALLED",
         "hypothesis": "6.148.0",
         "lark": "1.3.1",
-        "networkx": "3.7",
+        "networkx": "3.6.1",
         "ortools": "9.15.6755",
         "pyarrow": "26.0.1",
-        "pytest": "9.0.1",
-        "python": "3.12.12",
+        "pytest": "9.2.0",
+        "python": "3.11.1",
         "z3-solver": "4.15.3.0"
       }
     },
@@ -149,9 +157,14 @@
       "source": "os.cpu_count / sched_getaffinity",
       "status": "AVAILABLE",
       "value": {
-        "affinity_cpus": 3,
-        "os_cpu_count": 3
-      }
+        "observed_keys": [
+          "affinity_cpus",
+          "os_cpu_count"
+        ],
+        "snapshot_ref": "PolyglotLab_第42轮_宿主快照.json",
+        "stability": "HOST_DEPENDENT_EXCLUDED_FROM_RELEASE"
+      },
+      "volatility": "HOST_DEPENDENT"
     },
     "warmup_policy": {
       "reason": "44.4：未开展受控重复实验，不填预热策略",
@@ -161,7 +174,7 @@
   },
   "gate": "L6_NOT_CLAIMED",
   "generated_by": "tools/l6_env_manifest.py",
-  "honest_statement": "本文件只核实『公开性能声明需要哪些字段、本机哪些可采』。缺少预热策略、重复次数、统计量、失败样本处理与对照基线，按 44.4 任何数字只能作为内部观察，不能作为正式性能结论；本版不发布任何 L6 性能结论。",
+  "honest_statement": "本文件只核实『公开性能声明需要哪些字段、本机哪些可采』。缺少预热策略、重复次数、统计量、失败样本处理与对照基线，按 44.4 任何数字只能作为内部观察，不能作为正式性能结论；本版不发布任何 L6 性能结论。随宿主漂移的原始采集值不写入本确定性清单，另存仓外宿主快照。",
   "performance_conclusion": "NONE",
   "schema": "polyglotlab-l6-env-manifest/1.0",
   "spec": "白皮书 v1.7 44.4 性能声明模板字段清单",

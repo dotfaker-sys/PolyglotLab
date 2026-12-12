@@ -1,0 +1,391 @@
+{
+  "differential": {
+    "equivalent": true,
+    "json_path": "<workspace>/PolyglotLab/examples/map-coloring-001.json",
+    "note": "解析器不是求解后端，差分口径是 IR 语义载荷等价；输入溯源字段不同是设计使然，如实记录而非抹掉",
+    "provenance_differences": {
+      "problem_hash": {
+        "dsl": "sha256:79ba490296be4bfdf5d0d5f3344bee441b8eae4cf916f3bf7e4a6c53a799b88a",
+        "json": "sha256:c1f75a0c927e8a541a8301f77da0f7eb3bc5ccea7e7584a0ee6440a3226a1c30"
+      },
+      "source_provenance": {
+        "dsl": {
+          "colors_field": "colors",
+          "edge_field": "edges",
+          "node_field": "nodes",
+          "note": "v1.7 first slice: structured JSON; DSL/Token provenance deferred (12 章)",
+          "source_hash": "sha256:79ba490296be4bfdf5d0d5f3344bee441b8eae4cf916f3bf7e4a6c53a799b88a",
+          "source_path": "<workspace>/PolyglotLab/<dsl>"
+        },
+        "json": {
+          "colors_field": "colors",
+          "edge_field": "edges",
+          "node_field": "nodes",
+          "note": "v1.7 first slice: structured JSON; DSL/Token provenance deferred (12 章)",
+          "source_hash": "sha256:c1f75a0c927e8a541a8301f77da0f7eb3bc5ccea7e7584a0ee6440a3226a1c30",
+          "source_path": "<workspace>/PolyglotLab/examples/map-coloring-001.json"
+        }
+      }
+    },
+    "provenance_fields_expected_different": [
+      "problem_hash",
+      "source_provenance"
+    ],
+    "schema": "polyglotlab-dsl-differential/1.0",
+    "semantic_equivalent": true,
+    "semantic_fields_compared": [
+      "domain_name",
+      "ir_schema_version",
+      "problem_id",
+      "nodes",
+      "edges",
+      "num_colors",
+      "mode",
+      "seed",
+      "semantic_contract_hash"
+    ]
+  },
+  "embedded_in_experiment_bundle": true,
+  "not_claimed": [
+    "DSL 未取代 JSON 成为默认问题格式",
+    "未覆盖 Earley / CYK / contextual lexer / lark extras",
+    "不发布解析性能结论"
+  ],
+  "rule_level_provenance": {
+    "meta_empty": false,
+    "meta_end_pos": 159,
+    "meta_keys": [
+      "column",
+      "container_column",
+      "container_end_column",
+      "container_end_line",
+      "container_end_pos",
+      "container_line",
+      "container_start_pos",
+      "empty",
+      "end_column",
+      "end_line",
+      "end_pos",
+      "line",
+      "start_pos"
+    ],
+    "meta_line": 1,
+    "meta_start_pos": 0,
+    "propagate_positions": true
+  },
+  "schema": "polyglotlab-dsl-bundle/1.0",
+  "source_path": "examples/map-coloring-001.pgl",
+  "source_sha256": "79ba490296be4bfdf5d0d5f3344bee441b8eae4cf916f3bf7e4a6c53a799b88a",
+  "spec_signature": {
+    "colors": 3,
+    "edges": [
+      [
+        "A",
+        "B"
+      ],
+      [
+        "B",
+        "C"
+      ],
+      [
+        "C",
+        "A"
+      ]
+    ],
+    "family": "graph-coloring",
+    "mode": "decision",
+    "nodes": [
+      "A",
+      "B",
+      "C"
+    ],
+    "problem_id": "map-coloring-001",
+    "seed": 20261207
+  },
+  "status": "PASS",
+  "token_count": 36,
+  "token_explorer_by_line": {
+    "filters": {
+      "line": 6,
+      "span": null,
+      "token_type": null,
+      "value_contains": null
+    },
+    "matched": 5,
+    "rows": [
+      {
+        "column": 3,
+        "end_column": 7,
+        "end_line": 6,
+        "end_pos": 102,
+        "index": 17,
+        "line": 6,
+        "line_col_matches": true,
+        "recomputed_column": 3,
+        "recomputed_line": 6,
+        "slice_matches": true,
+        "start_pos": 98,
+        "type": "EDGE",
+        "value": "edge"
+      },
+      {
+        "column": 8,
+        "end_column": 9,
+        "end_line": 6,
+        "end_pos": 104,
+        "index": 18,
+        "line": 6,
+        "line_col_matches": true,
+        "recomputed_column": 8,
+        "recomputed_line": 6,
+        "slice_matches": true,
+        "start_pos": 103,
+        "type": "NAME",
+        "value": "A"
+      },
+      {
+        "column": 10,
+        "end_column": 12,
+        "end_line": 6,
+        "end_pos": 107,
+        "index": 19,
+        "line": 6,
+        "line_col_matches": true,
+        "recomputed_column": 10,
+        "recomputed_line": 6,
+        "slice_matches": true,
+        "start_pos": 105,
+        "type": "__ANON_0",
+        "value": "->"
+      },
+      {
+        "column": 13,
+        "end_column": 14,
+        "end_line": 6,
+        "end_pos": 109,
+        "index": 20,
+        "line": 6,
+        "line_col_matches": true,
+        "recomputed_column": 13,
+        "recomputed_line": 6,
+        "slice_matches": true,
+        "start_pos": 108,
+        "type": "NAME",
+        "value": "B"
+      },
+      {
+        "column": 14,
+        "end_column": 15,
+        "end_line": 6,
+        "end_pos": 110,
+        "index": 21,
+        "line": 6,
+        "line_col_matches": true,
+        "recomputed_column": 14,
+        "recomputed_line": 6,
+        "slice_matches": true,
+        "start_pos": 109,
+        "type": "SEMICOLON",
+        "value": ";"
+      }
+    ],
+    "schema": "polyglotlab-token-explorer/1.0",
+    "total": 36
+  },
+  "token_explorer_by_name": {
+    "filters": {
+      "line": null,
+      "span": null,
+      "token_type": "NAME",
+      "value_contains": null
+    },
+    "matched": 12,
+    "rows": [
+      {
+        "column": 9,
+        "end_column": 25,
+        "end_line": 1,
+        "end_pos": 24,
+        "index": 1,
+        "line": 1,
+        "line_col_matches": true,
+        "recomputed_column": 9,
+        "recomputed_line": 1,
+        "slice_matches": true,
+        "start_pos": 8,
+        "type": "NAME",
+        "value": "map-coloring-001"
+      },
+      {
+        "column": 10,
+        "end_column": 24,
+        "end_line": 2,
+        "end_pos": 50,
+        "index": 4,
+        "line": 2,
+        "line_col_matches": true,
+        "recomputed_column": 10,
+        "recomputed_line": 2,
+        "slice_matches": true,
+        "start_pos": 36,
+        "type": "NAME",
+        "value": "graph-coloring"
+      },
+      {
+        "column": 8,
+        "end_column": 16,
+        "end_line": 3,
+        "end_pos": 67,
+        "index": 7,
+        "line": 3,
+        "line_col_matches": true,
+        "recomputed_column": 8,
+        "recomputed_line": 3,
+        "slice_matches": true,
+        "start_pos": 59,
+        "type": "NAME",
+        "value": "decision"
+      },
+      {
+        "column": 9,
+        "end_column": 10,
+        "end_line": 5,
+        "end_pos": 90,
+        "index": 13,
+        "line": 5,
+        "line_col_matches": true,
+        "recomputed_column": 9,
+        "recomputed_line": 5,
+        "slice_matches": true,
+        "start_pos": 89,
+        "type": "NAME",
+        "value": "A"
+      },
+      {
+        "column": 11,
+        "end_column": 12,
+        "end_line": 5,
+        "end_pos": 92,
+        "index": 14,
+        "line": 5,
+        "line_col_matches": true,
+        "recomputed_column": 11,
+        "recomputed_line": 5,
+        "slice_matches": true,
+        "start_pos": 91,
+        "type": "NAME",
+        "value": "B"
+      },
+      {
+        "column": 13,
+        "end_column": 14,
+        "end_line": 5,
+        "end_pos": 94,
+        "index": 15,
+        "line": 5,
+        "line_col_matches": true,
+        "recomputed_column": 13,
+        "recomputed_line": 5,
+        "slice_matches": true,
+        "start_pos": 93,
+        "type": "NAME",
+        "value": "C"
+      },
+      {
+        "column": 8,
+        "end_column": 9,
+        "end_line": 6,
+        "end_pos": 104,
+        "index": 18,
+        "line": 6,
+        "line_col_matches": true,
+        "recomputed_column": 8,
+        "recomputed_line": 6,
+        "slice_matches": true,
+        "start_pos": 103,
+        "type": "NAME",
+        "value": "A"
+      },
+      {
+        "column": 13,
+        "end_column": 14,
+        "end_line": 6,
+        "end_pos": 109,
+        "index": 20,
+        "line": 6,
+        "line_col_matches": true,
+        "recomputed_column": 13,
+        "recomputed_line": 6,
+        "slice_matches": true,
+        "start_pos": 108,
+        "type": "NAME",
+        "value": "B"
+      },
+      {
+        "column": 8,
+        "end_column": 9,
+        "end_line": 7,
+        "end_pos": 119,
+        "index": 23,
+        "line": 7,
+        "line_col_matches": true,
+        "recomputed_column": 8,
+        "recomputed_line": 7,
+        "slice_matches": true,
+        "start_pos": 118,
+        "type": "NAME",
+        "value": "B"
+      },
+      {
+        "column": 13,
+        "end_column": 14,
+        "end_line": 7,
+        "end_pos": 124,
+        "index": 25,
+        "line": 7,
+        "line_col_matches": true,
+        "recomputed_column": 13,
+        "recomputed_line": 7,
+        "slice_matches": true,
+        "start_pos": 123,
+        "type": "NAME",
+        "value": "C"
+      },
+      {
+        "column": 8,
+        "end_column": 9,
+        "end_line": 8,
+        "end_pos": 134,
+        "index": 28,
+        "line": 8,
+        "line_col_matches": true,
+        "recomputed_column": 8,
+        "recomputed_line": 8,
+        "slice_matches": true,
+        "start_pos": 133,
+        "type": "NAME",
+        "value": "C"
+      },
+      {
+        "column": 13,
+        "end_column": 14,
+        "end_line": 8,
+        "end_pos": 139,
+        "index": 30,
+        "line": 8,
+        "line_col_matches": true,
+        "recomputed_column": 13,
+        "recomputed_line": 8,
+        "slice_matches": true,
+        "start_pos": 138,
+        "type": "NAME",
+        "value": "A"
+      }
+    ],
+    "schema": "polyglotlab-token-explorer/1.0",
+    "total": 36
+  },
+  "token_stream_jsonl": "{\"column\": 1, \"end_column\": 8, \"end_line\": 1, \"end_pos\": 7, \"index\": 0, \"line\": 1, \"line_col_matches\": true, \"recomputed_column\": 1, \"recomputed_line\": 1, \"slice_matches\": true, \"start_pos\": 0, \"type\": \"PROBLEM\", \"value\": \"problem\"}\n{\"column\": 9, \"end_column\": 25, \"end_line\": 1, \"end_pos\": 24, \"index\": 1, \"line\": 1, \"line_col_matches\": true, \"recomputed_column\": 9, \"recomputed_line\": 1, \"slice_matches\": true, \"start_pos\": 8, \"type\": \"NAME\", \"value\": \"map-coloring-001\"}\n{\"column\": 26, \"end_column\": 27, \"end_line\": 1, \"end_pos\": 26, \"index\": 2, \"line\": 1, \"line_col_matches\": true, \"recomputed_column\": 26, \"recomputed_line\": 1, \"slice_matches\": true, \"start_pos\": 25, \"type\": \"LBRACE\", \"value\": \"{\"}\n{\"column\": 3, \"end_column\": 9, \"end_line\": 2, \"end_pos\": 35, \"index\": 3, \"line\": 2, \"line_col_matches\": true, \"recomputed_column\": 3, \"recomputed_line\": 2, \"slice_matches\": true, \"start_pos\": 29, \"type\": \"FAMILY\", \"value\": \"family\"}\n{\"column\": 10, \"end_column\": 24, \"end_line\": 2, \"end_pos\": 50, \"index\": 4, \"line\": 2, \"line_col_matches\": true, \"recomputed_column\": 10, \"recomputed_line\": 2, \"slice_matches\": true, \"start_pos\": 36, \"type\": \"NAME\", \"value\": \"graph-coloring\"}\n{\"column\": 24, \"end_column\": 25, \"end_line\": 2, \"end_pos\": 51, \"index\": 5, \"line\": 2, \"line_col_matches\": true, \"recomputed_column\": 24, \"recomputed_line\": 2, \"slice_matches\": true, \"start_pos\": 50, \"type\": \"SEMICOLON\", \"value\": \";\"}\n{\"column\": 3, \"end_column\": 7, \"end_line\": 3, \"end_pos\": 58, \"index\": 6, \"line\": 3, \"line_col_matches\": true, \"recomputed_column\": 3, \"recomputed_line\": 3, \"slice_matches\": true, \"start_pos\": 54, \"type\": \"MODE\", \"value\": \"mode\"}\n{\"column\": 8, \"end_column\": 16, \"end_line\": 3, \"end_pos\": 67, \"index\": 7, \"line\": 3, \"line_col_matches\": true, \"recomputed_column\": 8, \"recomputed_line\": 3, \"slice_matches\": true, \"start_pos\": 59, \"type\": \"NAME\", \"value\": \"decision\"}\n{\"column\": 16, \"end_column\": 17, \"end_line\": 3, \"end_pos\": 68, \"index\": 8, \"line\": 3, \"line_col_matches\": true, \"recomputed_column\": 16, \"recomputed_line\": 3, \"slice_matches\": true, \"start_pos\": 67, \"type\": \"SEMICOLON\", \"value\": \";\"}\n{\"column\": 3, \"end_column\": 9, \"end_line\": 4, \"end_pos\": 77, \"index\": 9, \"line\": 4, \"line_col_matches\": true, \"recomputed_column\": 3, \"recomputed_line\": 4, \"slice_matches\": true, \"start_pos\": 71, \"type\": \"COLORS\", \"value\": \"colors\"}\n{\"column\": 10, \"end_column\": 11, \"end_line\": 4, \"end_pos\": 79, \"index\": 10, \"line\": 4, \"line_col_matches\": true, \"recomputed_column\": 10, \"recomputed_line\": 4, \"slice_matches\": true, \"start_pos\": 78, \"type\": \"INT\", \"value\": \"3\"}\n{\"column\": 11, \"end_column\": 12, \"end_line\": 4, \"end_pos\": 80, \"index\": 11, \"line\": 4, \"line_col_matches\": true, \"recomputed_column\": 11, \"recomputed_line\": 4, \"slice_matches\": true, \"start_pos\": 79, \"type\": \"SEMICOLON\", \"value\": \";\"}\n{\"column\": 3, \"end_column\": 8, \"end_line\": 5, \"end_pos\": 88, \"index\": 12, \"line\": 5, \"line_col_matches\": true, \"recomputed_column\": 3, \"recomputed_line\": 5, \"slice_matches\": true, \"start_pos\": 83, \"type\": \"NODES\", \"value\": \"nodes\"}\n{\"column\": 9, \"end_column\": 10, \"end_line\": 5, \"end_pos\": 90, \"index\": 13, \"line\": 5, \"line_col_matches\": true, \"recomputed_column\": 9, \"recomputed_line\": 5, \"slice_matches\": true, \"start_pos\": 89, \"type\": \"NAME\", \"value\": \"A\"}\n{\"column\": 11, \"end_column\": 12, \"end_line\": 5, \"end_pos\": 92, \"index\": 14, \"line\": 5, \"line_col_matches\": true, \"recomputed_column\": 11, \"recomputed_line\": 5, \"slice_matches\": true, \"start_pos\": 91, \"type\": \"NAME\", \"value\": \"B\"}\n{\"column\": 13, \"end_column\": 14, \"end_line\": 5, \"end_pos\": 94, \"index\": 15, \"line\": 5, \"line_col_matches\": true, \"recomputed_column\": 13, \"recomputed_line\": 5, \"slice_matches\": true, \"start_pos\": 93, \"type\": \"NAME\", \"value\": \"C\"}\n{\"column\": 14, \"end_column\": 15, \"end_line\": 5, \"end_pos\": 95, \"index\": 16, \"line\": 5, \"line_col_matches\": true, \"recomputed_column\": 14, \"recomputed_line\": 5, \"slice_matches\": true, \"start_pos\": 94, \"type\": \"SEMICOLON\", \"value\": \";\"}\n{\"column\": 3, \"end_column\": 7, \"end_line\": 6, \"end_pos\": 102, \"index\": 17, \"line\": 6, \"line_col_matches\": true, \"recomputed_column\": 3, \"recomputed_line\": 6, \"slice_matches\": true, \"start_pos\": 98, \"type\": \"EDGE\", \"value\": \"edge\"}\n{\"column\": 8, \"end_column\": 9, \"end_line\": 6, \"end_pos\": 104, \"index\": 18, \"line\": 6, \"line_col_matches\": true, \"recomputed_column\": 8, \"recomputed_line\": 6, \"slice_matches\": true, \"start_pos\": 103, \"type\": \"NAME\", \"value\": \"A\"}\n{\"column\": 10, \"end_column\": 12, \"end_line\": 6, \"end_pos\": 107, \"index\": 19, \"line\": 6, \"line_col_matches\": true, \"recomputed_column\": 10, \"recomputed_line\": 6, \"slice_matches\": true, \"start_pos\": 105, \"type\": \"__ANON_0\", \"value\": \"->\"}\n{\"column\": 13, \"end_column\": 14, \"end_line\": 6, \"end_pos\": 109, \"index\": 20, \"line\": 6, \"line_col_matches\": true, \"recomputed_column\": 13, \"recomputed_line\": 6, \"slice_matches\": true, \"start_pos\": 108, \"type\": \"NAME\", \"value\": \"B\"}\n{\"column\": 14, \"end_column\": 15, \"end_line\": 6, \"end_pos\": 110, \"index\": 21, \"line\": 6, \"line_col_matches\": true, \"recomputed_column\": 14, \"recomputed_line\": 6, \"slice_matches\": true, \"start_pos\": 109, \"type\": \"SEMICOLON\", \"value\": \";\"}\n{\"column\": 3, \"end_column\": 7, \"end_line\": 7, \"end_pos\": 117, \"index\": 22, \"line\": 7, \"line_col_matches\": true, \"recomputed_column\": 3, \"recomputed_line\": 7, \"slice_matches\": true, \"start_pos\": 113, \"type\": \"EDGE\", \"value\": \"edge\"}\n{\"column\": 8, \"end_column\": 9, \"end_line\": 7, \"end_pos\": 119, \"index\": 23, \"line\": 7, \"line_col_matches\": true, \"recomputed_column\": 8, \"recomputed_line\": 7, \"slice_matches\": true, \"start_pos\": 118, \"type\": \"NAME\", \"value\": \"B\"}\n{\"column\": 10, \"end_column\": 12, \"end_line\": 7, \"end_pos\": 122, \"index\": 24, \"line\": 7, \"line_col_matches\": true, \"recomputed_column\": 10, \"recomputed_line\": 7, \"slice_matches\": true, \"start_pos\": 120, \"type\": \"__ANON_0\", \"value\": \"->\"}\n{\"column\": 13, \"end_column\": 14, \"end_line\": 7, \"end_pos\": 124, \"index\": 25, \"line\": 7, \"line_col_matches\": true, \"recomputed_column\": 13, \"recomputed_line\": 7, \"slice_matches\": true, \"start_pos\": 123, \"type\": \"NAME\", \"value\": \"C\"}\n{\"column\": 14, \"end_column\": 15, \"end_line\": 7, \"end_pos\": 125, \"index\": 26, \"line\": 7, \"line_col_matches\": true, \"recomputed_column\": 14, \"recomputed_line\": 7, \"slice_matches\": true, \"start_pos\": 124, \"type\": \"SEMICOLON\", \"value\": \";\"}\n{\"column\": 3, \"end_column\": 7, \"end_line\": 8, \"end_pos\": 132, \"index\": 27, \"line\": 8, \"line_col_matches\": true, \"recomputed_column\": 3, \"recomputed_line\": 8, \"slice_matches\": true, \"start_pos\": 128, \"type\": \"EDGE\", \"value\": \"edge\"}\n{\"column\": 8, \"end_column\": 9, \"end_line\": 8, \"end_pos\": 134, \"index\": 28, \"line\": 8, \"line_col_matches\": true, \"recomputed_column\": 8, \"recomputed_line\": 8, \"slice_matches\": true, \"start_pos\": 133, \"type\": \"NAME\", \"value\": \"C\"}\n{\"column\": 10, \"end_column\": 12, \"end_line\": 8, \"end_pos\": 137, \"index\": 29, \"line\": 8, \"line_col_matches\": true, \"recomputed_column\": 10, \"recomputed_line\": 8, \"slice_matches\": true, \"start_pos\": 135, \"type\": \"__ANON_0\", \"value\": \"->\"}\n{\"column\": 13, \"end_column\": 14, \"end_line\": 8, \"end_pos\": 139, \"index\": 30, \"line\": 8, \"line_col_matches\": true, \"recomputed_column\": 13, \"recomputed_line\": 8, \"slice_matches\": true, \"start_pos\": 138, \"type\": \"NAME\", \"value\": \"A\"}\n{\"column\": 14, \"end_column\": 15, \"end_line\": 8, \"end_pos\": 140, \"index\": 31, \"line\": 8, \"line_col_matches\": true, \"recomputed_column\": 14, \"recomputed_line\": 8, \"slice_matches\": true, \"start_pos\": 139, \"type\": \"SEMICOLON\", \"value\": \";\"}\n{\"column\": 3, \"end_column\": 7, \"end_line\": 9, \"end_pos\": 147, \"index\": 32, \"line\": 9, \"line_col_matches\": true, \"recomputed_column\": 3, \"recomputed_line\": 9, \"slice_matches\": true, \"start_pos\": 143, \"type\": \"SEED\", \"value\": \"seed\"}\n{\"column\": 8, \"end_column\": 16, \"end_line\": 9, \"end_pos\": 156, \"index\": 33, \"line\": 9, \"line_col_matches\": true, \"recomputed_column\": 8, \"recomputed_line\": 9, \"slice_matches\": true, \"start_pos\": 148, \"type\": \"INT\", \"value\": \"20261207\"}\n{\"column\": 16, \"end_column\": 17, \"end_line\": 9, \"end_pos\": 157, \"index\": 34, \"line\": 9, \"line_col_matches\": true, \"recomputed_column\": 16, \"recomputed_line\": 9, \"slice_matches\": true, \"start_pos\": 156, \"type\": \"SEMICOLON\", \"value\": \";\"}\n{\"column\": 1, \"end_column\": 2, \"end_line\": 10, \"end_pos\": 159, \"index\": 35, \"line\": 10, \"line_col_matches\": true, \"recomputed_column\": 1, \"recomputed_line\": 10, \"slice_matches\": true, \"start_pos\": 158, \"type\": \"RBRACE\", \"value\": \"}\"}\n",
+  "token_stream_sha256": "e1a9634f16f5bdf088ef09db4bd7269aad0e330399baad10baeaa1e542056e38",
+  "token_violations": []
+}

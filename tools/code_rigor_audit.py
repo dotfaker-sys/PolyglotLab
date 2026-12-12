@@ -15,7 +15,9 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import os
 import subprocess
+import sys
 from collections import Counter
 from functools import partial
 from pathlib import Path
@@ -35,8 +37,8 @@ APPROVED_SWALLOWS = [
      "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据"),
     ("src/polyglotlab/env.py", 22,
      "psutil 缺失 → memory_total_mb 为 None，环境指纹明确标不可用"),
-    ("src/polyglotlab/experiment.py", 189,
-     "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理"),
+    ("src/polyglotlab/experiment.py", 203,
+     "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理（第 48 轮 verify_bundle 修复使行号从 189 平移）"),
     ("tests/test_tui.py", 169,
      "pty 键盘写入时子进程已退出属预期终止条件；测试随后显式断言退出码与 trace"),
     ("tests/test_tui.py", 186,
@@ -113,34 +115,73 @@ def ast_audit() -> dict:
     }
 
 
-def mypy_audit() -> dict:
-    """严格口径证据：优先读取本轮实际执行留痕；工具可用时复跑。"""
+def run_mypy_strict() -> dict:
+    """第 42 轮：按严格口径实际执行，不再只读第 36 轮旧快照。
+
+    第 36 轮修过「24 文件旧证据」的坑，但审查器此后退化为读文件 + 硬编码
+    PASS；第 40/41 轮新增 5 个 src 文件都没被重新检查，实际执行暴露 2 个类型错误。
+    本函数让审查器自己跑、自己判，工具缺失一律 FAIL 而不是静默降级。
+    """
+    import subprocess
+    mypy_root = os.environ.get("POLYGLOTLAB_MYPY")
+    if not mypy_root or not Path(mypy_root, "mypy").is_dir():
+        return {"status": "TOOL_UNAVAILABLE",
+                "reason": "POLYGLOTLAB_MYPY 未引导；请 eval $(sh tools/bootstrap_env.sh)"}
+    env = dict(os.environ)
+    env.pop("MYPYPATH", None)  # 设了会让 mypy 把 typing_extensions.py 当顶层模块冲突
+    env["PYTHONPATH"] = os.pathsep.join(filter(None, (
+        mypy_root, os.environ.get("POLYGLOTLAB_DEPS", ""),
+        os.environ.get("POLYGLOTLAB_DEVTOOLS", ""), str(ROOT / "src"))))
+    cmd = [sys.executable, "-m", "mypy", "src/polyglotlab",
+           "--ignore-missing-imports", "--show-error-codes", "--check-untyped-defs"]
+    try:
+        proc = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True,
+                              text=True, timeout=180, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"status": "RUN_FAILED", "reason": f"{type(exc).__name__}: {exc}"}
+    text = (proc.stdout + proc.stderr).strip()
     evidence = ROOT / "spikes" / "round36" / "mypy_strict.txt"
-    if not evidence.is_file():
-        return {"status": "NO_EVIDENCE"}
-    text = evidence.read_text(encoding="utf-8")
+    evidence.parent.mkdir(parents=True, exist_ok=True)
+    evidence.write_text(text + "\n", encoding="utf-8")
+    return {"status": "RAN", "rc": proc.returncode, "text": text,
+            "evidence": evidence.relative_to(ROOT).as_posix()}
+
+
+def mypy_audit() -> dict:
+    """实际执行 → 动态解析错误数与文件数 → 与真实源码数强制一致。"""
+    import re
+    run = run_mypy_strict()
+    if run["status"] != "RAN":
+        return {"command": "python3 -m mypy src/polyglotlab --ignore-missing-imports "
+                           "--show-error-codes --check-untyped-defs",
+                "status": "FAIL", "error_count": None,
+                "files_checked_reported": None,
+                "note": f"实际执行未执行：{run['status']} {run.get('reason', '')}"}
+    text = run["text"]
     errors = [l for l in text.splitlines() if ": error:" in l]
-    last = text.strip().splitlines()[-1] if text.strip() else ""
-    files = 0
-    for tok in last.split():
-        if tok.isdigit():
-            files = int(tok)
-            break
+    # mypy 成功输出 "Success: no issues found in N source files"，
+    # 失败输出 "Found X errors ... (checked N source files)"；两种都要认。
+    m = re.search(r"(\d+) source files", text)
+    files = int(m.group(1)) if m else 0
     src_py = [p for p in _py_files()
               if p.relative_to(ROOT).as_posix().startswith("src/polyglotlab/")]
+    actual = len(src_py)
+    ok = (run["rc"] == 0 and not errors and files == actual)
     return {
         "command": "python3 -m mypy src/polyglotlab --ignore-missing-imports "
                    "--show-error-codes --check-untyped-defs",
-        "evidence_file": evidence.relative_to(ROOT).as_posix(),
-        "evidence_sha256": _sha(evidence),
+        "evidence_file": run["evidence"],
+        "evidence_sha256": _sha(ROOT / run["evidence"]),
         "error_count": len(errors),
-        "result_line": last,
-        "source_files_in_tree": len(src_py),
+        "error_lines": errors[:20],
+        "result_line": text.strip().splitlines()[-1] if text.strip() else "",
+        "source_files_in_tree": actual,
         "files_checked_reported": files,
-        "status": "PASS" if not errors else "FAIL",
-        "note": "第 36 轮修正：旧 L0 证据为 24 文件 / 无 --check-untyped-defs 的"
-                "过期快照，实际执行曾暴露 15 个类型错误；本轮全部真修后为 41 文件 0 错误。"
-                "工具由审查环境临时提供（不进锁文件），证据留痕可复放。",
+        "status": "PASS" if ok else "FAIL",
+        "note": ("第 42 轮：审查器按严格口径实际执行并要求 reported == 真实源码数；"
+                 "第 36 轮的 41 文件旧快照按只追加不改写保留在 L0 汇总里，"
+                 "不作为当前结论。"),
+        "history_note": "第 36 轮曾暴露 15 个类型错误并真修；旧 24 文件快照为历史事件。",
     }
 
 
@@ -178,35 +219,44 @@ def ruff_audit() -> dict:
     }
 
 
-def contract_audit() -> dict:
+def contract_audit(mypy: dict | None = None) -> dict:
+    """第 42 轮：不再硬编码 PASS / 写死「41 文件」，动态核对当前事实。"""
     l0 = json.loads((ROOT / "supply_chain" / "l0_static_check.json").read_text(
         encoding="utf-8"))["current"]
     claim = json.loads((ROOT / "supply_chain" / "acceptance_claim.json").read_text(
         encoding="utf-8"))
     src_py = [p for p in _py_files()
               if p.relative_to(ROOT).as_posix().startswith("src/polyglotlab/")]
+    actual = len(src_py)
+    reported = (mypy or {}).get("files_checked_reported")
+    stale = (reported != actual)
     return {
-        "l0_mypy_reported_files": l0["mypy_1_18_2"]["source_files_checked"],
-        "actual_src_py_files": len(src_py),
-        "stale_evidence_detected": l0["mypy_1_18_2"]["source_files_checked"] != len(src_py),
-        "stale_evidence_remediation": "本轮严格口径实际执行 41 文件 0 错误，"
-            "证据落 spikes/round36/mypy_strict.txt；旧 24 文件快照按只追加不改写保留",
+        "l0_mypy_reported_files_historical": l0["mypy_1_18_2"]["source_files_checked"],
+        "actual_src_py_files": actual,
+        "current_mypy_reported_files": reported,
+        "stale_evidence_detected": stale,
+        "status": "FAIL" if stale else "PASS",
         "claim_regression_passed": claim.get("regression_passed"),
         "claim_checked_fields": claim.get("checked_fields"),
-        "status": "PASS",
-        "note": "检测到旧 mypy 证据文件数(24) ≠ 真实源码数(41)，"
-                "本轮把严格口径实际执行结果作为新证据留痕，并在 L0 汇总追加第 36 轮说明；"
-                "历史段落按只追加不改写保留。",
+        "current_fact": ("当前严格口径实际执行文件数与源码树一致"
+                         if not stale else
+                         f"当前严格口径 {reported} ≠ 真实源码 {actual}，证据过期"),
+        "history_note": ("第 36 轮：旧 L0 证据 24 文件、无 --check-untyped-defs，"
+                         "实际执行暴露 15 错并修净至 41 文件。该段是历史，不是当前结论。"),
+        "policy": ("检测到证据过期必须让 overall_status FAIL；"
+                   "第 36–41 轮曾把 stale_evidence 只写进报告却仍 PASS，本轮修正。"),
     }
 
 
 def build() -> dict:
-    parts = {"mypy": mypy_audit(), "ruff": ruff_audit(),
-             "ast": ast_audit(), "contract": contract_audit()}
+    mypy = mypy_audit()
+    parts = {"mypy": mypy, "ruff": ruff_audit(),
+             "ast": ast_audit(), "contract": contract_audit(mypy)}
     return {
         "schema": "polyglotlab-code-rigor/1.0",
         "generated_by": "tools/code_rigor_audit.py",
-        "purpose": "第 36 轮代码严谨度审查：实际执行、真修、豁免逐条登记",
+        "purpose": ("第 42 轮代码严谨度审查：实际执行、真修、豁免逐条登记；"
+                    "证据过期必须阻断，不硬编码 PASS"),
         "overall_status": "PASS" if all(
             p["status"] == "PASS" for p in parts.values()) else "FAIL",
         "audits": parts,
@@ -225,11 +275,19 @@ def main() -> int:
     d = build()
     OUT.write_text(json.dumps(d, ensure_ascii=False, indent=2,
                               sort_keys=True) + "\n", encoding="utf-8")
+    # 第 48 轮修复：审查环境未引导（POLYGLOTLAB_MYPY 缺失等）时 mypy 审计块
+    # 没有 source_files_in_tree 键，旧写法在 main() 里 KeyError 崩溃，
+    # 而不是给出结构化 FAIL。改为 .get() 容错并在缺键时显式标注。
+    mypy_audit_block = d["audits"]["mypy"]
     print(json.dumps({"status": d["overall_status"],
-        "mypy_errors": d["audits"]["mypy"]["error_count"],
+        "mypy_errors": mypy_audit_block.get("error_count"),
         "ast_unapproved": len(d["audits"]["ast"]["unapproved"]),
         "gated_ruff": d["audits"]["ruff"]["gated_findings"],
-        "stale_evidence": d["audits"]["contract"]["stale_evidence_detected"]},
+        "stale_evidence": d["audits"]["contract"]["stale_evidence_detected"],
+        "mypy_files": mypy_audit_block.get("files_checked_reported"),
+        "src_files": mypy_audit_block.get("source_files_in_tree",
+                                          "AUDIT_BLOCK_INCOMPLETE"),
+        "mypy_status": mypy_audit_block.get("status")},
         ensure_ascii=False))
     return 0 if d["overall_status"] == "PASS" else 1
 

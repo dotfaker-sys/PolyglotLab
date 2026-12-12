@@ -1,0 +1,25 @@
+{
+  "generated_by": "tools/round41_supply_chain.py::target_contract",
+  "not_claimed": [
+    "本机自检不等于第二台物理机已重放",
+    "不把 x86_64 二进制写成跨架构可运行",
+    "不发布性能或兼容性结论"
+  ],
+  "requirements": {
+    "elf_classes": [
+      "ELF64"
+    ],
+    "elf_machines": [
+      "Advanced Micro Devices X86-64"
+    ],
+    "min_glibc_symbol_version": "GLIBC_2.34",
+    "offline_archive": ".polyglotlab_env/runtime.tar.zst",
+    "python_soabi": "cpython-312-x86_64-linux-gnu",
+    "python_version": "3.12.12",
+    "runtime_base": "/var/tmp（第 39 轮，可由 POLYGLOTLAB_RUNTIME_BASE 覆盖）",
+    "vendored_so_count": 116
+  },
+  "schema": "polyglotlab-target-machine-contract/1.0",
+  "second_host_status": "NOT_EXECUTED_REQUIRES_PHYSICAL_HOST",
+  "verification_entry": "python3 tools/target_verify.py"
+}

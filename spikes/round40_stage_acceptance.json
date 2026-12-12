@@ -1,0 +1,1169 @@
+{
+  "all_pass": true,
+  "discipline": [
+    "43.6：阶段验收不以接入库数量或组件数替代，逐阶段跑停止条件",
+    "磁盘满是注入式模拟，标 SIMULATED_INJECTION_NOT_REAL_FS，不冒充真盘满",
+    "阶段验收 = 本机可复现压测通过，不等于生产 SLA 或性能结论",
+    "领域原生栈未接入，验收的是独立契约与纯 CPU 参考实现",
+    "排名只从可追溯原始 run 重算，不发布求解器优劣结论"
+  ],
+  "generated_by": "tools/round40_stage_acceptance.py",
+  "not_claimed": [
+    "不把阶段验收通过写成可对外发布",
+    "不把模拟磁盘满写成真实故障演练",
+    "不把 5/5 写成白皮书全部章节已实现"
+  ],
+  "phases_passed": 5,
+  "phases_ratio": "5/5",
+  "phases_total": 5,
+  "schema": "polyglotlab-stage-acceptance/1.0",
+  "stages": [
+    {
+      "checks": {
+        "batch_normal_pass": true,
+        "cancel_keeps_state": true,
+        "concurrency_24_all_sat": true,
+        "disk_full_injection_recorded": true,
+        "duplicate_run_id_rejected": true,
+        "event_state_machine": true,
+        "exception_isolated": true
+      },
+      "disk_full_mode": "SIMULATED_INJECTION_NOT_REAL_FS",
+      "evidence_sha256": "0a5be80e5acefea1447b937d10b5c46ddc48c074fb04537c9253a2c343176210",
+      "name": "并发 / 取消 / 异常 / 磁盘满 / 状态机",
+      "note": "磁盘满用 ValueError 携带 ENOSPC 语义注入（BatchRunner 只捕获四类异常）；这是注入式模拟，不是真实文件系统写满",
+      "passed": true,
+      "raw": {
+        "cancelled": {
+          "cancelled": 4,
+          "completed": 2,
+          "errors": {},
+          "failed": 0,
+          "progress": [
+            {
+              "run_id": "c-0",
+              "state": "COMPLETED"
+            },
+            {
+              "run_id": "c-1",
+              "state": "COMPLETED"
+            },
+            {
+              "run_id": "c-2",
+              "state": "CANCELLED"
+            },
+            {
+              "run_id": "c-3",
+              "state": "CANCELLED"
+            },
+            {
+              "run_id": "c-4",
+              "state": "CANCELLED"
+            },
+            {
+              "run_id": "c-5",
+              "state": "CANCELLED"
+            }
+          ],
+          "status": "PASS",
+          "submitted": 6
+        },
+        "disk": {
+          "cancelled": 0,
+          "completed": 0,
+          "errors": {
+            "d-0": "ValueError('ENOSPC_INJECTED')"
+          },
+          "failed": 1,
+          "progress": [
+            {
+              "run_id": "d-0",
+              "state": "FAILED"
+            }
+          ],
+          "status": "PASS",
+          "submitted": 1
+        },
+        "dup": {
+          "note": "状态与 run_id 关联错误则停止（43.2 II-C）",
+          "reason": "DUPLICATE_RUN_ID",
+          "status": "FAIL"
+        },
+        "event_summary": {
+          "event_count": 5,
+          "is_terminal": true,
+          "run_id": "stage-i",
+          "state": "COMPLETED",
+          "states_visited": [
+            "CREATED",
+            "VALIDATED",
+            "RUNNING",
+            "FINALIZING",
+            "COMPLETED"
+          ]
+        },
+        "failed": {
+          "cancelled": 0,
+          "completed": 0,
+          "errors": {
+            "e-0": "ValueError('injected-e-0')",
+            "e-1": "ValueError('injected-e-1')"
+          },
+          "failed": 2,
+          "progress": [
+            {
+              "run_id": "e-0",
+              "state": "FAILED"
+            },
+            {
+              "run_id": "e-1",
+              "state": "FAILED"
+            }
+          ],
+          "status": "PASS",
+          "submitted": 2
+        },
+        "normal": {
+          "cancelled": 0,
+          "completed": 6,
+          "errors": {},
+          "failed": 0,
+          "progress": [
+            {
+              "run_id": "i-0",
+              "state": "COMPLETED"
+            },
+            {
+              "run_id": "i-1",
+              "state": "COMPLETED"
+            },
+            {
+              "run_id": "i-2",
+              "state": "COMPLETED"
+            },
+            {
+              "run_id": "i-3",
+              "state": "COMPLETED"
+            },
+            {
+              "run_id": "i-4",
+              "state": "COMPLETED"
+            },
+            {
+              "run_id": "i-5",
+              "state": "COMPLETED"
+            }
+          ],
+          "status": "PASS",
+          "submitted": 6
+        }
+      },
+      "stage": "I"
+    },
+    {
+      "checks": {
+        "admission_normal_pass": true,
+        "admission_oversell_degrades": true,
+        "analytics_mixed_environment_rejected": true,
+        "analytics_stage_distributions": true,
+        "batch_first_pass": true,
+        "batch_resume_works": true
+      },
+      "evidence_sha256": "c683582e3d41a5b381bb71a1c54246c91d66548161993850c0ef055e0f8f2eb5",
+      "name": "Admission / BatchRunner / Analytics",
+      "passed": true,
+      "raw": {
+        "ana": {
+          "backend_total_distributions": {
+            "dfs": {
+              "max": 0.8,
+              "mean": 0.8,
+              "median": 0.8,
+              "min": 0.8,
+              "n": 1,
+              "p95": 0.8
+            },
+            "z3": {
+              "max": 2.0,
+              "mean": 2.0,
+              "median": 2.0,
+              "min": 2.0,
+              "n": 1,
+              "p95": 2.0
+            }
+          },
+          "boundary": "平台阶段开销与求解器耗时分开报告；不构成速度排名（6.5 / 44.1）",
+          "environment": "cpu",
+          "report_hash": "2e4f0f001d464fb7",
+          "stage_distributions": {
+            "parse": {
+              "max": 0.2,
+              "mean": 0.15,
+              "median": 0.15000000000000002,
+              "min": 0.1,
+              "n": 2,
+              "p95": 0.2
+            },
+            "solve": {
+              "max": 1.8,
+              "mean": 1.25,
+              "median": 1.25,
+              "min": 0.7,
+              "n": 2,
+              "p95": 1.8
+            }
+          },
+          "status": "PASS"
+        },
+        "degraded": {
+          "allowed_concurrency": 1,
+          "note": "超卖导致系统不稳定则降低并发（43.2 II-B）",
+          "oversell": 5.0,
+          "ratios": {
+            "cpu_cores": 4.0,
+            "io_mb_s": 5.0,
+            "memory_mb": 4.0
+          },
+          "status": "DEGRADED"
+        },
+        "first": {
+          "cancelled": 0,
+          "completed": 2,
+          "errors": {},
+          "failed": 0,
+          "progress": [
+            {
+              "run_id": "ii-a",
+              "state": "COMPLETED"
+            },
+            {
+              "run_id": "ii-b",
+              "state": "COMPLETED"
+            }
+          ],
+          "status": "PASS",
+          "submitted": 2
+        },
+        "mixed": {
+          "environments": [
+            "cpu",
+            "gpu"
+          ],
+          "note": "不同硬件/资源策略不得混排（43.2 II-D）",
+          "reason": "MIXED_ENVIRONMENT_FORBIDDEN",
+          "status": "FAIL"
+        },
+        "ok": {
+          "allowed_concurrency": 2,
+          "note": "超卖导致系统不稳定则降低并发（43.2 II-B）",
+          "oversell": 0.5,
+          "ratios": {
+            "cpu_cores": 0.5,
+            "io_mb_s": 0.5,
+            "memory_mb": 0.5
+          },
+          "status": "PASS"
+        },
+        "resume": {
+          "cancelled": 0,
+          "completed": 3,
+          "errors": {},
+          "failed": 0,
+          "progress": [
+            {
+              "run_id": "ii-a",
+              "state": "RESUMED"
+            },
+            {
+              "run_id": "ii-c",
+              "state": "COMPLETED"
+            }
+          ],
+          "status": "PASS",
+          "submitted": 2
+        }
+      },
+      "stage": "II"
+    },
+    {
+      "checks": {
+        "fuzz_clean_pass": true,
+        "fuzz_crash_detected": true,
+        "fuzz_soft_budget_declared": true,
+        "shrink_1minimal_reproduced": true
+      },
+      "evidence_sha256": "cb1c1ce6f37235e8f7b47af85eae1b68dbfb4dfd97753d2e724162e672714b98",
+      "name": "Fuzz harness / 1-minimal reducer",
+      "note": "崩溃样本必须缩减并复现后才能标 confirmed（43.3 III-D）",
+      "passed": true,
+      "raw": {
+        "clean": {
+          "budget_ms": 2000.0,
+          "crashes": [],
+          "elapsed_ms": 0.016,
+          "executed": 32,
+          "honest_boundary": [
+            "无真进程隔离与崩溃归档机制不启动长时 fuzz（43.3 III-C）",
+            "仅覆盖受控纯 Python target，不覆盖原生扩展崩溃",
+            "崩溃样本必须缩减并复现后才能标记 confirmed（43.3 III-D）"
+          ],
+          "isolation": "SOFT_BUDGET_SAME_PROCESS",
+          "iterations_requested": 32,
+          "run_hash": "aee519e8051c1504",
+          "status": "PASS"
+        },
+        "crash": {
+          "budget_ms": 2000.0,
+          "crashes": [
+            {
+              "exception": "ValueError",
+              "input": 188027056,
+              "iteration": 7,
+              "message": "injected-crash"
+            },
+            {
+              "exception": "ValueError",
+              "input": 1721037353,
+              "iteration": 15,
+              "message": "injected-crash"
+            },
+            {
+              "exception": "ValueError",
+              "input": 2093375977,
+              "iteration": 19,
+              "message": "injected-crash"
+            }
+          ],
+          "elapsed_ms": 0.019,
+          "executed": 32,
+          "honest_boundary": [
+            "无真进程隔离与崩溃归档机制不启动长时 fuzz（43.3 III-C）",
+            "仅覆盖受控纯 Python target，不覆盖原生扩展崩溃",
+            "崩溃样本必须缩减并复现后才能标记 confirmed（43.3 III-D）"
+          ],
+          "isolation": "SOFT_BUDGET_SAME_PROCESS",
+          "iterations_requested": 32,
+          "run_hash": "dfbf2ec058cd35f2",
+          "status": "PASS"
+        },
+        "shrink": {
+          "confirmed": true,
+          "note": "缩减后未复现的样例不能标记为 confirmed（43.3 III-D）",
+          "original_size": 6,
+          "reduced": [
+            6
+          ],
+          "reduced_size": 1,
+          "reproduced": true,
+          "status": "PASS"
+        }
+      },
+      "stage": "III"
+    },
+    {
+      "checks": {
+        "dataset_manifest_10_fields": true,
+        "dataset_manifest_incomplete_rejected": true,
+        "protocol_deterministic": true,
+        "protocol_repeats_change_hash": true,
+        "rank_recomputed_from_raw_runs": true,
+        "rank_rejects_untraceable": true,
+        "registry_incomplete_provenance_rejected": true,
+        "registry_registered": true
+      },
+      "evidence_sha256": "00551a77ee57def38b11643e2c554f9d2730d2f08eef58d16eebd5356f689d36",
+      "name": "Registry / 协议 / 原始 run 重算排名",
+      "note": "排名是原始 run 中位耗时重算，不构成求解器优劣结论（43.4 IV-C/D）",
+      "passed": true,
+      "raw": {
+        "dataset": {
+          "fields": {
+            "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "dataset_id": "ds-r40",
+            "downloaded_at": "2026-12-10",
+            "license_expression": "AGPL-3.0-only",
+            "preprocessing_version": "1.0",
+            "snapshot_date": "2026-12-10",
+            "source_name": "map-coloring-001.json",
+            "source_url": "local://examples",
+            "split_manifest": {
+              "train": 1
+            },
+            "version": "1.0.0"
+          },
+          "honest_boundary": "split_manifest 必须含 train/dev/test/hidden 划分与随机种子",
+          "recommended_missing": [
+            "citation",
+            "attribution",
+            "known_limitations"
+          ],
+          "schema": "polyglotlab-dataset-manifest/1.0",
+          "status": "PASS"
+        },
+        "dataset_bad": {
+          "missing": [
+            "version",
+            "source_url",
+            "source_name",
+            "license_expression",
+            "downloaded_at",
+            "snapshot_date",
+            "content_hash",
+            "preprocessing_version",
+            "split_manifest"
+          ],
+          "reason": "INCOMPLETE_MANIFEST",
+          "required": [
+            "dataset_id",
+            "version",
+            "source_url",
+            "source_name",
+            "license_expression",
+            "downloaded_at",
+            "snapshot_date",
+            "content_hash",
+            "preprocessing_version",
+            "split_manifest"
+          ],
+          "status": "FAIL"
+        },
+        "manifest": {
+          "entries": [
+            {
+              "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "dataset_manifest": {
+                "fields": {
+                  "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "dataset_id": "map-coloring-001",
+                  "downloaded_at": "2026-12-09",
+                  "license_expression": "AGPL-3.0-only",
+                  "preprocessing_version": "generated-seeded/1.0",
+                  "snapshot_date": "2026-12-09",
+                  "source_name": "map-coloring-001",
+                  "source_url": "local://examples/map-coloring-001.json",
+                  "split_manifest": {
+                    "dev": 0,
+                    "hidden": 0,
+                    "seed": 0,
+                    "test": 0,
+                    "train": 0
+                  },
+                  "version": "1.0.0"
+                },
+                "honest_boundary": "split_manifest 必须含 train/dev/test/hidden 划分与随机种子",
+                "recommended_missing": [
+                  "citation",
+                  "attribution",
+                  "known_limitations"
+                ],
+                "schema": "polyglotlab-dataset-manifest/1.0",
+                "status": "PASS"
+              },
+              "instance_count": 1,
+              "license": "AGPL-3.0-only",
+              "name": "map-coloring-001",
+              "split": {
+                "dev": 0,
+                "hidden": 0,
+                "seed": 0,
+                "test": 0,
+                "train": 0
+              },
+              "version": "1.0.0"
+            }
+          ],
+          "schema": "polyglotlab-benchmark-registry/1.0"
+        },
+        "protocol": {
+          "environment_locked": true,
+          "memory_mb": 1024,
+          "note": "不同运行条件不具备可比性时分榜（43.4 IV-B）",
+          "protocol_hash": "32fa672f1ad8cd83",
+          "repeats": 3,
+          "schema": "polyglotlab-evaluation-protocol/1.0",
+          "seed": 20261210,
+          "threads": 1,
+          "timeout_ms": 15000,
+          "warmup": "fixed"
+        },
+        "registry_rejected": {
+          "note": "来源/许可/哈希不完整不进入正式榜单（43.4 IV-A）",
+          "reason": "INCOMPLETE_PROVENANCE",
+          "status": "FAIL"
+        },
+        "traceable": {
+          "honest_boundary": [
+            "这是从原始 run 重算的中位耗时表，不构成求解器优劣结论",
+            "无独立验证器的解不计可信解质量（43.4 IV-C）"
+          ],
+          "recomputed_from": [
+            "runs/t1.json",
+            "runs/t2.json"
+          ],
+          "run_count": 2,
+          "schema": "polyglotlab-ranking/1.0",
+          "status": "PASS",
+          "table": [
+            {
+              "backend": "dfs",
+              "mean_ms": 0.8,
+              "median_ms": 0.8,
+              "n": 1
+            },
+            {
+              "backend": "z3",
+              "mean_ms": 2.0,
+              "median_ms": 2.0,
+              "n": 1
+            }
+          ]
+        },
+        "untraceable": {
+          "note": "原始 run 不可追溯则不发布排名（43.4 IV-D）",
+          "reason": "RAW_RUN_NOT_TRACEABLE_OR_UNVERIFIED",
+          "run_ids": [
+            "u"
+          ],
+          "status": "FAIL"
+        }
+      },
+      "stage": "IV"
+    },
+    {
+      "checks": {
+        "adapter_sdk_contract_pass": true,
+        "boundary_guard_out_of_scope": true,
+        "boundary_not_claimed_implemented": true,
+        "bundle_restorable": true,
+        "convergence_order_accepted": true,
+        "three_domain_contracts_pass": true
+      },
+      "evidence_sha256": "d9657d65b97fab34d951453dccc0c122c04c18e106ac534b4aec4bce3f4ad99f",
+      "name": "领域契约 / 收敛阶 / Bundle / 边界",
+      "note": "领域实现是 REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK，不冒充 HPC 栈",
+      "passed": true,
+      "raw": {
+        "boundary": {
+          "excluded_count": 15,
+          "exclusions": {
+            "accounts": {
+              "chapter": "46",
+              "reason": "账号体系属服务端能力，不在本版"
+            },
+            "arbitrary-language-translation": {
+              "chapter": "9.2",
+              "reason": "9.2 暂不承诺任意语言互译"
+            },
+            "billing": {
+              "chapter": "46",
+              "reason": "计费属服务端能力，不在本版"
+            },
+            "cluster-control-plane": {
+              "chapter": "46",
+              "reason": "集群控制面不在本版"
+            },
+            "dask": {
+              "chapter": "43.5 / 46",
+              "reason": "未来研究对象，不是本版调度器"
+            },
+            "distributed-solver": {
+              "chapter": "9.2",
+              "reason": "9.2 暂不承诺分布式求解性能"
+            },
+            "kubernetes": {
+              "chapter": "43.5 / 46",
+              "reason": "未来研究对象，不是本版调度器"
+            },
+            "multi-user-service": {
+              "chapter": "46 / v1.5",
+              "reason": "当前产品边界：单用户本地研究原型"
+            },
+            "ray": {
+              "chapter": "43.5 / 46",
+              "reason": "未来研究对象，不是本版调度器"
+            },
+            "remote-submission": {
+              "chapter": "46",
+              "reason": "远程提交属服务端能力，不在本版"
+            },
+            "sla": {
+              "chapter": "46",
+              "reason": "本版不承诺 SLA；L6 结论为 SANDBOX_ONLY"
+            },
+            "slurm": {
+              "chapter": "43.5 / 46",
+              "reason": "未来研究对象，不是本版调度器"
+            },
+            "tenancy": {
+              "chapter": "46",
+              "reason": "租户隔离属服务端能力，不在本版"
+            },
+            "unified-optimality-proof": {
+              "chapter": "9.2",
+              "reason": "9.2 暂不承诺统一最优性证明"
+            },
+            "universal-compiler": {
+              "chapter": "9.2",
+              "reason": "9.2 暂不承诺通用编译器"
+            }
+          },
+          "implementation_status": "GUARDED_NOT_IMPLEMENTED",
+          "not_claimed": [
+            "不声称这些能力已实现或已验收",
+            "不把它们列成第三层待办（它们是产品边界，不是欠账）",
+            "不把 OUT_OF_SCOPE 静默降级成 PROPOSED"
+          ],
+          "purpose": "把文档中的排除项变成机器可校验的显式拒绝",
+          "schema": "polyglotlab-product-boundary/1.0"
+        },
+        "bundle": {
+          "can_restore": true,
+          "domain_contract": {
+            "boundary": "u(0)=u(1)=0",
+            "discretization": "二阶中心差分，均匀网格",
+            "domain": "poisson-1d-fd",
+            "equation": "-u''(x) = pi^2 sin(pi x), x in (0,1)",
+            "outputs": [
+              "grid",
+              "numeric_solution",
+              "analytic_solution",
+              "max_abs_error",
+              "l2_residual",
+              "convergence_order"
+            ],
+            "schema": "polyglotlab-domain-contract/1.0",
+            "stop_condition": "仅凭程序退出码不能通过（43.5 V-D）",
+            "units": "无量纲；x 为归一化坐标",
+            "validation": "解析解对照 + 离散残差 + 网格加倍收敛阶"
+          },
+          "environment": "CPU-only/standard-lib",
+          "honest_boundary": "单个一维算例不构成通用 PDE 求解器或科学发现（10.2）",
+          "input": {
+            "boundary": "u(0)=u(1)=0",
+            "equation": "-u''(x) = pi^2 sin(pi x), x in (0,1)",
+            "grid_n": 16
+          },
+          "schema": "polyglotlab-science-bundle/1.0",
+          "status": "PASS"
+        },
+        "convergence": {
+          "accepted": true,
+          "coarse_error": 0.003218964440079297,
+          "coarse_n": 16,
+          "convergence_order": 2.0021,
+          "expected_order": 2.0,
+          "fine_error": 0.0008035776793697824,
+          "fine_n": 32,
+          "status": "PASS"
+        },
+        "domains": {
+          "all_pass": true,
+          "count": 3,
+          "implementation_kind": "REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK",
+          "passed": 3,
+          "records": {
+            "FEniCSx": {
+              "checks": {
+                "error_decreased": true,
+                "order_in_band": true
+              },
+              "contract": {
+                "boundary": "u(0)=u(1)=0 (Dirichlet)",
+                "discretization": "一维线性 Lagrange 有限元，均匀网格，集中载荷（lumped）",
+                "domain": "poisson-1d-fem",
+                "equation": "-u''(x) = pi^2 sin(pi x), x in (0,1)",
+                "native_stack": "FEniCSx / dolfinx",
+                "outputs": [
+                  "grid",
+                  "numeric_solution",
+                  "analytic_solution",
+                  "max_abs_error",
+                  "convergence_order"
+                ],
+                "reference_impl": "REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK",
+                "schema": "polyglotlab-domain-contract/1.0",
+                "stop_condition": "仅凭程序退出码不能通过；须收敛阶在 [1.6, 2.4] 且误差单调下降",
+                "units": "无量纲；x 为归一化坐标",
+                "validation": "解析解 u=sin(pi x) 对照 + 网格加倍 L_inf 误差比 → 收敛阶"
+              },
+              "domain": "FEniCSx",
+              "evidence_sha256": "0c1f42d17bc514bc28a8d5d0aa4b68e0d642600273e9c3e77374fe3dc0d46109",
+              "grid": 32,
+              "note": "验证依据是契约里的数值判据，不是进程退出码（43.5 V-D）",
+              "result": {
+                "analytic_solution": [
+                  0.0,
+                  0.0980171403295606,
+                  0.19509032201612825,
+                  0.29028467725446233,
+                  0.3826834323650898,
+                  0.47139673682599764,
+                  0.5555702330196022,
+                  0.6343932841636455,
+                  0.7071067811865475,
+                  0.773010453362737,
+                  0.8314696123025452,
+                  0.8819212643483549,
+                  0.9238795325112867,
+                  0.9569403357322089,
+                  0.9807852804032304,
+                  0.9951847266721968,
+                  1.0,
+                  0.9951847266721969,
+                  0.9807852804032304,
+                  0.9569403357322089,
+                  0.9238795325112867,
+                  0.881921264348355,
+                  0.8314696123025455,
+                  0.7730104533627371,
+                  0.7071067811865476,
+                  0.6343932841636455,
+                  0.5555702330196022,
+                  0.47139673682599786,
+                  0.3826834323650899,
+                  0.2902846772544624,
+                  0.1950903220161286,
+                  0.09801714032956083,
+                  1.2246467991473532e-16
+                ],
+                "convergence_order": 2.0005215338185587,
+                "error_decreased": true,
+                "grid": 32,
+                "max_abs_error": 0.0008035776793697824,
+                "max_abs_error_half_grid": 0.00020082180969582808,
+                "numeric_solution": [
+                  0.0,
+                  0.09809590471572514,
+                  0.1952470922443616,
+                  0.2905179435417673,
+                  0.3829909482296033,
+                  0.47177554072183914,
+                  0.5560166768581795,
+                  0.6349030684467419,
+                  0.7076749964128406,
+                  0.7736316273089794,
+                  0.8321377627240665,
+                  0.8826299565913476,
+                  0.9246219414820399,
+                  0.9577093116264922,
+                  0.9815734175628171,
+                  0.9959844349054005,
+                  1.0008035776793698,
+                  0.9959844349054002,
+                  0.9815734175628166,
+                  0.9577093116264914,
+                  0.9246219414820389,
+                  0.8826299565913465,
+                  0.8321377627240654,
+                  0.7736316273089785,
+                  0.7076749964128399,
+                  0.6349030684467414,
+                  0.5560166768581789,
+                  0.4717755407218387,
+                  0.3829909482296029,
+                  0.290517943541767,
+                  0.19524709224436143,
+                  0.09809590471572507,
+                  0.0
+                ],
+                "order_in_band": true
+              },
+              "status": "PASS"
+            },
+            "LAMMPS": {
+              "checks": {
+                "energy_ok": true,
+                "residual_ok": true
+              },
+              "contract": {
+                "boundary": "u_0=0, u_{N-1}=0，中间点受外力 f_i",
+                "discretization": "线性弹簧 + 直接三对角解（静力平衡，非 MD 时间积分）",
+                "domain": "spring-chain-1d-statics",
+                "equation": "K u = f，K 为 N 质点弹簧链刚度矩阵（两端固定）",
+                "native_stack": "LAMMPS",
+                "outputs": [
+                  "positions",
+                  "displacements",
+                  "forces",
+                  "residual_force_max",
+                  "strain_energy"
+                ],
+                "reference_impl": "REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK",
+                "schema": "polyglotlab-domain-contract/1.0",
+                "stop_condition": "残力或能量任一不达标即 FAIL，不靠退出码",
+                "units": "k=1（归一化弹簧常数）；位移与力为一致单位",
+                "validation": "残力 max|K u - f| < 1e-10 + 应变能 0.5*f·u >= 0"
+              },
+              "domain": "LAMMPS",
+              "evidence_sha256": "c935a33bfe8e6ecbe8a4444beeab1b6ccfad8ad422c4117153483835f2cefa3f",
+              "grid": 32,
+              "note": "验证依据是契约里的数值判据，不是进程退出码（43.5 V-D）",
+              "result": {
+                "displacements": [
+                  0.0,
+                  0.49999999999999895,
+                  0.9999999999999979,
+                  1.499999999999997,
+                  1.9999999999999962,
+                  2.499999999999995,
+                  2.9999999999999942,
+                  3.499999999999993,
+                  3.999999999999992,
+                  4.499999999999991,
+                  4.99999999999999,
+                  5.499999999999989,
+                  5.999999999999988,
+                  6.499999999999986,
+                  6.999999999999985,
+                  7.499999999999984,
+                  7.999999999999983,
+                  7.499999999999982,
+                  6.999999999999981,
+                  6.4999999999999805,
+                  5.9999999999999805,
+                  5.499999999999981,
+                  4.999999999999982,
+                  4.499999999999984,
+                  3.999999999999986,
+                  3.4999999999999876,
+                  2.999999999999989,
+                  2.4999999999999907,
+                  1.9999999999999925,
+                  1.4999999999999942,
+                  0.9999999999999962,
+                  0.49999999999999806,
+                  0.0
+                ],
+                "energy_ok": true,
+                "forces": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "positions": [
+                  0.0,
+                  0.03225806451612903,
+                  0.06451612903225806,
+                  0.0967741935483871,
+                  0.12903225806451613,
+                  0.16129032258064516,
+                  0.1935483870967742,
+                  0.22580645161290322,
+                  0.25806451612903225,
+                  0.2903225806451613,
+                  0.3225806451612903,
+                  0.3548387096774194,
+                  0.3870967741935484,
+                  0.41935483870967744,
+                  0.45161290322580644,
+                  0.4838709677419355,
+                  0.5161290322580645,
+                  0.5483870967741935,
+                  0.5806451612903226,
+                  0.6129032258064516,
+                  0.6451612903225806,
+                  0.6774193548387096,
+                  0.7096774193548387,
+                  0.7419354838709677,
+                  0.7741935483870968,
+                  0.8064516129032258,
+                  0.8387096774193549,
+                  0.8709677419354839,
+                  0.9032258064516129,
+                  0.9354838709677419,
+                  0.967741935483871,
+                  1.0,
+                  1.032258064516129
+                ],
+                "residual_force_max": 8.881784197001252e-16,
+                "residual_ok": true,
+                "strain_energy": 3.9999999999999916
+              },
+              "status": "PASS"
+            },
+            "OpenFOAM": {
+              "checks": {
+                "analytic_ok": true,
+                "conservation_ok": true,
+                "face_count_ok": true
+              },
+              "contract": {
+                "boundary": "phi(0)=0, phi(1)=1 (Dirichlet)",
+                "discretization": "有限体积，单元中心变量，面通量 -Gamma*(phi_E-phi_P)/d",
+                "domain": "steady-diffusion-1d-fvm",
+                "equation": "-Gamma phi''(x) = 0, x in (0,1)",
+                "native_stack": "OpenFOAM",
+                "outputs": [
+                  "cell_centers",
+                  "phi",
+                  "face_fluxes",
+                  "global_balance_residual",
+                  "analytic_solution",
+                  "max_abs_error"
+                ],
+                "reference_impl": "REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK",
+                "schema": "polyglotlab-domain-contract/1.0",
+                "stop_condition": "守恒残差 < 1e-10 且 max_abs_error < 1e-12，否则 FAIL",
+                "units": "Gamma=1（归一化扩散系数）；phi 为无量纲标量",
+                "validation": "解析解 phi=x 对照 + 全局通量守恒残差 + 面通量反对称性"
+              },
+              "domain": "OpenFOAM",
+              "evidence_sha256": "261f2565ef617b292138d392aeff43fcc8c8ddf0d6a3c68aa8b717937e29fa0b",
+              "grid": 32,
+              "note": "验证依据是契约里的数值判据，不是进程退出码（43.5 V-D）",
+              "result": {
+                "analytic_ok": true,
+                "analytic_solution": [
+                  0.015625,
+                  0.046875,
+                  0.078125,
+                  0.109375,
+                  0.140625,
+                  0.171875,
+                  0.203125,
+                  0.234375,
+                  0.265625,
+                  0.296875,
+                  0.328125,
+                  0.359375,
+                  0.390625,
+                  0.421875,
+                  0.453125,
+                  0.484375,
+                  0.515625,
+                  0.546875,
+                  0.578125,
+                  0.609375,
+                  0.640625,
+                  0.671875,
+                  0.703125,
+                  0.734375,
+                  0.765625,
+                  0.796875,
+                  0.828125,
+                  0.859375,
+                  0.890625,
+                  0.921875,
+                  0.953125,
+                  0.984375
+                ],
+                "boundary_face_distance": 0.015625,
+                "cell_balance": [
+                  1.1102230246251565e-16,
+                  0.0,
+                  -2.220446049250313e-16,
+                  -4.440892098500626e-16,
+                  4.440892098500626e-16,
+                  -8.881784197001252e-16,
+                  8.881784197001252e-16,
+                  0.0,
+                  0.0,
+                  -1.7763568394002505e-15,
+                  0.0,
+                  1.7763568394002505e-15,
+                  1.7763568394002505e-15,
+                  0.0,
+                  0.0,
+                  1.7763568394002505e-15,
+                  -1.7763568394002505e-15,
+                  3.552713678800501e-15,
+                  0.0,
+                  0.0,
+                  0.0,
+                  -3.552713678800501e-15,
+                  0.0,
+                  0.0,
+                  0.0,
+                  3.552713678800501e-15,
+                  -3.552713678800501e-15,
+                  0.0,
+                  3.552713678800501e-15,
+                  0.0,
+                  -3.552713678800501e-15,
+                  0.0
+                ],
+                "cell_centers": [
+                  0.015625,
+                  0.046875,
+                  0.078125,
+                  0.109375,
+                  0.140625,
+                  0.171875,
+                  0.203125,
+                  0.234375,
+                  0.265625,
+                  0.296875,
+                  0.328125,
+                  0.359375,
+                  0.390625,
+                  0.421875,
+                  0.453125,
+                  0.484375,
+                  0.515625,
+                  0.546875,
+                  0.578125,
+                  0.609375,
+                  0.640625,
+                  0.671875,
+                  0.703125,
+                  0.734375,
+                  0.765625,
+                  0.796875,
+                  0.828125,
+                  0.859375,
+                  0.890625,
+                  0.921875,
+                  0.953125,
+                  0.984375
+                ],
+                "conservation_ok": true,
+                "face_count_ok": true,
+                "face_fluxes": [
+                  -0.9999999999999983,
+                  -0.9999999999999984,
+                  -0.9999999999999984,
+                  -0.9999999999999982,
+                  -0.9999999999999978,
+                  -0.9999999999999982,
+                  -0.9999999999999973,
+                  -0.9999999999999982,
+                  -0.9999999999999982,
+                  -0.9999999999999982,
+                  -0.9999999999999964,
+                  -0.9999999999999964,
+                  -0.9999999999999982,
+                  -1.0,
+                  -1.0,
+                  -1.0,
+                  -1.0000000000000018,
+                  -1.0,
+                  -1.0000000000000036,
+                  -1.0000000000000036,
+                  -1.0000000000000036,
+                  -1.0000000000000036,
+                  -1.0,
+                  -1.0,
+                  -1.0,
+                  -1.0,
+                  -1.0000000000000036,
+                  -1.0,
+                  -1.0,
+                  -1.0000000000000036,
+                  -1.0000000000000036,
+                  -1.0,
+                  -1.0
+                ],
+                "global_balance_residual": 1.6653345369377348e-15,
+                "interior_face_distance": 0.03125,
+                "local_balance_residual": 3.552713678800501e-15,
+                "max_abs_error": 8.326672684688674e-16,
+                "phi": [
+                  0.015624999999999974,
+                  0.046874999999999924,
+                  0.07812499999999988,
+                  0.10937499999999982,
+                  0.14062499999999975,
+                  0.1718749999999997,
+                  0.2031249999999996,
+                  0.23437499999999956,
+                  0.2656249999999995,
+                  0.29687499999999944,
+                  0.32812499999999933,
+                  0.3593749999999992,
+                  0.39062499999999917,
+                  0.42187499999999917,
+                  0.45312499999999917,
+                  0.48437499999999917,
+                  0.5156249999999992,
+                  0.5468749999999992,
+                  0.5781249999999993,
+                  0.6093749999999994,
+                  0.6406249999999996,
+                  0.6718749999999997,
+                  0.7031249999999997,
+                  0.7343749999999997,
+                  0.7656249999999997,
+                  0.7968749999999997,
+                  0.8281249999999998,
+                  0.8593749999999998,
+                  0.8906249999999998,
+                  0.9218749999999999,
+                  0.953125,
+                  0.984375
+                ]
+              },
+              "status": "PASS"
+            }
+          },
+          "schema": "polyglotlab-domain-validation/1.0"
+        },
+        "guard": {
+          "capability": "slurm",
+          "chapter": "43.5 / 46",
+          "note": "由 v1.5/v1.6/46 章 / 9.2 明确排除；不得写成已完成或后移待办",
+          "reason": "未来研究对象，不是本版调度器",
+          "status": "OUT_OF_SCOPE"
+        },
+        "sdk": {
+          "allowed_statuses": [
+            "SAT",
+            "UNSAT",
+            "OPTIMAL",
+            "FEASIBLE",
+            "UNKNOWN",
+            "TIMEOUT",
+            "ERROR",
+            "UNSUPPORTED"
+          ],
+          "sandbox_boundary": {
+            "filesystem": "WORKDIR_ONLY",
+            "network": "DENIED",
+            "resource_budget": "MANDATORY",
+            "state_folding": "FORBIDDEN",
+            "subprocess": "WORKER_RUNNER_ONLY"
+          },
+          "sdk_version": "adapter-sdk/1.0",
+          "state_folding_forbidden": true,
+          "status": "PASS",
+          "statuses": {
+            "invalid": "UNSUPPORTED",
+            "sat": "SAT",
+            "unsat": "UNSAT"
+          }
+        }
+      },
+      "stage": "V"
+    }
+  ],
+  "trigger": "第 40 轮：把第三层未做完的阶段级验收从 1/5 推到 5/5"
+}

@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-10",
+  "discipline": [
+    "不把模拟外部密钥写成信任根",
+    "不把本机 L6 观测写成正式性能结论或求解器排名",
+    "不把符号实读写成法律意见或静态链接全量验证",
+    "不把注入路径存在写成原生栈已集成",
+    "不把本机目标预检写成第二台物理机已重放",
+    "不把内核真实 ENOSPC 与集群故障混为一谈",
+    "只追加不改写：lark.yaml 第 9/40 轮历史段完整保留"
+  ],
+  "external_facts_still_missing": [
+    "真实 KMS/HSM 私钥与签发主体（私钥不进沙盒；trust_level 仍 DEMO_SELF_SIGNED）",
+    "L5 逐项 SPDX 的法律意见、构建机 -Wl,-Map+-MMD 全量重建链接图",
+    "另一台物理机上真实执行 clean_room_replay / 非 x86_64 上运行 vendored 二进制",
+    "正式 L6 结论：立项授权、受控环境、跨日重复、对照基线、有权主体发布",
+    "FEniCSx / OpenFOAM / LAMMPS 原生二进制与领域级验收",
+    "MiniZinc 系统 driver 可执行文件",
+    "真实集群故障 / 多机网络分区（46 章产品边界内本就不演练）"
+  ],
+  "items": [
+    {
+      "after": "DONE_LOCAL_EVIDENCE",
+      "before": "第 9 轮 not_started，零实测",
+      "evidence": "spikes/round41_lark_optional.json",
+      "item": "lark 可选能力（Earley / CYK / contextual / ambiguity / standalone / extras）",
+      "local_evidence": true,
+      "result": "5 种解析策略全 PASS、standalone 真生成 130201 B 并编译、save/load 往返、两层溯源对照；4 个 extras 实测未装未审计并核实"
+    },
+    {
+      "after": "DONE_REAL_KERNEL_AND_PROCESS",
+      "before": "第 40 轮 SIMULATED_INJECTION（ValueError 注入）",
+      "evidence": "spikes/round41_fault_drill.json",
+      "item": "真实磁盘满 / 故障演练",
+      "local_evidence": true,
+      "result": "/dev/full 内核真实 ENOSPC(errno 28)、RLIMIT_FSIZE 真实 EFBIG(errno 27)、空指针真实 SIGSEGV(-11)、真超时与排队 Future 真取消、Bundle 写出路径 ENOSPC 显式上抛；fake_injection_count=0"
+    },
+    {
+      "after": "REAL_REPEATED_OBSERVATION_DONE_FORMAL_CONCLUSION_NOT_PUBLISHED",
+      "before": "只有 44.4 字段清单与单次受限观测，NOT_CONDUCTED",
+      "evidence": "spikes/round41_l6_observation.json",
+      "item": "正式 L6 性能结论",
+      "local_evidence": true,
+      "result": "实际执行 20 次/后端 + 3 次固定预热，给出中位数/均值/标准差/p95/确定性 bootstrap 95% CI；performance_conclusion=NONE、SANDBOX_ONLY"
+    },
+    {
+      "after": "FULL_LINKAGE_MAP_DONE_LEGAL_OPINION_NOT_RENDERED",
+      "before": "第 37 轮只抽样 ortools 符号；法律意见 NOT_RENDERED",
+      "evidence": "spikes/round41_linkage_map.json",
+      "item": "L5 逐项 SPDX 与全量链接图",
+      "local_evidence": true,
+      "result": "readelf/nm 实扫 deps 下全部 116 个 .so，2282 条 NEEDED 边、45973 个定义符号、23408 个未定义符号，逐文件哈希"
+    },
+    {
+      "after": "TARGET_CONTRACT_AND_ONE_COMMAND_VERIFY_DONE_SECOND_HOST_PENDING",
+      "before": "UNVERIFIED，只有同机干净树重放",
+      "evidence": "spikes/round41_target_contract.json",
+      "item": "跨真实机器 / 跨架构可复现",
+      "local_evidence": true,
+      "result": "实读 ELF Class/Machine、glibc 符号版本上限 GLIBC_2.34、Python SOABI；生成 tools/target_verify.py 一键预检，本机自检 PASS"
+    },
+    {
+      "after": "CHANNEL_REVERIFIED_AND_SWITCH_DRILL_DONE_REAL_KEY_PENDING",
+      "before": "DEMO_SELF_SIGNED；第 37 轮已有接收通道",
+      "evidence": "spikes/round41_external_trust_drill.json",
+      "item": "KMS/HSM 信任根",
+      "local_evidence": true,
+      "result": "第 37 轮 6 类负例通道复核 + 模拟外部密钥端到端切换演练；输出 KMS 接入契约（三文件/字段/key_id/验签/撤销/门禁联动）；DRILL_ONLY，不写真实签名文件、不改 trust_level"
+    },
+    {
+      "after": "INJECTION_CONTRACT_DRILL_DONE_NATIVE_BINARIES_PENDING",
+      "before": "第 40 轮契约 + 纯 CPU 参考实现，原生栈不可得",
+      "evidence": "spikes/round41_native_injection.json",
+      "item": "FEniCSx / OpenFOAM / LAMMPS 原生栈",
+      "local_evidence": true,
+      "result": "4 个外部栈的环境变量注入契约；缺失返回 NOT_AVAILABLE 带实测原因，mock 注入验证通道分发、坏路径拒绝，且注入不冒充已集成"
+    },
+    {
+      "after": "INJECTION_CONTRACT_AND_ABSENCE_SEALED",
+      "before": "只有 Python 包装器 import，default_driver=None",
+      "evidence": "spikes/round41_native_injection.json",
+      "item": "MiniZinc 系统 driver",
+      "local_evidence": true,
+      "result": "POLYGLOTLAB_MINIZINC_DRIVER 注入契约；系统二进制 command -v minizinc = NOT_FOUND 实测核实"
+    }
+  ],
+  "items_total": 8,
+  "items_with_local_evidence": 8,
+  "method": "把 8 类剩余事实逐项推到本机可证实的极限；能落代码/跑实测/出证据的全部做完；物理/法律/外部主体条件给核实证据与可对接契约，不伪造",
+  "not_claimed": [
+    "不把本轮写成「项目已无任何缺口」——7 类外部事实依然缺，缺的是物理/法律/外部主体条件，不是本机代码",
+    "不把验收通过写成可对外发布",
+    "不翻 9.2 暂不承诺与 46 章产品边界"
+  ],
+  "round39_var_tmp_recheck": {
+    "marker_recreated_this_session": true,
+    "note": "第 39 轮复核点：runtime 目录留住了且 --verify PASS，但 marker 被重建、探针临时目录被清 → /var/tmp 不是全量稳定；持久层 208 MB 归档仍是兜底，不假设全部留存",
+    "probe_dir_present": true,
+    "runtime_dir_present": true,
+    "verdict": "PARTIAL_PERSISTENCE"
+  },
+  "schema": "polyglotlab-round41-coverage/1.0",
+  "trigger": "背景：「核实并推进第 40 轮列出的剩余事实」",
+  "verification": {
+    "fake_injections": 0,
+    "fault_drill_status": "PASS",
+    "l6_conclusion": "NONE",
+    "l6_repeats": 20,
+    "lark_strategies_pass": 5,
+    "native_drill": "PASS",
+    "so_scanned": 116,
+    "standalone_bytes": 130201,
+    "target_self_check": "PASS",
+    "trust_drill": "PASS"
+  }
+}

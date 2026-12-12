@@ -77,7 +77,9 @@ class EGraph:
         for _ in range(rounds):
             changed = False
             for i, n in enumerate(self._nodes):
-                if self._find(i) != self._find(i):
+                # 第 48 轮修复：旧写法 self._find(i) != self._find(i) 恒假，守卫从未生效。
+                # 意图是跳过已被合并到其他根的节点（i 不再是自己的根）。
+                if self._find(i) != i:
                     continue
                 if n.op == "add" and len(n.args) == 2:
                     l, r = n.args

@@ -1,0 +1,200 @@
+{
+  "checks": {
+    "extras_sealed_not_enabled": true,
+    "five_strategies_pass": true,
+    "propagate_positions_two_layer": true,
+    "save_load_roundtrip": true,
+    "standalone_generated": true
+  },
+  "closes_round9_not_started": [
+    "Earley / CYK / contextual lexer（已实测）",
+    "ambiguity='explicit'（已实测）",
+    "standalone parser 生成（已实测）",
+    "propagate_positions 两层溯源（已对照）",
+    "可选 extras（已实测可得性并核实，不启用）"
+  ],
+  "extras": {
+    "not_claimed": "不把未审计的可用包写成已验证能力",
+    "policy": "lark.yaml G1：启用任一 extra 必须重新做供应链审计；本轮不安装、不启用、不写进锁文件",
+    "rows": {
+      "atomic-cache": {
+        "enabled": false,
+        "importable": false,
+        "module": "atomicwrites",
+        "status": "NOT_INSTALLED_NOT_AUDITED"
+      },
+      "interegular": {
+        "enabled": false,
+        "importable": false,
+        "module": "interegular",
+        "status": "NOT_INSTALLED_NOT_AUDITED"
+      },
+      "nearley": {
+        "enabled": false,
+        "importable": false,
+        "module": "js2py",
+        "status": "NOT_INSTALLED_NOT_AUDITED"
+      },
+      "regex": {
+        "enabled": false,
+        "importable": false,
+        "module": "regex",
+        "status": "NOT_INSTALLED_NOT_AUDITED"
+      }
+    },
+    "status": "SEALED"
+  },
+  "not_claimed": [
+    "CYK / 歧义演示用独立小文法，不冒充正式 DSL 文法支持",
+    "不发布解析性能结论",
+    "不把未审计 extras 写成已启用"
+  ],
+  "save_load_roundtrip": {
+    "file_bytes": 7699,
+    "note": "序列化往返后仍可解析正式 DSL",
+    "roundtrip_tree_repr": "Tree('start', [Tree('problem', [Token('NAME', 'map-coloring-001'), Tree('family_decl', [Token('NAME', 'graph-coloring')]",
+    "status": "PASS"
+  },
+  "schema": "polyglotlab-lark-optional-evidence/1.0",
+  "standalone": {
+    "compile_rc": 0,
+    "generated_bytes": 130201,
+    "generated_sha256": "bbbd158ed881bfcc7684df8c17a1effc295b8194da92f693bf73b36281c6bc2e",
+    "note": "standalone 源码真实生成并编译，不是只调 API",
+    "status": "PASS"
+  },
+  "status": "PASS",
+  "strategies": {
+    "all_pass": true,
+    "count": 5,
+    "honest_boundary": [
+      "CYK / 歧义演示使用独立小文法，不冒充正式 DSL 文法支持",
+      "standalone parser 与 extras 由 round41_lark_optional.py 单独实测",
+      "不发布解析性能结论"
+    ],
+    "lark_version": "1.3.1",
+    "passed": 5,
+    "propagate_positions_comparison": {
+      "rule_level": [
+        {
+          "meta_empty": false,
+          "meta_line": 1,
+          "meta_start_pos": 0,
+          "propagate_positions": true
+        },
+        {
+          "meta_empty": true,
+          "meta_line": null,
+          "meta_start_pos": null,
+          "propagate_positions": false
+        }
+      ],
+      "schema": "polyglotlab-provenance-comparison/1.0",
+      "token_count": 36,
+      "token_level_always_positioned": true,
+      "verdict": "Token 级位置不受 propagate_positions 控制；规则级 meta 在关闭时为空 —— 两层不混为一谈"
+    },
+    "rows": {
+      "cyk": {
+        "grammar_kind": "CYK_CNF",
+        "input": "ab",
+        "note": "CYK 要求 CNF；用等价小文法验证能力，不冒充正式 DSL 文法",
+        "rule_level_provenance": {
+          "meta_empty": true,
+          "meta_line": null,
+          "meta_present": true
+        },
+        "spec": {
+          "grammar": "CYK_CNF",
+          "lexer": null,
+          "note": "CYK 要求 CNF；用等价小文法验证能力，不冒充正式 DSL 文法",
+          "parser": "cyk"
+        },
+        "status": "PASS",
+        "strategy": "cyk",
+        "tree_repr": "Tree(Token('RULE', 'start'), [Token('A', 'a'), Token('B', 'b')])"
+      },
+      "earley": {
+        "grammar_kind": "FORMAL_DSL",
+        "input": "problem map-coloring-001 {\n  family graph-coloring;\n  mode decision;\n  colors 3;",
+        "note": "Earley 全文法解析",
+        "rule_level_provenance": {
+          "meta_empty": false,
+          "meta_line": 1,
+          "meta_present": true
+        },
+        "spec": {
+          "grammar": "FORMAL_DSL",
+          "lexer": "dynamic",
+          "note": "Earley 全文法解析",
+          "parser": "earley",
+          "propagate_positions": true
+        },
+        "status": "PASS",
+        "strategy": "earley",
+        "tree_repr": "Tree(Token('RULE', 'start'), [Tree(Token('RULE', 'problem'), [Token('NAME', 'map-coloring-001'), Tree(Token('RULE', 'family_decl'), [Token('NAME', 'graph-coloring')]), Tree(Token('RULE', 'mode_decl'),"
+      },
+      "earley_explicit_ambiguity": {
+        "grammar_kind": "AMBIGUOUS",
+        "input": "a",
+        "note": "歧义显式保留，用独立歧义小文法",
+        "rule_level_provenance": {
+          "meta_empty": true,
+          "meta_line": null,
+          "meta_present": true
+        },
+        "spec": {
+          "ambiguity": "explicit",
+          "grammar": "AMBIGUOUS",
+          "lexer": "dynamic",
+          "note": "歧义显式保留，用独立歧义小文法",
+          "parser": "earley"
+        },
+        "status": "PASS",
+        "strategy": "earley_explicit_ambiguity",
+        "tree_repr": "Tree(Token('RULE', 'start'), [])"
+      },
+      "lalr_basic": {
+        "grammar_kind": "FORMAL_DSL",
+        "input": "problem map-coloring-001 {\n  family graph-coloring;\n  mode decision;\n  colors 3;",
+        "note": "第 40 轮默认路径",
+        "rule_level_provenance": {
+          "meta_empty": false,
+          "meta_line": 1,
+          "meta_present": true
+        },
+        "spec": {
+          "grammar": "FORMAL_DSL",
+          "lexer": "basic",
+          "note": "第 40 轮默认路径",
+          "parser": "lalr",
+          "propagate_positions": true
+        },
+        "status": "PASS",
+        "strategy": "lalr_basic",
+        "tree_repr": "Tree(Token('RULE', 'start'), [Tree(Token('RULE', 'problem'), [Token('NAME', 'map-coloring-001'), Tree(Token('RULE', 'family_decl'), [Token('NAME', 'graph-coloring')]), Tree(Token('RULE', 'mode_decl'),"
+      },
+      "lalr_contextual": {
+        "grammar_kind": "FORMAL_DSL",
+        "input": "problem map-coloring-001 {\n  family graph-coloring;\n  mode decision;\n  colors 3;",
+        "note": "上下文相关 lexer",
+        "rule_level_provenance": {
+          "meta_empty": false,
+          "meta_line": 1,
+          "meta_present": true
+        },
+        "spec": {
+          "grammar": "FORMAL_DSL",
+          "lexer": "contextual",
+          "note": "上下文相关 lexer",
+          "parser": "lalr",
+          "propagate_positions": true
+        },
+        "status": "PASS",
+        "strategy": "lalr_contextual",
+        "tree_repr": "Tree(Token('RULE', 'start'), [Tree(Token('RULE', 'problem'), [Token('NAME', 'map-coloring-001'), Tree(Token('RULE', 'family_decl'), [Token('NAME', 'graph-coloring')]), Tree(Token('RULE', 'mode_decl'),"
+      }
+    },
+    "schema": "polyglotlab-lark-optional-strategies/1.0"
+  }
+}

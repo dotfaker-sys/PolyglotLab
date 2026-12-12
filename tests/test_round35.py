@@ -14,6 +14,8 @@ import zipfile
 from functools import partial
 from pathlib import Path
 
+import pytest  # 第48轮:制品缺失skip守卫
+
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "supply_chain" / "l6_environment_manifest.json"
 ZIP = ROOT.parent / "PolyglotLab_release.zip"
@@ -69,6 +71,8 @@ def test_l6_manifest_covers_all_44_4_fields_without_claiming_performance():
 
 
 def test_l6_manifest_is_deterministic_and_has_no_host_specific_paths():
+    if not MANIFEST.is_file():
+        pytest.skip("L6_MANIFEST_ABSENT_IN_CLEAN_CLONE: 跑 tools/l6_env_manifest.py 可重建")
     mod = _load("l6_env_manifest")
     before = MANIFEST.read_bytes()
     assert mod.main() == 0
@@ -115,6 +119,8 @@ def _allowed_members() -> set[str]:
 
 
 def test_release_zip_contains_only_repository_files():
+    if not ZIP.is_file():
+        pytest.skip("RELEASE_ZIP_ABSENT_IN_CLEAN_CLONE: 跑 tools/g6_release.py 可重建")
     """第 35 轮修复：不再夹带 SBOM.md / NOTICE.md / native_component_audit.md。"""
     allowed = _allowed_members()
     with zipfile.ZipFile(ZIP) as z:
@@ -138,6 +144,8 @@ def test_exclude_files_covers_all_generated_documents():
 
 # ---------- 干净树重放 ----------
 def test_clean_room_replay_passes_and_is_byte_deterministic(tmp_path):
+    if not ZIP.is_file():
+        pytest.skip("RELEASE_ZIP_ABSENT_IN_CLEAN_CLONE: 跑 tools/g6_release.py 可重建")
     mod = _load("clean_room_replay")
     if not mod.worktree_clean():
         pytest.skip("CLEAN_ROOM_REQUIRES_COMMITTED_HEAD: 先提交源码改动，再对 HEAD 重放")

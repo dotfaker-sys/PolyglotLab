@@ -1,11 +1,11 @@
-# Lark DSL / Token 溯源 · Evidence Card（G0–G3 已完成，G4–G6 未开工）
-# 按《PolyglotLab 白皮书 v1.7》基线四：Lark DSL 与 Token Explorer 属后移项。
-# 本卡只记录版本核验与最小 spike，不代表已接入主 CLI / 主依赖锁，
-# 也不发布任何性能结论（L6 未开展）。
+# Lark DSL / Token 溯源 · Evidence Card（第 40 轮 G0–G6 已完成，已接入）
+# 第 40 轮：任务要求「把没做完的第三层做完」，基线四的后移裁定由本轮
+# 授权覆盖。G4–G6 已落地；G0–G3 历史记录按只追加不改写保留在下方。
+# 仍不发布任何性能结论（L6 结论为 SANDBOX_ONLY）。
 
 backend_id: lark-dsl-token-provenance
 candidate_kind: PARSER_AND_TOKEN_PROVENANCE
-status: G3_SPIKE_PASS_NOT_INTEGRATED
+status: INTEGRATED
 
 g0_identification:
   package: lark
@@ -88,19 +88,59 @@ artifact_integrity:
   full_record: "spikes/lark_token_spike/artifact_integrity.json"
   note: "wheel/sdist 本体不入库（共约 0.5 MB），只留哈希与可复现 URL"
 
-not_started:
-  - "G4 执行 Adapter：未把 DSL 解析器接入 src/polyglotlab/frontend.py、cli.py 或任何求解管线"
-  - "未定义 PolyglotLab 正式 DSL 文法（spike 里的 mini 语法只是验证 Token 溯源，不是产品语言）"
-  - "未实现 Token Explorer / 图 6 Token 溯源链的持久化与 Bundle 内嵌"
-  - "G5 差分验收：解析器不是求解后端，不适用差分；未做"
-  - "G6 供应链：未纳入 requirements.lock.txt / CycloneDX SBOM / release 依赖闭包"
-  - "未验证 Earley / CYK / contextual lexer / 独立语法生成器（只测了 LALR + standard lexer）"
-  - "未测 ambiguity='explicit'、standalone parser 生成、Nearley 导入等可选能力"
-  - "L6 性能/扩展性测试：未开展，不发布任何性能结论"
+# 以下是第 9 轮 G3 时的历史快照，只追加不改写（第 40 轮）
+not_started_historical_round9:
+- "G4 执行 Adapter：未把 DSL 解析器接入 src/polyglotlab/frontend.py、cli.py 或任何求解管线"
+- "未定义 PolyglotLab 正式 DSL 文法（spike 里的 mini 语法只是验证 Token 溯源，不是产品语言）"
+- "未实现 Token Explorer / 图 6 Token 溯源链的持久化与 Bundle 内嵌"
+- "G5 差分验收：解析器不是求解后端，不适用差分；未做"
+- "G6 供应链：未纳入 requirements.lock.txt / CycloneDX SBOM / release 依赖闭包"
+- "未验证 Earley / CYK / contextual lexer / 独立语法生成器（只测了 LALR + standard lexer）"
+- "未测 ambiguity='explicit'、standalone parser 生成、Nearley 导入等可选能力"
+- "L6 性能/扩展性测试：未开展，不发布任何性能结论"
 
-honest_boundary: |
+round40_g4_g6:
+  g4_integration:
+    module: src/polyglotlab/dsl.py
+    cli_action: "polyglotlab l3 dsl"
+    frontend_contract: "产出 validate_problem_dict 接受的 raw；load_problem_dsl 并列入口"
+    grammar: "正式 graph-coloring/decision 文法，problem/family/mode/colors/nodes/edge/seed"
+    lexer_correction: "lark 1.3.1 LALR 无 standard lexer，实测改 basic 才拿到完整 token 流"
+    solver_boundary: "解析器不承担求解、IR 语义或后端适配"
+  g5_acceptance:
+    differential: "JSON 与 DSL 两条输入路径的 IR 语义载荷等价；输入溯源字段差异如实记录"
+    token_provenance: "36 个语法 token，slice_matches / line_col_matches 全 True，0 violations"
+    two_layer: "Token 级始终带位置；规则级 Tree.meta 由 propagate_positions=True 填充"
+    negative_cases: "词法 / 数值 / 重复节点三类负例均带位置或非零诊断，绝不静默当空结果"
+  g6_supply_chain:
+    lock: "lark==1.3.1 已在 requirements.lock.txt，本轮只改注释为已接入"
+    sbom: "sbom.json + cyclonedx.json 已含，license_evidence L1 有 METADATA 哈希"
+    bundle: "spikes/round40_dsl_bundle.json 内嵌完整 token stream JSONL + sha256"
+    no_new_dependency: "G4-G6 未引入任何新包、未启用 extras、未改锁文件依赖行"
+honest_boundary_historical_round9: |
   本卡证明的是「包名解析正确、精确版本可取得且完整性可核、许可证一致、
   Token 溯源可从源文本逐项回验、错误态可定位」，不是「DSL 已接入平台」。
   按 v1.7 基线四，Lark DSL 与 Token Explorer 仍是后移项。
   下一步若要真正接入，必须定义正式文法、重跑 G4–G6、把 Token 溯源记录写进
   Experiment Bundle，并对可选 extras 重新做供应链审计。
+
+# 第 40 轮当前边界（上方历史段保留原文，只改名不涂改）
+honest_boundary: |
+  INTEGRATED 指「正式 DSL 已接入 frontend/CLI 并有 G4-G6 证据」，
+  不是「DSL 取代 JSON 成为默认问题格式」；默认路径仍是 JSON。
+  Token Ledger 只含语法 token，被 %ignore 的空白不是语法 token。
+  Earley / CYK / contextual lexer / extras 仍未验证；G0-G3 历史里叫
+  "standard lexer" 的写法在 lark 1.3.1 实测为旧别名，本轮改用 basic。
+  不发布任何解析性能结论。
+round41_optional_capabilities:
+  strategies_verified:
+    - "LALR + basic（正式 DSL，默认）"
+    - "LALR + contextual lexer（正式 DSL）"
+    - "Earley（正式 DSL）"
+    - "Earley + ambiguity='explicit'（独立歧义小文法）"
+    - "CYK（独立 CNF 小文法）"
+  standalone: "python -m lark.tools.standalone 真生成并 py_compile PASS"
+  save_load_roundtrip: "Lark.save/load 往返后仍可解析正式 DSL（1.3.1 收文件对象）"
+  propagate_positions: "开/关两层对照完成；Token 级始终带位置，规则级关闭时 meta 为空"
+  extras: "regex / nearley / atomic-cache / interegular 实测均未安装且未审计，不启用"
+  honest_boundary: "CYK 与歧义演示用独立小文法，不冒充正式 DSL 文法支持；不发布解析性能结论"

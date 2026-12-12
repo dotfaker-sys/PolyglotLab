@@ -23,14 +23,15 @@ hypothesis==6.148.0       # MPL-2.0 · wheel sha256 bacb28721d1d3c1fd0b7bed82723
 # 出与施工环境一致的依赖集合：本机得额外手工传参，环境一变制品就漂移。
 # 现全部精确锁定。它们都不是求解器运行期依赖：
 #   - psutil：Worker Runner 的可选资源观测依赖；缺失时降级为 DEGRADED_*，不伪造数值
-#   - lark：DSL/Token G3 spike 与回归测试用；**未接入运行时 frontend/CLI**
-#           （Evidence Card 状态 G3_SPIKE_PASS_NOT_INTEGRATED）
+#   - lark：第 40 轮 G4–G6 已接入 src/polyglotlab/dsl.py 与 `polyglotlab l3 dsl`；
+#           当前状态 INTEGRATED（以 backend-references/lark.yaml 为准）。
+#           下方第 9 轮 G3 快照里的 G3_SPIKE_PASS_NOT_INTEGRATED 是历史留痕，按只追加不改写保留。
 #   - networkx / jsonschema / PyYAML：测试与文档校验辅助
 psutil==7.2.2             # BSD-3-Clause · Worker 资源采样（可选，缺失即降级）
 networkx==3.7             # BSD-3-Clause · 图结构测试辅助
 jsonschema==4.26.0        # MIT · Schema 资产校验
 PyYAML==6.0.4             # MIT · YAML 输入与 Evidence Card 校验
-lark==1.3.1               # MIT · DSL/Token G3 spike（backend-references/lark.yaml）
+lark==1.3.1               # MIT · DSL/Token G0–G6 INTEGRATED（backend-references/lark.yaml）
 
 # ── 第 33 轮：第二批按验收接入（G3 spike PASS 后才进锁文件，v1.7 基线三） ──
 clingo==5.8.3            # MIT · ASP 稳定模型 · Evidence Card: backend-references/clingo.yaml
@@ -70,8 +71,11 @@ packaging==26.4           # 依赖声明解析 · 本机实测版本
 #     但**不替换运行期二进制**：会改变已验证的 G4/G5 双路径差分基线。
 #     官方 ubuntu-2404 deb 二进制需 GLIBC_2.38，宿主 glibc 2.35 不兼容，仅文件级核验。
 #
-# clingo / egglog / DuckDB / Parquet / OpenTUI / Lark / cvc5 / PySAT / MiniZinc
-# → 后续候选，按验收接入；候选不等于依赖。
+# 仍为候选、未进入锁文件：egglog（REJECTED → SPIKE，成本理由未消除）、
+# cvc5 / PySAT / MiniZinc（ solver driver 未接入）。候选不等于依赖。
+# 注：clingo / DuckDB / Parquet(pyarrow) / Lark 已于第 33/40 轮验收接入，
+# 在本文件上方；OpenTUI 是 Bun/TS 侧依赖（tui/package.json），不属于 pip 锁文件。
+# 该段旧版把已接入项一并列为「后续候选」，第 47 轮状态盘点时已更正。
 
 # ── G6 供应链状态 ──────────────────────────────────────────────
 # 已完成：精确版本锁定、4 个根 wheel 真实 SHA-256、元数据闭包 SBOM、

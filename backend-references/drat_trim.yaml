@@ -1,0 +1,48 @@
+backend_id: drat_trim
+role: "DRAT 证明独立检查器（与 CaDiCaL 求解器分离，构成独立佐证）"
+package: "drat-trim v05.22.2023（源码编译，非 Python 包）"
+upstream:
+  repository: https://github.com/marijnheule/drat-trim
+  authority: "DRAT 证明系统提出者 Marijn Heule 的仓库；GitHub API 实测 74 stars、MIT、描述 'The DRAT-trim proof checker'"
+  release_tag: v05.22.2023
+  default_branch_head: "2e3b2dc0ecf938addbd779d42877b6ed69d9a985（2024-11-25，实测，不作为 pin）"
+  source_tarball: "https://codeload.github.com/marijnheule/drat-trim/tar.gz/refs/tags/v05.22.2023"
+version_pin:
+  tag: v05.22.2023
+  source_tarball_bytes: 7290581
+  source_tarball_sha256: "9ca38a8a95ac047bb71f232f8ef1a30a6eaf157b2b87a098719018eff17c99a6"
+  vendored_binary: third_party/drat-trim/bin/drat-trim
+  binary_sha256: "a48ebed7b4b6b373d3ddbeb3368dae7622a9e17bab7fe6eb751ab996757f9fbe"
+  checksums_file: third_party/SHA256SUMS.cadical_drat.txt
+  build_recipe: third_party/BUILD_cadical_drat.md
+api_evidence:
+  - symbol: "drat-trim <cnf> <proof>：DRAT 证明验证"
+    source_path: "drat-trim --help：usage: drat-trim [INPUT] [<PROOF>] [<option> ...]"
+    local_observation: "合法证明 → s VERIFIED(rc=0)；删前 5 行 lemma → s NOT VERIFIED(rc=1)"
+  - symbol: "冗余 lemma 容错（DRAT 语义）"
+    source_path: "本地实测：翻转不在 core 的首行 lemma 仍 PASS；drat-trim 仅校验 core 内消解链，冗余行合法"
+  - symbol: "proof core 统计"
+    source_path: "本地实测输出：'28 of 11798 clauses in core'、'6 of 218 lemmas in core using 60 resolution steps'"
+test_evidence:
+  - path: "spikes/drat_certificate_spike.py"
+    local_command: "PYTHONPATH=src python3 spikes/drat_certificate_spike.py"
+    observed: "PASS：DSJC125.5 k=3 的 UNSAT 证书经 drat-trim 独立验证 s VERIFIED；含篡改反例测试（删 lemma → NOT VERIFIED）证明检查器有判别力"
+  - path: "spikes/drat_certificate_spike_result.json"
+    local_command: "见 cases[0].independent_check 与 cases[0].tamper_guard"
+environment:
+  os: "Linux x86_64, Ubuntu noble (glibc 2.39)"
+  build: "gcc -std=c99 -DLONGTYPE -O2（上游 Makefile）；有 getc_unlocked 隐式声明 warning，不影响功能"
+license:
+  spdx: MIT
+  file: "third_party/drat-trim/doc/LICENSE（Copyright 2014 Marijn Heule and Nathan Wetzler, UT Austin; 2015-2016 Marijn Heule）"
+  note: "最终发行须核对原生二进制内嵌组件（L5 仍 UNVERIFIED）"
+verification:
+  date: 2026-12-12
+  status: PASS
+  grade: "G1/G2/G3 PASS（权威仓库 + tag 源码 tarball 哈希 + 本地编译与最小 spike）；default branch head 实测但不作为 pin"
+  open_questions:
+    - "用 release tag 而非 default branch HEAD 作 pin（可复现；HEAD sha 仅记录不采纳）"
+    - "原生二进制内嵌第三方组件（L5）本环境无法枚举，发布前须上游 SBOM/法务复核"
+    - "未接入 G4 Adapter / G5 差分契约 / G6 锁文件；本轮仅 G3 spike"
+  role_boundary: "本检查器与 CaDiCaL 是两个独立程序；UNSAT 结论不靠求解器自证，符合项目独立佐证纪律"
+  rollback_path: "若检查器行为漂移：撤回 third_party/drat-trim 二进制与 SHA256SUMS 条目，UNSAT 退回 UNVERIFIED，不伪造机检证明"

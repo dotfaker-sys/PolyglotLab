@@ -84,7 +84,17 @@ class ClingoAdapter(BackendAdapter):
             with ctl.solve(yield_=True) as handle:
                 models = [m.symbols(shown=True) for m in handle]
         except (RuntimeError, ValueError, TypeError) as exc:
-            raise BudgetExceeded(f"clingo solve failed: {exc!r}") from exc
+            # 第 48 轮修复：旧写法把 RuntimeError/ValueError/TypeError 一律映射成
+            # BudgetExceeded（→TIMEOUT），把真实求解错误伪装成预算耗尽。
+            # 现只把明确超时（墙钟已过预算或异常明确指向限时中断）映射为
+            # TIMEOUT；其余异常原样上抛，由平台容错降级为 ERROR 并保留原始异常。
+            elapsed_ms = (time.monotonic() - t0) * 1000.0
+            timed_out = (elapsed_ms >= config.timeout_ms
+                         or "interrupt" in str(exc).lower()
+                         or "time limit" in str(exc).lower())
+            if timed_out:
+                raise BudgetExceeded(f"clingo solve budget exceeded: {exc!r}") from exc
+            raise
         elapsed = (time.monotonic() - t0) * 1000.0
         if not models:
             status = ResultStatus.UNSAT

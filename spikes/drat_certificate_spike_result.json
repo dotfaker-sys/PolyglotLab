@@ -1,0 +1,125 @@
+{
+  "all_expect_met": true,
+  "cases": [
+    {
+      "check_summary": [
+        "c 28 of 11798 clauses in core                            ",
+        "c 6 of 218 lemmas in core using 60 resolution steps",
+        "c 0 RAT lemmas in core; 0 redundant literals in core lemmas",
+        "c verification time: 0.041 seconds"
+      ],
+      "cnf_sha256": "32f4614cb85fa83fbdb094ac1bf078c85526ee52459a4b8a3b1e050b88049056",
+      "edges": 3891,
+      "encoding": {
+        "clauses": 11798,
+        "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+        "vars": 375
+      },
+      "expect": "UNSAT",
+      "expect_met": true,
+      "independent_check": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+          "DSJC125.5_k3.cnf",
+          "DSJC125.5_k3.drat"
+        ],
+        "returncode": 0,
+        "stderr": "",
+        "stdout": "\nc parsing input formula with 375 variables and 11798 clauses\n\nc finished parsing\n\nc detected empty clause; start verification via backward checking\n\nc 28 of 11798 clauses in core                            \n\nc 6 of 218 lemmas in core using 60 resolution steps\n\nc 0 RAT lemmas in core; 0 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 0.041 seconds\n",
+        "wall_seconds": 0.042
+      },
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 3,
+      "nodes": 125,
+      "note": "125 节点/3891 边；3 远低于已知色数下界，UNSAT 证书可在秒级机检",
+      "proof_bytes": 1416,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k3.witness",
+          "DSJC125.5_k3.cnf",
+          "DSJC125.5_k3.drat"
+        ],
+        "returncode": 20,
+        "stderr": "",
+        "stdout": "ds:               0         0.00    per phase\nc   deduplicated:                0         0.00 %  per subsumed\nc   transreds:                   0         0.00    interval\nc   transitive:                  0         0.00 %  per subsumed\nc   subirr:                      0         0.00 %  of subsumed\nc   subred:                      0         0.00 %  of subsumed\nc   subtried:                    0         0.00    tried per subsumed\nc   subchecks:                   0         0.00    per tried\nc   subchecks2:                  0         0.00 %  per subcheck\nc   elimotfsub:                  0         0.00 %  of subsumed\nc   elimbwsub:                   0         0.00 %  of subsumed\nc   eagersub:                    0         0.00 %  of subsumed\nc   eagertried:                 44         0.00    tried per eagersub\nc strengthened:                  0         0.00 %  of all clauses\nc   elimotfstr:                  0         0.00 %  of strengthened\nc   elimbwstr:                   0         0.00 %  of strengthened\nc ternary:                       0         0.00 %  of resolved\nc   phases:                      0         0.00    interval\nc   htr3:                        0         0.00 %  ternary hyper ternres\nc   htr2:                        0         0.00 %  binary hyper ternres\nc vivified:                      0         0.00 %  of all clauses\nc   vivifications:               0         0.00    interval\nc   vivifychecks:                0         0.00 %  per conflict\nc   vivifysched:                 0         0.00 %  checks per scheduled\nc   vivifyunits:                 0         0.00 %  per vivify check\nc   vivifyinst:                  0         0.00 %  per vivify check\nc   vivifysubs:                  0         0.00 %  per subsumed\nc   vivifystrs:                  0         0.00 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:                0         0.00 %  per vivifystrs\nc   vivifystred2:                0         0.00 %  per vivifystrs\nc   vivifystred3:                0         0.00 %  per vivifystrs\nc   vivifydecs:                  0         0.00    per checks\nc   vivifyreused:                0         0.00 %  per decision\nc walked:                        0         0.00    interval\nc   flips:                       0         0.00    per walk\nc   broken:                      0         0.00    per flip\nc weakened:                      0         0.00    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:         0.00    seconds\nc total real time since initialization:            0.00    seconds\nc maximum resident set size of process:           21.18    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+        "wall_seconds": 0.004
+      },
+      "tamper_guard": {
+        "mutated": "删除前 5 行 lemma（破坏消解链）",
+        "rejected": true,
+        "returncode": 1,
+        "stdout_tail": "ARNING: RAT check on proof pivot failed : [23599] 354 0\nc RAT check failed on all possible pivots\nc failed at proof line 1 (modulo deletion errors)\n\ns NOT VERIFIED\n\nc verification time: 0.041 seconds\n"
+      },
+      "verdict": "UNSAT_CERTIFIED_TAMPER_GUARD_OK"
+    },
+    {
+      "assignment_sample": {
+        "v1": 11,
+        "v2": 11,
+        "v3": 11,
+        "v4": 11,
+        "v5": 10
+      },
+      "cnf_sha256": "b25718e64b573aabc1a4a5b1c8da24c46026278718a63a31769a1b924fe4c9d9",
+      "edges": 736,
+      "encoding": {
+        "clauses": 8957,
+        "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+        "vars": 1500
+      },
+      "expect": "SAT",
+      "expect_met": true,
+      "instance": "DSJC125.1.col",
+      "instance_sha256": "5f796d4e7c395d5817e144e9f8a638c132688f0acea7418875d9070e0c0a7d7e",
+      "k": 12,
+      "nodes": 125,
+      "note": "125 节点/736 边；12 色高于已知色数上界，应可着色",
+      "proof_bytes": 0,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.1_k12.witness",
+          "DSJC125.1_k12.cnf",
+          "DSJC125.1_k12.drat"
+        ],
+        "returncode": 10,
+        "stderr": "",
+        "stdout": "ds:               0         0.00    per phase\nc   deduplicated:                0         0.00 %  per subsumed\nc   transreds:                   0         0.00    interval\nc   transitive:                  0         0.00 %  per subsumed\nc   subirr:                      0         0.00 %  of subsumed\nc   subred:                      0         0.00 %  of subsumed\nc   subtried:                    0         0.00    tried per subsumed\nc   subchecks:                   0         0.00    per tried\nc   subchecks2:                  0         0.00 %  per subcheck\nc   elimotfsub:                  0         0.00 %  of subsumed\nc   elimbwsub:                   0         0.00 %  of subsumed\nc   eagersub:                    0         0.00 %  of subsumed\nc   eagertried:                  0         0.00    tried per eagersub\nc strengthened:                  0         0.00 %  of all clauses\nc   elimotfstr:                  0         0.00 %  of strengthened\nc   elimbwstr:                   0         0.00 %  of strengthened\nc ternary:                       0         0.00 %  of resolved\nc   phases:                      0         0.00    interval\nc   htr3:                        0         0.00 %  ternary hyper ternres\nc   htr2:                        0         0.00 %  binary hyper ternres\nc vivified:                      0         0.00 %  of all clauses\nc   vivifications:               0         0.00    interval\nc   vivifychecks:                0         0.00 %  per conflict\nc   vivifysched:                 0         0.00 %  checks per scheduled\nc   vivifyunits:                 0         0.00 %  per vivify check\nc   vivifyinst:                  0         0.00 %  per vivify check\nc   vivifysubs:                  0         0.00 %  per subsumed\nc   vivifystrs:                  0         0.00 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:                0         0.00 %  per vivifystrs\nc   vivifystred2:                0         0.00 %  per vivifystrs\nc   vivifystred3:                0         0.00 %  per vivifystrs\nc   vivifydecs:                  0         0.00    per checks\nc   vivifyreused:                0         0.00 %  per decision\nc walked:                        0         0.00    interval\nc   flips:                       0         0.00    per walk\nc   broken:                      0         0.00    per flip\nc weakened:                      0         0.00    average size\nc   extensions:                  1         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:         0.00    seconds\nc total real time since initialization:            0.00    seconds\nc maximum resident set size of process:           21.43    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 10\n",
+        "wall_seconds": 0.004
+      },
+      "verdict": "SAT_VERIFIED",
+      "verification": {
+        "errors": [],
+        "level": "V1",
+        "method": "independent-witness-checker (逐边检查，不复用 lowering)",
+        "status": "PASS"
+      },
+      "witness_bytes": 7992
+    }
+  ],
+  "discipline": {
+    "not_used": "未用 CaDiCaL --checkproof / --checkprooflrat 自证",
+    "performance": "耗时仅记录，不排名、不发布性能结论",
+    "sat": "项目 verify_solution 逐边验证（不复用 CNF 编码逻辑）",
+    "unsat": "drat-trim 独立检查器验证 CaDiCaL 输出的 DRAT 证明"
+  },
+  "schema": "polyglotlab-drat-spike/1.0",
+  "spike": "dimacs-coloring-drat-independent-check",
+  "tools": {
+    "cadical": {
+      "path": "third_party/cadical/bin/cadical",
+      "sha256": "7b73df0a6d9cf3c751a1948300e5baff8e82c4d39bcd88f0c063b5f5cfb8b33e",
+      "version_line": "1.7.3 (Debian/Ubuntu cadical 1.7.4-1 包内 /usr/bin/cadical 实测 --version 输出；上游 tag/commit SHA 未核验)"
+    },
+    "drat_trim": {
+      "path": "third_party/drat-trim/bin/drat-trim",
+      "sha256": "a48ebed7b4b6b373d3ddbeb3368dae7622a9e17bab7fe6eb751ab996757f9fbe"
+    }
+  }
+}

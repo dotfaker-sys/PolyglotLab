@@ -1,0 +1,45 @@
+{
+  "current_trust_level": "DEMO_SELF_SIGNED",
+  "drill_only_no_file_written": true,
+  "kms_integration_contract": {
+    "algorithm": "Ed25519",
+    "governance": "签发主体、密钥托管、轮换由 KMS/HSM 运营方治理",
+    "key_id_rule": "sha256(Ed25519 raw public key)[:24]",
+    "replay_command": "python3 tools/external_signature.py --replay",
+    "required_files": [
+      "SHA256SUMS.external.sig",
+      "external_public_key.pem",
+      "external_signature_meta.json"
+    ],
+    "required_meta_fields": [
+      "algorithm",
+      "key_id",
+      "signed_at",
+      "signer",
+      "revoked_key_ids",
+      "trust_root_note"
+    ],
+    "revocation": "meta.revoked_key_ids 命中即 FAIL",
+    "signature_encoding": "base64",
+    "switch_effect": "trust_level: DEMO_SELF_SIGNED → EXTERNAL_SIGNATURE_VERIFIED（仅验签通过时）",
+    "verify_command": "python3 tools/external_signature.py --verify"
+  },
+  "missing_external_fact": "真实 KMS/HSM 私钥与签发主体（私钥不进沙盒）",
+  "not_claimed": [
+    "模拟密钥不冒充信任根",
+    "演练不改动真实签名文件与 trust_level"
+  ],
+  "replay_cases": 0,
+  "replay_status": "PASS",
+  "schema": "polyglotlab-external-trust-drill/1.0",
+  "status": "PASS",
+  "switch_drill": {
+    "key_id": "sha256:b02bdf626a97d21010e90bb7",
+    "note": "验签只证明清单未被改动；信任根的主体、密钥托管与轮换由签发方治理，不由本工具断言",
+    "signed_at": "2026-12-10T04:04:03.750757+00:00",
+    "signer": "DRILL_ONLY_SIMULATED_SIGNER",
+    "status": "PASS",
+    "sums_sha256": "670988aa58ad5d33b7b4e4738f379797803e0f0aab19502f99f8c506e32b0da3",
+    "trust_level": "SIMULATED_EXTERNAL_ROOT_NOT_A_TRUST_ROOT"
+  }
+}

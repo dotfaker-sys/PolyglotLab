@@ -53,10 +53,13 @@ def shrink(items: list[Any], predicate: Callable[[list[Any]], bool]) -> dict:
     n = 2
     while len(current) >= 2:
         chunk = max(1, len(current) // n)
-        subsets = [current[i:i + chunk] for i in range(0, len(current), chunk)]
+        # 第 48 轮修复：改用索引集合删除。旧写法按值过滤
+        # （complement = [x for x in current if x not in sub]）在重复元素上会多删。
+        subsets = [set(range(i, min(i + chunk, len(current))))
+                   for i in range(0, len(current), chunk)]
         reduced = False
-        for sub in subsets:
-            complement = [x for x in current if x not in sub]
+        for idx_set in subsets:
+            complement = [x for j, x in enumerate(current) if j not in idx_set]
             if complement != current and predicate(complement):
                 current = complement
                 n = max(n - 1, 2)

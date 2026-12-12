@@ -1,0 +1,42 @@
+{
+  "component": "OpenFOAM",
+  "domain_contract": {
+    "checks": {
+      "analytic_ok": true,
+      "conservation_ok": true,
+      "face_count_ok": true
+    },
+    "contract_only": true,
+    "contract_status": "PASS",
+    "evidence_sha256": "261f2565ef617b292138d392aeff43fcc8c8ddf0d6a3c68aa8b717937e29fa0b",
+    "implementation_kind": "REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK",
+    "native_stack_integrated": false
+  },
+  "g0": {
+    "available": false,
+    "error": null,
+    "http_status": null,
+    "index_url": null,
+    "native_stack_required": true,
+    "reason": "OpenFOAM 是系统级 CFD 软件，无 PyPI 发行包；需原生安装",
+    "status": "NOT_IN_PYPI_INDEX"
+  },
+  "g1": null,
+  "g2": null,
+  "g3": {
+    "reason": "G0_INDEX_UNAVAILABLE",
+    "status": "NOT_EXECUTED"
+  },
+  "kind": "domain-stack",
+  "not_claimed": [
+    "不写进 requirements.lock.txt（基线三：候选不等于依赖）",
+    "不并入默认求解路径或差分验收",
+    "不把纯 Python 参考实现冒充领域原生栈",
+    "不发布性能结论"
+  ],
+  "pip_package": null,
+  "registry_reason": "阶段 V 独立 Adapter 契约 + 纯 CPU 参考实现验收 PASS；CONTRACT_ONLY_NATIVE_STACK_NOT_INTEGRATED",
+  "registry_state": "ACCEPTED",
+  "round": 40,
+  "schema": "polyglotlab-candidate-evidence/1.0"
+}

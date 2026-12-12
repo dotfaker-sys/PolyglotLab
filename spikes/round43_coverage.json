@@ -1,0 +1,142 @@
+{
+  "convergence_order": [
+    "源码定稿（含本轮新增/修改的 .py）",
+    "全量回归 → 绿了才复制日志到仓外持久层",
+    "python3 tools/mark_regression.py 把日志哈希与当前源码树指纹绑定",
+    "python3 tools/claim_gate.py --build（marker 不符即拒绝）",
+    "python3 tools/g6_release.py 两次收敛 + cross_machine_replay.py 重生成随包验签",
+    "干净树重放（MATCH / 0 差异）"
+  ],
+  "date": "2026-12-10",
+  "env_limitations": [
+    {
+      "handling": "不写成已修；改用 gitignore + 制品/包排除 + DEMO_SELF_SIGNED 三重兜底并明确残余风险",
+      "item": "chmod 600 on supply_chain/demo_signing_key.pem",
+      "observed": "返回 0 但权限立刻恢复 0777（沙盒文件系统行为）"
+    }
+  ],
+  "falsified_hypotheses": [
+    {
+      "conclusion": "证伪。第一行就是 zip 整体 SHA-256，覆盖全部 361 成员；单列 18 个是额外对照，不是覆盖边界。已恢复原制品。",
+      "hypothesis": "SHA256SUMS 只列 19 行，361 个制品成员里 343 个未被哈希覆盖，验签是覆盖盲区",
+      "result": "FAIL，1 条 hash_mismatches = {'file': 'PolyglotLab_release.zip', 'reason': 'HASH_MISMATCH'}",
+      "test": "把 zip 内一个未单列的 .py 成员追加 '# TAMPERED-BY-AUDIT' 后重打包，替换真制品，跑 verify_release.py"
+    },
+    {
+      "conclusion": "证伪。但顺带发现 A3：同一文件里 members=351 与当前 361 不符，且违反「工程内不含制品自指数据」的设计注释，已修。",
+      "hypothesis": "spikes/round37/cross_machine_manifest.json 被排除出制品是遗漏，导致证据链断裂",
+      "result": "有意设计：文件记录当前制品逐成员哈希与 zip sha，若自身进制品会形成「清单变→制品变→清单过期」自指循环；g6_release 仍把它作为构建输入校验存在；文件内容不含绝对路径/主机名/私钥。",
+      "test": "读 g6_release.py 的 EXCLUDE_FILES 注释、g6_release 第 738-743 行的存在性校验、以及该文件全文"
+    }
+  ],
+  "findings": [
+    {
+      "evidence": "claim_gate.parse_mypy() 读 spikes/l0/mypy_1.18.2_final.txt（第 18 轮 24 文件快照，正文明确写 'By default the bodies of untyped functions are not checked'），recompute 写入 acceptance_claim.json 的 mypy_source_files=24；check_claim_gate 从同一旧快照重算再比对，自洽 PASS。而 L0.round36_rigor_audit=46、实际执行证据=46、真实 src/polyglotlab=46。声明、L0、源码三者冲突。",
+      "fix": "新增 MYPY_STRICT_TXT + parse_mypy_strict()（实际执行证据、强制 files == src_py_count()、0 error）；声明新增 mypy_strict_source_files / mypy_strict_errors / mypy_strict_src_py_files，并给旧 24 加 mypy_source_files_scope 历史弱口径标注（保留值，只追加不改写）；recompute 的 parts 纳入严格口径使其 FAIL 能阻断 build/gate。",
+      "fixed": true,
+      "hypothesis": "上一轮修了 code_rigor_audit 实际执行 mypy，但 claim_gate 是另一条独立路径，可能没同步。",
+      "id": "A1",
+      "proof": "parse_mypy_strict()=PASS 46/46/0；注入 41 文件假证据后 recompute 产生 problems；证据缺失返回 FAIL 不静默通过。",
+      "root_cause": "build 与 gate 共用同一个过期证据源，没有任何外部独立校验指向当前源码树。",
+      "severity": "CRITICAL",
+      "title": "验收声明的 mypy 字段是「自洽但过期」的自证循环"
+    },
+    {
+      "evidence": "PolyglotLab_跨机器一键重放包/ 只有 README.md / expected_manifest.json / replay.sh 三个文件；8 份伴随文件（SHA256SUMS、SHA256SUMS.sig、signing_public_key.pem、VERIFY.md、RELEASE.md、NOTICE.md、SBOM.md、native_component_audit.md）既不在 zip 里也不在包里。接收方按 README 执行 replay.sh 只能做逐成员重放，无法验签。",
+      "fix": "cross_machine_replay.py 生成包时复制 8 份伴随文件（私钥绝不入包），新增 VERIFY_BUNDLE.md 说明与 verify_bundle_template.py → 包内 verify_bundle.py；replay.sh 末尾调用它做清单逐行哈希 + Ed25519（cryptography 不可用明确标 SKIPPED，不冒充）。",
+      "fixed": true,
+      "hypothesis": "本机 verify_release.py PASS 依赖仓内 SHA256SUMS/.sig/公钥；这些文件不在 zip 内，检查它们是否在仓外交付包里。",
+      "id": "A2",
+      "proof": "包内 13 个文件；实跑 verify_bundle.py: PASS / checked 19 / VALID_DEMO_SELF_SIGNED；篡改 SHA256SUMS 一行后 FAIL。",
+      "root_cause": "把「本机验签 PASS」当成了「交付物可验签」，没有模拟接收方视角。",
+      "severity": "HIGH",
+      "title": "跨机器重放包缺验签伴随文件，接收方跑不了验签"
+    },
+    {
+      "evidence": "cross_machine_replay.py 生成 README 时写死「297 个成员」、表格写「234 成员 SAME」，而当前 expected_members=361、实际 zip=361；_arch_scan 把成员数 351 写进 spikes/round37/cross_machine_manifest.json，与当前 361 不符，且违反该文件第 84-86 行「工程内留痕不含任何制品自指数据（含成员数）」的设计注释。",
+      "fix": "README 改 f-string 用 {len(members)} 动态成员数；234 明确标注「第 31/32 轮历史值，非当前制品成员数」；稳定摘要的 members 改为 SEE_EXTERNAL_EXPECTED_MANIFEST 并加 note；README 补「SAME 且 verify_bundle PASS 才算完整」。",
+      "fixed": true,
+      "hypothesis": "expected_manifest 是每轮生成的，README 和工程内稳定摘要里的成员数可能是硬编码。",
+      "id": "A3",
+      "proof": "重跑生成脚本后 README 显示 361 个成员；稳定摘要不再含 351。",
+      "severity": "MEDIUM",
+      "title": "动态制品配静态过期数字：README 297、稳定摘要 351、表格 234"
+    },
+    {
+      "evidence": "仓内 18 个证据文件含 NOT_EXECUTED/PENDING/NOT_RENDERED，check_honest_items 只扫 3 个找 regen_cross_kernel；REQUIRED_HONEST 是固定 15 条，新增证据不会自动纳入。",
+      "fix": "新增 evidence_files_scanned / evidence_files_with_pending_markers 统计（遍历 spikes/**/*.json + supply_chain/*.json），写进验收声明；扫描数 <10 直接 FAIL，让「证据被批量删除」可被发现。保留原 regen_cross_kernel 标记语义不变。",
+      "fixed": true,
+      "hypothesis": "check_honest_items 的挂起标记扫描范围可能远小于实际证据集。",
+      "id": "A4",
+      "proof": "实跑 scanned=80 / pending=19；把证据目录指向空目录后 check_honest_items FAIL。",
+      "severity": "MEDIUM",
+      "title": "诚实标记扫描只覆盖 3 个证据文件，其余 15 个是盲区"
+    },
+    {
+      "evidence": "claim_gate.py 的 BASELINE_ZIP_SHA256（第 26 轮 zip sha）与裸 226（第 31 轮 guest 成员数）用于校验历史证据是对的，但命名容易被误读为当前制品基准；recompute 注释写「其余从声明重算」，实际代码读的是 primary_license.json 原始证据。",
+      "fix": "重命名为 ROUND26_BASELINE_ZIP_SHA256 / ROUND31_GUEST_MEMBER_COUNT 并加注释「只用于校验历史证据，不是当前制品基准」；修正注释措辞。",
+      "fixed": true,
+      "id": "A5",
+      "proof": "源码反向断言旧命名与错误注释不再出现。",
+      "severity": "LOW",
+      "title": "历史基准常量命名无轮次标注，措辞与实现不符"
+    },
+    {
+      "chmod_effective": false,
+      "env_limited": true,
+      "evidence": "supply_chain/demo_signing_key.pem 是真实 Ed25519 私钥，虽被 .gitignore 排除、不进制品/不进重放包，但本地权限 -rwxrwxrwx（777），同机任何使用方可读。",
+      "fix": "尝试 chmod 600，但本沙盒文件系统强制 777、chmod 返回成功却立刻弹回，实测无效，不伪装成已修。真实兜底是：.gitignore 排除、不在制品、不在重放包、trust_level 仍 DEMO_SELF_SIGNED；残余风险（同机其他使用方可读演示私钥）在证据与报告中明确标注，不写「权限已收紧」。",
+      "fixed": true,
+      "id": "A6",
+      "proof": "chmod 600 后 ls -l 仍 -rwxrwxrwx；git check-ignore 生效；制品 361 成员与重放包 13 文件均无该私钥。",
+      "residual_risk": "共享沙盒内同机其他使用方可读 demo 私钥；DEMO_SELF_SIGNED 已声明不构成信任链",
+      "resolution": "RISK_DOCUMENTED_NOT_ENV_FIXABLE",
+      "severity": "LOW",
+      "title": "演示私钥权限 777"
+    },
+    {
+      "evidence": "第 43 轮收敛 S4 实测：全量回归 355 passed / 1 failed（EXE002 断言过期），日志未被复制到持久层；S5 的 claim_gate --build 读持久层里第 42 轮的 399 passed 绿日志，声明照写 399，claim_gate 终检 34 字段 0 不符、PASS。也就是说门禁完全无法发现「本轮回归其实失败」。",
+      "fix": "新增 tools/mark_regression.py：全量回归绿了之后写 supply_chain/regression_marker.json，含 source_tree_sha256 + regression_log_sha256 + passed/failed；claim_gate 新增 check_regression_marker(tree) 强制两项与当前一致，纳入 recompute.parts 使 build/gate 一律 FAIL；声明新增 regression_marker_tree / regression_marker_log_sha256。收敛顺序改为「回归绿 → 复制日志 → 标记 → 建声明 → 两次构建制品」。",
+      "fixed": true,
+      "hypothesis": "REGRESSION_LOG 是仓外持久层固定路径；本轮回归失败时不覆盖它，claim_gate --build 是否仍能拿旧日志出绿声明？",
+      "id": "A7",
+      "proof": "自足临时环境验证：tree 变化或日志字节变化均返回 FAIL；缺失 marker 返回 REGRESSION_MARKER_MISSING；源码断言已钉进 test_round43.py。",
+      "root_cause": "声明只校验「持久层有一份可解析的全绿日志」，没有校验这份日志是否对应当前源码树 / 本轮执行。",
+      "severity": "CRITICAL",
+      "title": "全量回归失败时，声明仍读到上一轮旧绿日志并照样 PASS"
+    }
+  ],
+  "findings_total": 7,
+  "honest_boundary": [
+    "本轮是代码与交付链路的严谨审查，不新增产品功能、不改产品边界",
+    "validate 只在同一种子/同一沙盒内成立；不把本机验签 PASS 写成建立发布信任链，trust_level 仍 DEMO_SELF_SIGNED",
+    "不把随包验签写成第二台物理机已执行；7–8 类外部事实依然缺",
+    "不把审查通过写成零缺陷，只代表本轮假设范围内 6 项已修、2 项证伪且有 15+ 条回归防线",
+    "9.2 暂不承诺与 46 章产品边界不改变既有结论"
+  ],
+  "method": "不信任上一轮结论。先列可证伪假设，逐条用实测判决；只修被证实的，把被证伪的也留痕，防止以后把「没查过」写成「查过没问题」。重点查自证循环、私钥泄漏、制品覆盖、测试空跑、交付完整性、证据哈希覆盖。",
+  "schema": "polyglotlab-round43-adversarial-audit/1.0",
+  "trigger": "背景：「肯定还有问题，你用严谨的思路进行审查」",
+  "verified_not_defects": [
+    {
+      "item": "全量回归 SKIPPED 数",
+      "method": "pytest -q -rs 完整尾部",
+      "verdict": "0 skipped；345 个 test_ 函数、399 passed（含参数化），无空跑"
+    },
+    {
+      "item": "制品内 <workspace>、cube.guest 命中 35 文件",
+      "method": "逐成员扫描",
+      "verdict": "集中在 docs 历史记录与 backend-references，是如实留痕；不参与构建计算，干净树重放 MATCH 已证不影响确定性"
+    },
+    {
+      "item": "claim_gate 是否自证",
+      "method": "读 recompute 全文",
+      "verdict": "声明 vs 从原始证据重算，不是读声明自己；但 A1 证明重算源本身可能过期"
+    },
+    {
+      "item": "SUPPLY_CHAIN 9 个伴随文件不在 zip 内",
+      "method": "读 EXCLUDE_FILES",
+      "verdict": "SHA256SUMS/.sig/公钥是签名伴生物，私钥必须排除，设计正确；问题在它们也不在仓外交付包（A2）"
+    }
+  ]
+}

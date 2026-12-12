@@ -181,16 +181,16 @@
       "version": "0.17.6"
     },
     "ruff_full_including_EXE002": {
-      "codes": {
-        "EXE002": 89
-      },
+      "codes": {},
+      "environment_note": "第48轮重测：本工作区文件权限正常（非 virtiofs 0o777），EXE002 未复现 → findings=0；109 是第18轮 virtiofs 环境快照",
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "35b117f69f3b565aac1f12e949849400e1400b35bf70516efa40c9a60494deed",
-      "findings": 89
+      "evidence_bytes": 2,
+      "evidence_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "findings": 0
     },
-    "source_tree_files": 89,
+    "source_tree_files": 113,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "f0c0edb55c4e51754a6054ad72bfdc53ef538b844a90fad280b1221e1a93d053"
+    "source_tree_sha256": "fe8f7c799615628cae24243ec9aa6bab460ef83288a5f0a121472a4b1b5190e4"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -605,8 +605,8 @@
     "mypy_strict_errors": 0,
     "mypy_strict_errors_before": 15,
     "mypy_strict_evidence": "spikes/round36/mypy_strict.txt",
-    "mypy_strict_evidence_sha256": "02a88e044e14b966c27f6c162bdcba751601b93ba0a212fa2151bd889d9688ef",
-    "mypy_strict_files_checked": 41,
+    "mypy_strict_evidence_sha256": "a97cee1ee1bdb5e2d1ca7098f7b33a6c6a21263225643192fdeb78654687ed89",
+    "mypy_strict_files_checked": 46,
     "no_type_ignore": true,
     "old_mypy_evidence": {
       "errors": 0,
@@ -615,12 +615,40 @@
     },
     "remediation": "严格口径实际执行留痕 + 本登记 + tests/test_round36.py 强制检查",
     "root_cause": "L0 门禁只校验证据哈希与源码树指纹，未强制 mypy 报告文件数与真实源码数一致",
+    "round42_note": "第 42 轮审查器按严格口径实际执行；第 43 轮 claim_gate 亦从严格口径重算并强制等于真实源码数，旧 24 文件弱快照只作历史标注；回归日志另由 marker 绑定源码树。",
     "ruff_gated_findings": 0,
-    "source_tree_py_files": 89,
-    "source_tree_sha256": "f0c0edb55c4e51754a6054ad72bfdc53ef538b844a90fad280b1221e1a93d053",
+    "source_tree_py_files": 110,
+    "source_tree_sha256": "99e71c1e80bf52e5536dbb1903c39a2f117aeda4b23e8e77e30e22c329711153",
     "stale_mypy_evidence_detected": true,
     "tool_note": "mypy 1.18.2 由审查环境临时安装，不进 requirements.lock.txt；干净树重放不依赖它",
     "true_fix": true
+  },
+  "round44_rigor": {
+    "findings": [
+      "F1 tools/l6_env_manifest.py::_stabilize 只剥离 dict 宿主字段，标量 cpu_model 被跳过；宿主 CPU 型号 9K65→9754 漂移写进制品，破坏字节确定性",
+      "F2 tests/test_round42.py 的 mypy 严格检查未带 --cache-dir，virtiofs 上 SQLite 缓存写事务超 180s 超时；L0 证据早记录该限制",
+      "F1 回归盲区：漂移测试只 patch MemTotal/kernel release，未覆盖标量 cpu_model"
+    ],
+    "fixes": [
+      "标量宿主值改为只记 observed_type + snapshot_ref，原值进仓外快照",
+      "漂移测试补 /proc/cpuinfo 的 cpu_model 漂移",
+      "mypy 测试加 --cache-dir 指向 /var/tmp，不放宽 180s 超时"
+    ],
+    "l0_policy": "门禁仍用离线证据 + 源码树指纹；本轮实际执行 ruff 0.17.6 / mypy 严格后重新落盘",
+    "mypy_strict_files": 46,
+    "ruff_version": "0.17.6",
+    "source_tree_py_files": 110,
+    "source_tree_sha256": "c3608de8ed45578bc49a59df7ad9fc154c6b624e28070d12b31663179f96c4e5",
+    "trigger": "第 44 轮整体严谨度审查：全量回归暴露 2 个失败，修后同步 L0 证据"
+  },
+  "round48_retest": {
+    "date": "2026-12-12",
+    "mypy_version": "1.18.2 (证据历史快照；本环境可执行文件为 2.4.1，不混用)",
+    "note": "第48轮解冻：EXE002 是 virtiofs 0o777 环境伪告警，本 /workspace 环境权限正常未复现（full findings=0）。mypy_1.18.2_final.txt 是第18轮弱口径历史快照（24 文件），按「历史只追加不改写」保留原值；当前真实源码覆盖数由严格口径证据 spikes/round36/mypy_strict.txt（46 文件）承担，两者口径不同不互相覆盖。ruff 0.17.6 在本环境复跑仍 0 findings（证据 [] 与源码一致）。",
+    "python": "3.11.1 (pyenv 施工机；lock 目标 3.12)",
+    "ruff_version": "0.17.6",
+    "strict_mypy_current": 46,
+    "weak_snapshot_preserved": 24
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

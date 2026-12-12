@@ -1,0 +1,43 @@
+{
+  "component": "PySAT",
+  "domain_contract": null,
+  "g0": {
+    "available": true,
+    "error": null,
+    "http_status": 200,
+    "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/python-sat/",
+    "native_stack_required": false
+  },
+  "g1": {
+    "declared_lines": [
+      "Name: python-sat",
+      "Version: 1.9.dev27",
+      "License: MIT"
+    ],
+    "metadata_file": "METADATA",
+    "metadata_sha256": "11e149186f95a9e301bfe8da26b95ed2b93f982192fb7ee81c8949c6f66479d6",
+    "status": "DECLARED"
+  },
+  "g2": {
+    "status": "PASS",
+    "symbols": "from pysat.solvers import Solver; s = Solver(name='g3'); s.add_clause([1]); s.add_clause([-1]); r = s.solve(); s.delete(); print('PYSAT_SPIKE_OK', r)"
+  },
+  "g3": {
+    "rc": 0,
+    "status": "PASS",
+    "stderr_tail": "",
+    "stdout_tail": "PYSAT_SPIKE_OK False"
+  },
+  "kind": "solver",
+  "not_claimed": [
+    "不写进 requirements.lock.txt（基线三：候选不等于依赖）",
+    "不并入默认求解路径或差分验收",
+    "不把纯 Python 参考实现冒充领域原生栈",
+    "不发布性能结论"
+  ],
+  "pip_package": "python-sat",
+  "registry_reason": "G0–G3 实测通过；可选 Adapter，未并入默认运行时",
+  "registry_state": "ACCEPTED",
+  "round": 40,
+  "schema": "polyglotlab-candidate-evidence/1.0"
+}

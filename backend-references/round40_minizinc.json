@@ -1,0 +1,44 @@
+{
+  "component": "MiniZinc",
+  "domain_contract": null,
+  "g0": {
+    "available": true,
+    "error": null,
+    "http_status": 200,
+    "index_url": "https://mirrors.cloud.tencent.com/pypi/simple/minizinc/",
+    "native_stack_required": false
+  },
+  "g1": {
+    "declared_lines": [
+      "Name: minizinc",
+      "Version: 0.10.0",
+      "License: MPL-2.0",
+      "Classifier: License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+    ],
+    "metadata_file": "METADATA",
+    "metadata_sha256": "9b5ce19595d9131cb5df5b695a62aacf5f80094ed6a5a1d29372939a8e7c258a",
+    "status": "DECLARED"
+  },
+  "g2": {
+    "status": "PASS",
+    "symbols": "import minizinc; print('MINIZINC_IMPORT_OK', getattr(minizinc, '__version__', 'unknown'), 'driver_available=', bool(getattr(minizinc, 'default_driver', None)))"
+  },
+  "g3": {
+    "rc": 0,
+    "status": "PASS",
+    "stderr_tail": "/var/tmp/polyglotlab_spikes/minizinc/minizinc/__init__.py:26: RuntimeWarning: MiniZinc was not found on the system. No default driver could be initialised.\n  warnings.warn(",
+    "stdout_tail": "MINIZINC_IMPORT_OK 0.10.0 driver_available= False"
+  },
+  "kind": "solver",
+  "not_claimed": [
+    "不写进 requirements.lock.txt（基线三：候选不等于依赖）",
+    "不并入默认求解路径或差分验收",
+    "不把纯 Python 参考实现冒充领域原生栈",
+    "不发布性能结论"
+  ],
+  "pip_package": "minizinc",
+  "registry_reason": "G0–G3 实测通过；可选 Adapter，未并入默认运行时；仅 Python 包装器 import 通过，系统 minizinc driver 不可用，不能求解",
+  "registry_state": "ACCEPTED",
+  "round": 40,
+  "schema": "polyglotlab-candidate-evidence/1.0"
+}

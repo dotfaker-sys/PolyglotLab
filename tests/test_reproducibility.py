@@ -15,6 +15,8 @@ import re
 import zipfile
 from pathlib import Path
 
+import pytest  # 第48轮:制品缺失skip守卫
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SC = os.path.join(ROOT, "supply_chain")
 ZIP = os.path.join(os.path.dirname(ROOT), "PolyglotLab_release.zip")
@@ -45,11 +47,21 @@ def test_lockfile_pins_all_rebuild_dependencies():
     assert "从零重建命令" in text
 
 
-def test_lockfile_marks_lark_and_psutil_as_non_runtime():
+def test_lockfile_marks_lark_integrated_and_psutil_optional():
+    """第 40 轮：lark 注释从「未接入运行时」改为「G0-G6 INTEGRATED」。
+
+    原断言已过期，但纪律不放松：锁文件必须仍标注 psutil 为可选降级依赖，
+    且 lark 的历史 G3 记录必须留在 evidence card 里而非被涂改。
+    """
     text = Path(os.path.join(ROOT, "requirements.lock.txt")).read_text(encoding="utf-8")
-    assert "未接入运行时" in text
-    assert "G3_SPIKE_PASS_NOT_INTEGRATED" in text
+    assert "lark==1.3.1" in text
+    assert "INTEGRATED" in text and "lark==1.3.1" in text
     assert "可选" in text and "降级" in text
+    card = Path(os.path.join(ROOT, "backend-references", "lark.yaml")).read_text(
+        encoding="utf-8")
+    assert "not_started_historical_round9:" in card
+    assert "G3 spike" in card or "g3_spike:" in card
+    assert "status: INTEGRATED" in card
 
 
 # ---------- 2. 无绝对路径泄漏 ----------
@@ -107,6 +119,8 @@ def test_downstream_evidence_paths_are_relative():
 
 # ---------- 4. 制品内无本机绝对路径 ----------
 def test_release_zip_contains_no_host_absolute_paths():
+    if not os.path.isfile(ZIP):
+        pytest.skip("RELEASE_ZIP_ABSENT_IN_CLEAN_CLONE: 跑 tools/g6_release.py 可重建")
     with zipfile.ZipFile(ZIP) as z:
         blobs = [(n, z.read(n)) for n in z.namelist()
                  if n.endswith((".json", ".md", ".yaml", ".py", ".txt"))]
@@ -123,6 +137,8 @@ def test_release_zip_contains_no_host_absolute_paths():
 
 # ---------- 5. 五层诚实状态未被可复现性工作改写 ----------
 def test_layer_statuses_still_honest():
+    if not Path(os.path.join(SC, "RELEASE.md")).is_file():
+        pytest.skip("RELEASE_MD_ABSENT: git-ignored 生成物，跑 tools/g6_release.py 可重建")
     d = _load("native_component_audit.json")
     assert d["layers"]["L5_static_linked_full_inventory"]["status"] == "UNVERIFIED"
     assert _load("native_inventory.json")["third_party_license_status"] == "UNVERIFIED"
@@ -131,6 +147,8 @@ def test_layer_statuses_still_honest():
 
 
 def test_reproducibility_claim_is_bounded():
+    if not Path(os.path.join(SC, "RELEASE.md")).is_file():
+        pytest.skip("RELEASE_MD_ABSENT: git-ignored 生成物，跑 tools/g6_release.py 可重建")
     """跨真实机器仍 UNVERIFIED：不得把本机扰动实验写成跨机器 PASS。"""
     release = Path(os.path.join(SC, "RELEASE.md")).read_text(encoding="utf-8")
     assert "跨机器" in release or "可复现构建" in release

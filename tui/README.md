@@ -23,9 +23,24 @@ POLYGLOTLAB_ROOT=$(pwd)/.. bun run src/main.ts
 | `1`–`4` | 直选 Token Explorer / AST-IR / Backend Matrix / Run Diff |
 | `↑` / `k` / `↓` / `j` | 在 Backend Matrix 里选择后端 |
 | `Enter` | 执行：Token Explorer / AST-IR → compile；Backend Matrix → run；Run Diff → compare |
-| `r` | 刷新 doctor / backends |
+| `r` | 刷新 doctor / backends / **token 流（lark 探针）** |
 | `c` | 取消在飞请求（协作式 cancel） |
 | `q` / `Esc` / `Ctrl+C` | 退出（所有路径都销毁 renderer 并恢复终端） |
+
+## Token Explorer / AST-IR 数据来源（复用 lark，不自研）
+
+两个面板显示的不是占位文案，而是**计算核心既有 lark 1.3.1 能力**的真实输出
+（lark-parser/lark 已 G0–G6 INTEGRATED）：`tui/src/token_probe.ts` 以只读
+`spawnSync` 调 `polyglotlab.cli l3 dsl`，取回 token ledger 摘要：
+
+- Token Explorer：token 总数 / NAME 过滤命中 / violations / stream SHA-256 前 16 位，
+  以及逐 token 的 `type · value · line:col · span_ok`（切片回验 + 行列回验）。
+- AST-IR：token→IR 摘要（rule_meta.line）与 JSON ≟ DSL 语义差分（`equivalent`）。
+
+探针**不新增解析逻辑、不修改 rpc.py / 生产 .py**（均在 `source_tree_sha256`
+指纹口径内），只读取已验收能力；trace 事件 `token_probe` 记录每次读取结果。
+边界：这是 token 级 + 规则级双层溯源的展示，不等于白皮书 12 章
+AST 节点级多对多 provenance 的完整验收。
 
 ## 生命周期（7.3 硬约束）
 

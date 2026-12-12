@@ -16,6 +16,13 @@ def admit(budget: dict, available: dict) -> dict:
     missing = [k for k in required if k not in budget or k not in available]
     if missing:
         return {"status": "FAIL", "reason": "INCOMPLETE_BUDGET", "missing": missing}
+    # 第 48 轮修复：必需资源可用量为 0 而预算有需求时必须 FAIL。
+    # 旧写法把 available==0 的键从 ratios 里静默剔除，全为 0 时 ratios 为空、
+    # oversell 回落 1.0 判 PASS——零资源下放行任务。
+    zero_needed = [k for k in required if available[k] <= 0 and budget[k] > 0]
+    if zero_needed:
+        return {"status": "FAIL", "reason": "ZERO_AVAILABLE_RESOURCE",
+                "zero_resources": zero_needed}
     ratios = {k: budget[k] / available[k] for k in required if available[k] > 0}
     oversell = max(ratios.values()) if ratios else 1.0
     allowed_concurrency = max(1, int(1.0 / oversell)) if oversell > 0 else 1

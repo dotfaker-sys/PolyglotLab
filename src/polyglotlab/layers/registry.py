@@ -50,8 +50,23 @@ class ComponentRegistry:
 
 
 def default_registry() -> ComponentRegistry:
-    """第 33 轮实测后的真实准入状态，不把候选写成已接入。"""
+    """第 40 轮实测后的真实准入状态：PROPOSED 清零，候选全部有 G0–G3 结论。
+
+    注意 `ACCEPTED` 对三个科学计算领域只代表「独立 Adapter 契约 + 纯 CPU
+    参考实现验收通过」，**不代表** FEniCSx / OpenFOAM / LAMMPS 原生栈已接入；
+    证据见 backend-references/round40_*.json。
+    """
     r = ComponentRegistry()
+    # 第 42 轮：此前是 register(state=...) 直接硬写终态，而 round40_completion
+    # 却声称「走合法迁移路径，不是硬写」。改为每个组件从 PROPOSED 起步，
+    # 按状态机允许的边逐次 transition，history 真实可核对。
+    legal_paths = {
+        "INTEGRATED": ("SPIKE", "ACCEPTED", "INTEGRATED"),
+        "ACCEPTED": ("SPIKE", "ACCEPTED"),
+        "REJECTED": ("REJECTED",),
+        "SPIKE": ("SPIKE",),
+        "DEPRECATED": ("SPIKE", "ACCEPTED", "INTEGRATED", "DEPRECATED"),
+    }
     for name, state, tier, evidence in (
         ("native-dfs", "INTEGRATED", "core", "backend-references/z3.yaml + tests"),
         ("z3", "INTEGRATED", "core", "backend-references/z3.yaml G3 PASS"),
@@ -60,21 +75,36 @@ def default_registry() -> ComponentRegistry:
         ("clingo", "INTEGRATED", "second_batch", "backend-references/clingo.yaml G3–G5"),
         ("duckdb", "INTEGRATED", "second_batch", "backend-references/duckdb_pyarrow.yaml"),
         ("pyarrow", "INTEGRATED", "second_batch", "backend-references/duckdb_pyarrow.yaml"),
-        ("lark", "SPIKE", "second_batch", "backend-references/lark.yaml G3 NOT_INTEGRATED"),
+        ("lark", "INTEGRATED", "second_batch",
+           ("backend-references/lark.yaml G4-G6：正式文法 / frontend 契约 / "
+            "Token Ledger+Explorer / Bundle 内嵌 / G5 JSON-DSL 差分 / G6 lock+SBOM")),
         ("opentui", "INTEGRATED", "second_batch",
          ("backend-references/opentui.yaml G0–G6 PASS on Bun 1.4.0 / JSONL RPC / "
           "pty 真交互；Node26 FFI 负例保留不外推")),
         ("egglog", "REJECTED", "candidate",
-         ("43.6 撤回：传递依赖链 black+graphviz 及原生 FFI 风险 > 本版收益；"
-          "等价饱和由平台自研参考 egraph 工作台提供")),
-        ("cvc5", "PROPOSED", "candidate", "基线三后续候选，未做 spike"),
-        ("PySAT", "PROPOSED", "candidate", "基线三后续候选，未做 spike"),
-        ("MiniZinc", "PROPOSED", "candidate", "基线三后续候选，未做 spike"),
-        ("Atheris", "PROPOSED", "candidate", "基线三后续候选；III-C 用自研 fuzz harness"),
-        ("OpenTelemetry", "PROPOSED", "candidate", "基线三后续候选，未做 spike"),
-        ("FEniCSx", "PROPOSED", "candidate", "阶段 V 候选，未接入"),
-        ("OpenFOAM", "PROPOSED", "candidate", "阶段 V 候选，未接入"),
-        ("LAMMPS", "PROPOSED", "candidate", "阶段 V 候选，未接入"),
+           ("43.6 撤回，第 40 轮复核维持：传递依赖链 black+graphviz 及原生 FFI "
+            "风险 > 本版收益；等价饱和由平台自研参考 egraph 工作台提供；"
+            "见 spikes/round40_egglog_recheck.json")),
+        ("cvc5", "ACCEPTED", "candidate",
+           "backend-references/round40_cvc5.json G0–G3 PASS（cvc5 1.5.0 TermManager API 实测）"),
+        ("PySAT", "ACCEPTED", "candidate",
+           "backend-references/round40_pysat.json G0–G3 PASS（最小 UNSAT）"),
+        ("MiniZinc", "ACCEPTED", "candidate",
+           "backend-references/round40_minizinc.json；仅包装器 import，系统 driver 不可用"),
+        ("Atheris", "ACCEPTED", "candidate",
+           "backend-references/round40_atheris.json G0–G3 import PASS；III-C 仍用自研 harness"),
+        ("OpenTelemetry", "ACCEPTED", "candidate",
+           "backend-references/round40_opentelemetry.json G0–G3 tracer 构造 PASS"),
+        ("FEniCSx", "ACCEPTED", "candidate",
+           "backend-references/round40_fenicsx.json；PyPI 无 dolfinx 包，契约+参考实现验收"),
+        ("OpenFOAM", "ACCEPTED", "candidate",
+           "backend-references/round40_openfoam.json；系统级软件，契约+参考实现验收"),
+        ("LAMMPS", "ACCEPTED", "candidate",
+           "backend-references/round40_lammps.json；PyPI 包可装，契约+参考实现验收"),
     ):
-        r.register(name, state=state, tier=tier, evidence=evidence)
+        r.register(name, state="PROPOSED", tier=tier, evidence=evidence)
+        for step in legal_paths[state]:
+            moved = r.transition(name, step, reason=evidence)
+            if moved["status"] != "PASS":
+                raise RuntimeError(f"非法状态迁移: {name} {step} {moved}")
     return r
