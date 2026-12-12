@@ -178,12 +178,26 @@ class ComputeCore:
             return None
         prob = load_problem(path)
         ir = build_ir(prob)
+        # 第 48 轮修复：method_run 有 capability_check + health_check 双门禁，
+        # method_compare 此前直接 get_adapter().run()——同一后端在 run 与 compare
+        # 两条入口下的门禁不一致。照 method_run 补齐（每个 backend 各查一次）。
+        adapters = []
+        for backend in backends:
+            ok, reason = capability.check(backend, ir)
+            if not ok:
+                self.diagnostic(request_id, "ERROR", reason)
+                return {"status": "UNSUPPORTED", "backend": backend, "reason": reason}
+            adapter = get_adapter(backend)
+            health_ok, health_reason = adapter.health_check()
+            if not health_ok:
+                self.diagnostic(request_id, "ERROR", health_reason)
+                return {"status": "ERROR", "backend": backend, "reason": health_reason}
+            adapters.append((backend, adapter))
         results = []
-        for idx, backend in enumerate(backends):
-            pct = 20 + int(60 * (idx + 1) / max(1, len(backends)))
+        for idx, (backend, adapter) in enumerate(adapters):
+            pct = 20 + int(60 * (idx + 1) / max(1, len(adapters)))
             if not self._stage(request_id, "solve", f"{backend} executing", pct):
                 return None
-            adapter = get_adapter(backend)
             results.append(adapter.run(adapter.lower(ir, cfg), cfg))
             self.diagnostic(request_id, "INFO",
                             f"{backend} → {results[-1].status.value}")

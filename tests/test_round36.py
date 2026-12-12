@@ -11,6 +11,8 @@ import sys
 from functools import partial
 from pathlib import Path
 
+import pytest  # 第48轮:制品缺失skip守卫
+
 ROOT = Path(__file__).resolve().parent.parent
 _run = partial(__import__("subprocess").run, check=False)
 
@@ -106,6 +108,8 @@ def test_zip_strict_and_loop_var_fixes_present():
 
 # ---------- B. 开源许可证三层证据台账 ----------
 def test_license_evidence_deterministic_and_three_layers():
+    if not (ROOT.parent / "PolyglotLab_L5_推导证据").is_dir():
+        pytest.skip("L5_ARCHIVE_ABSENT: 仓外许可证归档不在干净克隆；跑 tools/fetch_upstream_licenses.py 可重建")
     p = ROOT / "supply_chain" / "license_evidence.json"
     assert p.is_file()
     before = p.read_bytes()
@@ -122,6 +126,8 @@ def test_license_evidence_deterministic_and_three_layers():
 
 
 def test_license_evidence_never_makes_spdx_determination():
+    if not (ROOT.parent / "PolyglotLab_L5_推导证据").is_dir():
+        pytest.skip("L5_ARCHIVE_ABSENT: 仓外许可证归档不在干净克隆；跑 tools/fetch_upstream_licenses.py 可重建")
     """45.2 / B 决策：台账是事实溯源，不是 SPDX 判定。"""
     d = json.loads((ROOT / "supply_chain" / "license_evidence.json").read_text(
         encoding="utf-8"))

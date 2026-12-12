@@ -170,6 +170,159 @@ def source_tree_sha256() -> tuple[str, int]:
     return h.hexdigest(), n
 
 
+# ── 第 48 轮：活证据链（解冻） ─────────────────────────────────────
+# 背景：旧口径只覆盖 src/tools/tests/spikes 的 .py，第 47 轮把 TUI 探针放
+# 进 tui/src/*.ts 就"不触发 417 重收敛"——指纹的盲区成了绕过的通道。
+# 新口径 declaration_tree_sha256 覆盖所有影响声明的输入（报告规则 1）；
+# claims.json 由 tools/rebuild_evidence.py 从原始事实重算生成（规则 3），
+# 且允许 RED（如实记录 failed），不再用"全绿"把所有东西绑死（规则 2）。
+# 旧链（acceptance_claim/regression_marker/g6_release）按只追加不改写保留，
+# 作为发版前的完整证据等级；新链承担日常"改一行 → 跑一条命令"。
+
+DECLARATION_DIRS = (
+    ("src", (".py",)),
+    ("tools", (".py",)),
+    ("tests", (".py",)),
+    ("spikes", (".py",)),
+    ("tui/src", (".ts",)),
+)
+DECLARATION_EXTRA_FILES = ("requirements.lock.txt",)
+CLAIMS_PATH = os.path.join(SC, "claims.json")
+CLAIMS_SCHEMA = "polyglotlab-claims/2.0"
+
+
+def declaration_tree_sha256() -> tuple[str, int]:
+    """声明树指纹：.py 四目录 + tui/src/**/*.ts + requirements.lock.txt。"""
+    h = hashlib.sha256()
+    n = 0
+    for sub, exts in DECLARATION_DIRS:
+        base = os.path.join(ROOT, sub)
+        if not os.path.isdir(base):
+            continue
+        for dirpath, dirnames, filenames in os.walk(base):
+            dirnames[:] = sorted(
+                d for d in dirnames if d not in CACHE_DIRS and not d.startswith("demo_runs"))
+            for fn in sorted(filenames):
+                if not fn.endswith(tuple(exts)):
+                    continue
+                fp = os.path.join(dirpath, fn)
+                rel = os.path.relpath(fp, ROOT).replace(os.sep, "/")
+                h.update(rel.encode("utf-8") + b"\0")
+                h.update(Path(fp).read_bytes() + b"\0")
+                n += 1
+    for rel in DECLARATION_EXTRA_FILES:
+        fp = _p(rel)
+        h.update(rel.encode("utf-8") + b"\0")
+        h.update(Path(fp).read_bytes() + b"\0")
+        n += 1
+    return h.hexdigest(), n
+
+
+def parse_junit_xml(path: str) -> dict:
+    """从 JUnit XML 读权威计数——不解析人类可读的 pytest stdout。"""
+    import xml.etree.ElementTree as ET
+
+    try:
+        root = ET.parse(path).getroot()
+    except (OSError, ET.ParseError) as exc:
+        return {"status": "FAIL", "parse_ok": False,
+                "reason": f"JUNIT_XML_UNREADABLE: {exc!r}"}
+    suite = root.find("testsuite") if root.tag == "testsuites" else root
+    a = suite.attrib if suite is not None else {}
+    try:
+        counts = {k: int(a.get(k, 0)) for k in ("tests", "failures", "errors", "skipped")}
+    except ValueError as exc:
+        return {"status": "FAIL", "parse_ok": False,
+                "reason": f"JUNIT_XML_BAD_ATTRS: {exc!r}"}
+    failed_cases = []
+    for tc in suite.iter("testcase") if suite is not None else []:
+        if tc.find("failure") is not None or tc.find("error") is not None:
+            failed_cases.append(f"{tc.get('classname')}.{tc.get('name')}")
+    counts["passed"] = counts["tests"] - counts["failures"] - counts["errors"]
+    counts["status"] = "GREEN" if (counts["failures"] == 0 and counts["errors"] == 0) else "RED"
+    counts["failed_cases"] = sorted(failed_cases)
+    # status 承载测试结论（GREEN/RED），parse_ok 专门表示「解析成功」。
+    # 旧实现用 status=PASS 表解析成功，却被 counts 的 GREEN/RED 覆盖，调用方
+    # 误判走错分支（第 48 轮 rebuild_evidence 丢 junit_xml 字段的根因）。
+    return {"status": counts["status"], "parse_ok": True, **counts}
+
+
+def verify_claims() -> dict:
+    """第 48 轮：claims.json 活证据校验——只做一致性比对，不要求全绿。
+
+    规则：声明里记录的每个可重算事实（JUnit 计数、指纹、honest items），
+    都必须与当前原始来源重算一致。测试红了没关系，红了还谎报绿才是问题。
+    """
+    try:
+        claims = _read_json(CLAIMS_PATH)
+    except (OSError, ValueError) as exc:
+        return {"status": "FAIL", "reason": f"CLAIMS_MISSING_OR_INVALID: {exc!r}"}
+    if claims.get("schema") != CLAIMS_SCHEMA:
+        return {"status": "FAIL", "reason": "CLAIMS_SCHEMA_MISMATCH",
+                "actual": claims.get("schema")}
+    mismatches = []
+    # 1) 声明树指纹
+    tree, n = declaration_tree_sha256()
+    if claims.get("declaration_tree_sha256") != tree:
+        mismatches.append({"item": "declaration_tree_sha256",
+                           "declared": claims.get("declaration_tree_sha256"),
+                           "actual": tree,
+                           "reason": "SOURCE_CHANGED_SINCE_CLAIMS_BUILD; 跑 tools/rebuild_evidence.py"})
+    if claims.get("declaration_tree_files") != n:
+        mismatches.append({"item": "declaration_tree_files",
+                           "declared": claims.get("declaration_tree_files"), "actual": n})
+    # 2) JUnit XML 计数（证据文件本体哈希 + 解析计数双绑定）
+    junit_rel = claims.get("pytest", {}).get("junit_xml")
+    if not junit_rel:
+        mismatches.append({"item": "pytest.junit_xml", "reason": "MISSING"})
+    else:
+        jp = _p(junit_rel)
+        if not Path(jp).is_file():
+            mismatches.append({"item": "pytest.junit_xml", "reason": f"MISSING_FILE {junit_rel}"})
+        else:
+            sha = hashlib.sha256(Path(jp).read_bytes()).hexdigest()
+            if claims.get("pytest", {}).get("junit_xml_sha256") != sha:
+                mismatches.append({"item": "pytest.junit_xml_sha256",
+                                   "reason": "JUNIT_XML_CHANGED_SINCE_CLAIMS_BUILD"})
+            parsed = parse_junit_xml(jp)
+            if not parsed.get("parse_ok"):
+                mismatches.append({"item": "pytest.junit_xml_parse",
+                                   "reason": parsed.get("reason")})
+            else:
+                for k in ("tests", "passed", "failures", "errors", "skipped"):
+                    if claims.get("pytest", {}).get(k) != parsed[k]:
+                        mismatches.append({"item": f"pytest.{k}",
+                                           "declared": claims.get("pytest", {}).get(k),
+                                           "actual": parsed[k]})
+                live_failed = parsed["failed_cases"]
+                if claims.get("pytest", {}).get("failed_cases") != live_failed:
+                    mismatches.append({"item": "pytest.failed_cases",
+                                       "declared": claims.get("pytest", {}).get("failed_cases"),
+                                       "actual": live_failed})
+    # 3) honest items 不得漂移
+    honest = check_honest_items()
+    declared_honest = claims.get("honest_items")
+    live_honest = {"status": honest["status"],
+                   "violations": honest["violations"],
+                   "evidence_files_scanned": honest["evidence_files_scanned"],
+                   "evidence_files_with_pending_markers":
+                       honest["evidence_files_with_pending_markers"]}
+    if declared_honest != live_honest:
+        mismatches.append({"item": "honest_items", "declared": declared_honest,
+                           "actual": live_honest,
+                           "reason": "诚实边界状态漂移；先跑 rebuild_evidence 重算"})
+    # 4) RED 时必须有显式 grade 与 failed_cases（不许静默粉饰）
+    if claims.get("pytest", {}).get("status") == "RED" and not claims.get(
+            "pytest", {}).get("failed_cases"):
+        mismatches.append({"item": "pytest.failed_cases",
+                           "reason": "RED 却未列出失败清单"})
+    return {"status": "PASS" if not mismatches else "FAIL",
+            "mismatches": mismatches,
+            "declaration_tree_sha256": tree,
+            "declaration_tree_files": n,
+            "mode": "CLAIMS_VS_RECOMPUTED_V2"}
+
+
 def _dig(obj, dotted: str):
     cur = obj
     for part in dotted.split("."):
@@ -245,8 +398,14 @@ def check_honest_items() -> dict:
     # 证据被批量删除 / 新增证据未纳入 REQUIRED_HONEST 的情况。
     scanned = 0
     pending_files = 0
+    # 排除派生的「声明本身」：claims.json / acceptance_claim.json 是重算产物，
+    # 不是被扫描的原始证据。旧实现把它们算进去 → 生成 claims 后扫描数 +1，
+    # 声明里记的却是生成前的值，测试 self-check 随生成顺序漂移（第 48 轮修）。
+    derived_claims = {"claims.json", "acceptance_claim.json"}
     for base in ("spikes", "supply_chain"):
         for q in Path(_p(base)).rglob("*.json"):
+            if q.name in derived_claims:
+                continue
             scanned += 1
             try:
                 s = q.read_text(encoding="utf-8")
@@ -487,7 +646,10 @@ def check_regression_marker(tree: str) -> dict:
         problems.append("SOURCE_TREE_CHANGED_SINCE_REGRESSION")
     if d.get("regression_log_sha256") != log_sha:
         problems.append("REGRESSION_LOG_CHANGED_SINCE_MARK")
-    reg = parse_regression_log()
+    # 第 48 轮：必须传上面已解析的 log 路径。旧实现 parse_regression_log()
+    # 无参调用会用「定义时绑定的默认路径」，与这里算 log_sha 的 log 不一致；
+    # 注入临时日志时计数校验读错文件，门禁输出不可复现。
+    reg = parse_regression_log(str(log))
     if reg["status"] == "PASS" and (
             d.get("regression_passed") != reg["passed"] or
             d.get("regression_failed") != reg["failed"]):
@@ -507,7 +669,18 @@ def check_claim_gate() -> dict:
             {"item": "acceptance_claim.json", "reason": f"MISSING_OR_INVALID: {exc!r}"}]}
     actual = recompute()
     if actual["problems"]:
-        return {"status": "FAIL", "mismatches": actual["problems"]}
+        # 原始证据层的问题也要用统一的 mismatch 结构（带 item 键）：
+        # 否则调用方遍历 mismatches 时 KeyError，门禁输出不可复现。
+        # 第 48 轮：源码树漂移时 problems 是字符串/dict 混合，旧实现原样返回，
+        # 导致「门禁本该拒绝却抛 KeyError」，连审计结论都不稳定。
+        norm = []
+        for p in actual["problems"]:
+            if isinstance(p, dict):
+                item = p.get("item") or p.get("reason", "recompute_problem")
+                norm.append({"item": item, **p})
+            else:
+                norm.append({"item": "recompute_problem", "reason": str(p)})
+        return {"status": "FAIL", "mismatches": norm}
     live = actual["claim"]
     mismatches = []
     for key, val in live.items():
@@ -523,6 +696,15 @@ def check_claim_gate() -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if "--claims" in argv:
+        res = verify_claims()
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res["status"] == "PASS" else 1
+    if "--declaration-tree" in argv:
+        tree, n = declaration_tree_sha256()
+        print(json.dumps({"declaration_tree_sha256": tree,
+                          "declaration_tree_files": n}, indent=2))
+        return 0
     if "--build" in argv:
         out = recompute()
         if out["problems"]:

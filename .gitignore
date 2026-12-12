@@ -34,5 +34,11 @@ supply_chain/release_manifest.json
 PolyglotLab_release.zip
 *.sig
 
+# 第 48 轮：rebuild_evidence.py 的运行时生成物，含本机 python 版本与 pytest
+# 自动附加的绝对路径（skip 理由前缀）。不入库；干净克隆跑一次命令即重新生成，
+# claims.json 的 junit 哈希绑定现场文件。入库反而制造「声明与现场不符」且泄漏路径。
+supply_chain/claims.json
+spikes/evidence/junit.xml
+
 # 第 34 轮：OpenTUI / Bun 运行期依赖树不入库（bun.lock 与源码入库）
 node_modules/

@@ -96,14 +96,23 @@ def test_embedded_license_status_stays_unverified(inventory, audit):
 
 
 def test_release_md_does_not_claim_embedded_license_pass():
-    t = Path(os.path.join(SC, "RELEASE.md")).read_text(encoding="utf-8")
+    # RELEASE.md 是 git-ignored 生成物，干净克隆缺失属正常；
+    # 但「不得把 UNVERIFIED 写成 PASS」的硬约束由 audit/inventory 测试永远守住。
+    p = os.path.join(SC, "RELEASE.md")
+    if not os.path.isfile(p):
+        pytest.skip("RELEASE_MD_ABSENT_IN_CLEAN_CLONE: 跑 tools/g6_release.py 可重建")
+    t = Path(p).read_text(encoding="utf-8")
     assert "原生二进制内嵌第三方组件许可证 | **UNVERIFIED**" in t
     assert "PASS（文件级，含 `.so.*`）" in t
     assert "静态链接组件完整清单" in t
 
 
 def test_signed_manifest_covers_layered_audit():
-    sums = Path(os.path.join(SC, "SHA256SUMS")).read_text(encoding="utf-8")
+    # SHA256SUMS 是 git-ignored 生成物，缺失时跳过制品签名覆盖校验
+    p = os.path.join(SC, "SHA256SUMS")
+    if not os.path.isfile(p):
+        pytest.skip("SHA256SUMS_ABSENT_IN_CLEAN_CLONE: 跑 tools/g6_release.py 可重建")
+    sums = Path(p).read_text(encoding="utf-8")
     assert "polyglotlab/supply_chain/native_component_audit.json" in sums
 
 

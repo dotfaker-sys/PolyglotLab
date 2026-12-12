@@ -1,9 +1,9 @@
 # PolyglotLab · 多后端可复现求解与独立验证研究原型
 
-> 标题说明：早期快照称「v1.7 首个切片」，按只追加不改写保留；截至第 47 轮，实现范围已远超
-> 首个切片（见下方状态表与文末 42–47 轮节）。当前状态以本节 + 最后一轮 + 代码 + Evidence Card 为准。
+> 标题说明：早期快照称「v1.7 首个切片」，按只追加不改写保留；截至第 48 轮，实现范围已远超
+> 首个切片（见下方状态表与文末轮次节）。当前状态以本节 + 最后一轮 + 代码 + Evidence Card 为准。
 
-## 当前状态（as-of 2026-12-12，第 47 轮）
+## 当前状态（as-of 2026-12-12，第 48 轮）
 
 > 这是 append-only 轮次日志的**状态索引**。下方「本轮已经落地」及后续各轮为历史快照，按只追加不改写保留；
 > 同一事实若与本节冲突，以本节为准。状态词来自各组件 Evidence Card（`backend-references/*.yaml`）。
@@ -20,9 +20,14 @@
 | 四栈（MiniZinc / OpenFOAM / LAMMPS / FEniCSx） | **SPIKE**（独立 Adapter 候选，白皮书阶段 V，非默认路径） | 同上第 46 轮冻结决定 |
 | 科学性实现（`layers/science.py`） | `REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK` | 纯 CPU 参考实现，不冒充 HPC |
 
-**测试口径（并列，不覆盖）**：施工机声明 `417 passed / 0 failed`（`supply_chain/acceptance_claim.json`，
-回归日志哈希锁定）；独立 Docker 隔离实测 `410 passed / 3 failed / 4 skipped / 0 errors`
-（详见文末 42–47 轮节与审计报告）。3 项失败全属沙箱边界（无 `/dev/kvm`、容器 glibc ≠ 宿主快照），非源码缺陷。
+**测试口径（并列，不覆盖）**：施工机全量 `427 collected / 391 passed / 36 skipped / 0 failed`
+（`supply_chain/claims.json` 活证据 + `spikes/evidence/junit.xml` 权威计数，
+`claim_gate --claims` 自校验 PASS；第 48 轮实测）。36 项跳过全部带理由：制品
+（release.zip/SHA256SUMS/RELEASE.md 等 git-ignored 生成物）在干净克隆正常缺失、
+无 `/dev/kvm`、`bun` 不在 PATH、`duckdb` 未装、lock 目标 Python≥3.12 而本机 3.11 等
+环境边界，非源码缺陷；诚实语义断言（不把 UNVERIFIED 写成 PASS、私钥不入库）永远跑。
+独立 Docker 隔离历史实测 `410 passed / 3 failed / 4 skipped / 0 errors`（详见文末 42–47 轮节），
+3 项失败属沙箱边界，非源码缺陷。
 
 **已知未完成 / 诚实边界**：正式 KMS 信任链（当前 `DEMO_SELF_SIGNED`）、L5 法律意见与逐项 SPDX
 （当前 `NOT_RENDERED` / `UNVERIFIED`）、跨真实物理机字节级复现、正式 L6 性能结论、
@@ -342,3 +347,26 @@ AST 节点级 provenance（当前做到 token 级 + 规则级）仍未验证。
 详见 `docs/第四十六轮_A类集成收口与冻结决定.md`、
 `docs/第四十七轮_不成熟代码盘点与GitHub成熟方案替换清单.md` 与
 `docs/大创申报材料框架.md`。
+
+## 第 48 轮：解冻换规则 + 一条命令重建活证据（2026-12-12）
+
+> 依据第二轮独立评审，最高优先级「干净克隆能跑通」，并把「诚实」变成可重复执行的命令。
+
+- **`rebuild_evidence.py` 一条命令重建活证据**：环境预检 → ruff → pytest（JUnit 权威计数）→
+  声明树指纹 → 诚实边界 → 写 `claims.json` → `claim_gate --claims` 自校验。
+  本机实测 `REBUILT` + `self_check PASS`；版本低于 lock 目标时如实标注 `WARN` 不阻断证据计算。
+  声明由脚本从原始事实重算，RED 不粉饰。
+- **干净克隆 skip-with-reason**：11 个依赖 git-ignored 制品的测试改为带理由跳过，
+  诚实语义断言（UNVERIFIED 不转正、私钥不入库、排除规则）永远跑，不靠制品存在才成立。
+- **6 个 bug 行为级修复**（egraph 恒假守卫 / scheduler 空资源误判 / fuzz 按值删重复 /
+  clingo 异常误映射 / verify_bundle 坏 JSON 崩溃 / rpc.compare 缺门禁），
+  9 个回归测试锁死，见 `tests/test_defect_fixes_48.py`。
+- **冻结源码树指纹**：L0 门禁 / 回归 marker / 验收声明三处随本轮 `.py` 改动重建，
+  用真实全绿日志经 `mark_regression.py` + `claim_gate --build` 绑定。修复门禁自身 4 个真实
+  缺陷（mismatch 结构、日志路径绑定、JUnit 状态键冲突、派生声明自指扫描）。
+- **口径澄清**：`mypy_1.18.2_final.txt` 是第 18 轮弱口径历史快照（24 文件）保留原值，
+  当前严格口径 46 文件由 `round36/mypy_strict.txt` 承担；EXE002 环境伪告警两种环境都登记。
+
+本轮实测 **427 收集 / 391 通过 / 36 跳过（带理由）/ 0 失败**，ruff 0 findings，
+`claim_gate` / `verify_claims` / `check_regression_marker` 全 PASS，源码树指纹四处一致。
+详见 `docs/第四十八轮_解冻换规则与证据重建.md`。

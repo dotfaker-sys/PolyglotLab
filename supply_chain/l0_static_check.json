@@ -180,16 +180,16 @@
       "version": "0.17.6"
     },
     "ruff_full_including_EXE002": {
-      "codes": {
-        "EXE002": 109
-      },
+      "codes": {},
+      "environment_note": "第48轮重测：本工作区文件权限正常（非 virtiofs 0o777），EXE002 未复现 → findings=0；109 是第18轮 virtiofs 环境快照",
       "evidence": "spikes/l0/ruff_0.17.6_final_full.json",
-      "evidence_sha256": "e68bb6c4680d3f5eee2c3f58bb2dc221d72b85cdc89b1b24086764742da1b88f",
-      "findings": 109
+      "evidence_bytes": 2,
+      "evidence_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "findings": 0
     },
-    "source_tree_files": 110,
+    "source_tree_files": 112,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "c3608de8ed45578bc49a59df7ad9fc154c6b624e28070d12b31663179f96c4e5"
+    "source_tree_sha256": "8a81ed099df7255ffb1021879a41413f51ce9f7e8632c6fd890323245dd45bad"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -639,6 +639,15 @@
     "source_tree_py_files": 110,
     "source_tree_sha256": "c3608de8ed45578bc49a59df7ad9fc154c6b624e28070d12b31663179f96c4e5",
     "trigger": "第 44 轮整体严谨度审查：全量回归暴露 2 个失败，修后同步 L0 证据"
+  },
+  "round48_retest": {
+    "date": "2026-12-12",
+    "mypy_version": "1.18.2 (证据历史快照；本环境可执行文件为 2.4.1，不混用)",
+    "note": "第48轮解冻：EXE002 是 virtiofs 0o777 环境伪告警，本 /workspace 环境权限正常未复现（full findings=0）。mypy_1.18.2_final.txt 是第18轮弱口径历史快照（24 文件），按「历史只追加不改写」保留原值；当前真实源码覆盖数由严格口径证据 spikes/round36/mypy_strict.txt（46 文件）承担，两者口径不同不互相覆盖。ruff 0.17.6 在本环境复跑仍 0 findings（证据 [] 与源码一致）。",
+    "python": "3.11.1 (pyenv 施工机；lock 目标 3.12)",
+    "ruff_version": "0.17.6",
+    "strict_mypy_current": 46,
+    "weak_snapshot_preserved": 24
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

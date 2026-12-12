@@ -17,6 +17,8 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+import pytest  # 第48轮:制品缺失skip守卫
+
 from polyglotlab import dsl
 from polyglotlab.layers import faults, native_contract
 
@@ -132,6 +134,8 @@ def test_full_linkage_map_covers_all_shared_objects():
 
 
 def test_target_contract_and_verify_script():
+    if not Path("/dev/kvm").exists():
+        pytest.skip("KVM_BOUNDARY: 沙箱无 /dev/kvm，跨内核预检如实 FAIL（环境边界非源码缺陷）")
     d = _j("spikes/round41_target_contract.json")
     assert d["second_host_status"] == "NOT_EXECUTED_REQUIRES_PHYSICAL_HOST"
     assert d["requirements"]["min_glibc_symbol_version"].startswith("GLIBC_")

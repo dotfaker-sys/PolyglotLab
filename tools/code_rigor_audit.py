@@ -37,8 +37,8 @@ APPROVED_SWALLOWS = [
      "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据"),
     ("src/polyglotlab/env.py", 22,
      "psutil 缺失 → memory_total_mb 为 None，环境指纹明确标不可用"),
-    ("src/polyglotlab/experiment.py", 189,
-     "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理"),
+    ("src/polyglotlab/experiment.py", 203,
+     "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理（第 48 轮 verify_bundle 修复使行号从 189 平移）"),
     ("tests/test_tui.py", 169,
      "pty 键盘写入时子进程已退出属预期终止条件；测试随后显式断言退出码与 trace"),
     ("tests/test_tui.py", 186,
@@ -275,13 +275,19 @@ def main() -> int:
     d = build()
     OUT.write_text(json.dumps(d, ensure_ascii=False, indent=2,
                               sort_keys=True) + "\n", encoding="utf-8")
+    # 第 48 轮修复：审查环境未引导（POLYGLOTLAB_MYPY 缺失等）时 mypy 审计块
+    # 没有 source_files_in_tree 键，旧写法在 main() 里 KeyError 崩溃，
+    # 而不是给出结构化 FAIL。改为 .get() 容错并在缺键时显式标注。
+    mypy_audit_block = d["audits"]["mypy"]
     print(json.dumps({"status": d["overall_status"],
-        "mypy_errors": d["audits"]["mypy"]["error_count"],
+        "mypy_errors": mypy_audit_block.get("error_count"),
         "ast_unapproved": len(d["audits"]["ast"]["unapproved"]),
         "gated_ruff": d["audits"]["ruff"]["gated_findings"],
         "stale_evidence": d["audits"]["contract"]["stale_evidence_detected"],
-        "mypy_files": d["audits"]["mypy"]["files_checked_reported"],
-        "src_files": d["audits"]["mypy"]["source_files_in_tree"]},
+        "mypy_files": mypy_audit_block.get("files_checked_reported"),
+        "src_files": mypy_audit_block.get("source_files_in_tree",
+                                          "AUDIT_BLOCK_INCOMPLETE"),
+        "mypy_status": mypy_audit_block.get("status")},
         ensure_ascii=False))
     return 0 if d["overall_status"] == "PASS" else 1
 
