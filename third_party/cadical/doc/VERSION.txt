@@ -1,0 +1,1 @@
+1.7.3 (Debian/Ubuntu cadical 1.7.4-1 包内 /usr/bin/cadical 实测 --version 输出；上游 tag/commit SHA 未核验)

@@ -40,5 +40,9 @@ PolyglotLab_release.zip
 supply_chain/claims.json
 spikes/evidence/junit.xml
 
+# 第 49 轮：DRAT spike 的可再生中间产物（CNF/witness/proof 由脚本每次重建）。
+# 结果证据 spikes/drat_certificate_spike_result.json 自包含，仍入库。
+spikes/drat_spike_work/
+
 # 第 34 轮：OpenTUI / Bun 运行期依赖树不入库（bun.lock 与源码入库）
 node_modules/

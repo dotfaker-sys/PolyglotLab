@@ -1,0 +1,49 @@
+backend_id: cadical
+role: "SAT 求解器 / DRAT 证书发生器（图着色 CNF）"
+package: "cadical 1.7.4-1（Ubuntu noble universe 二进制包；非 PyPI）"
+upstream:
+  repository: https://github.com/arminbiere/cadical
+  debian_source: "cadical 1.7.4-1, Ubuntu noble/universe"
+  repository_evidence: "Debian copyright 文件 Source: 字段指向该仓库；上游 tag/commit SHA 本轮未核验（UNVERIFIED）"
+version_pin:
+  installed_version: "1.7.3（/usr/bin/cadical --version 实测）"
+  debian_package_version: "1.7.4-1"
+  version_note: "deb 版本号 1.7.4-1 与二进制自报 1.7.3 的差异如实记录，不强行对齐；版本漂移须重跑 G2/G3"
+  vendored_binary: third_party/cadical/bin/cadical
+  binary_sha256: "7b73df0a6d9cf3c751a1948300e5baff8e82c4d39bcd88f0c063b5f5cfb8b33e"
+  checksums_file: third_party/SHA256SUMS.cadical_drat.txt
+  build_recipe: third_party/BUILD_cadical_drat.md
+api_evidence:
+  - symbol: "cadical --no-binary <cnf> <proof>：输出文本 DRAT 证明"
+    source_path: "cadical --help：If '<proof>' is given then a DRAT proof is written；--no-binary 关闭二进制格式"
+    local_observation: "G3 spike：UNSAT 时 proof 1416 字节，SAT 时 0 字节"
+  - symbol: "退出码 10=SAT / 20=UNSAT"
+    source_path: "本地 spike 实测（无 SAT 解时 proof 非空、退出 20；SAT 退出 10、proof 为空）"
+  - symbol: "-w <sol>：写 competition 格式 witness（多行 `v ... 0`）"
+    source_path: "cadical --help；本地 spike 实测写出 7992 字节 witness，逐边验证 PASS"
+  - symbol: "--checkproof / --checkprooflrat（内建检查器）"
+    source_path: "cadical --help；本项目明确不使用，独立检查改用 drat-trim（见 drat_trim.yaml）"
+test_evidence:
+  - path: "spikes/drat_certificate_spike.py"
+    local_command: "PYTHONPATH=src python3 spikes/drat_certificate_spike.py"
+    observed: "PASS：DSJC125.5 k=3 UNSAT→DRAT→drat-trim s VERIFIED；DSJC125.1 k=12 SAT→witness→项目 verify_solution 逐边 PASS"
+  - path: "spikes/drat_certificate_spike_result.json"
+    local_command: "见该文件真实输出（all_expect_met=true）"
+environment:
+  os: "Linux x86_64, Ubuntu noble (glibc 2.39)"
+  acquisition: "apt-get install -y cadical（本环境出网白名单放行 mirrors.cloud.tencent.com）"
+license:
+  spdx: MIT
+  file: "third_party/cadical/doc/copyright（Debian 版权文件原文复制）"
+  note: "最终发行须重新生成 SBOM 并核对原生二进制内嵌组件（L5 仍 UNVERIFIED）"
+verification:
+  date: 2026-12-12
+  status: PASS
+  grade: "G1/G2/G3 PASS（Debian 包来源 + 版权原文 + 本地最小 spike）；上游 tag/commit SHA UNVERIFIED"
+  open_questions:
+    - "上游 tag / commit SHA 未核验（Debian 包 metadata 只给仓库 URL，标 UNVERIFIED，不伪装已确认）"
+    - "deb 版本号 1.7.4-1 与二进制自报 1.7.3 的差异未向上游确认"
+    - "原生二进制内嵌第三方组件（L5）本环境无法枚举，发布前须上游 SBOM/法务复核"
+    - "未接入 G4 Adapter / G5 差分契约 / G6 锁文件；本轮仅 G3 spike"
+    - "不发布性能结论：spike 耗时仅记录供复现核对"
+  rollback_path: "若版本漂移或平台不兼容：撤回 third_party/cadical 二进制与 SHA256SUMS 条目，证书 spike 返回 UNVERIFIED，不伪造机检证明"

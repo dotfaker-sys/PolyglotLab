@@ -1,9 +1,9 @@
 # PolyglotLab · 多后端可复现求解与独立验证研究原型
 
-> 标题说明：早期快照称「v1.7 首个切片」，按只追加不改写保留；截至第 48 轮，实现范围已远超
+> 标题说明：早期快照称「v1.7 首个切片」，按只追加不改写保留；截至第 49 轮，实现范围已远超
 > 首个切片（见下方状态表与文末轮次节）。当前状态以本节 + 最后一轮 + 代码 + Evidence Card 为准。
 
-## 当前状态（as-of 2026-12-12，第 48 轮）
+## 当前状态（as-of 2026-12-12，第 49 轮）
 
 > 这是 append-only 轮次日志的**状态索引**。下方「本轮已经落地」及后续各轮为历史快照，按只追加不改写保留；
 > 同一事实若与本节冲突，以本节为准。状态词来自各组件 Evidence Card（`backend-references/*.yaml`）。
@@ -19,6 +19,7 @@
 | egglog 14.0.0 | **REJECTED → SPIKE**（能力具备、成本理由未消除，不进锁文件、不标 INTEGRATED） | `docs/第四十六轮_A类集成收口与冻结决定.md`、`layers/egraph.py`（自研参考实现） |
 | 四栈（MiniZinc / OpenFOAM / LAMMPS / FEniCSx） | **SPIKE**（独立 Adapter 候选，白皮书阶段 V，非默认路径） | 同上第 46 轮冻结决定 |
 | 科学性实现（`layers/science.py`） | `REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK` | 纯 CPU 参考实现，不冒充 HPC |
+| UNSAT 机检证书（CaDiCaL DRAT + drat-trim 独立检查） | **G3 SPIKE PASS**（未接入 G4/G5/G6，契约未改） | `backend-references/{cadical,drat_trim}.yaml`；125 节点真实图上 UNSAT 证书 `s VERIFIED` + 篡改反例 |
 
 **测试口径（并列，不覆盖）**：施工机全量 `427 collected / 391 passed / 36 skipped / 0 failed`
 （`supply_chain/claims.json` 活证据 + `spikes/evidence/junit.xml` 权威计数，
@@ -370,3 +371,23 @@ AST 节点级 provenance（当前做到 token 级 + 规则级）仍未验证。
 本轮实测 **427 收集 / 391 通过 / 36 跳过（带理由）/ 0 失败**，ruff 0 findings，
 `claim_gate` / `verify_claims` / `check_regression_marker` 全 PASS，源码树指纹四处一致。
 详见 `docs/第四十八轮_解冻换规则与证据重建.md`。
+
+## 第 49 轮：UNSAT 机检证书 G3 最小 spike（2026-12-12）
+
+> 去玩具化第一步。验证「求解器出 DRAT 证明 + 独立检查器验证」替代穷举的可行性。
+
+- **链路跑通**：DIMACS 真实图 DSJC125.5（125 节点/3891 边）k=3 UNSAT，CaDiCaL 1.7.3
+  输出 1416 字节 DRAT，drat-trim 独立验证 `s VERIFIED`（core 仅 28/11798 子句）；
+  DSJC125.1 k=12 SAT，witness 经项目 `verify_solution` 逐边 PASS。
+  3^125 ≈ 10^59 赋值穷举不可行，证书 0.041 秒验完。
+- **反例守卫**：删证明前 5 行 lemma → `s NOT VERIFIED`（rc=1），证明检查器有判别力。
+- **来源可信**：CaDiCaL 来自 Ubuntu noble deb（MIT）；drat-trim 来自 DRAT 提出者
+  `marijnheule/drat-trim` tag v05.22.2023（MIT，源码 tarball 哈希固定）；
+  实例来自 CMU COLOR 数据集镜像。二进制/数据集逐项 SHA-256 见
+  `third_party/SHA256SUMS.cadical_drat.txt`，重建配方见 `third_party/BUILD_cadical_drat.md`。
+- **诚实边界**：两张 Evidence Card（`cadical.yaml` / `drat_trim.yaml`）标 G1/G2/G3 PASS；
+  上游 tag/commit SHA 未核验项、L5 原生二进制内嵌组件审计仍 UNVERIFIED 如实登记；
+  不发布性能结论；**本轮仅 G3 spike，未接入 G4 Adapter / G5 差分 / G6 锁文件，
+  契约 `not_in_scope` 未改**，不把 spike 写成已集成能力。
+
+详见 `docs/第四十九轮_UNSAT机检证书G3 spike.md` 与 `spikes/drat_certificate_spike_result.json`。
