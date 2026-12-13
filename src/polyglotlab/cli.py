@@ -139,18 +139,20 @@ def _execute(problem_path: str, backend_id: str, config: RunConfig, out_root: st
             "storage_mode": store.mode, "storage_note": env["storage_note"]}
 
 
-def cadical_certificate_runner(ir):
+def cadical_certificate_runner(ir, *, timeout_ms: int | None = None):
     """第 51 轮：UNSAT 默认佐证器——现场跑 CaDiCaL+drat-trim 机检证书。
 
     返回 cadical_adapter 写入的机检证书摘要 dict；二进制缺失/超时/非 UNSAT
     一律返回 None，由 verifier 回退穷举。编排层注入，verifier 保持纯函数。
+    第 54 轮：新增 `timeout_ms` 可选参数——RPC 图形入口把请求的求解预算传进来
+    （第 53 轮评审：佐证器此前固定用自己的默认预算，与请求预算脱节）。
     """
     from .adapters.cadical_adapter import CadicalAdapter
     ad = CadicalAdapter()
     if not ad.health_check()[0]:
         return None
     try:
-        cfg = RunConfig()
+        cfg = RunConfig(timeout_ms=timeout_ms) if timeout_ms else RunConfig()
         result = ad.run(ad.lower(ir, cfg), cfg)
     finally:
         ad.cleanup()

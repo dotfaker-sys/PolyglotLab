@@ -5,6 +5,16 @@
     "k_start": 3,
     "solve_timeout_seconds": 120
   },
+  "cross_reference": {
+    "k": 10,
+    "longcheck_check_timeout_seconds": 1200,
+    "longcheck_check_wall_seconds": 484.937,
+    "longcheck_generated_at_utc": "2026-12-13T11:58:52.889640+00:00",
+    "longcheck_result": "drat_k10_longcheck_result.json",
+    "longcheck_verdict": "UNSAT_CERTIFIED_TAMPER_OK",
+    "note": "本文件曲线记录主预算（见 budget 字段）下的逐 k 结论；加长预算对同一实例同一 k 的结论以上述字段为准，二者口径不同、互不覆盖",
+    "status": "AVAILABLE"
+  },
   "curve": [
     {
       "check_wall_seconds": 0.053,

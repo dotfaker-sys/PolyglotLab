@@ -3,7 +3,7 @@
 > 标题说明：早期快照称「v1.7 首个切片」，按只追加不改写保留；截至第 49 轮，实现范围已远超
 > 首个切片（见下方状态表与文末轮次节）。当前状态以本节 + 最后一轮 + 代码 + Evidence Card 为准。
 
-## 当前状态（as-of 2026-12-13，第 52 轮）
+## 当前状态（as-of 2026-12-13，第 54 轮）
 
 > 这是 append-only 轮次日志的**状态索引**。下方「本轮已经落地」及后续各轮为历史快照，按只追加不改写保留；
 > 同一事实若与本节冲突，以本节为准。状态词来自各组件 Evidence Card（`backend-references/*.yaml`）。
@@ -19,15 +19,16 @@
 | egglog 14.0.0 | **REJECTED → SPIKE**（能力具备、成本理由未消除，不进锁文件、不标 INTEGRATED） | `docs/第四十六轮_A类集成收口与冻结决定.md`、`layers/egraph.py`（自研参考实现） |
 | 四栈（MiniZinc / OpenFOAM / LAMMPS / FEniCSx） | **SPIKE**（独立 Adapter 候选，白皮书阶段 V，非默认路径） | 同上第 46 轮冻结决定 |
 | 科学性实现（`layers/science.py`） | `REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK` | 纯 CPU 参考实现，不冒充 HPC |
-| UNSAT 机检证书（CaDiCaL DRAT + drat-trim 独立检查） | **INTEGRATED**（第 50 轮 G4/G5/G6；第 51 轮起为 UNSAT 默认佐证方式） | `src/polyglotlab/adapters/cadical_adapter.py`、`tests/test_round50_drat.py`、`tests/test_round51_default_corroboration.py`、`backend-references/{cadical,drat_trim}.yaml`；DSJC125.5（125 节点/3891 边）k=3/4/5 UNSAT 机检 `s VERIFIED` + 通用反例守卫，SAT witness 逐边 V1；小图证书路径结论与穷举 4/4 一致；契约 `not_in_scope` 已移除「SAT 证书导出」 |
-| 图着色 UNSAT 机检**能力曲线** | **MEASURED**（第 52 轮；仅 UNSAT 侧，不声明色数/SAT 侧） | `spikes/drat_k_sweep.py` + `spikes/drat_k_sweep_result.json`；DSJC125.5 逐级 k=3..9 全部 UNSAT 机检通过（求解 0.005→4.786s，证明 1.4KB→40.9MB，检查 0.048→4.428s，均带反例守卫 + 编码↔原图一致性核对 `encoding_fidelity=PASS`），k=10 在 120s 预算下求解超时 → `TIMEOUT`（首个超时点，非能力边界，k≥11 未测试）；deep probe：k=10 加长到 600s 求解成功（407.9s，1.64GB 证明）但检查超 300s → `CHECK_TIMEOUT`（求解用时已接近求解预算，检查所需时长未知，不归因瓶颈）。**第 53 轮已把 k=10 查完**：证明留在仓库外持久目录复用，加长检查预算到 1200s 后 drat-trim 484.9s 验证通过 + 反例守卫拒绝 → `UNSAT_CERTIFIED_TAMPER_OK`，故 k=3..10 全部 UNSAT 机检通过（k≥11 仍未测试）。`last_certified_k=9 / first_timeout_k=10 / higher_k_tested=false`，`tests/test_round52_k_sweep.py` 16 项结构+诚实断言（按结论分支，不写死本次结果）+ `tests/test_round53_k10_longcheck.py` 8 项 |
+| UNSAT 机检证书（CaDiCaL DRAT + drat-trim 独立检查） | **INTEGRATED**（第 50 轮 G4/G5/G6；第 51 轮起为 UNSAT 默认佐证方式，CLI 与 RPC 双入口一致；第 54 轮起 RPC 佐证受请求 `timeout_ms` 硬约束并在启动前发预算消息） | `src/polyglotlab/adapters/cadical_adapter.py`、`src/polyglotlab/rpc.py`、`tests/test_round50_drat.py`、`tests/test_round51_default_corroboration.py`、`tests/test_round53_rpc_corroboration.py`、`tests/test_round54_rpc_corroboration_budget.py`、`backend-references/{cadical,drat_trim}.yaml`；DSJC125.5（125 节点/3891 边，官方镜像逐字节哈希比对一致）k=3/4/5 UNSAT 机检 `s VERIFIED` + 通用反例守卫，SAT witness 逐边 V1；小图证书路径结论与穷举 4/4 一致；契约 `not_in_scope` 已移除「SAT 证书导出」 |
+| 图着色 UNSAT 机检**能力曲线** | **MEASURED**（第 52 轮；仅 UNSAT 侧，不声明色数/SAT 侧） | `spikes/drat_k_sweep.py` + `spikes/drat_k_sweep_result.json`；DSJC125.5 逐级 k=3..9 全部 UNSAT 机检通过（求解 0.005→4.786s，证明 1.4KB→40.9MB，检查 0.048→4.428s，均带反例守卫 + 编码↔原图一致性核对 `encoding_fidelity=PASS`），k=10 在 120s 预算下求解超时 → `TIMEOUT`（首个超时点，非能力边界，k≥11 未测试）；deep probe：k=10 加长到 600s 求解成功（407.9s，1.64GB 证明）但检查超 300s → `CHECK_TIMEOUT`（求解用时已接近求解预算，检查所需时长未知，不归因瓶颈）。**第 53 轮已把 k=10 查完**：证明留在仓库外持久目录复用，加长检查预算到 1200s 后 drat-trim 484.9s 验证通过 + 反例守卫拒绝 → `UNSAT_CERTIFIED_TAMPER_OK`，故 k=3..10 全部 UNSAT 机检通过。**第 54 轮推 k=11/12**：1800s 硬超时下两级求解均截断（部分证明 7.8/8.9GB，不完整，不作结论依据），如实记 `TIMEOUT`，不推断 UNSAT/SAT；k≥11 未被证明也未被排除。`last_certified_k=9 / first_timeout_k=10 / higher_k_tested=false`（主曲线口径），`tests/test_round52_k_sweep.py` 16 项结构+诚实断言（按结论分支，不写死本次结果）+ `tests/test_round53_k10_longcheck.py` 8 项 + `tests/test_round54_k11_k12_probe.py` 4 项 |
 
-**测试口径（并列，不覆盖）**：施工机全量 `476 tests / 445 passed / 31 skipped / 0 failures / 0 errors`
-（JUnit 权威计数 `tests=476, failures=0, errors=0, skipped=31`；`claims.json` 的
-`passed=445` 口径为 `tests−failures−errors−skipped`，skipped 单独计数，故 445 + 31 = 476；
+**测试口径（并列，不覆盖）**：施工机全量 `498 tests / 467 passed / 31 skipped / 0 failures / 0 errors`
+（JUnit 权威计数 `tests=498, failures=0, errors=0, skipped=31`；`claims.json` 的
+`passed=467` 口径为 `tests−failures−errors−skipped`，skipped 单独计数，故 467 + 31 = 498；
 第 51 轮修正了旧口径 `passed=437`（曾把 31 项跳过混入通过数）。
-`claim_gate --claims` 自校验 PASS，第 53 轮实测，较第 52 轮 +17 项为第 53 轮 3 个新测试文件
-（`test_round52_k_sweep.py` +3、`test_round53_rpc_corroboration.py` +6、`test_round53_k10_longcheck.py` +8））。
+`claim_gate --claims` 自校验 PASS，第 54 轮实测，较第 53 轮 +22 项为第 54 轮 4 个新测试文件
+（`test_round54_rpc_corroboration_budget.py` +7、`test_round54_evidence_crossref.py` +5、
+`test_round54_instance_provenance.py` +6、`test_round54_k11_k12_probe.py` +4））。
 31 项跳过全部带理由：制品
 （release.zip/SHA256SUMS/RELEASE.md 等 git-ignored 生成物）在干净克隆正常缺失、
 无 `/dev/kvm`、`bun` 不在 PATH、`duckdb` 未装、lock 目标 Python≥3.12 而本机 3.11 等
@@ -53,7 +54,7 @@ AST 节点级 provenance（当前做到 token 级 + 规则级）。法律与供�
 - **阶段 I 工作包**：`worker-protocol/1.0` JSONL 协议、进程组生命周期与超时收割、
   psutil 资源观测（缺失诚实降级）、Artifact 原子提交与篡改检测；
   Soufflé Adapter 已切到统一 Worker Runner，双路径差分未回退
-- **L0 门禁已接入**：ruff 0.17.6（408 规则，`--ignore EXE002`）0 项、mypy 1.18.2 0 项 / 24 文件，状态 `GATED_ZERO_FINDINGS`；`check_l0_gate()` 用离线证据哈希校验，不现场调工具。第 16 轮基线（213/27）与 5 份原始输出原样保留；52 项 EXE002 是 virtiofs `0o777` 环境伪告警（第 18/19/20 轮共新增 5 个 .py，47→49→51→52），显式排除并留证；26 行 noqa 为逐行附理由的文档化抑制；门禁同时锁定证据哈希与源码树指纹，源码树与证据不一致即拒绝打包（第 17 轮收尾加固）
+- **L0 门禁已接入**：ruff 0.17.6（408 规则，`--ignore EXE002`）0 项、mypy 1.18.2 0 项 / 24 文件，状态 `GATED_ZERO_FINDINGS`；`check_l0_gate()` 用离线证据哈希校验，不现场调工具。第 16 轮基线（213/27）与 5 份原始输出原样保留；52 项 EXE002 是 virtiofs `0o777` 环境伪告警（第 18/19/20 轮共新增 5 个 .py，47→49→51→52），显式排除并留证；26 行 noqa 为逐行附理由的文档化抑制；门禁同时锁定证据哈希与源码树指纹，源码树与证据不一致即拒绝打包（第 17 轮收尾加固）。第 54 轮起：当前树的严格口径证据由 `round36/mypy_strict.txt` 承担（47 文件 0 项），并在锁定版本环境（`POLYGLOTLAB_MYPY` 指向 mypy==1.18.2 + types-PyYAML==6.0.12.20261206）由审查器真跑重绑，`round36_code_rigor.json` 登记 `mypy_version`，测试断言版本与文件数一致——不再依赖手工更新的口径
 - **归因修正 + 独立 userland 验证**：解包慢不是 proot 的锅（virtiofs 不支持 hard link，
   换 overlay2 从 150 s → 1.2 s）；官方 2404 二进制在独立 Ubuntu 24.04 userland 内
   G3 四项 + 三方差分 PASS。跨内核维度仍 UNVERIFIED（qemu 四项前置全缺）
@@ -371,7 +372,9 @@ AST 节点级 provenance（当前做到 token 级 + 规则级）仍未验证。
   用真实全绿日志经 `mark_regression.py` + `claim_gate --build` 绑定。修复门禁自身 4 个真实
   缺陷（mismatch 结构、日志路径绑定、JUnit 状态键冲突、派生声明自指扫描）。
 - **口径澄清**：`mypy_1.18.2_final.txt` 是第 18 轮弱口径历史快照（24 文件）保留原值，
-  当前严格口径 46 文件由 `round36/mypy_strict.txt` 承担；EXE002 环境伪告警两种环境都登记。
+  当前严格口径 47 文件由 `round36/mypy_strict.txt` 承担；EXE002 环境伪告警两种环境都登记。
+  第 54 轮：严格口径证据改由审查器在锁定版本环境真跑生成并登记 `mypy_version`（第 53 轮
+  曾用本机 2.4.1 代跑，评审指出后已按锁定口径重绑）。
 
 本轮实测 **427 收集 / 391 通过 / 36 跳过（带理由）/ 0 失败**，ruff 0 findings，
 `claim_gate` / `verify_claims` / `check_regression_marker` 全 PASS，源码树指纹四处一致。

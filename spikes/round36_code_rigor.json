@@ -93,7 +93,7 @@
     "contract": {
       "actual_src_py_files": 47,
       "claim_checked_fields": null,
-      "claim_regression_passed": 199,
+      "claim_regression_passed": 184,
       "current_fact": "当前严格口径真跑文件数与源码树一致",
       "current_mypy_reported_files": 47,
       "history_note": "第 36 轮：旧 L0 证据 24 文件、无 --check-untyped-defs，真跑暴露 15 错并修净至 41 文件。该段是历史，不是当前结论。",
@@ -110,6 +110,7 @@
       "evidence_sha256": "d65cae0083d77ec23a4483dfe03fa5cbfde2ebbad3bc4205bfa20ae5ff3edceb",
       "files_checked_reported": 47,
       "history_note": "第 36 轮曾暴露 15 个类型错误并真修；旧 24 文件快照为历史事件。",
+      "mypy_version": "mypy 1.18.2 (compiled: yes)",
       "note": "第 42 轮：审查器真跑严格口径并要求 reported == 真实源码数；第 36 轮的 41 文件旧快照按只追加不改写保留在 L0 汇总里，不作为当前结论。",
       "result_line": "Success: no issues found in 47 source files",
       "source_files_in_tree": 47,

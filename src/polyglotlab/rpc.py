@@ -45,7 +45,7 @@ def _log(message: str, stream: TextIO) -> None:
     stream.flush()
 
 
-def _corroboration_runner(backend: str):
+def _corroboration_runner(backend: str, *, timeout_ms: int | None = None):
     """第 53 轮：把第 51 轮「UNSAT 默认机检佐证」接到 RPC 两条入口（run/compare）。
 
     - cadical 后端自带 V4 机检证书（写进 result.metrics.verification），由
@@ -53,12 +53,19 @@ def _corroboration_runner(backend: str):
       成 cadical 给自己佐证（自证循环），故此处返回 None、不注入。
     - 其余后端返回 UNSAT 时注入现场 CaDiCaL + drat-trim 机检佐证（穷举退为后备），
       与 CLI execute 的默认佐证行为一致。
+    - 第 54 轮：`timeout_ms` 把请求的求解预算传给佐证器（闭包捕获），佐证子进程
+      因此被请求预算硬约束，不再固定用佐证器自己的默认预算；调用方须在佐证启动前
+      用 diagnostic 写明预算（见 method_run / method_compare）。
     - 局部导入 cli 的 runner，避开 cli 顶层 `from .rpc import serve` 造成的循环导入。
     """
     if backend == "cadical":
         return None
-    from .cli import cadical_certificate_runner  # 局部导入破循环
-    return cadical_certificate_runner
+
+    def _runner(ir):
+        from .cli import cadical_certificate_runner  # 局部导入破循环
+        return cadical_certificate_runner(ir, timeout_ms=timeout_ms)
+
+    return _runner
 
 
 class ComputeCore:
@@ -175,8 +182,15 @@ class ComputeCore:
         result = adapter.run(model, cfg)
         if not self._stage(request_id, "verify", "independent verification", 88):
             return None
-        verification = verify_result(ir, result,
-                                     certificate_runner=_corroboration_runner(backend))
+        # 第 54 轮：佐证启动前写明预算（评审：佐证器同步运行、期间 cancel 不生效，
+        # 界面会停在验证阶段——预算消息让用户知道会停多久）；并把请求的求解预算
+        # 传给佐证器，佐证子进程因此被请求预算硬约束。
+        runner = _corroboration_runner(backend, timeout_ms=cfg.timeout_ms)
+        if runner is not None and result.status.value == "UNSAT":
+            self.diagnostic(request_id, "INFO",
+                            f"UNSAT 机检佐证启动：CaDiCaL+drat-trim 同步运行，"
+                            f"预算 timeout_ms={cfg.timeout_ms}；期间 cancel 在佐证结束后生效")
+        verification = verify_result(ir, result, certificate_runner=runner)
         self.diagnostic(request_id, "INFO",
                         f"{backend} → {result.status.value}; "
                         f"evidence={verification.evidence_level.value}")
@@ -221,10 +235,16 @@ class ComputeCore:
         if not self._stage(request_id, "verify", "independent verification", 90):
             return None
         # 第 53 轮：每个后端按自身身份决定是否注入佐证器；cadical 不给自己佐证。
-        verifications = [
-            verify_result(ir, r, certificate_runner=_corroboration_runner(b)).to_dict()
-            for b, r in zip(backends, results, strict=True)
-        ]
+        # 第 54 轮：逐后端写明佐证预算并传请求预算（同 method_run）。
+        verifications = []
+        for b, r in zip(backends, results, strict=True):
+            runner = _corroboration_runner(b, timeout_ms=cfg.timeout_ms)
+            if runner is not None and r.status.value == "UNSAT":
+                self.diagnostic(request_id, "INFO",
+                                f"UNSAT 机检佐证启动（{b}）：CaDiCaL+drat-trim 同步运行，"
+                                f"预算 timeout_ms={cfg.timeout_ms}；期间 cancel 在佐证结束后生效")
+            verifications.append(
+                verify_result(ir, r, certificate_runner=runner).to_dict())
         diff = compare_all(ir, results)
         return {"backends": backends,
                 "statuses": [r.status.value for r in results],

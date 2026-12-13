@@ -1,0 +1,33 @@
+{
+  "schema": "polyglotlab-instance-provenance/1.1",
+  "round": 54,
+  "instance": "benchmarks/instances/DSJC125.5.col",
+  "local_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+  "local_bytes": 32627,
+  "file_header": {
+    "declared_source": "David Johnson (dsj@research.att.com)",
+    "declared_p_line": "p edge 125 7782",
+    "declared_nodes": 125,
+    "declared_edges_in_header": 7782,
+    "edge_lines_parsed": 3891,
+    "unique_undirected_edges": 3891,
+    "header_vs_parsed": "2×：DSJ 系官方文件头按有向弧计数、e 行按无向边列出（DSJC125.9 官方原件同口径：头 13922 = 2×6961），不是本地文件损坏",
+    "structure_checks": "无自环、无重复边、顶点均在 1..125（parse_dimacs_col 第 54 轮守卫）"
+  },
+  "official_comparison": {
+    "compared_at_utc": "2026-12-13T14:02:00Z",
+    "official_file": "DSJC125.5.col（DIMACS 图着色标准实例，David Johnson 生成）",
+    "mirror_url": "https://raw.githubusercontent.com/BartMassey/instances/main/DSJC125.5.col",
+    "mirror_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+    "hash_match": true,
+    "secondary_reference": "https://mat.tepper.cmu.edu/COLOR/instances.html（CMU COLOR 官方索引：.col.b 登记 (125, 7782)，与文件头口径一致）；https://roars.dev/npbench/graphcoloring.html 登记 (125, 3891)，与唯一无向边数一致",
+    "secondary_reference_declared": {"nodes": 125, "edges_undirected": 3891},
+    "method": "下载镜像文件逐字节 sha256 与本地文件比对，一致；两处公开索引的参数分别对应有向弧计数与无向边计数，均与文件实况吻合"
+  },
+  "parser_guard": {
+    "added_round": 54,
+    "rule": "parse_dimacs_col：头声明数 ∈ {e 行数, 2×e 行数} 才放行（两种口径都可见）；自环/重复边/越界顶点/其余头尾不一致一律 ValueError 拒绝进入编码链",
+    "note": "第 53 轮评审指出编码↔原图核对共用同一解析函数只是旁证；官方哈希比对 + 结构守卫 + 头口径核对把实例来源闭环"
+  },
+  "note": "本文件由第 54 轮生成；官方哈希比对是一次性外部操作，测试侧断言本地文件 sha256 与本记录一致，防止实例被换而记录未更新"
+}

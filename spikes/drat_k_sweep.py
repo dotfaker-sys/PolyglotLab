@@ -32,6 +32,7 @@ CADICAL = ROOT / "third_party/cadical/bin/cadical"
 DRAT_TRIM = ROOT / "third_party/drat-trim/bin/drat-trim"
 INSTANCE = ROOT / "benchmarks/instances/DSJC125.5.col"
 OUT = ROOT / "spikes/drat_k_sweep_result.json"
+LONGCHECK_OUT = ROOT / "spikes/drat_k10_longcheck_result.json"  # 第 54 轮交叉引用目标
 
 SOLVE_TIMEOUT_S = 120         # 主曲线求解硬超时：超过即 TIMEOUT，不推断
 CHECK_TIMEOUT_S = 180         # 主曲线 drat-trim 检查硬超时
@@ -50,7 +51,16 @@ def sha256(path: Path) -> str:
 
 
 def parse_dimacs_col(path: Path) -> tuple[int, list[tuple[int, int]]]:
+    """解析 DIMACS .col 实例；第 54 轮起核对文件头声明与结构完整性。
+
+    第 53 轮评审：此前只读点数，`p edge N M` 的 M 从未被核对。实测发现 DSJ
+    系官方文件（含 BartMassey/instances 镜像原件）头按有向弧计数、e 行按无向边
+    列出，M = 2 × e 行数（DSJC125.5: 7782 = 2×3891；DSJC125.9: 13922 = 2×6961）。
+    故守卫规则：声明数 ∈ {e 行数, 2×e 行数} 才放行（两种口径都如实可见），其余
+    头尾不一致、重复边、自环、顶点越界一律抛错拒绝进入编码链。
+    """
     n = 0
+    declared_edges: int | None = None
     edges: list[tuple[int, int]] = []
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
@@ -59,8 +69,21 @@ def parse_dimacs_col(path: Path) -> tuple[int, list[tuple[int, int]]]:
         parts = line.split()
         if parts[0] == "p":
             n = int(parts[2])
+            declared_edges = int(parts[3]) if len(parts) > 3 else None
         elif parts[0] == "e":
-            edges.append((int(parts[1]), int(parts[2])))
+            u, v = int(parts[1]), int(parts[2])
+            if u == v:
+                raise ValueError(f"{path.name}: 第 {len(edges)+1} 条边是自环 e {u} {v}")
+            if not (1 <= u <= n and 1 <= v <= n):
+                raise ValueError(f"{path.name}: 边 e {u} {v} 越界（p 声明 {n} 点）")
+            edges.append((u, v))
+    if declared_edges is not None and declared_edges not in (len(edges),
+                                                             2 * len(edges)):
+        raise ValueError(
+            f"{path.name}: 文件头声明 {declared_edges} 条边但解析得 {len(edges)} 条"
+            f"（既非一致也非 2× 有向弧口径）；实例头尾不一致，拒绝进入编码链")
+    if len(set(edges)) != len(edges):
+        raise ValueError(f"{path.name}: 存在重复 e 行；实例结构异常，拒绝进入编码链")
     return n, edges
 
 
@@ -418,8 +441,50 @@ def merge_deep_probe(fresh: dict, prior: dict | None) -> dict:
     return fresh
 
 
+def annotate_cross_ref(result: dict) -> dict:
+    """第 54 轮：把 k=10 加长检查的证据交叉引用写进扫描结果。
+
+    评审：扫描结果里 10 色是主预算超时、加长检查里是已证明，两份证据不互引，
+    只看扫描结果的人会停在旧结论。本函数读加长检查结果文件，在扫描结果里如实
+    拷贝其 k/结论/检查耗时（读取时复制，不猜测）；文件缺失时记 NOT_AVAILABLE，
+    不虚构。不修改本文件的任何曲线/耗时/结论字段。
+    """
+    ref = {"longcheck_result": LONGCHECK_OUT.name}
+    if not LONGCHECK_OUT.is_file():
+        ref.update({"status": "NOT_AVAILABLE",
+                    "note": "加长检查结果文件不存在；本文件的超时结论不代表该 k 已被证明或证伪"})
+        result["cross_reference"] = ref
+        return result
+    lc = json.loads(LONGCHECK_OUT.read_text(encoding="utf-8"))
+    chk = lc.get("check") or {}
+    ref.update({
+        "status": "AVAILABLE",
+        "k": chk.get("k"),
+        "longcheck_verdict": chk.get("verdict"),
+        "longcheck_check_wall_seconds": chk.get("check_wall_seconds"),
+        "longcheck_check_timeout_seconds": chk.get("check_timeout_seconds"),
+        "longcheck_generated_at_utc": chk.get("generated_at_utc"),
+        "note": ("本文件曲线记录主预算（见 budget 字段）下的逐 k 结论；加长预算对同一"
+                 "实例同一 k 的结论以上述字段为准，二者口径不同、互不覆盖"),
+    })
+    result["cross_reference"] = ref
+    return result
+
+
 def main() -> None:
     import sys
+    if "--annotate-only" in sys.argv:
+        # 只给既有结果文件补交叉引用，不重跑扫描（不改动已记录的耗时/结论）。
+        if not OUT.is_file():
+            raise SystemExit(f"{OUT} 不存在；--annotate-only 需要已有扫描结果")
+        result = json.loads(OUT.read_text(encoding="utf-8"))
+        annotate_cross_ref(result)
+        OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                       encoding="utf-8")
+        print(json.dumps({"annotated": True,
+                          "cross_reference": result["cross_reference"]},
+                         ensure_ascii=False, indent=2))
+        return
     run_deep = "--deep" in sys.argv
     prior: dict | None = None
     if OUT.is_file():
@@ -436,6 +501,7 @@ def main() -> None:
                                           result["instance_sha256"])
         result["deep_probe_reused_from_prior"] = False
     result = merge_deep_probe(result, prior)
+    result = annotate_cross_ref(result)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
                    encoding="utf-8")
     print(json.dumps({
