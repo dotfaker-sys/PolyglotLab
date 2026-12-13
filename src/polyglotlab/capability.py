@@ -72,6 +72,27 @@ REGISTRY: dict[str, dict] = {
             "最短路径优化、全可达对导出、增量维护与证明证书不在契约内",
         ],
     },
+    # ── 第三批按验收接入：SAT/DRAT 机检证书路径（第 49–50 轮） ──
+    # 与默认三路径正交：cadical 用 CNF 编码 + DRAT 机检证明，能提供另外三条
+    # 路径都没有的 UNSAT 证书（V4）。默认三路径差分保持不变，避免回退已验收
+    # 基线；证书路径由 l3 cert / 显式 --backend 单独验收。
+    "cadical": {
+        "backend_id": "cadical",
+        "adapter_version": "1.0.0",
+        "supported_ir_versions": [IR_SCHEMA_VERSION],
+        "supported_problem_kinds": ["graph-coloring/decision"],
+        "semantic_features": ["one-hot-cnf", "sat-witness", "drat-unsat-certificate"],
+        "objective_support": False,
+        "proof_support": "drat-machine-checkable-certificate",
+        "evidence_status": "INTEGRATED",  # G3 spike PASS + G4/G5 见 backend-references/cadical.yaml
+        "known_limitations": [
+            "UNSAT 由 drat-trim 独立检查器验证（非 CaDiCaL --checkproof 自证）；缺二进制/检查失败一律 UNVERIFIED",
+            "SAT witness 用项目 verify_solution 逐边检查，不复用 CNF 编码逻辑",
+            "原生二进制内嵌组件（L5）本环境无法枚举，发布前须上游 SBOM/法务复核",
+            "deb 包版本 1.7.4-1 与二进制自报 1.7.3 的差异如实记录",
+            "不并入默认 graph-coloring 三路径差分；作为独立证书路径验收",
+        ],
+    },
       # ── 第二批按验收接入：ASP（第 33 轮 G3–G5 PASS） ────────────
       "clingo": {
           "backend_id": "clingo",

@@ -187,9 +187,9 @@
       "evidence_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "findings": 0
     },
-    "source_tree_files": 113,
+    "source_tree_files": 115,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "fe8f7c799615628cae24243ec9aa6bab460ef83288a5f0a121472a4b1b5190e4"
+    "source_tree_sha256": "a2c3876dc1ff2ec734368799819fb197086c55a451a308f6e54b388c9ff4250e"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -604,8 +604,8 @@
     "mypy_strict_errors": 0,
     "mypy_strict_errors_before": 15,
     "mypy_strict_evidence": "spikes/round36/mypy_strict.txt",
-    "mypy_strict_evidence_sha256": "a97cee1ee1bdb5e2d1ca7098f7b33a6c6a21263225643192fdeb78654687ed89",
-    "mypy_strict_files_checked": 46,
+    "mypy_strict_evidence_sha256": "d65cae0083d77ec23a4483dfe03fa5cbfde2ebbad3bc4205bfa20ae5ff3edceb",
+    "mypy_strict_files_checked": 47,
     "no_type_ignore": true,
     "old_mypy_evidence": {
       "errors": 0,

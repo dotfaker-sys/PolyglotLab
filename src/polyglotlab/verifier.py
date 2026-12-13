@@ -97,11 +97,75 @@ def corroborate_unsat(ir: GraphIR) -> VerificationReport:
                               ["V4 仅对本有限实例成立；无导出证明证书"])
 
 
+def verify_unsat_certificate(ir: GraphIR, certificate: dict | None) -> VerificationReport:
+    """V4（机检证明）：验证独立检查器出具的 UNSAT 证明报告。
+
+    证书 fabricating 风险纪律（第 49/50 轮）：
+      - 只接受「独立检查器 PASS + 反例守卫 rejected」的报告；求解器自证不算。
+      - 报告缺字段 / 状态非 PASS / 反例守卫未拒绝 → UNVERIFIED，绝不写成已证明。
+      - 不重新执行外部二进制（本函数不碰文件系统）；它验证的是 cadical_adapter
+        在受控执行中写入 SolverResult.metrics 的检查器结论摘要。独立性与反例
+        守卫由 adapter 的真实子进程执行保证（见 cadical_adapter / 第五十轮文档）。
+    """
+    if not isinstance(certificate, dict):
+        return VerificationReport(
+            "UNVERIFIED", "independent-drat-checker (无证书)", EvidenceLevel.UNVERIFIED,
+            {"reason": "UNSAT 声明未附机检证书"},
+            ["仅有后端声明无独立证明；不得写成已形式化证明"],
+        )
+    status = certificate.get("status")
+    check = certificate.get("independent_check", {}) if isinstance(
+        certificate.get("independent_check"), dict) else {}
+    guard = certificate.get("tamper_guard", {}) if isinstance(
+        certificate.get("tamper_guard"), dict) else {}
+    if status != "PASS" or certificate.get("method") != "drat-trim (独立检查器) + tamper-guard":
+        return VerificationReport(
+            "UNVERIFIED", "independent-drat-checker", EvidenceLevel.UNVERIFIED,
+            {"reason": "证书状态/方法字段不满足机检口径", "certificate": certificate},
+            ["证书字段不合法；不得冒充机检证明"],
+        )
+    if check.get("returncode") != 0 or not guard.get("rejected"):
+        return VerificationReport(
+            "UNVERIFIED", "independent-drat-checker", EvidenceLevel.UNVERIFIED,
+            {"reason": "drat-trim 未独立验证通过或反例守卫未拒绝篡改证明",
+             "independent_check": check, "tamper_guard": guard},
+            ["检查器判别力不足或未独立验证；不得声称 UNSAT 已证明"],
+        )
+    if certificate.get("evidence_level") != "V4" or certificate.get("certificate") != "DRAT":
+        return VerificationReport(
+            "UNVERIFIED", "independent-drat-checker", EvidenceLevel.UNVERIFIED,
+            {"reason": "证书证据等级/类型字段不符", "certificate": certificate},
+            ["证书类型字段不合法；不得冒充 DRAT 机检证明"],
+        )
+    return VerificationReport(
+        "PASS", "independent-drat-checker (drat-trim) + tamper-guard", EvidenceLevel.V4,
+        {"method": "DRAT 机检证明（无规模上限）", "core": check.get("core", []),
+         "proof_bytes": certificate.get("proof_bytes"),
+         "tamper_guard": guard},
+        ["V4 机检证明给定 k 下无解；不等于 min_colors 最优性证明（V3 未实现）"],
+    )
+
+
+def _certificate_from_result(result: SolverResult) -> dict | None:
+    """从 SolverResult 提取 adapter 写入的机检证书摘要（若有）。"""
+    metrics = result.metrics or {}
+    v = metrics.get("verification")
+    return v if isinstance(v, dict) else None
+
+
 def verify_result(ir: GraphIR, result: SolverResult) -> VerificationReport:
     """按结果状态分派验证（19.1）。状态不会被压缩成「成功/失败」。"""
     if result.status in (ResultStatus.SAT, ResultStatus.FEASIBLE):
         return verify_solution(ir, result.solution)
     if result.status == ResultStatus.UNSAT:
+        # 第 50 轮：带机检证书走 V4 机检证明；无证书保持原穷举口径（零回退）。
+        cert = _certificate_from_result(result)
+        if isinstance(cert, dict) and cert.get("evidence_level") == "V4":
+            vr = verify_unsat_certificate(ir, cert)
+            if vr.status == "PASS":
+                return vr
+            # 证书存在但不合法：诚实返回 UNVERIFIED，不悄悄回退到穷举伪装。
+            return vr
         return corroborate_unsat(ir)
     if result.status == ResultStatus.OPTIMAL:
         return VerificationReport("UNVERIFIED", "optimality-proof-checker (未实现)",

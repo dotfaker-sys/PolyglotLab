@@ -24,8 +24,20 @@ SEMANTIC_CONTRACT = {
         "求赋值 c: V -> {0..k-1}，使得对每条边 (u,v) 属于 E 都有 c(u) != c(v)。"
     ),
     "sat_meaning": "存在至少一个合法着色",
-    "unsat_meaning": "不存在合法着色（需独立穷举或交叉验证佐证，见 6.3 / 19.1）",
-    "not_in_scope": ["min_colors 优化", "最优性证明", "SAT 证书导出"],
+    "unsat_meaning": (
+        "不存在合法着色。佐证优先级：DRAT/LRAT 机检证明证书（V4，无规模上限）"
+        "> 小规模独立穷举（V4 回退）；见 6.3 / 19.1 / 第四十九、五十轮。"
+    ),
+    # 第 50 轮：G3 spike 通过把「SAT 证书导出」从 not_in_scope 正式移入。
+    # 注意「最优性证明」（min_colors 的 V3）仍不在范围：机检证明的是「给定 k 下
+    # 无解/有解」，不等于证明 k 是最小色数。
+    "not_in_scope": ["min_colors 优化", "最优性证明"],
+    "certificate_evidence": {
+        "sat": "求解器 witness → 项目 verify_solution 逐边检查（V1，独立 lowering）",
+        "unsat": "求解器输出 DRAT/LRAT 证明 → 独立检查器 drat-trim 验证 + 反例守卫（V4）",
+        "schema": "polyglotlab-unsat-certificate/1.0",
+        "note": "证书由独立程序验证，解算器自证（如 CaDiCaL --checkproof）不作为证据",
+    },
 }
 
 
@@ -44,7 +56,7 @@ class EvidenceLevel(str, Enum):
     V1 = "V1"          # 解见证验证
     V2 = "V2"          # 小规模完备对照
     V3 = "V3"          # 最优性验证（本版不产生）
-    V4 = "V4"          # UNSAT corroboration（有限域穷举/独立编码）
+    V4 = "V4"          # UNSAT corroboration（DRAT/LRAT 机检证明优先，有限域穷举回退）
     UNVERIFIED = "UNVERIFIED"
 
 

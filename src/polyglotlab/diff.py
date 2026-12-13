@@ -41,7 +41,24 @@ def compare(ir: GraphIR, a: SolverResult, b: SolverResult) -> dict:
     if a.status == b.status == ResultStatus.UNSAT:
         report["comparable"] = True
         report["agreement"] = True
-        report["reason"] = "两条路径均声明 UNSAT；是否可信取决于各自 V4 佐证等级"
+        # 第 50 轮：若两路都带 V4 机检证书，状态一致有独立证明背书；否则
+        # 保留原保守口径（是否可信取决于各自 V4 佐证等级），不夸大一致性。
+        def _machine_checked(v: dict) -> bool:
+            """识别 V4 机检证明：兼容 adapter 原始 dict 与 VerificationReport dict。"""
+            level = v.get("evidence_level")
+            if isinstance(level, dict):  # VerificationReport.to_dict() 形态
+                level = level.get("value")
+            return (v.get("status") == "PASS" and level == "V4"
+                    and "drat-trim" in str(v.get("method", "")))
+        ver_a: dict = a.verification or {}
+        ver_b: dict = b.verification or {}
+        both_certified = _machine_checked(ver_a) and _machine_checked(ver_b)
+        report["both_machine_certified"] = both_certified
+        report["reason"] = (
+            "两条路径均声明 UNSAT，且各有独立 drat-trim 机检证明背书（V4）"
+            if both_certified
+            else "两条路径均声明 UNSAT；是否可信取决于各自 V4 佐证等级"
+        )
         return report
 
     report["comparable"] = True

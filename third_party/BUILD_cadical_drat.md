@@ -36,8 +36,12 @@
   （Copyright 2014 Marijn Heule and Nathan Wetzler, UT Austin; 2015-2016 Marijn Heule）。
 - 检查语义实测：
   - 合法 DRAT → `s VERIFIED`（rc=0）
-  - 删除前 5 行 lemma 破坏消解链 → `s NOT VERIFIED`（rc=1）
+  - 删除前 5 行 lemma 破坏消解链 → `s NOT VERIFIED`（rc=1，仅对 DSJC125.5 的 217 行长证明可靠）
   - 翻转非 core 的冗余 lemma → 仍 PASS（DRAT 语义允许冗余，属正确行为，非 bug）
+  - **通用反例守卫（第 50 轮 adapter 采用）**：把整份证明替换为单行裸空子句 `0`
+    （等于声称「空子句立刻 RUP」），drat-trim 必须 `s NOT VERIFIED`。实测对三角形
+    7 行证明与 DSJC125.5 的 217 行证明均被拒，短证明不受冗余度影响；比「删前 N 行」
+    稳健，故 `cadical_adapter._verify_unsat()` 用它。
   - 验证时**不修改**原 CNF；只读 CNF + proof。
 
 ## 3. DIMACS 图着色实例
@@ -56,5 +60,10 @@
   与 Soufflé 先例相同，静态链接内嵌组件清单本环境无法枚举；发布前须上游 SBOM / 法务逐项复核。
 - 上游 tag / commit SHA（CaDiCaL、CMU 官方数据集）本轮未双端点核验，标 UNVERIFIED。
 - 不发布性能结论：spike 记录的 wall_seconds 仅供可复现核对，不做后端速度排名。
-- 本轮是 G3 最小 spike + Evidence Card，**未**接入 G4 Adapter / G5 差分契约 / G6 锁文件与 SBOM。
-- 完整链路证据：`spikes/drat_certificate_spike.py` + `spikes/drat_certificate_spike_result.json`。
+- G3 spike（第 49 轮）完整链路证据：`spikes/drat_certificate_spike.py` +
+  `spikes/drat_certificate_spike_result.json`。
+- **第 50 轮已接入 G4/G5/G6**：`src/polyglotlab/adapters/cadical_adapter.py`（正式
+  Adapter，sha256 双二进制门禁）、`tests/test_round50_drat.py`（含 DSJC125.5 大图机检、
+  四路差分、SAT witness 独立逐边验证）、`backend-references/{cadical,drat_trim}.yaml` 状态
+  升为 INTEGRATED、`contracts.py` 的 `not_in_scope` 已移除「SAT 证书导出」。CADICAL/DRAT
+  二进制与实例哈希的 SHA256SUMS 清单及本配方即 G6 锁文件证据。L5 仍未解除（不变）。
