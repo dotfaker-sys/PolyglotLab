@@ -39,10 +39,13 @@ license:
 verification:
   date: 2026-12-12
   status: PASS
-  grade: "G1/G2/G3 PASS（权威仓库 + tag 源码 tarball 哈希 + 本地编译与最小 spike）；default branch head 实测但不作为 pin"
+  grade: "G1/G2/G3/G4/G5 PASS（权威仓库 + tag 源码 tarball 哈希 + 本地编译 + spike + Adapter + 差分）；default branch head 实测但不作为 pin"
+  integration:
+    stage: "G4/G5 完成（第 50 轮）"
+    role: "cadical_adapter UNSAT 分支的独立证明检查器；与 CaDiCaL 分离，含 tamper-guard"
+    proof_level: "V4 = s VERIFIED（rc=0）且篡改证明被 NOT VERIFIED 拒绝"
   open_questions:
     - "用 release tag 而非 default branch HEAD 作 pin（可复现；HEAD sha 仅记录不采纳）"
     - "原生二进制内嵌第三方组件（L5）本环境无法枚举，发布前须上游 SBOM/法务复核"
-    - "未接入 G4 Adapter / G5 差分契约 / G6 锁文件；本轮仅 G3 spike"
   role_boundary: "本检查器与 CaDiCaL 是两个独立程序；UNSAT 结论不靠求解器自证，符合项目独立佐证纪律"
   rollback_path: "若检查器行为漂移：撤回 third_party/drat-trim 二进制与 SHA256SUMS 条目，UNSAT 退回 UNVERIFIED，不伪造机检证明"

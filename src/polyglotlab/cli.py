@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from . import capability
-from .adapters import FAMILY_BACKENDS, get_adapter
+from .adapters import CERT_BACKENDS, FAMILY_BACKENDS, get_adapter
 from .adapters import souffle_adapter as _souffle_adapter
 from .adapters.base import DEFAULT_TIMEOUT_MS, BudgetExceeded, RunConfig
 from .contracts import (
@@ -139,10 +139,36 @@ def _execute(problem_path: str, backend_id: str, config: RunConfig, out_root: st
             "storage_mode": store.mode, "storage_note": env["storage_note"]}
 
 
+def cadical_certificate_runner(ir):
+    """第 51 轮：UNSAT 默认佐证器——现场跑 CaDiCaL+drat-trim 机检证书。
+
+    返回 cadical_adapter 写入的机检证书摘要 dict；二进制缺失/超时/非 UNSAT
+    一律返回 None，由 verifier 回退穷举。编排层注入，verifier 保持纯函数。
+    """
+    from .adapters.cadical_adapter import CadicalAdapter
+    ad = CadicalAdapter()
+    if not ad.health_check()[0]:
+        return None
+    try:
+        cfg = RunConfig()
+        result = ad.run(ad.lower(ir, cfg), cfg)
+    finally:
+        ad.cleanup()
+    if result.status == ResultStatus.UNSAT:
+        cert = (result.metrics or {}).get("verification")
+        return cert if isinstance(cert, dict) else None
+    return None
+
+
+def _graph_verifier(ir, result):
+    """图着色默认验证：UNSAT 优先用机检证书佐证，穷举后备。"""
+    return verify_result(ir, result, certificate_runner=cadical_certificate_runner)
+
+
 def execute(problem_path: str, backend_id: str, config: RunConfig,
             out_root: str = DEFAULT_OUT) -> dict:
     return _execute(problem_path, backend_id, config, out_root,
-                    loader=load_problem, builder=build_ir, verifier=verify_result,
+                    loader=load_problem, builder=build_ir, verifier=_graph_verifier,
                     ir_relpath="ir/graph_ir.json")
 
 
@@ -418,6 +444,25 @@ def _l3(args) -> dict:
         return {"backends": [r.status.value for r in results],
                 "differential": compare_all(ir, results),
                 "verification_pending": [r.verification for r in results]}
+    if a == "cert":
+        # 第 50 轮：DRAT 机检证书路径四路验收（含 cadical）。不并入默认三路径差分，
+        # 单独呈现每路的验证等级；cadical 缺二进制时返回 UNSUPPORTED 不崩溃。
+        prob = load_problem(args.problem or "examples/map-coloring-001.json")
+        ir = build_ir(prob)
+        cfg = RunConfig()
+        results = []
+        for bid in CERT_BACKENDS:
+            ad = get_adapter(bid)
+            results.append(ad.run(ad.lower(ir, cfg), cfg))
+            ad.cleanup()
+        return {
+            "backends": [r.backend.get("id") for r in results],
+            "statuses": [r.status.value for r in results],
+            "verification": [r.verification for r in results],
+            "differential": compare_all(ir, results),
+            "note": "cadical 路径的 UNSAT 由 drat-trim 独立机检；SAT witness 由 verifier 逐边验证；"
+                    "默认 graph-coloring 三路径差分不变",
+        }
     recs = [
         {"run_id": "a", "backend": "z3", "status": "SAT", "total_ms": 2.0,
          "verified": True, "timings_ms": {"parse": 0.2, "solve": 1.8}},
@@ -441,7 +486,8 @@ def main(argv=None) -> int:
     pc = sub.add_parser("compile"); pc.add_argument("problem_file")
     pr = sub.add_parser("run")
     pr.add_argument("problem_file"); pr.add_argument("--backend", default="native-dfs",
-                                                     choices=list(DEFAULT_BACKENDS))
+                                                     choices=list(dict.fromkeys(
+                                                         (*DEFAULT_BACKENDS, "cadical"))))
     pr.add_argument("--seed", type=int, default=20261207)
     pr.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     pr.add_argument("--out", default=DEFAULT_OUT)
@@ -478,7 +524,9 @@ def main(argv=None) -> int:
           # 第 40 轮：第三层完成（DSL G4–G6 / 领域契约 / 产品边界 / 阶段验收）
           "dsl", "domains", "boundary", "stages",
           # 第 41 轮：剩余项核实（真实故障演练 / 剩余事实台账）
-          "faults", "remaining"])
+          "faults", "remaining",
+          # 第 50 轮：DRAT 机检证书路径四路验收
+          "cert"])
     pl3.add_argument("--problem", default=None)
     pl3.add_argument("--out-dir", default=None)
     # 7.3：JSON Lines 计算核心 + polyglot ui 交互式终端入口

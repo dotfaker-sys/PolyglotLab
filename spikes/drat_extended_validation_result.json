@@ -1,0 +1,206 @@
+{
+  "all_crosscheck_agree": true,
+  "discipline": {
+    "crosscheck": "穷举用 verifier.enumerate_all_solutions，证书路径用 CaDiCaL+drat-trim；两者不共享 lowering",
+    "performance": "耗时仅记录供复现核对，不排名、不发布性能结论",
+    "timeout": "硬超时；超时写 TIMEOUT，不推断 UNSAT/SAT"
+  },
+  "encoding_crosscheck_small": [
+    {
+      "agreement": true,
+      "certificate_detail": {
+        "check_wall_seconds": 0.03,
+        "drat_verified": true,
+        "tamper_rejected": true
+      },
+      "certificate_path_verdict": "UNSAT",
+      "edges": 3,
+      "exhaustion_complete": true,
+      "exhaustive_num_solutions": 0,
+      "exhaustive_verdict": "UNSAT",
+      "instance": "triangle-k2-unsat.json",
+      "k": 2,
+      "nodes": 3,
+      "note": "三角形 2 色：穷举应 UNSAT，证书路径应 UNSAT+DRAT",
+      "proof_bytes": 29,
+      "search_space_k_pow_v": 8,
+      "solve_wall_seconds": 0.002
+    },
+    {
+      "agreement": true,
+      "certificate_detail": {
+        "witness_check": "PASS"
+      },
+      "certificate_path_verdict": "SAT",
+      "edges": 3,
+      "exhaustion_complete": true,
+      "exhaustive_num_solutions": 6,
+      "exhaustive_verdict": "SAT",
+      "instance": "map-coloring-001.json",
+      "k": 3,
+      "nodes": 3,
+      "note": "三角形 3 色：穷举应 SAT，证书路径应 SAT+witness",
+      "proof_bytes": 0,
+      "search_space_k_pow_v": 27,
+      "solve_wall_seconds": 0.002
+    },
+    {
+      "agreement": true,
+      "certificate_detail": {
+        "witness_check": "PASS"
+      },
+      "certificate_path_verdict": "SAT",
+      "edges": 3,
+      "exhaustion_complete": true,
+      "exhaustive_num_solutions": 2,
+      "exhaustive_verdict": "SAT",
+      "instance": "path4.json",
+      "k": 2,
+      "nodes": 4,
+      "note": "4 点路径 2 色：穷举与证书路径均 SAT",
+      "proof_bytes": 0,
+      "search_space_k_pow_v": 16,
+      "solve_wall_seconds": 0.002
+    },
+    {
+      "agreement": true,
+      "certificate_detail": {
+        "witness_check": "PASS"
+      },
+      "certificate_path_verdict": "SAT",
+      "edges": 1,
+      "exhaustion_complete": true,
+      "exhaustive_num_solutions": 4,
+      "exhaustive_verdict": "SAT",
+      "instance": "isolated.json",
+      "k": 2,
+      "nodes": 3,
+      "note": "孤立少边图：穷举与证书路径均 SAT",
+      "proof_bytes": 0,
+      "search_space_k_pow_v": 8,
+      "solve_wall_seconds": 0.001
+    }
+  ],
+  "round": 51,
+  "scaling_dsjc125_5": [
+    {
+      "check_wall_seconds": 0.049,
+      "cnf_sha256": "b1bf5ae4c6af042b67c8a552e86015d223fbdf71080a8719fae76477055b1893",
+      "edges": 3891,
+      "encoding": {
+        "clauses": 15689,
+        "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+        "vars": 500
+      },
+      "independent_check": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+          "DSJC125.5_k4.cnf",
+          "DSJC125.5_k4.drat"
+        ],
+        "core_summary": [
+          "c 100 of 15689 clauses in core",
+          "c 29 of 307 lemmas in core using 389 resolution steps",
+          "c 0 RAT lemmas in core; 2 redundant literals in core lemmas",
+          "c verification time: 0.048 seconds"
+        ],
+        "returncode": 0,
+        "stderr_tail": "",
+        "stdout_tail": "\nc parsing input formula with 500 variables and 15689 clauses\n\nc finished parsing\n\nc detected empty clause; start verification via backward checking\n\nc 100 of 15689 clauses in core                            \n\nc 29 of 307 lemmas in core using 389 resolution steps\n\nc 0 RAT lemmas in core; 2 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 0.048 seconds\n",
+        "timed_out": false,
+        "verified": true,
+        "wall_seconds": 0.049
+      },
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 4,
+      "nodes": 125,
+      "proof_bytes": 2362,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k4.witness",
+          "DSJC125.5_k4.cnf",
+          "DSJC125.5_k4.drat"
+        ],
+        "returncode": 20,
+        "stderr_tail": "",
+        "stdout_tail": " strengthened\nc ternary:                       0         0.00 %  of resolved\nc   phases:                      0         0.00    interval\nc   htr3:                        0         0.00 %  ternary hyper ternres\nc   htr2:                        0         0.00 %  binary hyper ternres\nc vivified:                      0         0.00 %  of all clauses\nc   vivifications:               0         0.00    interval\nc   vivifychecks:                0         0.00 %  per conflict\nc   vivifysched:                 0         0.00 %  checks per scheduled\nc   vivifyunits:                 0         0.00 %  per vivify check\nc   vivifyinst:                  0         0.00 %  per vivify check\nc   vivifysubs:                  0         0.00 %  per subsumed\nc   vivifystrs:                  0         0.00 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:                0         0.00 %  per vivifystrs\nc   vivifystred2:                0         0.00 %  per vivifystrs\nc   vivifystred3:                0         0.00 %  per vivifystrs\nc   vivifydecs:                  0         0.00    per checks\nc   vivifyreused:                0         0.00 %  per decision\nc walked:                        0         0.00    interval\nc   flips:                       0         0.00    per walk\nc   broken:                      0         0.00    per flip\nc weakened:                      0         0.00    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:         0.00    seconds\nc total real time since initialization:            0.03    seconds\nc maximum resident set size of process:           21.14    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+        "timed_out": false,
+        "wall_seconds": 0.058
+      },
+      "solve_wall_seconds": 0.058,
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false
+      },
+      "verdict": "UNSAT_CERTIFIED_TAMPER_OK"
+    },
+    {
+      "check_wall_seconds": 0.053,
+      "cnf_sha256": "1157708b0546ea4ca341ab1e2f6fbf840985d019d1d7bf0ba8d0bd43b081af5a",
+      "edges": 3891,
+      "encoding": {
+        "clauses": 19580,
+        "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+        "vars": 625
+      },
+      "independent_check": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+          "DSJC125.5_k5.cnf",
+          "DSJC125.5_k5.drat"
+        ],
+        "core_summary": [
+          "c 273 of 19580 clauses in core",
+          "c 158 of 560 lemmas in core using 2970 resolution steps",
+          "c 0 RAT lemmas in core; 12 redundant literals in core lemmas",
+          "c verification time: 0.050 seconds"
+        ],
+        "returncode": 0,
+        "stderr_tail": "",
+        "stdout_tail": "\nc parsing input formula with 625 variables and 19580 clauses\n\nc finished parsing\n\nc detected empty clause; start verification via backward checking\n\nc 273 of 19580 clauses in core                            \n\nc 158 of 560 lemmas in core using 2970 resolution steps\n\nc 0 RAT lemmas in core; 12 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 0.050 seconds\n",
+        "timed_out": false,
+        "verified": true,
+        "wall_seconds": 0.053
+      },
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 5,
+      "nodes": 125,
+      "proof_bytes": 7180,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k5.witness",
+          "DSJC125.5_k5.cnf",
+          "DSJC125.5_k5.drat"
+        ],
+        "returncode": 20,
+        "stderr_tail": "",
+        "stdout_tail": " strengthened\nc ternary:                       0         0.00 %  of resolved\nc   phases:                      0         0.00    interval\nc   htr3:                        0         0.00 %  ternary hyper ternres\nc   htr2:                        0         0.00 %  binary hyper ternres\nc vivified:                      0         0.00 %  of all clauses\nc   vivifications:               0         0.00    interval\nc   vivifychecks:                0         0.00 %  per conflict\nc   vivifysched:                 0         0.00 %  checks per scheduled\nc   vivifyunits:                 0         0.00 %  per vivify check\nc   vivifyinst:                  0         0.00 %  per vivify check\nc   vivifysubs:                  0         0.00 %  per subsumed\nc   vivifystrs:                  0         0.00 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:                0         0.00 %  per vivifystrs\nc   vivifystred2:                0         0.00 %  per vivifystrs\nc   vivifystred3:                0         0.00 %  per vivifystrs\nc   vivifydecs:                  0         0.00    per checks\nc   vivifyreused:                0         0.00 %  per decision\nc walked:                        0         0.00    interval\nc   flips:                       0         0.00    per walk\nc   broken:                      0         0.00    per flip\nc weakened:                      0         0.00    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:         0.00    seconds\nc total real time since initialization:            0.00    seconds\nc maximum resident set size of process:           22.15    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+        "timed_out": false,
+        "wall_seconds": 0.007
+      },
+      "solve_wall_seconds": 0.007,
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false
+      },
+      "verdict": "UNSAT_CERTIFIED_TAMPER_OK"
+    }
+  ],
+  "schema": "polyglotlab-drat-extended-validation/1.0",
+  "tools": {
+    "cadical_sha256": "7b73df0a6d9cf3c751a1948300e5baff8e82c4d39bcd88f0c063b5f5cfb8b33e",
+    "drat_trim_sha256": "a48ebed7b4b6b373d3ddbeb3368dae7622a9e17bab7fe6eb751ab996757f9fbe"
+  }
+}

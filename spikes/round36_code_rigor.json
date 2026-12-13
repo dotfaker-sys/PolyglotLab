@@ -91,11 +91,11 @@
       "unapproved": []
     },
     "contract": {
-      "actual_src_py_files": 46,
+      "actual_src_py_files": 47,
       "claim_checked_fields": null,
-      "claim_regression_passed": 417,
+      "claim_regression_passed": 199,
       "current_fact": "当前严格口径实际执行文件数与源码树一致",
-      "current_mypy_reported_files": 46,
+      "current_mypy_reported_files": 47,
       "history_note": "第 36 轮：旧 L0 证据 24 文件、无 --check-untyped-defs，实际执行暴露 15 错并修净至 41 文件。该段是历史，不是当前结论。",
       "l0_mypy_reported_files_historical": 24,
       "policy": "检测到证据过期必须让 overall_status FAIL；第 36–41 轮曾把 stale_evidence 只写进报告却仍 PASS，本轮修正。",
@@ -107,12 +107,12 @@
       "error_count": 0,
       "error_lines": [],
       "evidence_file": "spikes/round36/mypy_strict.txt",
-      "evidence_sha256": "a97cee1ee1bdb5e2d1ca7098f7b33a6c6a21263225643192fdeb78654687ed89",
-      "files_checked_reported": 46,
+      "evidence_sha256": "d65cae0083d77ec23a4483dfe03fa5cbfde2ebbad3bc4205bfa20ae5ff3edceb",
+      "files_checked_reported": 47,
       "history_note": "第 36 轮曾暴露 15 个类型错误并真修；旧 24 文件快照为历史事件。",
       "note": "第 42 轮：审查器按严格口径实际执行并要求 reported == 真实源码数；第 36 轮的 41 文件旧快照按只追加不改写保留在 L0 汇总里，不作为当前结论。",
-      "result_line": "Success: no issues found in 46 source files",
-      "source_files_in_tree": 46,
+      "result_line": "Success: no issues found in 47 source files",
+      "source_files_in_tree": 47,
       "status": "PASS"
     },
     "ruff": {

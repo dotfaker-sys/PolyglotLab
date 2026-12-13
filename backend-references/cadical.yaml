@@ -29,6 +29,12 @@ test_evidence:
     observed: "PASS：DSJC125.5 k=3 UNSAT→DRAT→drat-trim s VERIFIED；DSJC125.1 k=12 SAT→witness→项目 verify_solution 逐边 PASS"
   - path: "spikes/drat_certificate_spike_result.json"
     local_command: "见该文件真实输出（all_expect_met=true）"
+  - path: "src/polyglotlab/adapters/cadical_adapter.py"
+    local_command: "polyglot run examples/map-coloring-001.json --backend cadical"
+    observed: "G4 Adapter：health_check 校验双二进制 sha256；UNSAT→drat-trim+tamper-guard V4，SAT→witness（verifier 独立逐边 V1）；缺二进制/超时/rc 非 10/20 均不推断 UNSAT"
+  - path: "tests/test_round50_drat.py"
+    local_command: "python3 -m pytest tests/test_round50_drat.py -q"
+    observed: "G5 差分：真实 DSJC125.x 上 CADICAL UNSAT 机检证明 + 四路差分一致性"
 environment:
   os: "Linux x86_64, Ubuntu noble (glibc 2.39)"
   acquisition: "apt-get install -y cadical（本环境出网白名单放行 mirrors.cloud.tencent.com）"
@@ -39,11 +45,16 @@ license:
 verification:
   date: 2026-12-12
   status: PASS
-  grade: "G1/G2/G3 PASS（Debian 包来源 + 版权原文 + 本地最小 spike）；上游 tag/commit SHA UNVERIFIED"
+  grade: "G1/G2/G3/G4/G5 PASS（Debian 包来源 + 版权原文 + 本地 spike + Adapter + 差分测试）；上游 tag/commit SHA UNVERIFIED"
+  integration:
+    stage: "G4/G5 完成（第 50 轮）"
+    adapter: "src/polyglotlab/adapters/cadical_adapter.py"
+    capability: "INTEGRATED（独立证书路径，不并入默认三路径差分）"
+    contract: "SEMANTIC_CONTRACT.not_in_scope 已移除「SAT 证书导出」"
+    proof_level: "V4 = DRAT 机检证明（drat-trim 独立检查 + tamper-guard）"
   open_questions:
     - "上游 tag / commit SHA 未核验（Debian 包 metadata 只给仓库 URL，标 UNVERIFIED，不伪装已确认）"
     - "deb 版本号 1.7.4-1 与二进制自报 1.7.3 的差异未向上游确认"
     - "原生二进制内嵌第三方组件（L5）本环境无法枚举，发布前须上游 SBOM/法务复核"
-    - "未接入 G4 Adapter / G5 差分契约 / G6 锁文件；本轮仅 G3 spike"
     - "不发布性能结论：spike 耗时仅记录供复现核对"
   rollback_path: "若版本漂移或平台不兼容：撤回 third_party/cadical 二进制与 SHA256SUMS 条目，证书 spike 返回 UNVERIFIED，不伪造机检证明"

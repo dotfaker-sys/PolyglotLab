@@ -238,7 +238,12 @@ def parse_junit_xml(path: str) -> dict:
     for tc in suite.iter("testcase") if suite is not None else []:
         if tc.find("failure") is not None or tc.find("error") is not None:
             failed_cases.append(f"{tc.get('classname')}.{tc.get('name')}")
-    counts["passed"] = counts["tests"] - counts["failures"] - counts["errors"]
+    # 第 51 轮口径修正：passed 只数实际执行通过的用例，skipped 单独计数。
+    # 旧口径 passed=tests-failures-errors 把 skipped 混进通过数（437 = 406+31），
+    # 误导读者以为 437 项全过。现 passed=tests-failures-errors-skipped=406，
+    # skipped=31 独立成字段，二者相加才等于 tests。status 只由 failures/errors 决定。
+    counts["passed"] = (counts["tests"] - counts["failures"]
+                        - counts["errors"] - counts["skipped"])
     counts["status"] = "GREEN" if (counts["failures"] == 0 and counts["errors"] == 0) else "RED"
     counts["failed_cases"] = sorted(failed_cases)
     # status 承载测试结论（GREEN/RED），parse_ok 专门表示「解析成功」。
