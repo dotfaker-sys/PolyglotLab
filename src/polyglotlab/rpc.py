@@ -45,6 +45,22 @@ def _log(message: str, stream: TextIO) -> None:
     stream.flush()
 
 
+def _corroboration_runner(backend: str):
+    """第 53 轮：把第 51 轮「UNSAT 默认机检佐证」接到 RPC 两条入口（run/compare）。
+
+    - cadical 后端自带 V4 机检证书（写进 result.metrics.verification），由
+      verify_result 的「结果自带证书优先」路径独立验证；若再注入现场 runner 会退化
+      成 cadical 给自己佐证（自证循环），故此处返回 None、不注入。
+    - 其余后端返回 UNSAT 时注入现场 CaDiCaL + drat-trim 机检佐证（穷举退为后备），
+      与 CLI execute 的默认佐证行为一致。
+    - 局部导入 cli 的 runner，避开 cli 顶层 `from .rpc import serve` 造成的循环导入。
+    """
+    if backend == "cadical":
+        return None
+    from .cli import cadical_certificate_runner  # 局部导入破循环
+    return cadical_certificate_runner
+
+
 class ComputeCore:
     """同步执行 + 后台读线程的 JSONL RPC 服务。"""
 
@@ -159,7 +175,8 @@ class ComputeCore:
         result = adapter.run(model, cfg)
         if not self._stage(request_id, "verify", "independent verification", 88):
             return None
-        verification = verify_result(ir, result)
+        verification = verify_result(ir, result,
+                                     certificate_runner=_corroboration_runner(backend))
         self.diagnostic(request_id, "INFO",
                         f"{backend} → {result.status.value}; "
                         f"evidence={verification.evidence_level.value}")
@@ -203,7 +220,11 @@ class ComputeCore:
                             f"{backend} → {results[-1].status.value}")
         if not self._stage(request_id, "verify", "independent verification", 90):
             return None
-        verifications = [verify_result(ir, r).to_dict() for r in results]
+        # 第 53 轮：每个后端按自身身份决定是否注入佐证器；cadical 不给自己佐证。
+        verifications = [
+            verify_result(ir, r, certificate_runner=_corroboration_runner(b)).to_dict()
+            for b, r in zip(backends, results, strict=True)
+        ]
         diff = compare_all(ir, results)
         return {"backends": backends,
                 "statuses": [r.status.value for r in results],

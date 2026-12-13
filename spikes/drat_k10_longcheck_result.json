@@ -1,0 +1,151 @@
+{
+  "check": {
+    "check_timeout_seconds": 1200,
+    "check_wall_seconds": 484.937,
+    "cnf_sha256": "127d93248f73b3d1a5d798e36eaf6ae814f2a3e1b78c118b18c670f120c55c1b",
+    "edges": 3891,
+    "encoding_fidelity": {
+      "checks": {
+        "edges_ok": true,
+        "header_ok": true,
+        "no_malformed": true,
+        "vertices_ok": true
+      },
+      "decoded_edges": 3891,
+      "edge_constraint_clauses": 38910,
+      "edges_with_wrong_color_count": [],
+      "expected_clauses": 39035,
+      "expected_vars": 1250,
+      "extra_edges_not_in_graph": [],
+      "header_clauses": 39035,
+      "header_vars": 1250,
+      "k": 10,
+      "malformed_clause_count": 0,
+      "method": "independent CNF text parse + one-hot inverse decode (no encode_cnf reuse)",
+      "missing_edges_from_graph": [],
+      "nodes": 125,
+      "original_edges": 3891,
+      "verdict": "PASS",
+      "vertex_constraint_clauses": 125
+    },
+    "generated_at_utc": "2026-12-13T11:58:52.889640+00:00",
+    "independent_check": {
+      "argv": [
+        "/workspace/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+        "DSJC125.5_k10.cnf",
+        "DSJC125.5_k10.drat"
+      ],
+      "core_summary": [
+        "c 14853 of 39035 clauses in core",
+        "c 8222366 of 9667795 lemmas in core using 389005855 resolution steps",
+        "c 0 RAT lemmas in core; 2191263 redundant literals in core lemmas",
+        "c verification time: 484.905 seconds"
+      ],
+      "returncode": 0,
+      "stderr_tail": "",
+      "stdout_tail": "\nc parsing input formula with 1250 variables and 39035 clauses\n\nc finished parsing\n\nc detected empty clause; start verification via backward checking\n\nc 14853 of 39035 clauses in core                            \n\nc 8222366 of 9667795 lemmas in core using 389005855 resolution steps\n\nc 0 RAT lemmas in core; 2191263 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 484.905 seconds\n",
+      "timed_out": false,
+      "timeout_limit_seconds": 1200,
+      "verified": true,
+      "wall_seconds": 484.937
+    },
+    "instance": "DSJC125.5.col",
+    "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+    "k": 10,
+    "manifest_solve": {
+      "argv": [
+        "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+        "--no-binary",
+        "-w",
+        "DSJC125.5_k10.witness",
+        "DSJC125.5_k10.cnf",
+        "DSJC125.5_k10.drat"
+      ],
+      "returncode": 20,
+      "stderr_tail": "",
+      "stdout_tail": "                0         0.00 %  per vivify check\nc   vivifyinst:                 60         0.07 %  per vivify check\nc   vivifysubs:                292         0.01 %  per subsumed\nc   vivifystrs:               1329         0.78 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:              192        14.45 %  per vivifystrs\nc   vivifystred2:              774        58.24 %  per vivifystrs\nc   vivifystred3:              363        27.31 %  per vivifystrs\nc   vivifydecs:             946637        10.57    per checks\nc   vivifyreused:           701377        74.09 %  per decision\nc walked:                       45    211647.02    interval\nc   flips:                14866332         0.23 M  per second\nc   minimum:                   159         0.34 %  clauses\nc   broken:             4115647827       276.84    per flip\nc weakened:                   7907         6.06    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:       406.75    seconds\nc total real time since initialization:          410.32    seconds\nc maximum resident set size of process:           76.91    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+      "timed_out": false,
+      "timeout_limit_seconds": 600,
+      "wall_seconds": 410.329
+    },
+    "nodes": 125,
+    "note": "加长预算下 drat-trim 独立验证通过（484.937s）；反例守卫拒绝篡改证明。",
+    "proof_bytes": 1641114593,
+    "proof_sha256": "2bc51020508d7b60c577b8dc9c47768ba28f006304db0796e7504275f30ee433",
+    "round": 53,
+    "schema": "polyglotlab-drat-k10-longcheck/1.0",
+    "stage": "check",
+    "tamper_guard": {
+      "mutation": "裸空子句 0 替换整份证明",
+      "rejected": true,
+      "returncode": 1,
+      "timed_out": false
+    },
+    "verdict": "UNSAT_CERTIFIED_TAMPER_OK",
+    "workdir_note": "证明留在仓库外的持久目录；结果 JSON 不含证明正文"
+  },
+  "generated_at_utc": "2026-12-13T11:58:53.030035+00:00",
+  "instance": "DSJC125.5.col",
+  "k": 10,
+  "round": 53,
+  "schema": "polyglotlab-drat-k10-longcheck/1.0",
+  "solve": {
+    "cnf_clauses": 39035,
+    "cnf_sha256": "127d93248f73b3d1a5d798e36eaf6ae814f2a3e1b78c118b18c670f120c55c1b",
+    "cnf_vars": 1250,
+    "edges": 3891,
+    "encoding_fidelity": {
+      "checks": {
+        "edges_ok": true,
+        "header_ok": true,
+        "no_malformed": true,
+        "vertices_ok": true
+      },
+      "decoded_edges": 3891,
+      "edge_constraint_clauses": 38910,
+      "edges_with_wrong_color_count": [],
+      "expected_clauses": 39035,
+      "expected_vars": 1250,
+      "extra_edges_not_in_graph": [],
+      "header_clauses": 39035,
+      "header_vars": 1250,
+      "k": 10,
+      "malformed_clause_count": 0,
+      "method": "independent CNF text parse + one-hot inverse decode (no encode_cnf reuse)",
+      "missing_edges_from_graph": [],
+      "nodes": 125,
+      "original_edges": 3891,
+      "verdict": "PASS",
+      "vertex_constraint_clauses": 125
+    },
+    "generated_at_utc": "2026-12-13T11:49:39.995879+00:00",
+    "instance": "DSJC125.5.col",
+    "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+    "k": 10,
+    "nodes": 125,
+    "proof_bytes": 1641114593,
+    "proof_sha256": "2bc51020508d7b60c577b8dc9c47768ba28f006304db0796e7504275f30ee433",
+    "round": 53,
+    "schema": "polyglotlab-drat-k10-longcheck/1.0",
+    "solve": {
+      "argv": [
+        "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+        "--no-binary",
+        "-w",
+        "DSJC125.5_k10.witness",
+        "DSJC125.5_k10.cnf",
+        "DSJC125.5_k10.drat"
+      ],
+      "returncode": 20,
+      "stderr_tail": "",
+      "stdout_tail": "                0         0.00 %  per vivify check\nc   vivifyinst:                 60         0.07 %  per vivify check\nc   vivifysubs:                292         0.01 %  per subsumed\nc   vivifystrs:               1329         0.78 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:              192        14.45 %  per vivifystrs\nc   vivifystred2:              774        58.24 %  per vivifystrs\nc   vivifystred3:              363        27.31 %  per vivifystrs\nc   vivifydecs:             946637        10.57    per checks\nc   vivifyreused:           701377        74.09 %  per decision\nc walked:                       45    211647.02    interval\nc   flips:                14866332         0.23 M  per second\nc   minimum:                   159         0.34 %  clauses\nc   broken:             4115647827       276.84    per flip\nc weakened:                   7907         6.06    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:       406.75    seconds\nc total real time since initialization:          410.32    seconds\nc maximum resident set size of process:           76.91    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+      "timed_out": false,
+      "timeout_limit_seconds": 600,
+      "wall_seconds": 410.329
+    },
+    "solve_wall_seconds": 410.329,
+    "stage": "solve",
+    "timeout_limit_seconds": 600,
+    "verdict": "PROOF_GENERATED"
+  }
+}

@@ -360,10 +360,13 @@ def deep_probe(first_timeout_k: int, n: int, edges: list[tuple[int, int]],
             rec["check_wall_seconds"] = check["wall_seconds"]
             if check["timed_out"]:
                 rec["verdict"] = "CHECK_TIMEOUT"
-                rec["note"] = (f"加长预算下求解完成（{solve['wall_seconds']}s）但 drat-trim "
-                               f"检查超过 {DEEP_CHECK_TIMEOUT_S}s；证明大小 "
-                               f"{rec['proof_bytes']}B。不得声称已证明。"
-                               "瓶颈在检查，不在求解。")
+                # 评审修订：不做「瓶颈在检查」定性——本例求解也用掉了 600s 预算中的
+                # 约 408s，检查真实所需时长未知；只如实陈述两侧耗时与未知。
+                rec["note"] = (f"加长预算下求解完成（{solve['wall_seconds']}s / "
+                               f"{DEEP_SOLVE_TIMEOUT_S}s）但 drat-trim 检查超过 "
+                               f"{DEEP_CHECK_TIMEOUT_S}s；证明大小 {rec['proof_bytes']}B。"
+                               "不得声称已证明。求解耗时已接近求解预算，检查真实所需时长"
+                               "未知，不据此归因瓶颈。")
             else:
                 bad = work / "bare_empty.drat"
                 bad.write_text("0\n", encoding="utf-8")
@@ -385,16 +388,54 @@ def deep_probe(first_timeout_k: int, n: int, edges: list[tuple[int, int]],
         return rec
 
 
+def merge_deep_probe(fresh: dict, prior: dict | None) -> dict:
+    """评审修订：无 --deep 重跑时保留已有 deep_probe，避免普通扫描抹掉最难一段证据。
+
+    沿用条件（全部满足才沿用，否则诚实丢弃）：
+      - prior 确实有 deep_probe；
+      - 本次与 prior 的 instance_sha256 / tools sha 一致（同一实例、同一工具）；
+      - first_timeout_k 一致（探测的是同一个超时点）；
+      - prior deep_probe 的 k 与 first_timeout_k 一致。
+    沿用时不改 deep_probe 任何字段，只在结果里标注 ``deep_probe_reused_from_prior=True``
+    与来源时间戳，绝不谎称是本次重新求解得到。
+    """
+    fresh["deep_probe_reused_from_prior"] = False
+    if "deep_probe" in fresh:
+        return fresh
+    if not isinstance(prior, dict):
+        return fresh
+    old = prior.get("deep_probe")
+    if not isinstance(old, dict):
+        return fresh
+    if (prior.get("instance_sha256") != fresh.get("instance_sha256")
+            or prior.get("tools") != fresh.get("tools")
+            or old.get("k") != fresh.get("first_timeout_k")
+            or fresh.get("first_timeout_k") is None):
+        return fresh
+    fresh["deep_probe"] = old
+    fresh["deep_probe_reused_from_prior"] = True
+    fresh["deep_probe_prior_generated_at_utc"] = prior.get("generated_at_utc")
+    return fresh
+
+
 def main() -> None:
     import sys
     run_deep = "--deep" in sys.argv
+    prior: dict | None = None
+    if OUT.is_file():
+        try:
+            prior = json.loads(OUT.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            prior = None
     result = sweep()
-    # 加长探测：对首个超时点用 DEEP 预算再跑一次，量化瓶颈在求解还是检查。
-    # 默认不跑（省时）；--deep 时真实重跑并写入，保证可复现、不写死数字。
+    # 加长探测：对首个超时点用 DEEP 预算再跑一次，量化求解/检查各自耗时。
+    # --deep 时真实重跑并写入；否则 merge_deep_probe 保留 prior 中的既有证据。
     if run_deep and result["first_timeout_k"] is not None:
         n, edges = parse_dimacs_col(INSTANCE)
         result["deep_probe"] = deep_probe(result["first_timeout_k"], n, edges,
                                           result["instance_sha256"])
+        result["deep_probe_reused_from_prior"] = False
+    result = merge_deep_probe(result, prior)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
                    encoding="utf-8")
     print(json.dumps({
