@@ -139,10 +139,36 @@ def _execute(problem_path: str, backend_id: str, config: RunConfig, out_root: st
             "storage_mode": store.mode, "storage_note": env["storage_note"]}
 
 
+def cadical_certificate_runner(ir):
+    """第 51 轮：UNSAT 默认佐证器——现场跑 CaDiCaL+drat-trim 机检证书。
+
+    返回 cadical_adapter 写入的机检证书摘要 dict；二进制缺失/超时/非 UNSAT
+    一律返回 None，由 verifier 回退穷举。编排层注入，verifier 保持纯函数。
+    """
+    from .adapters.cadical_adapter import CadicalAdapter
+    ad = CadicalAdapter()
+    if not ad.health_check()[0]:
+        return None
+    try:
+        cfg = RunConfig()
+        result = ad.run(ad.lower(ir, cfg), cfg)
+    finally:
+        ad.cleanup()
+    if result.status == ResultStatus.UNSAT:
+        cert = (result.metrics or {}).get("verification")
+        return cert if isinstance(cert, dict) else None
+    return None
+
+
+def _graph_verifier(ir, result):
+    """图着色默认验证：UNSAT 优先用机检证书佐证，穷举后备。"""
+    return verify_result(ir, result, certificate_runner=cadical_certificate_runner)
+
+
 def execute(problem_path: str, backend_id: str, config: RunConfig,
             out_root: str = DEFAULT_OUT) -> dict:
     return _execute(problem_path, backend_id, config, out_root,
-                    loader=load_problem, builder=build_ir, verifier=verify_result,
+                    loader=load_problem, builder=build_ir, verifier=_graph_verifier,
                     ir_relpath="ir/graph_ir.json")
 
 

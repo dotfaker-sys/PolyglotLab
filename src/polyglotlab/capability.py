@@ -73,9 +73,10 @@ REGISTRY: dict[str, dict] = {
         ],
     },
     # ── 第三批按验收接入：SAT/DRAT 机检证书路径（第 49–50 轮） ──
-    # 与默认三路径正交：cadical 用 CNF 编码 + DRAT 机检证明，能提供另外三条
-    # 路径都没有的 UNSAT 证书（V4）。默认三路径差分保持不变，避免回退已验收
-    # 基线；证书路径由 l3 cert / 显式 --backend 单独验收。
+    # cadical 用 CNF 编码 + DRAT 机检证明，能提供另外三条路径都没有的 UNSAT
+    # 证书（V4）。第 51 轮起：它作为 UNSAT 的默认佐证方式（verifier 注入的
+    # certificate_runner），穷举退为后备；但 cadical 本身仍不并入默认三路差分，
+    # 差分基线保持不变，证书路径另由 l3 cert / 显式 --backend 单独验收。
     "cadical": {
         "backend_id": "cadical",
         "adapter_version": "1.0.0",

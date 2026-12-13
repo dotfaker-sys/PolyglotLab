@@ -3,7 +3,7 @@
 > 标题说明：早期快照称「v1.7 首个切片」，按只追加不改写保留；截至第 49 轮，实现范围已远超
 > 首个切片（见下方状态表与文末轮次节）。当前状态以本节 + 最后一轮 + 代码 + Evidence Card 为准。
 
-## 当前状态（as-of 2026-12-13，第 50 轮）
+## 当前状态（as-of 2026-12-13，第 51 轮）
 
 > 这是 append-only 轮次日志的**状态索引**。下方「本轮已经落地」及后续各轮为历史快照，按只追加不改写保留；
 > 同一事实若与本节冲突，以本节为准。状态词来自各组件 Evidence Card（`backend-references/*.yaml`）。
@@ -19,12 +19,13 @@
 | egglog 14.0.0 | **REJECTED → SPIKE**（能力具备、成本理由未消除，不进锁文件、不标 INTEGRATED） | `docs/第四十六轮_A类集成收口与冻结决定.md`、`layers/egraph.py`（自研参考实现） |
 | 四栈（MiniZinc / OpenFOAM / LAMMPS / FEniCSx） | **SPIKE**（独立 Adapter 候选，白皮书阶段 V，非默认路径） | 同上第 46 轮冻结决定 |
 | 科学性实现（`layers/science.py`） | `REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK` | 纯 CPU 参考实现，不冒充 HPC |
-| UNSAT 机检证书（CaDiCaL DRAT + drat-trim 独立检查） | **INTEGRATED**（第 50 轮 G4/G5/G6；独立证书路径，非默认三路） | `src/polyglotlab/adapters/cadical_adapter.py`、`tests/test_round50_drat.py`、`backend-references/{cadical,drat_trim}.yaml`；DSJC125.5（125 节点/3891 边）k=3 UNSAT 机检 `s VERIFIED` + 通用反例守卫，SAT witness 逐边 V1；契约 `not_in_scope` 已移除「SAT 证书导出」 |
+| UNSAT 机检证书（CaDiCaL DRAT + drat-trim 独立检查） | **INTEGRATED**（第 50 轮 G4/G5/G6；第 51 轮起为 UNSAT 默认佐证方式） | `src/polyglotlab/adapters/cadical_adapter.py`、`tests/test_round50_drat.py`、`tests/test_round51_default_corroboration.py`、`backend-references/{cadical,drat_trim}.yaml`；DSJC125.5（125 节点/3891 边）k=3/4/5 UNSAT 机检 `s VERIFIED` + 通用反例守卫，SAT witness 逐边 V1；小图证书路径结论与穷举 4/4 一致；契约 `not_in_scope` 已移除「SAT 证书导出」 |
 
-**测试口径（并列，不覆盖）**：施工机全量 `437 tests / 0 failures / 0 errors / 31 skipped`
-（JUnit 权威计数 `tests=437, failures=0, errors=0, skipped=31`；`claims.json` 的
-`passed=437` 口径为 `tests−failures−errors`，skipped 计入 tests 不另减，故 437 = 406 实跑通过 + 31 跳过；
-`claim_gate --claims` 自校验 PASS，第 50 轮实测，较第 49 轮 +10 项为 `test_round50_drat.py`）。
+**测试口径（并列，不覆盖）**：施工机全量 `446 tests / 415 passed / 31 skipped / 0 failures / 0 errors`
+（JUnit 权威计数 `tests=446, failures=0, errors=0, skipped=31`；`claims.json` 的
+`passed=415` 口径为 `tests−failures−errors−skipped`，skipped 单独计数，故 415 + 31 = 446；
+第 51 轮修正了旧口径 `passed=437`（曾把 31 项跳过混入通过数）。
+`claim_gate --claims` 自校验 PASS，第 51 轮实测，较第 50 轮 +9 项为 `test_round51_default_corroboration.py`）。
 31 项跳过全部带理由：制品
 （release.zip/SHA256SUMS/RELEASE.md 等 git-ignored 生成物）在干净克隆正常缺失、
 无 `/dev/kvm`、`bun` 不在 PATH、`duckdb` 未装、lock 目标 Python≥3.12 而本机 3.11 等

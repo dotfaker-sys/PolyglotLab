@@ -187,9 +187,9 @@
       "evidence_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "findings": 0
     },
-    "source_tree_files": 115,
+    "source_tree_files": 117,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "a2c3876dc1ff2ec734368799819fb197086c55a451a308f6e54b388c9ff4250e"
+    "source_tree_sha256": "3a09a5974dc6d5984715c0eb4aaa1aceb08e22768ce9fd2a2407f1d481068e1b"
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {

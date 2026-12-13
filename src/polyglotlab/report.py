@@ -56,7 +56,8 @@ def render_report(ctx: dict) -> str:
     L.append("## 4. 验证与差分")
     L.append("")
     L.append("- 验证器独立于后端 lowering；SAT 仅做 V1 见证检查，UNSAT 需 V4 独立佐证"
-             "（图着色：穷举；可达性：Floyd–Warshall 传递闭包）。")
+             "（图着色：默认 CaDiCaL+drat-trim 机检证书，不可用时回退小规模穷举；"
+             "可达性：Floyd–Warshall 传递闭包）。")
     if ctx.get("comparison"):
         c = ctx["comparison"]
         L.append(f"- 差分：comparable={c['comparable']}, agreement={c['agreement']}；{c['reason']}")
