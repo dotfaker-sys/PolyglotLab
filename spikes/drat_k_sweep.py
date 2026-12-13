@@ -4,14 +4,16 @@
 输出：spikes/drat_k_sweep_result.json（真实运行结果，不编造）
 
 问题：CNF 由 one-hot 编码的 k 色图着色，逐级 k=3,4,5,... 求解并机检 UNSAT。
-    随 k 增大，证明越长、求解越慢；到某点超过硬超时即停止，该点就是
-    「当前环境 + 当前工具版本能处理多难」的实测边界。
+    随 k 增大，证明通常越长、求解通常越慢；遇到首个超时点即停止向上扫描，
+    并对该点用更长预算（deep probe）再跑一次，把整条曲线连同超时点一起固化。
 
 纪律：
 - 求解/检查都设硬超时；超时一律写 TIMEOUT，绝不推断 UNSAT/SAT。
-- 遇到第一个求解超时即停止（更高 k 只会更难，不做无谓挣扎）；
-  超时点及其之前的完整曲线一起写入证据。
+- 遇到首个求解超时即停止向上扫描——这不是「能力边界」判定，求解器耗时随 k
+  起伏，不能推出更高 k 也超时；更高 k 明确标注「未测试」。
 - 每个 UNSAT 结论都必须经 drat-trim 独立验证 + 反例守卫（裸空子句被拒）。
+- 每一级都从 CNF 文本独立反解编码，核对生成的公式与原图边一一对应
+  （encoding_fidelity），使 UNSAT 结论同时有「机检证明 + 原图核对」支撑。
 - 耗时只记录供复现核对，不排名、不发布性能结论。
 - 不声明 SAT 侧结论：本扫描针对 UNSAT 机检能力；若求解返回 SAT，
   只记录 witness 字节数并由 verifier 层逐边验证，不据此推断色数。
@@ -31,8 +33,10 @@ DRAT_TRIM = ROOT / "third_party/drat-trim/bin/drat-trim"
 INSTANCE = ROOT / "benchmarks/instances/DSJC125.5.col"
 OUT = ROOT / "spikes/drat_k_sweep_result.json"
 
-SOLVE_TIMEOUT_S = 120         # 求解硬超时：超过即 TIMEOUT，不推断
-CHECK_TIMEOUT_S = 180         # drat-trim 检查硬超时
+SOLVE_TIMEOUT_S = 120         # 主曲线求解硬超时：超过即 TIMEOUT，不推断
+CHECK_TIMEOUT_S = 180         # 主曲线 drat-trim 检查硬超时
+DEEP_SOLVE_TIMEOUT_S = 600    # 首个超时点的加长求解预算（deep probe）
+DEEP_CHECK_TIMEOUT_S = 300    # deep probe 的 drat-trim 检查预算
 K_START = 3                   # 从最小可证 UNSAT 起点开始
 K_HARD_CAP = 30               # 防御性上限：正常会在首个超时点提前停止
 
@@ -74,6 +78,97 @@ def encode_cnf(n: int, edges: list[tuple[int, int]], k: int) -> tuple[str, dict]
             + "".join(" ".join(map(str, cl)) + " 0\n" for cl in clauses))
     return text, {"vars": n * k, "clauses": len(clauses),
                   "encoding": "one-hot x[v,c]=(v-1)*k+c+1"}
+
+
+def verify_encoding_fidelity(cnf_text: str, n: int, edges: list[tuple[int, int]],
+                             k: int) -> dict:
+    """从 CNF 文本独立反解 one-hot 编码，核对它编码的正是给定原图。
+
+    本函数不调用 encode_cnf，只解析 CNF 文本本身，避免「用编码器自证编码器」。
+    one-hot 约定：x[v,c] = (v-1)*k + c + 1，v∈[1,n]，c∈[0,k-1]。
+      - 顶点约束：对每个 v 一个 k 元正文字量子句 [x[v,0..k-1]]（至少一个颜色）
+      - 边约束：对每条边 (u,v)、每个颜色 c 一个子句 [-x[u,c], -x[v,c]]（不得同色）
+    核对内容：变量/子句头数、顶点约束一一对应、边约束反解出的无向边集合与原图
+    双向完全一致（无增边、无缺边）、每条边恰好 k 个颜色约束且无异色配对。
+    """
+    def decode_var(lit: int) -> tuple[int, int]:
+        """把变量编号还原为 (顶点 v, 颜色 c)；lit 为带符号变量。"""
+        idx = abs(lit) - 1
+        return idx // k + 1, idx % k
+
+    clauses: list[list[int]] = []
+    header_vars: int | None = None
+    header_clauses: int | None = None
+    for raw in cnf_text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("c"):
+            continue
+        parts = line.split()
+        if parts[0] == "p":
+            header_vars = int(parts[2])
+            header_clauses = int(parts[3])
+            continue
+        lits = [int(x) for x in parts if x != "0"]
+        clauses.append(lits)
+
+    # 顶点约束：k 个正文字量且解码后同顶点、颜色集恰为 {0..k-1}
+    vertex_colors: dict[int, set[int]] = {}
+    vertex_clause_count = 0
+    # 边约束：恰好 2 个负文字量；按颜色配对解码
+    edge_colors: dict[tuple[int, int], set[int]] = {}
+    edge_clause_count = 0
+    malformed: list[list[int]] = []
+    for cl in clauses:
+        if len(cl) == k and all(x > 0 for x in cl):
+            decoded = [decode_var(x) for x in cl]
+            verts = {v for v, _ in decoded}
+            cols = {c for _, c in decoded}
+            if len(verts) == 1 and cols == set(range(k)):
+                v = next(iter(verts))
+                vertex_colors.setdefault(v, set()).update(cols)
+                vertex_clause_count += 1
+            else:
+                malformed.append(cl)
+        elif len(cl) == 2 and all(x < 0 for x in cl):
+            vu, cu = decode_var(cl[0])
+            vv, cv = decode_var(cl[1])
+            if cu != cv or vu == vv:
+                malformed.append(cl)
+                continue
+            edge = (min(vu, vv), max(vu, vv))
+            edge_colors.setdefault(edge, set()).add(cu)
+            edge_clause_count += 1
+        else:
+            malformed.append(cl)
+
+    original = {(min(u, v), max(u, v)) for u, v in edges}
+    decoded_edges = set(edge_colors)
+    extra = sorted(decoded_edges - original)   # CNF 有、原图无 = 编码凭空加边
+    missing = sorted(original - decoded_edges)  # 原图有、CNF 无 = 编码漏边
+    vertices_ok = (set(vertex_colors) == set(range(1, n + 1))
+                   and all(cols == set(range(k)) for cols in vertex_colors.values()))
+    edges_ok = (not extra and not missing
+                and all(cols == set(range(k)) for cols in edge_colors.values()))
+    header_ok = (header_vars == n * k
+                 and header_clauses == n + len(edges) * k)
+    verdict = "PASS" if (header_ok and vertices_ok and edges_ok and not malformed) else "FAIL"
+    return {
+        "verdict": verdict,
+        "method": "independent CNF text parse + one-hot inverse decode (no encode_cnf reuse)",
+        "k": k, "nodes": n, "original_edges": len(original),
+        "header_vars": header_vars, "expected_vars": n * k,
+        "header_clauses": header_clauses, "expected_clauses": n + len(edges) * k,
+        "vertex_constraint_clauses": vertex_clause_count,
+        "edge_constraint_clauses": edge_clause_count,
+        "decoded_edges": len(decoded_edges),
+        "extra_edges_not_in_graph": extra,
+        "missing_edges_from_graph": missing,
+        "edges_with_wrong_color_count": sorted(
+            e for e, cols in edge_colors.items() if cols != set(range(k))),
+        "malformed_clause_count": len(malformed),
+        "checks": {"header_ok": header_ok, "vertices_ok": vertices_ok,
+                   "edges_ok": edges_ok, "no_malformed": not malformed},
+    }
 
 
 def run(cmd: list[Path | str], cwd: Path, timeout: int) -> dict:
@@ -132,6 +227,9 @@ def sweep() -> dict:
             proof = work / f"DSJC125.5_k{k}.drat"
             witness = work / f"DSJC125.5_k{k}.witness"
             cnf.write_text(text, encoding="utf-8")
+            # 第 52 轮评审项：把生成的公式反解回原图，核对边一一对应。
+            # 独立于求解结果，每一级都记录（含超时点），使 UNSAT 结论有「证明+原图核对」双支撑。
+            fidelity = verify_encoding_fidelity(text, n, edges, k)
 
             solve = run([CADICAL, "--no-binary", "-w", witness.name,
                          cnf.name, proof.name], work, SOLVE_TIMEOUT_S)
@@ -140,6 +238,7 @@ def sweep() -> dict:
                 "nodes": n, "edges": len(edges), "cnf_vars": enc["vars"],
                 "cnf_clauses": enc["clauses"], "encoding": enc["encoding"],
                 "cnf_sha256": sha256(cnf),
+                "encoding_fidelity": fidelity,
                 "solve": solve, "solve_wall_seconds": solve["wall_seconds"],
                 "proof_bytes": proof.stat().st_size if proof.exists() else 0,
             }
@@ -148,7 +247,8 @@ def sweep() -> dict:
                 rec["verdict"] = "TIMEOUT"
                 rec["note"] = (f"求解超过硬超时 {SOLVE_TIMEOUT_S}s；"
                                "不推断 UNSAT/SAT，检查/反例守卫不适用。"
-                               "这是实测能力边界，更高 k 未继续。")
+                               f"这是首个超时点，k≥{k + 1} 未测试；"
+                               "求解器耗时随 k 起伏，不得据此断言更高 k 也超时。")
                 records.append(rec)
                 reason = "FIRST_SOLVE_TIMEOUT"
                 break
@@ -197,29 +297,121 @@ def sweep() -> dict:
                    "check_timeout_seconds": CHECK_TIMEOUT_S,
                    "k_start": K_START, "k_hard_cap": K_HARD_CAP},
         "discipline": {
-            "timeout": "硬超时；超时写 TIMEOUT，不推断 UNSAT/SAT；首个超时即停止",
-            "certificate": "每个 UNSAT 均经 drat-trim 独立验证 + 裸空子句反例守卫",
+            "timeout": "硬超时；超时写 TIMEOUT，不推断 UNSAT/SAT；首个超时即停止向上扫描",
+            "certificate": "每个 UNSAT 均经 drat-trim 独立验证 + 裸空子句反例守卫；"
+                           "每级 encoding_fidelity 从 CNF 文本反解核对与原图边一一对应",
             "performance": "耗时仅记录供复现核对，不排名、不发布性能结论",
-            "scope": "仅测 UNSAT 机检能力边界，不声明色数或 SAT 侧结论",
+            "scope": "仅测 UNSAT 机检能力；首个超时点≠能力边界，更高 k 未测试；"
+                     "不声明色数或 SAT 侧结论",
         },
         "stop_reason": reason,
         "last_certified_k": max(certified) if certified else None,
-        "first_boundary_k": boundary,
+        "first_timeout_k": boundary,
+        "higher_k_tested": False,
         "curve": records,
     }
 
 
+def deep_probe(first_timeout_k: int, n: int, edges: list[tuple[int, int]],
+               inst_sha: str) -> dict:
+    """对首个超时点用加长预算重跑，量化「120s 超时」到底卡在求解还是检查。
+
+    这不是「能力边界」证明：只说明在该加长预算下的实测结果。
+    若求解完成但检查超时，如实记 CHECK_TIMEOUT，绝不声称已证明。
+    """
+    k = first_timeout_k
+    with tempfile.TemporaryDirectory(prefix="pl-k-deep-") as td:
+        work = Path(td)
+        text, enc = encode_cnf(n, edges, k)
+        cnf = work / f"DSJC125.5_k{k}_deep.cnf"
+        proof = work / f"DSJC125.5_k{k}_deep.drat"
+        witness = work / f"DSJC125.5_k{k}_deep.witness"
+        cnf.write_text(text, encoding="utf-8")
+        fidelity = verify_encoding_fidelity(text, n, edges, k)
+        solve = run([CADICAL, "--no-binary", "-w", witness.name,
+                     cnf.name, proof.name], work, DEEP_SOLVE_TIMEOUT_S)
+        rec: dict = {
+            "k": k, "instance": INSTANCE.name, "instance_sha256": inst_sha,
+            "nodes": n, "edges": len(edges), "cnf_vars": enc["vars"],
+            "cnf_clauses": enc["clauses"], "cnf_sha256": sha256(cnf),
+            "encoding_fidelity": fidelity,
+            "solve": solve, "solve_wall_seconds": solve["wall_seconds"],
+            "proof_bytes": proof.stat().st_size if proof.exists() else 0,
+            "budget": {"solve_timeout_seconds": DEEP_SOLVE_TIMEOUT_S,
+                       "check_timeout_seconds": DEEP_CHECK_TIMEOUT_S},
+        }
+        if solve["timed_out"]:
+            rec["verdict"] = "TIMEOUT"
+            rec["note"] = f"加长求解预算 {DEEP_SOLVE_TIMEOUT_S}s 仍超时；不推断 UNSAT/SAT。"
+        elif solve["returncode"] == RC_UNSAT:
+            # 检查预算独立于 sweep 主曲线，用 deep 自己的常量
+            check = run([DRAT_TRIM, cnf.name, proof.name], work, DEEP_CHECK_TIMEOUT_S)
+            if check["timed_out"]:
+                core: list[str] = []
+                verified = False
+            else:
+                core = [ln.strip() for ln in check["stdout_tail"].splitlines()
+                        if "in core" in ln or "verification time" in ln]
+                verified = (check["returncode"] == 0
+                            and "s VERIFIED" in check["stdout_tail"])
+            check["core_summary"] = core
+            check["verified"] = verified
+            rec["independent_check"] = check
+            rec["check_wall_seconds"] = check["wall_seconds"]
+            if check["timed_out"]:
+                rec["verdict"] = "CHECK_TIMEOUT"
+                rec["note"] = (f"加长预算下求解完成（{solve['wall_seconds']}s）但 drat-trim "
+                               f"检查超过 {DEEP_CHECK_TIMEOUT_S}s；证明大小 "
+                               f"{rec['proof_bytes']}B。不得声称已证明。"
+                               "瓶颈在检查，不在求解。")
+            else:
+                bad = work / "bare_empty.drat"
+                bad.write_text("0\n", encoding="utf-8")
+                g = run([DRAT_TRIM, cnf.name, bad.name], work, DEEP_CHECK_TIMEOUT_S)
+                guard_rejected = (not g["timed_out"] and (
+                    g["returncode"] != 0 or "s NOT VERIFIED" in g["stdout_tail"]))
+                rec["tamper_guard"] = {"mutation": "裸空子句 0 替换整份证明",
+                                       "rejected": guard_rejected,
+                                       "returncode": g["returncode"],
+                                       "timed_out": g["timed_out"]}
+                rec["verdict"] = ("UNSAT_CERTIFIED_TAMPER_OK"
+                                  if verified and guard_rejected else "UNSAT_UNVERIFIED")
+        elif solve["returncode"] == RC_SAT:
+            rec["verdict"] = "SAT"
+            rec["witness_bytes"] = witness.stat().st_size if witness.exists() else 0
+            rec["note"] = "加长预算下求解返回 SAT；不据此推断色数。"
+        else:
+            rec["verdict"] = f"UNEXPECTED_RC_{solve['returncode']}"
+        return rec
+
+
 def main() -> None:
+    import sys
+    run_deep = "--deep" in sys.argv
     result = sweep()
+    # 加长探测：对首个超时点用 DEEP 预算再跑一次，量化瓶颈在求解还是检查。
+    # 默认不跑（省时）；--deep 时真实重跑并写入，保证可复现、不写死数字。
+    if run_deep and result["first_timeout_k"] is not None:
+        n, edges = parse_dimacs_col(INSTANCE)
+        result["deep_probe"] = deep_probe(result["first_timeout_k"], n, edges,
+                                          result["instance_sha256"])
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
                    encoding="utf-8")
     print(json.dumps({
         "stop_reason": result["stop_reason"],
         "last_certified_k": result["last_certified_k"],
-        "first_boundary_k": result["first_boundary_k"],
+        "first_timeout_k": result["first_timeout_k"],
+        "higher_k_tested": result["higher_k_tested"],
+        "deep_probe": ({"k": result["deep_probe"]["k"],
+                        "verdict": result["deep_probe"]["verdict"],
+                        "solve_s": result["deep_probe"]["solve_wall_seconds"],
+                        "proof_bytes": result["deep_probe"]["proof_bytes"],
+                        "check_s": result["deep_probe"].get("check_wall_seconds")}
+                       if "deep_probe" in result else None),
         "curve": [{"k": r["k"], "verdict": r["verdict"],
                    "solve_s": r["solve_wall_seconds"],
                    "proof_bytes": r["proof_bytes"],
+                   "encoding_fidelity": r["encoding_fidelity"]["verdict"],
                    "check_s": r.get("check_wall_seconds")} for r in result["curve"]],
     }, ensure_ascii=False, indent=2))
 
