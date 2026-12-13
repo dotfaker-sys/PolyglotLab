@@ -1,0 +1,467 @@
+{
+  "budget": {
+    "check_timeout_seconds": 180,
+    "k_hard_cap": 30,
+    "k_start": 3,
+    "solve_timeout_seconds": 120
+  },
+  "curve": [
+    {
+      "check_wall_seconds": 0.043,
+      "cnf_clauses": 11798,
+      "cnf_sha256": "32f4614cb85fa83fbdb094ac1bf078c85526ee52459a4b8a3b1e050b88049056",
+      "cnf_vars": 375,
+      "edges": 3891,
+      "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+      "independent_check": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+          "DSJC125.5_k3.cnf",
+          "DSJC125.5_k3.drat"
+        ],
+        "core_summary": [
+          "c 28 of 11798 clauses in core",
+          "c 6 of 218 lemmas in core using 60 resolution steps",
+          "c 0 RAT lemmas in core; 0 redundant literals in core lemmas",
+          "c verification time: 0.042 seconds"
+        ],
+        "returncode": 0,
+        "stderr_tail": "",
+        "stdout_tail": "\nc parsing input formula with 375 variables and 11798 clauses\n\nc finished parsing\n\nc detected empty clause; start verification via backward checking\n\nc 28 of 11798 clauses in core                            \n\nc 6 of 218 lemmas in core using 60 resolution steps\n\nc 0 RAT lemmas in core; 0 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 0.042 seconds\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 180,
+        "verified": true,
+        "wall_seconds": 0.043
+      },
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 3,
+      "nodes": 125,
+      "proof_bytes": 1416,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k3.witness",
+          "DSJC125.5_k3.cnf",
+          "DSJC125.5_k3.drat"
+        ],
+        "returncode": 20,
+        "stderr_tail": "",
+        "stdout_tail": "     0         0.00 %  checks per scheduled\nc   vivifyunits:                 0         0.00 %  per vivify check\nc   vivifyinst:                  0         0.00 %  per vivify check\nc   vivifysubs:                  0         0.00 %  per subsumed\nc   vivifystrs:                  0         0.00 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:                0         0.00 %  per vivifystrs\nc   vivifystred2:                0         0.00 %  per vivifystrs\nc   vivifystred3:                0         0.00 %  per vivifystrs\nc   vivifydecs:                  0         0.00    per checks\nc   vivifyreused:                0         0.00 %  per decision\nc walked:                        0         0.00    interval\nc   flips:                       0         0.00    per walk\nc   broken:                      0         0.00    per flip\nc weakened:                      0         0.00    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:         0.00    seconds\nc total real time since initialization:            0.00    seconds\nc maximum resident set size of process:           20.21    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 120,
+        "wall_seconds": 0.004
+      },
+      "solve_wall_seconds": 0.004,
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.041
+      },
+      "verdict": "UNSAT_CERTIFIED_TAMPER_OK"
+    },
+    {
+      "check_wall_seconds": 0.044,
+      "cnf_clauses": 15689,
+      "cnf_sha256": "b1bf5ae4c6af042b67c8a552e86015d223fbdf71080a8719fae76477055b1893",
+      "cnf_vars": 500,
+      "edges": 3891,
+      "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+      "independent_check": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+          "DSJC125.5_k4.cnf",
+          "DSJC125.5_k4.drat"
+        ],
+        "core_summary": [
+          "c 100 of 15689 clauses in core",
+          "c 29 of 307 lemmas in core using 389 resolution steps",
+          "c 0 RAT lemmas in core; 2 redundant literals in core lemmas",
+          "c verification time: 0.043 seconds"
+        ],
+        "returncode": 0,
+        "stderr_tail": "",
+        "stdout_tail": "\nc parsing input formula with 500 variables and 15689 clauses\n\nc finished parsing\n\nc detected empty clause; start verification via backward checking\n\nc 100 of 15689 clauses in core                            \n\nc 29 of 307 lemmas in core using 389 resolution steps\n\nc 0 RAT lemmas in core; 2 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 0.043 seconds\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 180,
+        "verified": true,
+        "wall_seconds": 0.044
+      },
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 4,
+      "nodes": 125,
+      "proof_bytes": 2362,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k4.witness",
+          "DSJC125.5_k4.cnf",
+          "DSJC125.5_k4.drat"
+        ],
+        "returncode": 20,
+        "stderr_tail": "",
+        "stdout_tail": "     0         0.00 %  checks per scheduled\nc   vivifyunits:                 0         0.00 %  per vivify check\nc   vivifyinst:                  0         0.00 %  per vivify check\nc   vivifysubs:                  0         0.00 %  per subsumed\nc   vivifystrs:                  0         0.00 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:                0         0.00 %  per vivifystrs\nc   vivifystred2:                0         0.00 %  per vivifystrs\nc   vivifystred3:                0         0.00 %  per vivifystrs\nc   vivifydecs:                  0         0.00    per checks\nc   vivifyreused:                0         0.00 %  per decision\nc walked:                        0         0.00    interval\nc   flips:                       0         0.00    per walk\nc   broken:                      0         0.00    per flip\nc weakened:                      0         0.00    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:         0.00    seconds\nc total real time since initialization:            0.00    seconds\nc maximum resident set size of process:           21.21    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 120,
+        "wall_seconds": 0.005
+      },
+      "solve_wall_seconds": 0.005,
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.044
+      },
+      "verdict": "UNSAT_CERTIFIED_TAMPER_OK"
+    },
+    {
+      "check_wall_seconds": 0.046,
+      "cnf_clauses": 19580,
+      "cnf_sha256": "1157708b0546ea4ca341ab1e2f6fbf840985d019d1d7bf0ba8d0bd43b081af5a",
+      "cnf_vars": 625,
+      "edges": 3891,
+      "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+      "independent_check": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+          "DSJC125.5_k5.cnf",
+          "DSJC125.5_k5.drat"
+        ],
+        "core_summary": [
+          "c 273 of 19580 clauses in core",
+          "c 158 of 560 lemmas in core using 2970 resolution steps",
+          "c 0 RAT lemmas in core; 12 redundant literals in core lemmas",
+          "c verification time: 0.043 seconds"
+        ],
+        "returncode": 0,
+        "stderr_tail": "",
+        "stdout_tail": "\nc parsing input formula with 625 variables and 19580 clauses\n\nc finished parsing\n\nc detected empty clause; start verification via backward checking\n\nc 273 of 19580 clauses in core                            \n\nc 158 of 560 lemmas in core using 2970 resolution steps\n\nc 0 RAT lemmas in core; 12 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 0.043 seconds\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 180,
+        "verified": true,
+        "wall_seconds": 0.046
+      },
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 5,
+      "nodes": 125,
+      "proof_bytes": 7180,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k5.witness",
+          "DSJC125.5_k5.cnf",
+          "DSJC125.5_k5.drat"
+        ],
+        "returncode": 20,
+        "stderr_tail": "",
+        "stdout_tail": "     0         0.00 %  checks per scheduled\nc   vivifyunits:                 0         0.00 %  per vivify check\nc   vivifyinst:                  0         0.00 %  per vivify check\nc   vivifysubs:                  0         0.00 %  per subsumed\nc   vivifystrs:                  0         0.00 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:                0         0.00 %  per vivifystrs\nc   vivifystred2:                0         0.00 %  per vivifystrs\nc   vivifystred3:                0         0.00 %  per vivifystrs\nc   vivifydecs:                  0         0.00    per checks\nc   vivifyreused:                0         0.00 %  per decision\nc walked:                        0         0.00    interval\nc   flips:                       0         0.00    per walk\nc   broken:                      0         0.00    per flip\nc weakened:                      0         0.00    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:         0.00    seconds\nc total real time since initialization:            0.00    seconds\nc maximum resident set size of process:           22.52    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 120,
+        "wall_seconds": 0.007
+      },
+      "solve_wall_seconds": 0.007,
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.048
+      },
+      "verdict": "UNSAT_CERTIFIED_TAMPER_OK"
+    },
+    {
+      "check_wall_seconds": 0.056,
+      "cnf_clauses": 23471,
+      "cnf_sha256": "424265f1e72d2c4667e2956d152ce18a18730100a1aa2c0b86dc6d830f97f8f2",
+      "cnf_vars": 750,
+      "edges": 3891,
+      "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+      "independent_check": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+          "DSJC125.5_k6.cnf",
+          "DSJC125.5_k6.drat"
+        ],
+        "core_summary": [
+          "c 608 of 23471 clauses in core",
+          "c 1186 of 1690 lemmas in core using 22020 resolution steps",
+          "c 0 RAT lemmas in core; 144 redundant literals in core lemmas",
+          "c verification time: 0.054 seconds"
+        ],
+        "returncode": 0,
+        "stderr_tail": "",
+        "stdout_tail": "\nc parsing input formula with 750 variables and 23471 clauses\n\nc finished parsing\n\nc detected empty clause; start verification via backward checking\n\nc 608 of 23471 clauses in core                            \n\nc 1186 of 1690 lemmas in core using 22020 resolution steps\n\nc 0 RAT lemmas in core; 144 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 0.054 seconds\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 180,
+        "verified": true,
+        "wall_seconds": 0.056
+      },
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 6,
+      "nodes": 125,
+      "proof_bytes": 63427,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k6.witness",
+          "DSJC125.5_k6.cnf",
+          "DSJC125.5_k6.drat"
+        ],
+        "returncode": 20,
+        "stderr_tail": "",
+        "stdout_tail": "     0         0.00 %  checks per scheduled\nc   vivifyunits:                 0         0.00 %  per vivify check\nc   vivifyinst:                  0         0.00 %  per vivify check\nc   vivifysubs:                  0         0.00 %  per subsumed\nc   vivifystrs:                  0         0.00 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:                0         0.00 %  per vivifystrs\nc   vivifystred2:                0         0.00 %  per vivifystrs\nc   vivifystred3:                0         0.00 %  per vivifystrs\nc   vivifydecs:                  0         0.00    per checks\nc   vivifyreused:                0         0.00 %  per decision\nc walked:                        0         0.00    interval\nc   flips:                       0         0.00    per walk\nc   broken:                      0         0.00    per flip\nc weakened:                      0         0.00    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:         0.02    seconds\nc total real time since initialization:            0.02    seconds\nc maximum resident set size of process:           22.87    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 120,
+        "wall_seconds": 0.019
+      },
+      "solve_wall_seconds": 0.019,
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.048
+      },
+      "verdict": "UNSAT_CERTIFIED_TAMPER_OK"
+    },
+    {
+      "check_wall_seconds": 0.091,
+      "cnf_clauses": 27362,
+      "cnf_sha256": "e44a18193f2ddf1475c0c145d6a50e3571122082f55424f51dd9c0d37972523b",
+      "cnf_vars": 875,
+      "edges": 3891,
+      "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+      "independent_check": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+          "DSJC125.5_k7.cnf",
+          "DSJC125.5_k7.drat"
+        ],
+        "core_summary": [
+          "c 1026 of 27362 clauses in core",
+          "c 5885 of 7958 lemmas in core using 122020 resolution steps",
+          "c 0 RAT lemmas in core; 744 redundant literals in core lemmas",
+          "c verification time: 0.088 seconds"
+        ],
+        "returncode": 0,
+        "stderr_tail": "",
+        "stdout_tail": "\nc parsing input formula with 875 variables and 27362 clauses\n\nc finished parsing\n\nc detected empty clause; start verification via backward checking\n\nc 1026 of 27362 clauses in core                            \n\nc 5885 of 7958 lemmas in core using 122020 resolution steps\n\nc 0 RAT lemmas in core; 744 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 0.088 seconds\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 180,
+        "verified": true,
+        "wall_seconds": 0.091
+      },
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 7,
+      "nodes": 125,
+      "proof_bytes": 574718,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k7.witness",
+          "DSJC125.5_k7.cnf",
+          "DSJC125.5_k7.drat"
+        ],
+        "returncode": 20,
+        "stderr_tail": "",
+        "stdout_tail": "     0         0.00 %  checks per scheduled\nc   vivifyunits:                 0         0.00 %  per vivify check\nc   vivifyinst:                  0         0.00 %  per vivify check\nc   vivifysubs:                  0         0.00 %  per subsumed\nc   vivifystrs:                  0         0.00 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:                0         0.00 %  per vivifystrs\nc   vivifystred2:                0         0.00 %  per vivifystrs\nc   vivifystred3:                0         0.00 %  per vivifystrs\nc   vivifydecs:                  0         0.00    per checks\nc   vivifyreused:                0         0.00 %  per decision\nc walked:                        0         0.00    interval\nc   flips:                       0         0.00    per walk\nc   broken:                      0         0.00    per flip\nc weakened:                      0         0.00    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:         0.08    seconds\nc total real time since initialization:            0.08    seconds\nc maximum resident set size of process:           23.83    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 120,
+        "wall_seconds": 0.087
+      },
+      "solve_wall_seconds": 0.087,
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.052
+      },
+      "verdict": "UNSAT_CERTIFIED_TAMPER_OK"
+    },
+    {
+      "check_wall_seconds": 0.538,
+      "cnf_clauses": 31253,
+      "cnf_sha256": "9746789057b7d04ea59e495e5a4173a5955c08fb8774929919daf71cadfab4e2",
+      "cnf_vars": 1000,
+      "edges": 3891,
+      "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+      "independent_check": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+          "DSJC125.5_k8.cnf",
+          "DSJC125.5_k8.drat"
+        ],
+        "core_summary": [
+          "c 1489 of 31253 clauses in core",
+          "c 36280 of 61540 lemmas in core using 706345 resolution steps",
+          "c 0 RAT lemmas in core; 4521 redundant literals in core lemmas",
+          "c verification time: 0.535 seconds"
+        ],
+        "returncode": 0,
+        "stderr_tail": "",
+        "stdout_tail": "\nc parsing input formula with 1000 variables and 31253 clauses\n\nc finished parsing\n\nc detected empty clause; start verification via backward checking\n\nc 1489 of 31253 clauses in core                            \n\nc 36280 of 61540 lemmas in core using 706345 resolution steps\n\nc 0 RAT lemmas in core; 4521 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 0.535 seconds\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 180,
+        "verified": true,
+        "wall_seconds": 0.538
+      },
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 8,
+      "nodes": 125,
+      "proof_bytes": 6567971,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k8.witness",
+          "DSJC125.5_k8.cnf",
+          "DSJC125.5_k8.drat"
+        ],
+        "returncode": 20,
+        "stderr_tail": "",
+        "stdout_tail": "                0         0.00 %  per vivify check\nc   vivifyinst:                  0         0.00 %  per vivify check\nc   vivifysubs:                  3         0.01 %  per subsumed\nc   vivifystrs:                  4         0.28 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:                3        75.00 %  per vivifystrs\nc   vivifystred2:                1        25.00 %  per vivifystrs\nc   vivifystred3:                0         0.00 %  per vivifystrs\nc   vivifydecs:               5994         8.49    per checks\nc   vivifyreused:             3462        57.76 %  per decision\nc walked:                        2     23744.50    interval\nc   flips:                    9678         0.19 M  per second\nc   minimum:                   279         0.71 %  clauses\nc   broken:                3865836       399.45    per flip\nc weakened:                   7907         5.05    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:         0.80    seconds\nc total real time since initialization:            0.81    seconds\nc maximum resident set size of process:           24.90    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 120,
+        "wall_seconds": 0.811
+      },
+      "solve_wall_seconds": 0.811,
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.049
+      },
+      "verdict": "UNSAT_CERTIFIED_TAMPER_OK"
+    },
+    {
+      "check_wall_seconds": 4.433,
+      "cnf_clauses": 35144,
+      "cnf_sha256": "714cdb52195f9800b06643d40d89ed782da33fe67302caafde546d676d62dc45",
+      "cnf_vars": 1125,
+      "edges": 3891,
+      "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+      "independent_check": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+          "DSJC125.5_k9.cnf",
+          "DSJC125.5_k9.drat"
+        ],
+        "core_summary": [
+          "c 1148 of 35144 clauses in core",
+          "c 239657 of 303866 lemmas in core using 4795865 resolution steps",
+          "c 0 RAT lemmas in core; 38288 redundant literals in core lemmas",
+          "c verification time: 4.430 seconds"
+        ],
+        "returncode": 0,
+        "stderr_tail": "",
+        "stdout_tail": "\nc parsing input formula with 1125 variables and 35144 clauses\n\nc finished parsing\n\nc detected empty clause; start verification via backward checking\n\nc 1148 of 35144 clauses in core                            \n\nc 239657 of 303866 lemmas in core using 4795865 resolution steps\n\nc 0 RAT lemmas in core; 38288 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 4.430 seconds\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 180,
+        "verified": true,
+        "wall_seconds": 4.433
+      },
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 9,
+      "nodes": 125,
+      "proof_bytes": 40886779,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k9.witness",
+          "DSJC125.5_k9.cnf",
+          "DSJC125.5_k9.drat"
+        ],
+        "returncode": 20,
+        "stderr_tail": "",
+        "stdout_tail": "                0         0.00 %  per vivify check\nc   vivifyinst:                  0         0.00 %  per vivify check\nc   vivifysubs:                 17         0.01 %  per subsumed\nc   vivifystrs:                 32         0.30 %  per strengthened\nc   vivifystrirr:                0         0.00 %  per vivifystrs\nc   vivifystred1:                4        12.50 %  per vivifystrs\nc   vivifystred2:               15        46.88 %  per vivifystrs\nc   vivifystred3:               13        40.62 %  per vivifystrs\nc   vivifydecs:              55878         9.19    per checks\nc   vivifyreused:            44721        80.03 %  per decision\nc walked:                        6     43699.00    interval\nc   flips:                   67559         0.21 M  per second\nc   minimum:                   221         0.51 %  clauses\nc   broken:               22610202       334.67    per flip\nc weakened:                   7907         5.56    average size\nc   extensions:                  0         0.00    interval\nc   flipped:                     0         0.00    per weakened\nc \nc seconds are measured in process time for solving\nc \nc --- [ resources ] ----------------------------------------------------------\nc \nc total process time since initialization:         4.75    seconds\nc total real time since initialization:            4.79    seconds\nc maximum resident set size of process:           26.11    MB\nc \nc --- [ shutting down ] ------------------------------------------------------\nc \nc exit 20\n",
+        "timed_out": false,
+        "timeout_limit_seconds": 120,
+        "wall_seconds": 4.794
+      },
+      "solve_wall_seconds": 4.794,
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.052
+      },
+      "verdict": "UNSAT_CERTIFIED_TAMPER_OK"
+    },
+    {
+      "cnf_clauses": 39035,
+      "cnf_sha256": "127d93248f73b3d1a5d798e36eaf6ae814f2a3e1b78c118b18c670f120c55c1b",
+      "cnf_vars": 1250,
+      "edges": 3891,
+      "encoding": "one-hot x[v,c]=(v-1)*k+c+1",
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 10,
+      "nodes": 125,
+      "note": "求解超过硬超时 120s；不推断 UNSAT/SAT，检查/反例守卫不适用。这是实测能力边界，更高 k 未继续。",
+      "proof_bytes": 574128128,
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k10.witness",
+          "DSJC125.5_k10.cnf",
+          "DSJC125.5_k10.drat"
+        ],
+        "returncode": "TIMEOUT",
+        "stderr_tail": "",
+        "stdout_tail": "5759 60% 14 38910 1125 90%\\nc - 107.29 50 30 140 72748 2961136 51148 58% 20 38910 1125 90%\\nc B 109.43 50 33 140 72765 3003135 83404 56% 23 38910 1125 90%\\nc - 109.47 50 33 141 72765 3003438 50553 56% 23 38910 1125 90%\\nc - 111.04 50 30 142 72779 3046039 47181 56% 21 38910 1125 90%\\nc W 114.40 50 30 142 72780 3081137 75702 57% 20 38910 1125 90%\\nc \\nc  seconds    reductions         redundant   irredundant\\nc          MB       restarts            trail      variables\\nc           level         conflicts         glue        remaining\\nc \\nc - 114.76 50 30 143 72784 3088940 49586 57% 20 38910 1125 90%\\nc - 116.82 35 29 144 72805 3132140 53320 57% 19 38910 1125 90%\\nc O 117.89 35 27 144 72811 3160141 74724 57% 18 38910 1125 90%\\nc - 118.41 34 25 145 72818 3175640 50011 57% 17 38910 1125 90%\\n\"",
+        "timed_out": true,
+        "timeout_limit_seconds": 120,
+        "wall_seconds": 120.003
+      },
+      "solve_wall_seconds": 120.003,
+      "verdict": "TIMEOUT"
+    }
+  ],
+  "discipline": {
+    "certificate": "每个 UNSAT 均经 drat-trim 独立验证 + 裸空子句反例守卫",
+    "performance": "耗时仅记录供复现核对，不排名、不发布性能结论",
+    "scope": "仅测 UNSAT 机检能力边界，不声明色数或 SAT 侧结论",
+    "timeout": "硬超时；超时写 TIMEOUT，不推断 UNSAT/SAT；首个超时即停止"
+  },
+  "edges": 3891,
+  "first_boundary_k": 10,
+  "generated_at_utc": "2026-12-13T03:43:32.259398+00:00",
+  "instance": "DSJC125.5.col",
+  "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+  "last_certified_k": 9,
+  "nodes": 125,
+  "round": 52,
+  "schema": "polyglotlab-drat-k-sweep/1.0",
+  "stop_reason": "FIRST_SOLVE_TIMEOUT",
+  "tools": {
+    "cadical_sha256": "7b73df0a6d9cf3c751a1948300e5baff8e82c4d39bcd88f0c063b5f5cfb8b33e",
+    "drat_trim_sha256": "a48ebed7b4b6b373d3ddbeb3368dae7622a9e17bab7fe6eb751ab996757f9fbe"
+  }
+}
