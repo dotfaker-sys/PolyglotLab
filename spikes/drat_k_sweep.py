@@ -50,14 +50,17 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def parse_dimacs_col(path: Path) -> tuple[int, list[tuple[int, int]]]:
-    """解析 DIMACS .col 实例；第 54 轮起核对文件头声明与结构完整性。
+def parse_dimacs_col_with_header(path: Path) -> tuple[int, list[tuple[int, int]], str]:
+    """解析 DIMACS .col 实例，返回 (点数, 边表, 头声明放行口径)。
 
-    第 53 轮评审：此前只读点数，`p edge N M` 的 M 从未被核对。实测发现 DSJ
-    系官方文件（含 BartMassey/instances 镜像原件）头按有向弧计数、e 行按无向边
-    列出，M = 2 × e 行数（DSJC125.5: 7782 = 2×3891；DSJC125.9: 13922 = 2×6961）。
-    故守卫规则：声明数 ∈ {e 行数, 2×e 行数} 才放行（两种口径都如实可见），其余
-    头尾不一致、重复边、自环、顶点越界一律抛错拒绝进入编码链。
+    第 53 轮评审：此前只读点数，`p edge N M` 的 M 从未被核对。实测事实：
+    DSJ 系官方文件（BartMassey/instances 镜像原件，哈希已比对）声明的边数是
+    e 行数的两倍（DSJC125.5: 7782 = 2×3891；DSJC125.9: 13922 = 2×6961）。
+    第 55 轮评审：放行时必须把按哪种口径放行写进结果，否则一个正好丢一半
+    e 行的文件也会被静默放行。故守卫规则：声明数 ∈ {e 行数, 2×e 行数} 才放行，
+    口径分别记 DECLARED_EQUALS_PARSED / DECLARED_TWICE_PARSED 并随结果落盘；
+    其余头尾不一致、自环、越界顶点、重复边一律抛错拒绝进入编码链。
+    （"头按有向弧计数"是对 2× 现象的解释，未查证；证据里只写观察到的事实。）
     """
     n = 0
     declared_edges: int | None = None
@@ -77,13 +80,24 @@ def parse_dimacs_col(path: Path) -> tuple[int, list[tuple[int, int]]]:
             if not (1 <= u <= n and 1 <= v <= n):
                 raise ValueError(f"{path.name}: 边 e {u} {v} 越界（p 声明 {n} 点）")
             edges.append((u, v))
-    if declared_edges is not None and declared_edges not in (len(edges),
-                                                             2 * len(edges)):
+    if declared_edges is None:
+        admission = "DECLARED_ABSENT"
+    elif declared_edges == len(edges):
+        admission = "DECLARED_EQUALS_PARSED"
+    elif declared_edges == 2 * len(edges):
+        admission = "DECLARED_TWICE_PARSED"
+    else:
         raise ValueError(
             f"{path.name}: 文件头声明 {declared_edges} 条边但解析得 {len(edges)} 条"
-            f"（既非一致也非 2× 有向弧口径）；实例头尾不一致，拒绝进入编码链")
+            f"（既非一致也非 2× 观察口径）；实例头尾不一致，拒绝进入编码链")
     if len(set(edges)) != len(edges):
         raise ValueError(f"{path.name}: 存在重复 e 行；实例结构异常，拒绝进入编码链")
+    return n, edges, admission
+
+
+def parse_dimacs_col(path: Path) -> tuple[int, list[tuple[int, int]]]:
+    """兼容封装：只取 (点数, 边表)；需要放行口径时用 parse_dimacs_col_with_header。"""
+    n, edges, _admission = parse_dimacs_col_with_header(path)
     return n, edges
 
 
@@ -238,7 +252,7 @@ def tamper_guard(cnf: Path, work: Path) -> dict:
 
 
 def sweep() -> dict:
-    n, edges = parse_dimacs_col(INSTANCE)
+    n, edges, admission = parse_dimacs_col_with_header(INSTANCE)
     inst_sha = sha256(INSTANCE)
     records: list[dict] = []
     reason = "K_HARD_CAP_REACHED"
@@ -316,8 +330,8 @@ def sweep() -> dict:
         "nodes": n, "edges": len(edges),
         "tools": {"cadical_sha256": sha256(CADICAL),
                   "drat_trim_sha256": sha256(DRAT_TRIM)},
+        "instance_header_admission": admission,
         "budget": {"solve_timeout_seconds": SOLVE_TIMEOUT_S,
-                   "check_timeout_seconds": CHECK_TIMEOUT_S,
                    "k_start": K_START, "k_hard_cap": K_HARD_CAP},
         "discipline": {
             "timeout": "硬超时；超时写 TIMEOUT，不推断 UNSAT/SAT；首个超时即停止向上扫描",
@@ -448,8 +462,13 @@ def annotate_cross_ref(result: dict) -> dict:
     只看扫描结果的人会停在旧结论。本函数读加长检查结果文件，在扫描结果里如实
     拷贝其 k/结论/检查耗时（读取时复制，不猜测）；文件缺失时记 NOT_AVAILABLE，
     不虚构。不修改本文件的任何曲线/耗时/结论字段。
+
+    第 55 轮（评审问题 3）：拷贝结论前先核对哈希——实例哈希必须一致，工具哈希
+    双方都有时必须一致；任一不一致记 STALE_MISMATCH 且**不拷贝结论**（旧结论
+    不能带到换实例/换求解器的新结果上）。旧版加长检查记录没登记工具哈希时，
+    如实记 UNAVAILABLE 并限定结论效力，不假装核对过。
     """
-    ref = {"longcheck_result": LONGCHECK_OUT.name}
+    ref: dict = {"longcheck_result": LONGCHECK_OUT.name}
     if not LONGCHECK_OUT.is_file():
         ref.update({"status": "NOT_AVAILABLE",
                     "note": "加长检查结果文件不存在；本文件的超时结论不代表该 k 已被证明或证伪"})
@@ -457,8 +476,32 @@ def annotate_cross_ref(result: dict) -> dict:
         return result
     lc = json.loads(LONGCHECK_OUT.read_text(encoding="utf-8"))
     chk = lc.get("check") or {}
+    # ---- 哈希核对（拷贝结论的前置条件）----
+    compared: list[str] = []
+    stale_reasons: list[str] = []
+    if chk.get("instance_sha256") is not None:
+        compared.append("instance_sha256")
+        if chk["instance_sha256"] != result.get("instance_sha256"):
+            stale_reasons.append("instance_sha256 不一致")
+    lc_tools = chk.get("tools") or lc.get("solve", {}).get("tools")
+    if lc_tools:
+        compared.append("tools")
+        if lc_tools != result.get("tools"):
+            stale_reasons.append("tools 哈希不一致")
+    else:
+        ref["tools_comparison"] = ("UNAVAILABLE_IN_LONGCHECK_RECORD：旧版加长检查"
+                                   "记录未登记工具哈希；本字段核对不完整，结论效力以"
+                                   "实例哈希一致为限（新版脚本已在 solve 阶段登记）")
+    if stale_reasons:
+        ref.update({"status": "STALE_MISMATCH",
+                    "compared_fields": compared,
+                    "stale_reasons": stale_reasons,
+                    "note": "实例或工具已更换，加长检查结论不拷贝；按第 55 轮评审口径过期即弃"})
+        result["cross_reference"] = ref
+        return result
     ref.update({
         "status": "AVAILABLE",
+        "compared_fields": compared,
         "k": chk.get("k"),
         "longcheck_verdict": chk.get("verdict"),
         "longcheck_check_wall_seconds": chk.get("check_wall_seconds"),

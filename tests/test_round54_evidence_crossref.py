@@ -37,6 +37,60 @@ def test_cross_reference_matches_longcheck_file():
     assert ref["longcheck_verdict"] == chk["verdict"]
     assert ref["longcheck_check_wall_seconds"] == chk["check_wall_seconds"]
     assert ref["longcheck_check_timeout_seconds"] == chk["check_timeout_seconds"]
+    # 第 55 轮：哈希核对必须实际发生（至少实例哈希），字段如实登记
+    assert "instance_sha256" in ref["compared_fields"]
+    if ref["status"] == "AVAILABLE":
+        assert ref["longcheck_verdict"] == chk["verdict"]
+
+
+def test_annotate_stale_on_instance_hash_mismatch(tmp_path, monkeypatch):
+    """实例哈希不一致 → STALE_MISMATCH，不拷贝结论（评审问题 3）。"""
+    import drat_k_sweep as ds
+    lc = {"check": {"k": 10, "verdict": "UNSAT_CERTIFIED_TAMPER_OK",
+                    "instance_sha256": "deadbeef" * 8,
+                    "check_wall_seconds": 1.0,
+                    "check_timeout_seconds": 60}}
+    p = tmp_path / "longcheck.json"
+    p.write_text(json.dumps(lc), encoding="utf-8")
+    monkeypatch.setattr(ds, "LONGCHECK_OUT", p)
+    out = annotate_cross_ref({"instance_sha256": "86c44d3d" * 8})
+    ref = out["cross_reference"]
+    assert ref["status"] == "STALE_MISMATCH"
+    assert "longcheck_verdict" not in ref, "过期时不得拷贝结论"
+    assert "instance_sha256 不一致" in "".join(ref["stale_reasons"])
+
+
+def test_annotate_stale_on_tools_mismatch(tmp_path, monkeypatch):
+    """工具哈希双方都有且不一致 → STALE_MISMATCH，不拷贝结论。"""
+    import drat_k_sweep as ds
+    sha = "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746"
+    lc = {"check": {"k": 10, "verdict": "UNSAT_CERTIFIED_TAMPER_OK",
+                    "instance_sha256": sha, "tools": {"cadical_sha256": "a" * 64,
+                                                      "drat_trim_sha256": "b" * 64}}}
+    p = tmp_path / "longcheck.json"
+    p.write_text(json.dumps(lc), encoding="utf-8")
+    monkeypatch.setattr(ds, "LONGCHECK_OUT", p)
+    out = annotate_cross_ref({"instance_sha256": sha,
+                              "tools": {"cadical_sha256": "c" * 64,
+                                        "drat_trim_sha256": "d" * 64}})
+    ref = out["cross_reference"]
+    assert ref["status"] == "STALE_MISMATCH"
+    assert "longcheck_verdict" not in ref
+
+
+def test_annotate_tools_unavailable_is_recorded_not_faked(tmp_path, monkeypatch):
+    """旧版记录无工具哈希：如实记 UNAVAILABLE，不假装核对过。"""
+    import drat_k_sweep as ds
+    sha = "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746"
+    lc = {"check": {"k": 10, "verdict": "UNSAT_CERTIFIED_TAMPER_OK",
+                    "instance_sha256": sha}}
+    p = tmp_path / "longcheck.json"
+    p.write_text(json.dumps(lc), encoding="utf-8")
+    monkeypatch.setattr(ds, "LONGCHECK_OUT", p)
+    out = annotate_cross_ref({"instance_sha256": sha})
+    ref = out["cross_reference"]
+    assert ref["status"] == "AVAILABLE"
+    assert "UNAVAILABLE_IN_LONGCHECK_RECORD" in ref["tools_comparison"]
 
 
 def test_annotate_does_not_touch_curve_or_timings():

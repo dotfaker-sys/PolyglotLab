@@ -165,6 +165,8 @@
       "evidence_bytes": 900,
       "evidence_sha256": "af384d1000417ad4611f296dfe17d274fffcf0b7fdd2d7b4526018d522b2eb7f",
       "exit_code": 0,
+      "label": "WEAK_SCOPE_HISTORICAL_SNAPSHOT_ROUND18",
+      "scope_note": "第 18 轮弱口径快照：命令无 --check-untyped-defs、24 文件、证据正文含 5 处「函数体未被检查」提示；按「历史只追加不改写」保留原值。当前树的权威证据是 spikes/round36/mypy_strict.txt（严格口径，锁定 mypy 1.18.2 真跑，版本登记在 round36_code_rigor.json）。",
       "source_files_checked": 24,
       "tail": "Success: no issues found in 24 source files",
       "version": "1.18.2 (compiled: yes)"
@@ -187,9 +189,18 @@
       "evidence_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "findings": 0
     },
-    "source_tree_files": 127,
+    "source_tree_files": 129,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "ec950ed65f1ab8b8a6c02dc94d9a7fea3194b505254d4257332b5427f608102a"
+    "source_tree_sha256": "619f9cedf6e74efba76e434bb6bba4f573d8bc25c418bc19d426a6f7851f83b5",
+    "strict_mypy_current": {
+      "command": "python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes --check-untyped-defs",
+      "errors": 0,
+      "evidence": "spikes/round36/mypy_strict.txt",
+      "generated_by": "tools/code_rigor_audit.py 在锁定版本环境真跑（第 54 轮重绑）",
+      "label": "CURRENT_STRICT_SCOPE",
+      "source_files_checked": 47,
+      "version_record": "spikes/round36_code_rigor.json audits.mypy.mypy_version"
+    }
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -648,6 +659,15 @@
     "ruff_version": "0.17.6",
     "strict_mypy_current": 46,
     "weak_snapshot_preserved": 24
+  },
+  "round55_ledger_rebuild": {
+    "authoritative_strict_scope": {
+      "evidence": "spikes/round36/mypy_strict.txt",
+      "files": 47,
+      "mypy_version": "mypy 1.18.2 (compiled: yes)",
+      "version_record": "spikes/round36_code_rigor.json audits.mypy.mypy_version"
+    },
+    "note": "round48_retest 的 strict_mypy_current=46 与「本机 2.4.1」是第 48 轮历史记录，按只追加不改写保留；当前权威口径见本段与 current.strict_mypy_current。树指纹由 tools/rebuild_ledger.py 从原始事实重算，不再手改。"
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

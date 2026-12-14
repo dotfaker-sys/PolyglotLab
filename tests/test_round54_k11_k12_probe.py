@@ -1,7 +1,13 @@
-"""第 54 轮：k=11/12 探针证据的诚实性断言。
+"""第 54/55 轮：k=11/12 探针证据的诚实性断言（按结论分支，不写死本次结果）。
 
-纪律：TIMEOUT 不得推断 UNSAT/SAT；部分证明不是结论依据；每级必须带编码保真
-PASS 与实际预算记录；结论变化（未来加预算跑完）不得破坏本文件——按结论分支断言。
+第 55 轮评审：文件头写着"结论变化不得破坏本文件"，但断言写死了预算==1800 与
+"当前结论是超时"——以后任何一级跑通就会失败。现照第 52 轮写法按结论分支：
+  - 求解 TIMEOUT：不得有检查/守卫记录，不得推断 UNSAT/SAT；
+  - PROOF_GENERATED：求解完成、证明哈希在案，尚未检查，不得声称已证明；
+  - CHECK_TIMEOUT：检查超时不得有守卫记录，不得声称已证明；
+  - UNSAT_CERTIFIED_TAMPER_OK：检查通过与守卫拒绝两样必须齐全；
+  - UNSAT_UNVERIFIED / CHECK_FAILED：不得声称已证明。
+预算断言只查一致性（记录的预算与实际耗时/字段相符），不写死数值。
 """
 from __future__ import annotations
 
@@ -18,46 +24,81 @@ def _load() -> dict:
     return json.loads(RESULT.read_text(encoding="utf-8"))
 
 
+def _assert_honest_probe(rec: dict) -> None:
+    """按结论分支断言单条探针记录的诚实性（求解阶段字段在顶层）。"""
+    verdict = rec["verdict"]
+    solve = rec["solve"]
+    # 任何结论都要求：编码保真 PASS、实例哈希与溯源一致、预算自洽
+    assert rec["encoding_fidelity"]["verdict"] == "PASS", rec["k"]
+    prov = json.loads(PROVENANCE.read_text(encoding="utf-8"))
+    assert rec["instance_sha256"] == prov["local_sha256"], rec["k"]
+    assert rec["nodes"] == 125 and rec["edges"] == 3891, rec["k"]
+    if solve["timed_out"]:
+        assert verdict == "TIMEOUT"
+        assert solve["wall_seconds"] >= rec["timeout_limit_seconds"]
+        assert "不得推断" in rec["note"]
+        assert "independent_check" not in rec and "tamper_guard" not in rec
+    else:
+        assert solve["wall_seconds"] <= rec["timeout_limit_seconds"]
+        if verdict == "PROOF_GENERATED":
+            assert solve["returncode"] == 20
+            assert rec["proof_sha256"] and rec["proof_bytes"] > 0
+            assert "independent_check" not in rec and "tamper_guard" not in rec, \
+                "PROOF_GENERATED 阶段不得携带检查结论"
+        elif verdict == "SAT":
+            assert solve["returncode"] == 10
+            assert "不据此推断色数" in rec["note"]
+        else:
+            raise AssertionError(f"k={rec['k']}: 非预期求解结论 {verdict}")
+    # 检查阶段（未来跑 check 后出现）单独按结论分支
+    check = rec.get("independent_check")
+    if check is not None:
+        if check["timed_out"]:
+            assert verdict == "CHECK_TIMEOUT"
+            assert check["verified"] is False
+            assert "tamper_guard" not in rec
+            assert "不得声称已证明" in rec["note"]
+        else:
+            if check["verified"]:
+                assert verdict in ("UNSAT_CERTIFIED_TAMPER_OK", "UNSAT_UNVERIFIED")
+                guard = rec.get("tamper_guard")
+                if verdict == "UNSAT_CERTIFIED_TAMPER_OK":
+                    assert guard is not None and guard["rejected"] is True, \
+                        "已证明必须同时有检查通过与守卫拒绝"
+                else:
+                    assert guard is None or guard["rejected"] is not True
+            else:
+                assert verdict == "CHECK_FAILED"
+                assert "不得声称已证明" in rec["note"]
+
+
 def test_probes_present_for_11_and_12():
     d = _load()
     assert set(d["probes"]) >= {"11", "12"}
     for k in ("11", "12"):
         assert d["probes"][k]["stage"] == "solve"
-        assert d["probes"][k]["timeout_limit_seconds"] == 1800
 
 
-def test_timeout_records_are_honest():
-    """当前结论是 TIMEOUT：不得出现 check/守卫记录，不得声称已证明。"""
+def test_records_honest_by_verdict_branch():
+    d = _load()
+    for k in ("11", "12"):
+        _assert_honest_probe(d["probes"][k])
+
+
+def test_partial_proof_disposition_recorded():
+    """截断证明的去向必须记账（已删除且只留字节数，或仍在仓库外持久目录）。"""
     d = _load()
     for k in ("11", "12"):
         r = d["probes"][k]
-        assert r["verdict"] == "TIMEOUT"
-        assert r["solve"]["timed_out"] is True
-        assert r["solve_wall_seconds"] >= r["timeout_limit_seconds"]
-        assert "independent_check" not in r
-        assert "tamper_guard" not in r
-        assert "不得推断" in r["note"]
-        # 部分证明只记字节数，不作结论依据
-        assert r["proof_bytes"] > 0
+        if r["verdict"] == "TIMEOUT":
+            assert "partial_proof_disposition" in r, r["k"]
+            assert "DELETED" in r["partial_proof_disposition"]["status"] or \
+                "KEPT" in r["partial_proof_disposition"]["status"], r["k"]
 
 
-def test_encoding_fidelity_passes_with_official_instance_hash():
+def test_concurrency_recorded():
+    """并发情况必须记账（并行/串行及重叠时长）。"""
     d = _load()
-    prov = json.loads(PROVENANCE.read_text(encoding="utf-8"))
-    for k in ("11", "12"):
-        r = d["probes"][k]
-        assert r["encoding_fidelity"]["verdict"] == "PASS"
-        assert r["nodes"] == 125 and r["edges"] == 3891
-        assert r["instance_sha256"] == prov["local_sha256"]
-
-
-def test_workdir_files_stay_out_of_repo():
-    """结果 JSON 只记元数据；1.6GB 部分证明不得出现在仓库内。"""
-    d = _load()
-    for k in ("11", "12"):
-        assert "workdir_note" not in d["probes"][k] or "仓库外" in d["probes"].get(k, {}).get(
-            "workdir_note", "仓库外")
-    work = Path.home() / ".polyglotlab_k11_k12_work"
-    if work.is_dir():  # 沙盒无该目录时跳过断言（结果 JSON 本身已限定仓库外）
-        for p in work.iterdir():
-            assert ".git" not in str(p)
+    assert "execution" in d
+    assert d["execution"]["overlap_seconds"] >= 0
+    assert d["execution"]["mode"] in ("SERIAL", "OVERLAPPED")

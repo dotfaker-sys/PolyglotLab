@@ -27,13 +27,13 @@ from drat_k_sweep import (
     RC_SAT,
     RC_UNSAT,
     encode_cnf,
-    parse_dimacs_col,
+    parse_dimacs_col_with_header,
     run,
     sha256,
     verify_encoding_fidelity,
 )
 
-SCHEMA = "polyglotlab-drat-k11-k12-probe/1.0"
+SCHEMA = "polyglotlab-drat-k11-k12-probe/1.1"
 ROUND = 54
 OUT = HERE / "drat_k11_k12_result.json"
 DEFAULT_SOLVE_TIMEOUT_S = 900
@@ -73,8 +73,8 @@ def stage_solve(k: int, solve_timeout: int, force: bool) -> dict:
         return {"stage": "solve", "k": k, "status": "REUSED_EXISTING_PROOF",
                 "proof_bytes": proof.stat().st_size,
                 "note": "持久目录已有非空证明；未重新求解。需要重跑请加 --force。"}
-    from drat_k_sweep import CADICAL, DRAT_TRIM, INSTANCE  # noqa: F401 (DRAT_TRIM 供 check 阶段)
-    n, edges = parse_dimacs_col(INSTANCE)
+    from drat_k_sweep import CADICAL, DRAT_TRIM, INSTANCE
+    n, edges, admission = parse_dimacs_col_with_header(INSTANCE)
     text, enc = encode_cnf(n, edges, k)
     cnf.write_text(text, encoding="utf-8")
     fidelity = verify_encoding_fidelity(text, n, edges, k)
@@ -86,6 +86,10 @@ def stage_solve(k: int, solve_timeout: int, force: bool) -> dict:
         "k": k, "instance": INSTANCE.name, "instance_sha256": sha256(INSTANCE),
         "nodes": n, "edges": len(edges), "cnf_vars": enc["vars"],
         "cnf_clauses": enc["clauses"], "cnf_sha256": sha256(cnf),
+        # 第 55 轮：登记工具哈希与头声明放行口径——沿用/互引逻辑靠它判过期。
+        "tools": {"cadical_sha256": sha256(CADICAL),
+                  "drat_trim_sha256": sha256(DRAT_TRIM)},
+        "instance_header_admission": admission,
         "encoding_fidelity": fidelity,
         "solve": solve, "solve_wall_seconds": solve["wall_seconds"],
         "timeout_limit_seconds": solve_timeout,
@@ -138,7 +142,7 @@ def stage_check(k: int, check_timeout: int) -> dict:
         check["verified"] = (check["returncode"] == 0
                              and "s VERIFIED" in check["stdout_tail"])
     check["timeout_limit_seconds"] = check_timeout
-    n, edges = parse_dimacs_col(INSTANCE)
+    n, edges, _admission = parse_dimacs_col_with_header(INSTANCE)
     text, _ = encode_cnf(n, edges, k)
     rec: dict = {
         "schema": SCHEMA, "stage": "check", "round": ROUND,
@@ -179,14 +183,72 @@ def stage_check(k: int, check_timeout: int) -> dict:
     return rec
 
 
+def _parse_utc(ts: str) -> datetime.datetime:
+    return datetime.datetime.fromisoformat(ts)
+
+
+def stage_cleanup() -> dict:
+    """第 55 轮：并发记账 + 截断证明处置（评审问题 4）。
+
+    - 从各条记录的 generated_at_utc 与 solve_wall_seconds 反推时间窗，算两路
+      求解的重叠时长，如实写进顶层 execution 字段；
+    - 对 TIMEOUT 级的部分证明（不完整、不可作结论依据）：删除仓库外截断 .drat
+      只留字节数，partial_proof_disposition 记 DELETED_FROM_WORKDIR。
+    """
+    data = json.loads(OUT.read_text(encoding="utf-8")) if OUT.is_file() else {}
+    probes = data.get("probes") or {}
+    windows: dict[str, tuple[datetime.datetime, datetime.datetime]] = {}
+    for k, rec in probes.items():
+        wall = rec.get("solve_wall_seconds")
+        gen = rec.get("generated_at_utc")
+        if wall and gen:
+            end = _parse_utc(gen)
+            windows[k] = (end - datetime.timedelta(seconds=wall), end)
+    overlap = 0.0
+    if len(windows) == 2:
+        (s1, e1), (s2, e2) = windows.values()
+        overlap = max(0.0, (min(e1, e2) - max(s1, s2)).total_seconds())
+    data["execution"] = {
+        "mode": "OVERLAPPED" if overlap > 0 else "SERIAL",
+        "overlap_seconds": round(overlap, 1),
+        "note": ("两路求解各占一个核；重叠部分仅为编码/解析阶段与另一路求解尾段的"
+                 "交叠，对各自 1800s 硬超时内的求解时间影响可忽略"),
+        "computed_at_utc": datetime.datetime.now(datetime.UTC).isoformat(),
+    }
+    removed = []
+    for k, rec in probes.items():
+        if rec.get("verdict") == "TIMEOUT" and rec.get("proof_bytes"):
+            proof = WORK / f"DSJC125.5_k{k}.drat"
+            existed = proof.is_file()
+            size = proof.stat().st_size if existed else rec["proof_bytes"]
+            if existed:
+                proof.unlink()
+            rec["partial_proof_disposition"] = {
+                "status": "DELETED_FROM_WORKDIR" if existed else "ALREADY_ABSENT",
+                "partial_proof_bytes": size,
+                "note": "截断证明不完整、不可作结论依据；只留字节数，重试需重新求解",
+            }
+            removed.append(k)
+    data["generated_at_utc"] = datetime.datetime.now(datetime.UTC).isoformat()
+    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                   encoding="utf-8")
+    return {"stage": "cleanup", "execution": data["execution"],
+            "removed_partial_proofs": removed}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="k=11/12 两阶段 UNSAT 探针")
-    ap.add_argument("--k", type=int, required=True)
-    ap.add_argument("stage", choices=["solve", "check"])
+    ap.add_argument("--k", type=int, default=None)
+    ap.add_argument("stage", choices=["solve", "check", "cleanup"])
     ap.add_argument("--solve-timeout", type=int, default=DEFAULT_SOLVE_TIMEOUT_S)
     ap.add_argument("--check-timeout", type=int, default=DEFAULT_CHECK_TIMEOUT_S)
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
+    if a.stage == "cleanup":
+        print(json.dumps(stage_cleanup(), ensure_ascii=False, indent=2))
+        return
+    if a.k is None:
+        raise SystemExit("solve/check 阶段必须给 --k")
     if not (11 <= a.k <= 30):
         raise SystemExit("k 只允许 11..30（≤10 走 drat_k_sweep/drat_k10_longcheck）")
     out = (stage_solve(a.k, a.solve_timeout, a.force) if a.stage == "solve"

@@ -11,10 +11,10 @@ import os
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+
+import binary_guards
 
 from polyglotlab import cli, rpc
 
@@ -24,14 +24,6 @@ _REQ = "req-r54-1"
 
 def _core():
     return rpc.ComputeCore(stdout=open(os.devnull, "w"))
-
-
-def _require_cadical_binary() -> None:
-    """与 test_round53_rpc_corroboration 同口径：缺二进制带原因跳过。"""
-    from polyglotlab.adapters.cadical_adapter import CadicalAdapter
-    ok, reason = CadicalAdapter().health_check()
-    if not ok:
-        pytest.skip(f"CADICAL_BINARY_UNAVAILABLE_IN_CLEAN_CLONE: {reason}")
 
 
 def test_runner_closure_passes_timeout_to_cli_runner(monkeypatch):
@@ -86,7 +78,7 @@ def test_run_emits_budget_message_before_corroboration(monkeypatch):
 
 def test_run_no_budget_message_for_cadical(monkeypatch):
     """cadical 走结果自带证书路径，不启动现场佐证，不发预算消息。"""
-    _require_cadical_binary()
+    binary_guards.require_cadical_binary()
     core = _core()
     msgs: list[str] = []
     real_diag = core.diagnostic
@@ -103,7 +95,7 @@ def test_run_no_budget_message_for_cadical(monkeypatch):
 
 def test_compare_emits_budget_message_per_backend(monkeypatch):
     """compare：每个非 cadical 且 UNSAT 的后端各发一条预算消息。"""
-    _require_cadical_binary()
+    binary_guards.require_cadical_binary()
     core = _core()
     msgs: list[str] = []
     real_diag = core.diagnostic
@@ -124,7 +116,7 @@ def test_compare_emits_budget_message_per_backend(monkeypatch):
 
 def test_compare_cadical_backend_never_gets_runner(monkeypatch):
     """cadical 结果在 compare 中也不注入佐证器（自证循环防护不回归）。"""
-    _require_cadical_binary()
+    binary_guards.require_cadical_binary()
     seen: list[tuple[str, bool]] = []
     real = rpc.verify_result
 

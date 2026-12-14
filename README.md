@@ -3,7 +3,7 @@
 > 标题说明：早期快照称「v1.7 首个切片」，按只追加不改写保留；截至第 49 轮，实现范围已远超
 > 首个切片（见下方状态表与文末轮次节）。当前状态以本节 + 最后一轮 + 代码 + Evidence Card 为准。
 
-## 当前状态（as-of 2026-12-13，第 54 轮）
+## 当前状态（as-of 2026-12-14，第 55 轮）
 
 > 这是 append-only 轮次日志的**状态索引**。下方「本轮已经落地」及后续各轮为历史快照，按只追加不改写保留；
 > 同一事实若与本节冲突，以本节为准。状态词来自各组件 Evidence Card（`backend-references/*.yaml`）。
@@ -22,14 +22,14 @@
 | UNSAT 机检证书（CaDiCaL DRAT + drat-trim 独立检查） | **INTEGRATED**（第 50 轮 G4/G5/G6；第 51 轮起为 UNSAT 默认佐证方式，CLI 与 RPC 双入口一致；第 54 轮起 RPC 佐证受请求 `timeout_ms` 硬约束并在启动前发预算消息） | `src/polyglotlab/adapters/cadical_adapter.py`、`src/polyglotlab/rpc.py`、`tests/test_round50_drat.py`、`tests/test_round51_default_corroboration.py`、`tests/test_round53_rpc_corroboration.py`、`tests/test_round54_rpc_corroboration_budget.py`、`backend-references/{cadical,drat_trim}.yaml`；DSJC125.5（125 节点/3891 边，官方镜像逐字节哈希比对一致）k=3/4/5 UNSAT 机检 `s VERIFIED` + 通用反例守卫，SAT witness 逐边 V1；小图证书路径结论与穷举 4/4 一致；契约 `not_in_scope` 已移除「SAT 证书导出」 |
 | 图着色 UNSAT 机检**能力曲线** | **MEASURED**（第 52 轮；仅 UNSAT 侧，不声明色数/SAT 侧） | `spikes/drat_k_sweep.py` + `spikes/drat_k_sweep_result.json`；DSJC125.5 逐级 k=3..9 全部 UNSAT 机检通过（求解 0.005→4.786s，证明 1.4KB→40.9MB，检查 0.048→4.428s，均带反例守卫 + 编码↔原图一致性核对 `encoding_fidelity=PASS`），k=10 在 120s 预算下求解超时 → `TIMEOUT`（首个超时点，非能力边界，k≥11 未测试）；deep probe：k=10 加长到 600s 求解成功（407.9s，1.64GB 证明）但检查超 300s → `CHECK_TIMEOUT`（求解用时已接近求解预算，检查所需时长未知，不归因瓶颈）。**第 53 轮已把 k=10 查完**：证明留在仓库外持久目录复用，加长检查预算到 1200s 后 drat-trim 484.9s 验证通过 + 反例守卫拒绝 → `UNSAT_CERTIFIED_TAMPER_OK`，故 k=3..10 全部 UNSAT 机检通过。**第 54 轮推 k=11/12**：1800s 硬超时下两级求解均截断（部分证明 7.8/8.9GB，不完整，不作结论依据），如实记 `TIMEOUT`，不推断 UNSAT/SAT；k≥11 未被证明也未被排除。`last_certified_k=9 / first_timeout_k=10 / higher_k_tested=false`（主曲线口径），`tests/test_round52_k_sweep.py` 16 项结构+诚实断言（按结论分支，不写死本次结果）+ `tests/test_round53_k10_longcheck.py` 8 项 + `tests/test_round54_k11_k12_probe.py` 4 项 |
 
-**测试口径（并列，不覆盖）**：施工机全量 `498 tests / 467 passed / 31 skipped / 0 failures / 0 errors`
-（JUnit 权威计数 `tests=498, failures=0, errors=0, skipped=31`；`claims.json` 的
-`passed=467` 口径为 `tests−failures−errors−skipped`，skipped 单独计数，故 467 + 31 = 498；
-第 51 轮修正了旧口径 `passed=437`（曾把 31 项跳过混入通过数）。
-`claim_gate --claims` 自校验 PASS，第 54 轮实测，较第 53 轮 +22 项为第 54 轮 4 个新测试文件
-（`test_round54_rpc_corroboration_budget.py` +7、`test_round54_evidence_crossref.py` +5、
-`test_round54_instance_provenance.py` +6、`test_round54_k11_k12_probe.py` +4））。
-31 项跳过全部带理由：制品
+**测试口径（并列，不覆盖）**：施工机全量 `502 tests / 472 passed / 30 skipped / 0 failures / 0 errors`
+（JUnit 权威计数 `tests=502, failures=0, errors=0, skipped=30`；`claims.json` 的
+`passed=472` 口径为 `tests−failures−errors−skipped`，skipped 单独计数，故 472 + 30 = 502；
+第 51 轮修正了旧口径 `passed=437`（曾把跳过项混入通过数）。
+`claim_gate --claims` 自校验 PASS，第 55 轮实测，较第 54 轮（498/467/31）的变化来自本轮
+新增的互引哈希测试与共享二进制守卫（`tests/binary_guards.py`，跳过条件收紧为仅「文件缺失」）；
+skip 由 31→30 为实测口径变化，非把某项跳过改判为通过。全部账本树指纹由
+`tools/rebuild_ledger.py` 一条命令从原始事实重算，不再手改。30 项跳过全部带理由：制品
 （release.zip/SHA256SUMS/RELEASE.md 等 git-ignored 生成物）在干净克隆正常缺失、
 无 `/dev/kvm`、`bun` 不在 PATH、`duckdb` 未装、lock 目标 Python≥3.12 而本机 3.11 等
 环境边界，非源码缺陷；诚实语义断言（不把 UNVERIFIED 写成 PASS、私钥不入库）永远跑。
@@ -54,7 +54,7 @@ AST 节点级 provenance（当前做到 token 级 + 规则级）。法律与供�
 - **阶段 I 工作包**：`worker-protocol/1.0` JSONL 协议、进程组生命周期与超时收割、
   psutil 资源观测（缺失诚实降级）、Artifact 原子提交与篡改检测；
   Soufflé Adapter 已切到统一 Worker Runner，双路径差分未回退
-- **L0 门禁已接入**：ruff 0.17.6（408 规则，`--ignore EXE002`）0 项、mypy 1.18.2 0 项 / 24 文件，状态 `GATED_ZERO_FINDINGS`；`check_l0_gate()` 用离线证据哈希校验，不现场调工具。第 16 轮基线（213/27）与 5 份原始输出原样保留；52 项 EXE002 是 virtiofs `0o777` 环境伪告警（第 18/19/20 轮共新增 5 个 .py，47→49→51→52），显式排除并留证；26 行 noqa 为逐行附理由的文档化抑制；门禁同时锁定证据哈希与源码树指纹，源码树与证据不一致即拒绝打包（第 17 轮收尾加固）。第 54 轮起：当前树的严格口径证据由 `round36/mypy_strict.txt` 承担（47 文件 0 项），并在锁定版本环境（`POLYGLOTLAB_MYPY` 指向 mypy==1.18.2 + types-PyYAML==6.0.12.20261206）由审查器真跑重绑，`round36_code_rigor.json` 登记 `mypy_version`，测试断言版本与文件数一致——不再依赖手工更新的口径
+- **L0 门禁已接入**：ruff 0.17.6（408 规则，`--ignore EXE002`）0 项；**当前树的权威类型检查证据是 `spikes/round36/mypy_strict.txt`（严格口径 47 文件 0 项，锁定 mypy 1.18.2 真跑，版本登记于 `round36_code_rigor.json` 的 `mypy_version`，第 54 轮起由审查器自己产生并经测试断言）**。`l0_static_check.json` 的 `current.mypy_1_18_2` 那段（24 文件、无 `--check-untyped-defs`）是第 18 轮弱口径历史快照，第 55 轮起显式标注 `WEAK_SCOPE_HISTORICAL_SNAPSHOT_ROUND18`，不再以「当前」名义呈现（第 16 轮基线 213/27 与 5 份原始输出原样保留）。52 项 EXE002 是 virtiofs `0o777` 环境伪告警，显式排除并留证；26 行 noqa 为逐行附理由的文档化抑制；门禁同时锁定证据哈希与源码树指纹，源码树与证据不一致即拒绝打包（第 17 轮收尾加固）
 - **归因修正 + 独立 userland 验证**：解包慢不是 proot 的锅（virtiofs 不支持 hard link，
   换 overlay2 从 150 s → 1.2 s）；官方 2404 二进制在独立 Ubuntu 24.04 userland 内
   G3 四项 + 三方差分 PASS。跨内核维度仍 UNVERIFIED（qemu 四项前置全缺）
@@ -399,3 +399,25 @@ AST 节点级 provenance（当前做到 token 级 + 规则级）仍未验证。
   契约 `not_in_scope` 未改**，不把 spike 写成已集成能力。
 
 详见 `docs/第四十九轮_UNSAT机检证书G3 spike.md` 与 `spikes/drat_certificate_spike_result.json`。
+
+## 第 55 轮：证据链诚实性修复 + 一条命令重建账本（2026-12-14）
+
+> 承接第 54 轮评审的 7 处修复清单。前两处优先：一处会把干净克隆弄红，一处会把下一次重跑弄红。本轮不改任何已发布的机检结论（k=3..10 UNSAT 已证、k=11/12 TIMEOUT 如实记）。
+
+**1. 跳过条件收紧（共享守卫）**：新增 `tests/binary_guards.py` 的 `require_cadical_binary()`，只认 health_check 返回 `BINARY_MISSING*`（文件不存在）为干净克隆边界并带原因 skip；二进制存在但哈希不符 / 不可读 / 跑不起来一律 `assert ok` 失败，CI 上看得见。原先在两个 RPC 测试里各自实现的宽跳过已删除并统一引用此守卫。`health_check` 的 `SHA256_MISMATCH` / `BINARY_UNREADABLE` / `BINARY_EXEC_FAIL` 三种非缺失原因均走失败分支（见 ` CadicalAdapter._check_bin` 与 `health_check`）。
+
+**2. 11/12 色测试按结论分支断言**：`tests/test_round54_k11_k12_probe.py` 删除写死的 `timeout_limit_seconds == 1800` 与「当前结论是超时」前提，改为 `_assert_honest_probe()` 按五种结论（TIMEOUT / PROOF_GENERATED / CHECK_TIMEOUT / UNSAT_CERTIFIED_TAMPER_OK / CHECK_FAILED）分别断言：求解超时不得有检查 / 守卫记录，已证明必须检查通过与守卫拒绝两样齐全。结论日后变化不破坏本文件。
+
+**3. 互引字段核对哈希**：`annotate_cross_ref()` 拷贝加长检查结论前先比对 `instance_sha256` 与工具哈希，不符记 `STALE_MISMATCH` 且不拷结论；旧记录无工具哈希时如实记 `UNAVAILABLE_IN_LONGCHECK_RECORD`，不假装核对过。三个新测试覆盖实例不符 / 工具不符 / 工具字段缺失三种情形。
+
+**4. 11/12 色结果补两字段**：`drat_k11_k12_result.json` 顶层加 `execution`（两路重叠 60.9s、`OVERLAPPED` 模式），每级加 `partial_proof_disposition`（约 7.8/8.9GB 截断证明记 `DELETED_FROM_WORKDIR`，只留字节数）；新增 `stage_cleanup` 从时间戳反推重叠、删仓外截断证明。
+
+**5. 溯源措辞与守卫副作用**：`dsjc125_5_provenance.json` 把「DSJC125.9 官方原件同口径」改为「下载比对时观察到」并登记哈希与文件头；把「头按有向弧计数」标为未查证解释，事实只写「头声明边数是 e 行数的两倍」；守卫放行口径记 `DECLARED_TWICE_PARSED` / `DECLARED_EQUALS_PARSED` 并显式登记副作用（已知实例靠哈希守卫，未知文件需自行溯源）。解析函数改名 `parse_dimacs_col_with_header()` 返回 `(n, edges, admission)`。
+
+**6. 静态检查口径**：`l0_static_check.json` 的 `current.mypy_1_18_2`（24 文件、无 `--check-untyped-defs`）标 `WEAK_SCOPE_HISTORICAL_SNAPSHOT_ROUND18`；严格口径 `current.strict_mypy_current` 指向 `spikes/round36/mypy_strict.txt`（47 文件 0 项，锁定 mypy 1.18.2，`round36_code_rigor.json` 登记版本）。README 首屏不再以 24 文件作「当前」。
+
+**7. 一条命令重建账本**：新增 `tools/rebuild_ledger.py`，把第 53 轮文档的 6 步固化为一条命令——锁定 mypy 真跑 → 从原始事实重算 L0 树指纹 → 临时 deselect 3 个账本自指测试引导全绿日志（临时文件 + 原子替换）→ `mark_regression` → `claim_gate --build` → `rebuild_evidence` → 全量确认。四份账本树指纹统一到实测值（旧链 `619f9ced…`/129 文件，新链声明树 `d9ac9962…`/135 文件），不再手改。
+
+**实测门禁（第 55 轮，合锁环境：系统 Python 3.11 跑测试 + 锁定 mypy 1.18.2 单独真跑、不混用）**：pytest `502 tests / 472 passed / 30 skipped / 0 failures / 0 errors`（JUnit 权威计数，30 项跳过全部带理由）；ruff 0.17.6 全量 0 项；严格 mypy 47 文件 0 错（mypy 1.18.2）；`claim_gate --claims` PASS、`check_l0_gate` PASS、四份账本树指纹一致。
+
+**诚实边界**：本轮在 ruff 修复中定位并修正了两处第 55 轮引入的真实缺陷——`drat_k10_longcheck.py` 与 `drat_k11_k12_probe.py` 的 check 阶段仍引用旧函数名 `parse_dimacs_col`（改名后漏改，会 NameError），此前因 k10 已证、k11/12 TIMEOUT 未进该分支而未被测试覆盖，ruff 静态检查抓出；已改为 `parse_dimacs_col_with_header` 并取三元组前两项。skip 由 31→30 是实测口径变化，非把某项跳过改判为通过。**11 色以上未重新设计编码**：两级均跑满 1800s、被打断时进度统计几乎相同，只加预算能否跑完无依据。若利用颜色互换加对称性约束，检查的是加了约束的公式，从「加约束后无解」到「原图不能如此着色」多一步对称性论证且检查器不验证，届时不再是纯机检，证据须如实写明、编码核对函数须扩展并在小图重新核对；本轮未做此事。解析函数实现与实例文件本轮未重读，官方哈希比对沿用第 54 轮记录。

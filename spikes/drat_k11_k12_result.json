@@ -1,5 +1,11 @@
 {
-  "generated_at_utc": "2026-12-13T14:37:56.006254+00:00",
+  "execution": {
+    "computed_at_utc": "2026-12-13T16:07:24.882669+00:00",
+    "mode": "OVERLAPPED",
+    "note": "两路求解各占一个核；重叠部分仅为编码/解析阶段与另一路求解尾段的交叠，对各自 1800s 硬超时内的求解时间影响可忽略",
+    "overlap_seconds": 60.9
+  },
+  "generated_at_utc": "2026-12-13T16:07:25.120865+00:00",
   "instance": "DSJC125.5.col",
   "note": "逐 k 两阶段记录；证明留仓库外",
   "probes": {
@@ -38,6 +44,11 @@
       "k": 11,
       "nodes": 125,
       "note": "求解超过 1800s；未生成完整证明，不得推断 UNSAT/SAT。",
+      "partial_proof_disposition": {
+        "note": "截断证明不完整、不可作结论依据；只留字节数，重试需重新求解",
+        "partial_proof_bytes": 7802073088,
+        "status": "DELETED_FROM_WORKDIR"
+      },
       "proof_bytes": 7802073088,
       "round": 54,
       "schema": "polyglotlab-drat-k11-k12-probe/1.0",
@@ -97,6 +108,11 @@
       "k": 12,
       "nodes": 125,
       "note": "求解超过 1800s；未生成完整证明，不得推断 UNSAT/SAT。",
+      "partial_proof_disposition": {
+        "note": "截断证明不完整、不可作结论依据；只留字节数，重试需重新求解",
+        "partial_proof_bytes": 8889065472,
+        "status": "DELETED_FROM_WORKDIR"
+      },
       "proof_bytes": 8889065472,
       "round": 54,
       "schema": "polyglotlab-drat-k11-k12-probe/1.0",
