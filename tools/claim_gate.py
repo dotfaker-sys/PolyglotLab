@@ -70,23 +70,42 @@ def _read_json(path: str) -> dict:
 
 
 def parse_regression_log(path: str = REGRESSION_LOG) -> dict:
-    """只数 progress 行首的连续点；不用全文 count('.')。"""
+    """按 pytest -q 进度行逐字符计数（第 56 轮修正退化解析）。
+
+    原实现用 ^\\.+ 只数每行行首连续点：pytest -q 的进度行是 . 与 s 混合的
+    72 字符块，遇到 s（skip）就截断，30 个分散的 s 把 502 项的 passed 从
+    472 低估成 244。现改为只统计以 [ NN%] 结尾的进度行，逐字符数
+    . / s / F / E，得到与 JUnit XML 一致的权威计数；全绿判定仍看失败行。
+    """
     try:
         text = Path(path).read_text(encoding="utf-8")
     except OSError as exc:
         return {"status": "FAIL", "reason": f"REGRESSION_LOG_UNREADABLE: {exc!r}"}
-    passed = sum(len(m.group(0)) for m in re.finditer(r"^\.+", text, re.MULTILINE))
-    failed = len(re.findall(r"^FAILED", text, re.MULTILINE))
-    errors = len(re.findall(r"^ERROR", text, re.MULTILINE))
-    if passed == 0:
+    passed = skipped = failed = errors = 0
+    progress_lines = 0
+    for line in text.splitlines():
+        m = re.match(r"^([.sFE]+)\s+\[\s*\d+%\]\s*$", line)
+        if not m:
+            continue
+        progress_lines += 1
+        body = m.group(1)
+        passed += body.count(".")
+        skipped += body.count("s")
+        failed += body.count("F")
+        errors += body.count("E")
+    # FAILED / ERROR 摘要行做双保险：进度行里的 F/E 已计入，取较大者避免漏判
+    failed = max(failed, len(re.findall(r"^FAILED\b", text, re.MULTILINE)))
+    errors = max(errors, len(re.findall(r"^ERROR\b", text, re.MULTILINE)))
+    if progress_lines == 0 or passed == 0:
         return {"status": "FAIL", "reason": "REGRESSION_LOG_NO_PROGRESS_LINES"}
     if "[100%]" not in text:
         return {"status": "FAIL", "reason": "REGRESSION_LOG_INCOMPLETE"}
     if failed or errors:
         return {"status": "FAIL",
                 "reason": f"REGRESSION_NOT_GREEN: failed={failed} errors={errors}"}
-    return {"status": "PASS", "passed": passed, "failed": failed,
-            "errors": errors, "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+    return {"status": "PASS", "passed": passed, "skipped": skipped,
+            "failed": failed, "errors": errors,
+            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
 
 
 def parse_ruff() -> dict:

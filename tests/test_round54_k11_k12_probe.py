@@ -73,10 +73,29 @@ def _assert_honest_probe(rec: dict) -> None:
 
 
 def test_probes_present_for_11_and_12():
+    """两级探针必须都在，且 stage 字段与结论自洽——不写死"停在求解阶段"。
+
+    第 56 轮评审：原断言写死 stage=="solve"，以后任一级推进到 check 阶段
+    （PROOF_GENERATED / CHECK_TIMEOUT / UNSAT_CERTIFIED_*）就会被这条测试
+    误判失败。改为按结论分支核对 stage，与 _assert_honest_probe 同一纪律：
+      - 求解期结论（TIMEOUT / SAT / PROOF_GENERATED）→ stage 必须是 solve；
+      - 检查期结论（CHECK_TIMEOUT / UNSAT_* / CHECK_FAILED）→ stage 必须是 check。
+    """
     d = _load()
     assert set(d["probes"]) >= {"11", "12"}
+    solve_verdicts = {"TIMEOUT", "SAT", "PROOF_GENERATED"}
+    check_verdicts = {"CHECK_TIMEOUT", "UNSAT_CERTIFIED_TAMPER_OK",
+                      "UNSAT_UNVERIFIED", "CHECK_FAILED"}
     for k in ("11", "12"):
-        assert d["probes"][k]["stage"] == "solve"
+        rec = d["probes"][k]
+        stage = rec["stage"]
+        verdict = rec["verdict"]
+        if verdict in solve_verdicts:
+            assert stage == "solve", (k, verdict, stage)
+        elif verdict in check_verdicts:
+            assert stage == "check", (k, verdict, stage)
+        else:
+            raise AssertionError(f"k={k}: 未识别的结论 {verdict}")
 
 
 def test_records_honest_by_verdict_branch():

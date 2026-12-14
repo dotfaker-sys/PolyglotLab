@@ -48,6 +48,9 @@ polyglot = "polyglotlab.cli:main"
 pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+    "ledger_selfref: 读当前账本并断言 PASS 的自指测试；账本重建引导阶段需 deselect（名单由测试自己声明，重建脚本动态发现，不写死）",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

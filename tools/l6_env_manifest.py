@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import resource
 import sys
 from importlib.metadata import PackageNotFoundError, version
@@ -24,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "supply_chain" / "l6_environment_manifest.json"
+LOCKFILE = ROOT / "requirements.lock.txt"
 # 第 42 轮严谨审查：文件头承诺「不写可用内存等易变量」，实现却把
 # MemTotal 绝对值与 platform.release()（含 cube.guest 宿主串）写进了要求
 # 字节确定的制品。实测本会话内 MemTotal 4511796→4503324 KiB、
@@ -130,6 +132,21 @@ def os_kernel() -> dict:
                   "platform.system/release/platform/libc_ver")
 
 
+def lock_target_python() -> str:
+    """第 56 轮：从锁文件头部读目标 Python 版本（合锁口径，稳定、可核对）。
+
+    锁文件头部形如「核验日期：… · Python 3.12.12 · Linux x86_64 …」。
+    该值来自入库的 requirements.lock.txt，不随机器的解释器漂移，是
+    manifest 里 python 字段的唯一权威来源。读不到时如实标 UNRESOLVED。
+    """
+    try:
+        head = LOCKFILE.read_text(encoding="utf-8")[:400]
+    except OSError:
+        return "UNRESOLVED"
+    m = re.search(r"Python\s+(\d+\.\d+(?:\.\d+)?)", head)
+    return m.group(1) if m else "UNRESOLVED"
+
+
 def software_versions() -> dict:
     out = {}
     for pkg in SOFTWARE:
@@ -137,9 +154,17 @@ def software_versions() -> dict:
             out[pkg] = version(pkg)
         except PackageNotFoundError:
             out[pkg] = "NOT_INSTALLED"
-    out["python"] = sys.version.split()[0]
-    return _avail(out, "importlib.metadata.version（固定白名单）+ sys.version",
-                  "完整锁定版本以 sbom.json / wheel_hashes.json 为准")
+    # 第 56 轮修法（两份口径都存并标明来源）：
+    #   python            = 锁文件要求的目标版本（合锁口径，稳定，满足锁要求）
+    #   python_observed   = 运行清单的那个解释器版本（宿主易变量，剥离到仓外快照）
+    # 旧实现把 sys.version 直接写进 python 字段，导致在 3.12 下重跑字节变化、
+    # 确定性测试红，且「合锁」名不副实。现在权威口径可核对、易变口径不进清单。
+    out["python"] = lock_target_python()
+    return _avail(out,
+                  "importlib.metadata.version（固定白名单）+ requirements.lock.txt 头部",
+                  "python 为 requirements.lock.txt 头部声明的目标版本（合锁口径，满足锁要求）；"
+                  "运行本清单的解释器版本属宿主易变量，见仓外快照 runtime.interpreter_python，"
+                  "不写入字节确定的清单；完整锁定版本以 sbom.json / wheel_hashes.json 为准")
 
 
 def dataset_input_hashes() -> dict:
@@ -225,6 +250,16 @@ def _stabilize(d: dict) -> tuple[dict, dict]:
         "schema": "polyglotlab-host-snapshot/1.0",
         "generated_by": "tools/l6_env_manifest.py::_stabilize",
         "policy": "仓外文件，不进 git、不进制品；只用于核对本机当时实际采集值",
+        # 第 56 轮：运行清单的解释器版本（宿主易变量）在这里如实留痕，
+        # 清单里只保留来自锁文件的稳定目标版本。两者来源不同，不混淆。
+        "runtime": {
+            "interpreter_python": {
+                "value": sys.version.split()[0],
+                "source": "sys.version（运行本脚本的解释器）",
+                "note": "实测值，可能为 3.11.x / 3.12.x；是否合锁以清单 python 字段"
+                        "（requirements.lock.txt 头部目标版本）为准，不以本项为准",
+            }
+        },
         "captured": {},
     }
     for key in HOST_DEPENDENT_FIELDS:

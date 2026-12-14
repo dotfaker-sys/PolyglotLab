@@ -191,12 +191,12 @@
     },
     "source_tree_files": 129,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "619f9cedf6e74efba76e434bb6bba4f573d8bc25c418bc19d426a6f7851f83b5",
+    "source_tree_sha256": "622febbfc65fac1a9d649e97ef7d6ed36088fc12f6b991d4f84dce8b8c2784f7",
     "strict_mypy_current": {
       "command": "python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes --check-untyped-defs",
       "errors": 0,
       "evidence": "spikes/round36/mypy_strict.txt",
-      "generated_by": "tools/code_rigor_audit.py 在锁定版本环境真跑（第 54 轮重绑）",
+      "generated_by": "tools/code_rigor_audit.py 在锁定版本环境真跑（轮次无关；版本/文件数见本字段与权威口径段）",
       "label": "CURRENT_STRICT_SCOPE",
       "source_files_checked": 47,
       "version_record": "spikes/round36_code_rigor.json audits.mypy.mypy_version"
@@ -667,7 +667,7 @@
       "mypy_version": "mypy 1.18.2 (compiled: yes)",
       "version_record": "spikes/round36_code_rigor.json audits.mypy.mypy_version"
     },
-    "note": "round48_retest 的 strict_mypy_current=46 与「本机 2.4.1」是第 48 轮历史记录，按只追加不改写保留；当前权威口径见本段与 current.strict_mypy_current。树指纹由 tools/rebuild_ledger.py 从原始事实重算，不再手改。"
+    "note": "round48_retest 的 strict_mypy_current=46 与「本机 2.4.1」是第 48 轮历史记录，按只追加不改写保留；当前权威口径见本段与 current.strict_mypy_current，其文件数/版本由 tools/rebuild_ledger.py 从 code_rigor_audit.py 真跑产物读回，不写死。树指纹由本脚本从原始事实重算，不再手改。"
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

@@ -145,6 +145,7 @@ def _claim_gate():
     return m
 
 
+@pytest.mark.ledger_selfref
 def test_claim_gate_passes_against_real_evidence():
     """声明自洽 + 规矩 6 原始输出在持久层。
 
@@ -181,6 +182,7 @@ def test_claim_gate_passes_against_real_evidence():
     assert any(x["item"] == "regression_passed" for x in r["mismatches"]), r
 
 
+@pytest.mark.ledger_selfref
 def test_claim_gate_rejects_tampered_declaration(monkeypatch, tmp_path):
     """把声明里的回归数改成 242（第 24 轮那个错误值）必须被拒。"""
     cg = _claim_gate()

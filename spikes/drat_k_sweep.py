@@ -483,6 +483,16 @@ def annotate_cross_ref(result: dict) -> dict:
         compared.append("instance_sha256")
         if chk["instance_sha256"] != result.get("instance_sha256"):
             stale_reasons.append("instance_sha256 不一致")
+    else:
+        # 第 56 轮（评审问题 3）：加长检查记录连实例哈希都没登记时，无法确认
+        # 它与扫描结果是同一实例。此前这条分支既不比对也不标注就落到 AVAILABLE
+        # 照抄结论。现如实标 UNAVAILABLE 并限定效力——与工具哈希缺失同口径，
+        # 但不假装核对过；实例哈希缺失比工具哈希缺失更根本，故额外写明不得
+        # 据此断言换实例后仍成立。
+        ref["instance_hash_comparison"] = (
+            "UNAVAILABLE_IN_LONGCHECK_RECORD：加长检查记录未登记实例哈希，"
+            "无法确认与扫描结果是同一实例；结论仅按加长检查原文件转录，"
+            "效力以该原文件自述为限，不得据此断言换实例后仍成立")
     lc_tools = chk.get("tools") or lc.get("solve", {}).get("tools")
     if lc_tools:
         compared.append("tools")
@@ -499,6 +509,11 @@ def annotate_cross_ref(result: dict) -> dict:
                     "note": "实例或工具已更换，加长检查结论不拷贝；按第 55 轮评审口径过期即弃"})
         result["cross_reference"] = ref
         return result
+    note = ("本文件曲线记录主预算（见 budget 字段）下的逐 k 结论；加长预算对同一"
+            "实例同一 k 的结论以上述字段为准，二者口径不同、互不覆盖")
+    if "instance_hash_comparison" in ref:
+        note += ("；但加长检查记录缺实例哈希，未能核对是否同一实例，"
+                 "结论效力以上述 UNAVAILABLE 说明为限")
     ref.update({
         "status": "AVAILABLE",
         "compared_fields": compared,
@@ -507,8 +522,7 @@ def annotate_cross_ref(result: dict) -> dict:
         "longcheck_check_wall_seconds": chk.get("check_wall_seconds"),
         "longcheck_check_timeout_seconds": chk.get("check_timeout_seconds"),
         "longcheck_generated_at_utc": chk.get("generated_at_utc"),
-        "note": ("本文件曲线记录主预算（见 budget 字段）下的逐 k 结论；加长预算对同一"
-                 "实例同一 k 的结论以上述字段为准，二者口径不同、互不覆盖"),
+        "note": note,
     })
     result["cross_reference"] = ref
     return result

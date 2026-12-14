@@ -193,6 +193,7 @@ def test_gate_is_offline_and_enforced_in_g6_release():
     assert "source_tree_sha256" in _d()["current"]
 
 
+@pytest.mark.ledger_selfref
 def test_gate_rejects_tampered_evidence_without_running_tools():
     """把门禁函数导入后，用临时证据文件验证哈希不符会被拒（不改动真实证据）。"""
     import shutil

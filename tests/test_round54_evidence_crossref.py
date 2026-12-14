@@ -78,6 +78,32 @@ def test_annotate_stale_on_tools_mismatch(tmp_path, monkeypatch):
     assert "longcheck_verdict" not in ref
 
 
+def test_annotate_instance_hash_unavailable_is_recorded_not_faked(tmp_path, monkeypatch):
+    """第 56 轮：加长检查记录缺实例哈希时，必须标注 UNAVAILABLE 并限定效力。
+
+    此前该分支既不比对也不标注就落进 AVAILABLE 照抄结论；测试此前没覆盖，
+    评审问题 3 指出后补此断言。缺哈希比工具哈希缺失更根本（无法确认同一实例），
+    故要求 note 明确效力受限，且 compared_fields 不含 instance_sha256。
+    """
+    import drat_k_sweep as ds
+    lc = {"check": {"k": 10, "verdict": "UNSAT_CERTIFIED_TAMPER_OK",
+                    # 故意不写 instance_sha256
+                    "tools": {"cadical_sha256": "a" * 64,
+                              "drat_trim_sha256": "b" * 64}}}
+    p = tmp_path / "longcheck.json"
+    p.write_text(json.dumps(lc), encoding="utf-8")
+    monkeypatch.setattr(ds, "LONGCHECK_OUT", p)
+    out = annotate_cross_ref({"instance_sha256": "86c44d3d" * 8,
+                              "tools": {"cadical_sha256": "a" * 64,
+                                        "drat_trim_sha256": "b" * 64}})
+    ref = out["cross_reference"]
+    assert "UNAVAILABLE_IN_LONGCHECK_RECORD" in ref["instance_hash_comparison"]
+    assert "instance_sha256" not in ref["compared_fields"], "缺哈希不得登记为已比对"
+    assert "效力" in ref["note"], "note 必须限定结论效力"
+    # 工具哈希一致仍可比对，但实例无法核对这一点必须显式写入 note
+    assert "缺实例哈希" in ref["note"]
+
+
 def test_annotate_tools_unavailable_is_recorded_not_faked(tmp_path, monkeypatch):
     """旧版记录无工具哈希：如实记 UNAVAILABLE，不假装核对过。"""
     import drat_k_sweep as ds
