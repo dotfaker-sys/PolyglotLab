@@ -189,16 +189,16 @@
       "evidence_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "findings": 0
     },
-    "source_tree_files": 129,
+    "source_tree_files": 134,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "622febbfc65fac1a9d649e97ef7d6ed36088fc12f6b991d4f84dce8b8c2784f7",
+    "source_tree_sha256": "51026d14bc4c1e0c82421762d344f17f1b4fc20156769bf037537bac78b372bc",
     "strict_mypy_current": {
       "command": "python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes --check-untyped-defs",
       "errors": 0,
       "evidence": "spikes/round36/mypy_strict.txt",
       "generated_by": "tools/code_rigor_audit.py 在锁定版本环境真跑（轮次无关；版本/文件数见本字段与权威口径段）",
       "label": "CURRENT_STRICT_SCOPE",
-      "source_files_checked": 47,
+      "source_files_checked": 48,
       "version_record": "spikes/round36_code_rigor.json audits.mypy.mypy_version"
     }
   },
@@ -615,8 +615,8 @@
     "mypy_strict_errors": 0,
     "mypy_strict_errors_before": 15,
     "mypy_strict_evidence": "spikes/round36/mypy_strict.txt",
-    "mypy_strict_evidence_sha256": "d65cae0083d77ec23a4483dfe03fa5cbfde2ebbad3bc4205bfa20ae5ff3edceb",
-    "mypy_strict_files_checked": 47,
+    "mypy_strict_evidence_sha256": "a459b8765e4db93f08156e7d98399988a9b87243303f92178f28c9db897f6066",
+    "mypy_strict_files_checked": 48,
     "no_type_ignore": true,
     "old_mypy_evidence": {
       "errors": 0,
@@ -663,7 +663,7 @@
   "round55_ledger_rebuild": {
     "authoritative_strict_scope": {
       "evidence": "spikes/round36/mypy_strict.txt",
-      "files": 47,
+      "files": 48,
       "mypy_version": "mypy 1.18.2 (compiled: yes)",
       "version_record": "spikes/round36_code_rigor.json audits.mypy.mypy_version"
     },

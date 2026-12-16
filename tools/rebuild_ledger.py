@@ -32,6 +32,7 @@ declaration_tree_sha256 都要重算；第 53 轮文档把顺序写成 6 步，�
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -105,6 +106,15 @@ def step2_l0_summary(mypy: dict) -> dict:
         # 改为中性表述，避免每轮重建后标注与实际执行轮次不符。
         sc["generated_by"] = ("tools/code_rigor_audit.py 在锁定版本环境真跑"
                               "（轮次无关；版本/文件数见本字段与权威口径段）")
+    # 第 57 轮：round36_rigor_audit 的「当前真跑文件数/证据哈希」也随真跑重绑，
+    # 否则源码树新增文件后 test_round36 的「当前真跑已更新」断言会拿旧值失败。
+    r36 = d.get("round36_rigor_audit")
+    if isinstance(r36, dict):
+        r36["mypy_strict_files_checked"] = files
+        ev = ROOT / "spikes" / "round36" / "mypy_strict.txt"
+        if ev.is_file():
+            r36["mypy_strict_evidence_sha256"] = hashlib.sha256(
+                ev.read_bytes()).hexdigest()
     # 追加口径更正段：round48 历史段的 46/「本机 2.4.1」按只追加不改写保留；
     # 权威值从本次真跑读回，不写死数字或版本串。
     d["round55_ledger_rebuild"] = {
@@ -212,6 +222,28 @@ def step6_full_confirm() -> dict:
             os.unlink(tmp)
 
 
+def step7_vcs_binding() -> dict:
+    """第 58 轮：把账本现场绑定到 git 提交（见 tools/vcs_binding.py 的诚实边界）。
+
+    放在最后一步：此时源码树已全绿确认，戳与本次重建终态一致。
+    git 不可用（解包分发树）时如实 NO_GIT，不阻断重建也不伪造。
+    """
+    r = _run([sys.executable, str(ROOT / "tools" / "vcs_binding.py")])
+    out = (r.stdout or "").strip()
+    try:
+        d = json.loads(out.splitlines()[-1]) if out else {}
+    except json.JSONDecodeError:
+        return {"status": "STAMP_OUTPUT_UNPARSED", "raw": out[:300]}
+    if d.get("status") != "STAMPED":
+        return {"status": d.get("status", "NO_GIT"), "note": d.get("note")}
+    stamp = json.loads((ROOT / "supply_chain" / "vcs_binding.json").read_text(
+        encoding="utf-8"))
+    return {"status": "STAMPED", "commit": stamp.get("commit"),
+            "dirty": stamp.get("dirty"),
+            "dirty_paths_count": stamp.get("dirty_paths_count"),
+            "source_tree_sha256": stamp.get("source_tree_sha256")}
+
+
 def main() -> int:
     result: dict = {"schema": "polyglotlab-ledger-rebuild/1.1", "steps": {}}
     mypy = step1_mypy()
@@ -224,6 +256,7 @@ def main() -> int:
     result["steps"]["5_bind_full_log"] = step5_bind_full_log()
     confirm = step6_full_confirm()
     result["steps"]["6_full_confirm"] = confirm
+    result["steps"]["7_vcs_binding"] = step7_vcs_binding()
     print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     return 0 if confirm["status"] == "CONFIRMED" else 1
 

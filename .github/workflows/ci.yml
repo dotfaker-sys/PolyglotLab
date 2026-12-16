@@ -1,0 +1,56 @@
+# 第 58 轮：CI 门禁——让「机器拒绝坏声明」从口号变成自动发生。
+#
+# 两个必要事实先如实说明：
+# 1. 干净克隆里依赖制品的测试按设计 skip（release.zip / 重放包 / 账本日志在
+#    干净克隆正常缺失，测试自带 RELEASE_ZIP_ABSENT_IN_CLEAN_CLONE 等显式 skip）；
+# 2. claim gate 的活账本（含仓外回归日志）只在开发机上存在，CI 里跑的是
+#    其余全部测试 + 静态严谨度；开发机上的同款自动化见 tools/local_ci.sh。
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: pytest（--require-hashes 安装）
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.12"
+      - name: 哈希锁安装（全闭包 wheel SHA-256 强制核对）
+        run: python -m pip install --require-hashes -r requirements.lock.hashes.txt
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - name: 重建 TUI 依赖（bun.lock frozen）
+        run: cd tui && bun install --frozen-lockfile
+      - name: 全量测试
+        run: python -m pytest -q
+
+  rigor:
+    name: 严格类型与静态检查（锁定版本）
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.12"
+      - name: 安装锁定版本的检查器（与 bootstrap_env.sh devtools 同版本）
+        run: >-
+          python -m pip install
+          "ruff==0.17.6" "mypy==1.18.2" "types-PyYAML==6.0.12.20261206"
+      - name: ruff（L0 同接口径：--ignore EXE002）
+        run: ruff check --ignore EXE002 src tools tests benchmarks
+      - name: mypy 严格口径（与 L0 相同参数）
+        run: >-
+          mypy src/polyglotlab
+          --ignore-missing-imports --show-error-codes --check-untyped-defs
+        env:
+          PYTHONPATH: src

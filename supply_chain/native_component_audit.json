@@ -5396,6 +5396,28 @@
       "sha256": "a8fa2b59b71f4bf1aaf8713e9fd8015becf1dcab9d77330799f0641135367526"
     },
     {
+      "bytes": 150936,
+      "component_label": "Soufflé 用户态编译产物",
+      "elf": "ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=bec8770ef6502c51e018fba88141ff7139152fff, stripped",
+      "needed": [
+        "libc.so.6"
+      ],
+      "needed_count": 1,
+      "path": "third_party/souffle/lib/libmcpp.so.0",
+      "sha256": "a39deca891b1e6d50a61edff3f839ca4cf7d6470fe1c9d767f614dc2e5dd99aa"
+    },
+    {
+      "bytes": 18680,
+      "component_label": "Soufflé 用户态编译产物",
+      "elf": "ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=66e32de0418791184eb526fe80dfd0fac2c2b774, stripped",
+      "needed": [
+        "libc.so.6"
+      ],
+      "needed_count": 1,
+      "path": "third_party/souffle/lib/libsigsegv.so.2",
+      "sha256": "8762f5d6ce036f2ccc6afe676533627d8fc7aedfe018ec512d918eec58a1c8b6"
+    },
+    {
       "bytes": 14488,
       "component_label": "Soufflé 用户态编译产物",
       "elf": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=2fd6d1d6f51133a398e3e24f6cec",
@@ -5433,28 +5455,6 @@
         "re2": 34,
         "utf8": 3
       }
-    },
-    {
-      "bytes": 150936,
-      "component_label": "Soufflé 用户态编译产物",
-      "elf": "ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=bec8770ef6502c51e018fba88141ff7139152fff, stripped",
-      "needed": [
-        "libc.so.6"
-      ],
-      "needed_count": 1,
-      "path": "third_party/souffle/lib/libmcpp.so.0",
-      "sha256": "a39deca891b1e6d50a61edff3f839ca4cf7d6470fe1c9d767f614dc2e5dd99aa"
-    },
-    {
-      "bytes": 18680,
-      "component_label": "Soufflé 用户态编译产物",
-      "elf": "ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=66e32de0418791184eb526fe80dfd0fac2c2b774, stripped",
-      "needed": [
-        "libc.so.6"
-      ],
-      "needed_count": 1,
-      "path": "third_party/souffle/lib/libsigsegv.so.2",
-      "sha256": "8762f5d6ce036f2ccc6afe676533627d8fc7aedfe018ec512d918eec58a1c8b6"
     }
   ]
 }

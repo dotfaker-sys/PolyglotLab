@@ -15,8 +15,8 @@
         },
         {
           "file": "src/polyglotlab/cli.py",
-          "line": 107,
-          "reason": "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据"
+          "line": 108,
+          "reason": "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据（第 57 轮 sha256_hex import 使行号从 107 平移）"
         },
         {
           "file": "src/polyglotlab/env.py",
@@ -37,6 +37,11 @@
           "file": "tests/test_tui.py",
           "line": 186,
           "reason": "pty 读余量时管道关闭属预期；退出后余量已尽力读完，不影响断言"
+        },
+        {
+          "file": "benchmarks/medium_bench.py",
+          "line": 118,
+          "reason": "基准中 adapter.cleanup() 失败不影响已记录的求解结果与证据等级（第 58 轮）"
         }
       ],
       "counts": {
@@ -59,7 +64,7 @@
           "approved": true,
           "file": "src/polyglotlab/cli.py",
           "kind": "EXCEPT_PASS",
-          "line": 107
+          "line": 108
         },
         {
           "approved": true,
@@ -91,11 +96,11 @@
       "unapproved": []
     },
     "contract": {
-      "actual_src_py_files": 47,
+      "actual_src_py_files": 48,
       "claim_checked_fields": null,
-      "claim_regression_passed": 244,
+      "claim_regression_passed": 501,
       "current_fact": "当前严格口径真跑文件数与源码树一致",
-      "current_mypy_reported_files": 47,
+      "current_mypy_reported_files": 48,
       "history_note": "第 36 轮：旧 L0 证据 24 文件、无 --check-untyped-defs，真跑暴露 15 错并修净至 41 文件。该段是历史，不是当前结论。",
       "l0_mypy_reported_files_historical": 24,
       "policy": "检测到证据过期必须让 overall_status FAIL；第 36–41 轮曾把 stale_evidence 只写进报告却仍 PASS，本轮修正。",
@@ -107,13 +112,13 @@
       "error_count": 0,
       "error_lines": [],
       "evidence_file": "spikes/round36/mypy_strict.txt",
-      "evidence_sha256": "d65cae0083d77ec23a4483dfe03fa5cbfde2ebbad3bc4205bfa20ae5ff3edceb",
-      "files_checked_reported": 47,
+      "evidence_sha256": "a459b8765e4db93f08156e7d98399988a9b87243303f92178f28c9db897f6066",
+      "files_checked_reported": 48,
       "history_note": "第 36 轮曾暴露 15 个类型错误并真修；旧 24 文件快照为历史事件。",
       "mypy_version": "mypy 1.18.2 (compiled: yes)",
       "note": "第 42 轮：审查器真跑严格口径并要求 reported == 真实源码数；第 36 轮的 41 文件旧快照按只追加不改写保留在 L0 汇总里，不作为当前结论。",
-      "result_line": "Success: no issues found in 47 source files",
-      "source_files_in_tree": 47,
+      "result_line": "Success: no issues found in 48 source files",
+      "source_files_in_tree": 48,
       "status": "PASS"
     },
     "ruff": {

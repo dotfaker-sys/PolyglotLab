@@ -33,8 +33,8 @@ APPROVED_SWALLOWS = [
      "resource.getrusage 探测失败 → peak_rss_mb 保持 None，明确降级而非伪造数值（8.3）"),
     ("src/polyglotlab/adapters/z3_adapter.py", 45,
      "importlib.metadata 查询失败 → 版本门禁保守返回 False 分支，不静默放行"),
-    ("src/polyglotlab/cli.py", 107,
-     "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据"),
+    ("src/polyglotlab/cli.py", 108,
+     "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据（第 57 轮 sha256_hex import 使行号从 107 平移）"),
     ("src/polyglotlab/env.py", 22,
      "psutil 缺失 → memory_total_mb 为 None，环境指纹明确标不可用"),
     ("src/polyglotlab/experiment.py", 203,
@@ -43,6 +43,8 @@ APPROVED_SWALLOWS = [
      "pty 键盘写入时子进程已退出属预期终止条件；测试随后显式断言退出码与 trace"),
     ("tests/test_tui.py", 186,
      "pty 读余量时管道关闭属预期；退出后余量已尽力读完，不影响断言"),
+    ("benchmarks/medium_bench.py", 118,
+     "基准中 adapter.cleanup() 失败不影响已记录的求解结果与证据等级（第 58 轮）"),
 ]
 
 

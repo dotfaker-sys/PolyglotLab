@@ -40,6 +40,10 @@ PolyglotLab_release.zip
 supply_chain/claims.json
 spikes/evidence/junit.xml
 
+# 第 58 轮：VCS 绑定戳每次账本重建都会重写（含时间戳与 dirty 标志），属派生事实，
+# 不入库；引用时以 rebuild_ledger 现场生成的戳为准。
+supply_chain/vcs_binding.json
+
 # 第 49 轮：DRAT spike 的可再生中间产物（CNF/witness/proof 由脚本每次重建）。
 # 结果证据 spikes/drat_certificate_spike_result.json 自包含，仍入库。
 spikes/drat_spike_work/
