@@ -1,0 +1,19 @@
+{
+  "schema": "polyglotlab-repro-claims/1.0",
+  "note": "作者清单：声明本仓库在 bubblewrap 沙箱（默认无网络）内可确定性机检的声明。README 的 569 passed 是含仓外证据的施工机口径，不在仓库内可独立复现的部分——那部分由 tools/rebuild_ledger.py 的账本机制保证。",
+  "claims": [
+    {
+      "id": "package-imports",
+      "kind": "command_exit",
+      "command": ["{python}", "-c", "import polyglotlab, polyglotlab.repro, polyglotlab.layers.similarity; print('ok')"],
+      "expected": {"exit_code": 0}
+    },
+    {
+      "id": "core-suite",
+      "kind": "command_exit",
+      "command": ["{python}", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_polyglotlab.py"],
+      "expected": {"exit_code": 0},
+      "timeout_ms": 300000
+    }
+  ]
+}

@@ -208,7 +208,8 @@ def _render_md(report: dict[str, Any]) -> str:
 
 def reproduce(target: str, *, out_root: str = "runs_workspace/repro",
               do_provenance: bool = False, provenance_max_files: int = 60,
-              default_timeout_ms: int = 180000) -> dict[str, Any]:
+              default_timeout_ms: int = 180000,
+              claim_memory_mb: int = 4096) -> dict[str, Any]:
     t0 = time.perf_counter()
     out_dir = Path(out_root) / f"repro-{_slug(target)}-{uuid.uuid4().hex[:8]}"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -237,7 +238,8 @@ def reproduce(target: str, *, out_root: str = "runs_workspace/repro",
         results.append(claims_mod.run_claim(
             c, workdir=str(work), chdir="src", python_exe=py,
             ro_binds=binds, sandbox_env=sandbox_env,
-            default_timeout_ms=default_timeout_ms))
+            default_timeout_ms=default_timeout_ms,
+            memory_mb=claim_memory_mb))
 
     prov: dict[str, Any] | None = None
     if do_provenance:

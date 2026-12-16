@@ -611,6 +611,8 @@ def main(argv=None) -> int:
                       help="附带来源台账扫描（联网；匿名限流，建议 --provenance-max-files 控制）")
     prep.add_argument("--provenance-max-files", type=int, default=60)
     prep.add_argument("--timeout-ms", type=int, default=180000)
+    prep.add_argument("--claim-memory-mb", type=int, default=4096,
+                      help="单条声明执行的地址空间上限（MB）；重套件可调大")
     prep.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
 
@@ -833,7 +835,8 @@ def main(argv=None) -> int:
             rep = _reproduce(args.target, out_root=args.out,
                              do_provenance=args.provenance,
                              provenance_max_files=args.provenance_max_files,
-                             default_timeout_ms=args.timeout_ms)
+                             default_timeout_ms=args.timeout_ms,
+                             claim_memory_mb=args.claim_memory_mb)
             if args.json:
                 print(json.dumps(rep, ensure_ascii=False, indent=2, default=str))
             else:

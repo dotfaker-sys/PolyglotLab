@@ -148,7 +148,9 @@ def _compare(expected: dict[str, Any], actual: dict[str, Any] | None) -> str:
 
 def run_claim(claim: dict[str, Any], *, workdir: str, chdir: str,
               python_exe: str, ro_binds: tuple[str, ...],
-              sandbox_env: dict[str, str], default_timeout_ms: int) -> dict[str, Any]:
+              sandbox_env: dict[str, str], default_timeout_ms: int,
+              memory_mb: int = 4096, fsize_mb: int = 1024,
+              nproc_slack: int = 512) -> dict[str, Any]:
     """在沙箱里执行一条声明并判定；绝不降级裸跑。"""
     base = {"claim": claim, "verdict": "UNEXECUTED", "actual": None,
             "reason": "", "sandbox": None}
@@ -167,8 +169,8 @@ def run_claim(claim: dict[str, Any], *, workdir: str, chdir: str,
     r = sbx.run(cmd, spec=sbx.SandboxSpec(workdir=workdir, chdir=chdir,
                                           network=False, env=sandbox_env,
                                           extra_ro_binds=ro_binds),
-                limits=sbx.RunLimits(timeout_ms=timeout_ms, memory_mb=2048,
-                                     fsize_mb=512))
+                limits=sbx.RunLimits(timeout_ms=timeout_ms, memory_mb=memory_mb,
+                                     fsize_mb=fsize_mb, nproc_slack=nproc_slack))
     base["sandbox"] = {k: r.get(k) for k in
                        ("status", "exit_code", "wall_ms", "stdout_sha256", "stderr_sha256")}
     if r["status"] == "SANDBOX_UNAVAILABLE":

@@ -85,6 +85,10 @@ def _parse_uv_lock(path: Path) -> list[dict[str, Any]]:
     d = tomllib.loads(path.read_text(encoding="utf-8"))
     deps: list[dict[str, Any]] = []
     for pkg in d.get("package", []):
+        src = pkg.get("source")
+        # editable/virtual 是本项目自身（无 wheel），不参与"哈希核验面"统计
+        if isinstance(src, dict) and ("editable" in src or "virtual" in src):
+            continue
         hashes = []
         for w in pkg.get("wheels", []) or []:
             h = str(w.get("hash", ""))

@@ -68,10 +68,14 @@ def test_env_poetry_lock(tmp_path):
 def test_env_uv_lock(tmp_path):
     repo = mk_repo(tmp_path, files={"uv.lock":
                                     '[[package]]\nname = "foo"\nversion = "1.0"\n'
-                                    f'wheels = [{{url = "u", hash = "sha256:{SHA}"}}]\n'})
+                                    f'wheels = [{{url = "u", hash = "sha256:{SHA}"}}]\n'
+                                    '\n[[package]]\nname = "rootproj"\nversion = "0.1"\n'
+                                    'source = { editable = "." }\n'})
     d = envbuild.analyze(repo)
     assert d["lock"]["format"] == "uv.lock"
+    # editable 根包不计入哈希分母
     assert d["pin_status"] == "FULLY_PINNED_HASHED"
+    assert d["deps"]["total"] == 1
 
 
 def test_env_pipfile_lock(tmp_path):
