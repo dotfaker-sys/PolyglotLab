@@ -35,7 +35,7 @@ from drat_k_sweep import (  # 复用第 52 轮编码/核对/子进程封装，�
     RC_SAT,
     RC_UNSAT,
     encode_cnf,
-    parse_dimacs_col,
+    parse_dimacs_col_with_header,
     run,
     sha256,
     verify_encoding_fidelity,
@@ -71,7 +71,7 @@ def stage_solve(force: bool) -> dict:
         return {"stage": "solve", "status": "REUSED_EXISTING_PROOF",
                 "proof_bytes": proof.stat().st_size,
                 "note": "持久目录已有非空证明；未重新求解。需要重跑请加 --force。"}
-    n, edges = parse_dimacs_col(INSTANCE)
+    n, edges, admission = parse_dimacs_col_with_header(INSTANCE)
     text, enc = encode_cnf(n, edges, K)
     cnf.write_text(text, encoding="utf-8")
     fidelity = verify_encoding_fidelity(text, n, edges, K)
@@ -83,6 +83,10 @@ def stage_solve(force: bool) -> dict:
         "k": K, "instance": INSTANCE.name, "instance_sha256": sha256(INSTANCE),
         "nodes": n, "edges": len(edges), "cnf_vars": enc["vars"],
         "cnf_clauses": enc["clauses"], "cnf_sha256": sha256(cnf),
+        # 第 55 轮：登记工具哈希与头声明放行口径——交叉引用/沿用逻辑靠它判过期。
+        "tools": {"cadical_sha256": sha256(CADICAL),
+                  "drat_trim_sha256": sha256(DRAT_TRIM)},
+        "instance_header_admission": admission,
         "encoding_fidelity": fidelity,
         "solve": solve, "solve_wall_seconds": solve["wall_seconds"],
         "timeout_limit_seconds": SOLVE_TIMEOUT_S,
@@ -145,7 +149,7 @@ def stage_check(check_timeout: int) -> dict:
         "check_timeout_seconds": check_timeout,
         "workdir_note": "证明留在仓库外的持久目录；结果 JSON 不含证明正文",
     }
-    n, edges = parse_dimacs_col(INSTANCE)
+    n, edges, _admission = parse_dimacs_col_with_header(INSTANCE)
     text, _ = encode_cnf(n, edges, K)
     rec["encoding_fidelity"] = verify_encoding_fidelity(text, n, edges, K)
 

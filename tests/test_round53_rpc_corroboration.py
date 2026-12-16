@@ -4,7 +4,10 @@
   - 佐证器只在「被测后端不是 cadical」时注入；cadical 自带 V4 证书走结果自带优先路径，
     不给自己佐证（避免自证循环）。
   - 用 monkeypatch 替换 rpc.verify_result 捕获实际传入的 certificate_runner，
-    端到端验证两条入口的接线，不依赖真实求解或 CaDiCaL 二进制是否可用。
+    端到端验证两条入口的接线；monkeypatch 类测试不依赖真实求解。
+  - 实际执行 CaDiCaL 的 3 项测试依赖 third_party/ 下二进制：第 55 轮起只认
+    「文件缺失」为干净克隆边界（带原因跳过）；存在但不健康照常失败，
+    守卫统一引用 tests/binary_guards.py，不各自实现。
   - 同时验证 cadical 结果自带的 V4 证书路径依旧被 verify_result 优先采用。
 """
 from __future__ import annotations
@@ -15,6 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+
+import binary_guards
 
 from polyglotlab import rpc
 
@@ -63,6 +68,7 @@ def test_run_injects_corroboration_for_non_cadical(monkeypatch):
 
 
 def test_run_cadical_does_not_self_corroborate(monkeypatch):
+    binary_guards.require_cadical_binary()
     seen = _capture(monkeypatch)
     core = _core()
     out = core.method_run({"problem": PROBLEM, "backend": "cadical"}, _REQ)
@@ -75,6 +81,7 @@ def test_run_cadical_does_not_self_corroborate(monkeypatch):
 
 # ---------- 端到端：method_compare 逐后端接线 ----------
 def test_compare_wires_corroboration_per_backend(monkeypatch):
+    binary_guards.require_cadical_binary()
     seen = _capture(monkeypatch)
     core = _core()
     out = core.method_compare(
@@ -87,6 +94,7 @@ def test_compare_wires_corroboration_per_backend(monkeypatch):
 # ---------- cadical 自带 V4 证书仍走结果自带优先路径 ----------
 def test_cadical_own_v4_certificate_still_verified():
     """不注入 runner 时，cadical 结果自带的 V4 证书仍被 verify_result 采用。"""
+    binary_guards.require_cadical_binary()
     core = _core()
     out = core.method_run({"problem": PROBLEM, "backend": "cadical"}, _REQ)
     verification = out["verification"]

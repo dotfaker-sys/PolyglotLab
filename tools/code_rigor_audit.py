@@ -33,8 +33,8 @@ APPROVED_SWALLOWS = [
      "resource.getrusage 探测失败 → peak_rss_mb 保持 None，明确降级而非伪造数值（8.3）"),
     ("src/polyglotlab/adapters/z3_adapter.py", 45,
      "importlib.metadata 查询失败 → 版本门禁保守返回 False 分支，不静默放行"),
-    ("src/polyglotlab/cli.py", 107,
-     "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据"),
+    ("src/polyglotlab/cli.py", 108,
+     "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据（第 57 轮 sha256_hex import 使行号从 107 平移）"),
     ("src/polyglotlab/env.py", 22,
      "psutil 缺失 → memory_total_mb 为 None，环境指纹明确标不可用"),
     ("src/polyglotlab/experiment.py", 203,
@@ -43,6 +43,16 @@ APPROVED_SWALLOWS = [
      "pty 键盘写入时子进程已退出属预期终止条件；测试随后显式断言退出码与 trace"),
     ("tests/test_tui.py", 186,
      "pty 读余量时管道关闭属预期；退出后余量已尽力读完，不影响断言"),
+    ("benchmarks/medium_bench.py", 118,
+     "基准中 adapter.cleanup() 失败不影响已记录的求解结果与证据等级（第 58 轮）"),
+    ("src/polyglotlab/worker/sandbox.py", 133,
+     "超时收割时进程组可能已随 --die-with-parent 退出，killpg 的 ProcessLookupError 属预期竞态（第 61 轮）"),
+    ("src/polyglotlab/worker/sandbox.py", 147,
+     "RLIMIT_NPROC 在部分内核/权限下不可设，跳过该限制并继续其余 rlimit，属诚实降级（第 61 轮）"),
+    ("src/polyglotlab/layers/scanoss_engine.py", 107,
+     "扫描器临时 JSON 输出文件的清理失败不影响已映射的台账结果（第 63 轮）"),
+    ("tests/test_round63_scanoss.py", 117,
+     "测试内 CLI --help 通过 SystemExit 退出属 argparse 正常行为（第 63 轮）"),
 ]
 
 
@@ -143,7 +153,20 @@ def run_mypy_strict() -> dict:
     evidence = ROOT / "spikes" / "round36" / "mypy_strict.txt"
     evidence.parent.mkdir(parents=True, exist_ok=True)
     evidence.write_text(text + "\n", encoding="utf-8")
+    # 第 54 轮：捕获实际执行的 mypy 版本——证据正文只写文件数不写版本，
+    # 评审要求「登记的那次运行版本对得上」必须由证据链自己回答。
+    version = "UNKNOWN"
+    try:
+        vproc = subprocess.run([*cmd[:3], "--version"], cwd=ROOT, env=env,
+                               capture_output=True, text=True, timeout=60,
+                               check=False)
+        vtext = (vproc.stdout + vproc.stderr).strip().splitlines()
+        if vproc.returncode == 0 and vtext:
+            version = vtext[0].strip()
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        version = f"VERSION_QUERY_FAILED: {type(exc).__name__}: {exc}"
     return {"status": "RAN", "rc": proc.returncode, "text": text,
+            "mypy_version": version,
             "evidence": evidence.relative_to(ROOT).as_posix()}
 
 
@@ -172,6 +195,7 @@ def mypy_audit() -> dict:
                    "--show-error-codes --check-untyped-defs",
         "evidence_file": run["evidence"],
         "evidence_sha256": _sha(ROOT / run["evidence"]),
+        "mypy_version": run.get("mypy_version", "UNKNOWN"),
         "error_count": len(errors),
         "error_lines": errors[:20],
         "result_line": text.strip().splitlines()[-1] if text.strip() else "",

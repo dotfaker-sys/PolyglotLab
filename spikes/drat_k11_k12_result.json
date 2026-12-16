@@ -1,0 +1,143 @@
+{
+  "execution": {
+    "computed_at_utc": "2026-12-13T16:07:24.882669+00:00",
+    "mode": "OVERLAPPED",
+    "note": "两路求解各占一个核；重叠部分仅为编码/解析阶段与另一路求解尾段的交叠，对各自 1800s 硬超时内的求解时间影响可忽略",
+    "overlap_seconds": 60.9
+  },
+  "generated_at_utc": "2026-12-13T16:07:25.120865+00:00",
+  "instance": "DSJC125.5.col",
+  "note": "逐 k 两阶段记录；证明留仓库外",
+  "probes": {
+    "11": {
+      "cnf_clauses": 42926,
+      "cnf_sha256": "10692287c3a65dc7262a06cb208bd05d737a6e2da19c6be92536c9837a03981d",
+      "cnf_vars": 1375,
+      "edges": 3891,
+      "encoding_fidelity": {
+        "checks": {
+          "edges_ok": true,
+          "header_ok": true,
+          "no_malformed": true,
+          "vertices_ok": true
+        },
+        "decoded_edges": 3891,
+        "edge_constraint_clauses": 42801,
+        "edges_with_wrong_color_count": [],
+        "expected_clauses": 42926,
+        "expected_vars": 1375,
+        "extra_edges_not_in_graph": [],
+        "header_clauses": 42926,
+        "header_vars": 1375,
+        "k": 11,
+        "malformed_clause_count": 0,
+        "method": "independent CNF text parse + one-hot inverse decode (no encode_cnf reuse)",
+        "missing_edges_from_graph": [],
+        "nodes": 125,
+        "original_edges": 3891,
+        "verdict": "PASS",
+        "vertex_constraint_clauses": 125
+      },
+      "generated_at_utc": "2026-12-13T14:08:56.907776+00:00",
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 11,
+      "nodes": 125,
+      "note": "求解超过 1800s；未生成完整证明，不得推断 UNSAT/SAT。",
+      "partial_proof_disposition": {
+        "note": "截断证明不完整、不可作结论依据；只留字节数，重试需重新求解",
+        "partial_proof_bytes": 7802073088,
+        "status": "DELETED_FROM_WORKDIR"
+      },
+      "proof_bytes": 7802073088,
+      "round": 54,
+      "schema": "polyglotlab-drat-k11-k12-probe/1.0",
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k11.witness",
+          "DSJC125.5_k11.cnf",
+          "DSJC125.5_k11.drat"
+        ],
+        "returncode": "TIMEOUT",
+        "stderr_tail": "",
+        "stdout_tail": " 35511495 188587 63% 17 42801 1250 91%\\nc - 1718.20 129 22 487 998216 35648851 182943 63% 16 42801 1250 91%\\nc I 1727.39 129 29 487 998216 35778497 294221 65% 19 42801 1250 91%\\nc - 1728.80 129 38 488 998216 35795255 182420 64% 24 42801 1250 91%\\nc - 1743.09 175 71 489 998234 35941956 183239 63% 43 42801 1250 91%\\nc B 1754.10 175 52 489 998277 36046499 270195 65% 35 42801 1250 91%\\nc - 1756.92 129 45 490 998279 36088956 174927 65% 29 42801 1250 91%\\nc s 1757.09 129 45 490 998279 36088956 171616 65% 29 42801 1250 91%\\nc w 1757.42 129 45 490 998279 36088956 171601 65% 29 42801 1250 91%\\nc - 1766.80 144 25 491 998335 36236256 175569 67% 18 42801 1250 91%\\nc W 1774.19 144 23 491 998343 36315500 244448 66% 16 42801 1250 91%\\nc - 1778.91 144 24 492 998353 36383856 181959 66% 16 42801 1250 91%\\n\"",
+        "timed_out": true,
+        "timeout_limit_seconds": 1800,
+        "wall_seconds": 1800.012
+      },
+      "solve_wall_seconds": 1800.012,
+      "stage": "solve",
+      "timeout_limit_seconds": 1800,
+      "verdict": "TIMEOUT"
+    },
+    "12": {
+      "cnf_clauses": 46817,
+      "cnf_sha256": "6ef2502bff8b0b3eab82c0eb13f1dcf816f7365b9bdc9b2f261109cd95014e8f",
+      "cnf_vars": 1500,
+      "edges": 3891,
+      "encoding_fidelity": {
+        "checks": {
+          "edges_ok": true,
+          "header_ok": true,
+          "no_malformed": true,
+          "vertices_ok": true
+        },
+        "decoded_edges": 3891,
+        "edge_constraint_clauses": 46692,
+        "edges_with_wrong_color_count": [],
+        "expected_clauses": 46817,
+        "expected_vars": 1500,
+        "extra_edges_not_in_graph": [],
+        "header_clauses": 46817,
+        "header_vars": 1500,
+        "k": 12,
+        "malformed_clause_count": 0,
+        "method": "independent CNF text parse + one-hot inverse decode (no encode_cnf reuse)",
+        "missing_edges_from_graph": [],
+        "nodes": 125,
+        "original_edges": 3891,
+        "verdict": "PASS",
+        "vertex_constraint_clauses": 125
+      },
+      "generated_at_utc": "2026-12-13T14:37:55.998923+00:00",
+      "instance": "DSJC125.5.col",
+      "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "k": 12,
+      "nodes": 125,
+      "note": "求解超过 1800s；未生成完整证明，不得推断 UNSAT/SAT。",
+      "partial_proof_disposition": {
+        "note": "截断证明不完整、不可作结论依据；只留字节数，重试需重新求解",
+        "partial_proof_bytes": 8889065472,
+        "status": "DELETED_FROM_WORKDIR"
+      },
+      "proof_bytes": 8889065472,
+      "round": 54,
+      "schema": "polyglotlab-drat-k11-k12-probe/1.0",
+      "solve": {
+        "argv": [
+          "/workspace/PolyglotLab/third_party/cadical/bin/cadical",
+          "--no-binary",
+          "-w",
+          "DSJC125.5_k12.witness",
+          "DSJC125.5_k12.cnf",
+          "DSJC125.5_k12.drat"
+        ],
+        "returncode": "TIMEOUT",
+        "stderr_tail": "",
+        "stdout_tail": "245502 202543 71% 20 46692 1375 92%\\nc - 1720.19 139 25 485 910579 35356948 175914 72% 19 46692 1375 92%\\nc - 1732.07 139 22 486 910598 35502748 173524 71% 18 46692 1375 92%\\nc W 1735.08 139 22 486 910598 35511506 179933 70% 18 46692 1375 92%\\nc - 1744.30 139 25 487 910599 35648848 180774 70% 19 46692 1375 92%\\nc I 1755.92 139 25 487 910600 35778508 293893 69% 18 46692 1375 92%\\nc - 1756.94 155 58 488 910600 35795248 184803 66% 30 46692 1375 92%\\nc - 1769.34 215 133 489 910615 35941948 183334 60% 67 46692 1375 92%\\nc s 1769.50 215 133 489 910615 35941948 181530 60% 67 46692 1375 92%\\nc w 1769.97 215 133 489 910615 35941948 181502 60% 67 46692 1375 92%\\nc B 1776.71 215 65 489 910656 36046510 269011 66% 38 46692 1375 92%\\nc - 1780.04 155 53 490 910663 36088951 175084 67% 32 46692 1375 92%\\n\"",
+        "timed_out": true,
+        "timeout_limit_seconds": 1800,
+        "wall_seconds": 1800.016
+      },
+      "solve_wall_seconds": 1800.016,
+      "stage": "solve",
+      "timeout_limit_seconds": 1800,
+      "verdict": "TIMEOUT"
+    }
+  },
+  "round": 54,
+  "schema": "polyglotlab-drat-k11-k12-probe/1.0"
+}

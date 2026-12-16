@@ -1,397 +1,242 @@
 # PolyglotLab · 多后端可复现求解与独立验证研究原型
 
-> 标题说明：早期快照称「v1.7 首个切片」，按只追加不改写保留；截至第 49 轮，实现范围已远超
-> 首个切片（见下方状态表与文末轮次节）。当前状态以本节 + 最后一轮 + 代码 + Evidence Card 为准。
+PolyglotLab 是一个把「科研结论必须可复现」当作软件工程问题来解的研究原型：
+同一问题交给多个独立求解后端执行，对结果做差分与独立验证，并让**每一个对外声明
+（测试数、许可证、制品、耗时）都能被第三方从原始事实重算校验**——算不出来的，如实标
+`UNVERIFIED`，不猜、不编、不把推断写成结论。
 
-## 当前状态（as-of 2026-12-13，第 52 轮）
+当前覆盖两个问题族：**图着色**（判定）与**关系可达性**（判定）。
 
-> 这是 append-only 轮次日志的**状态索引**。下方「本轮已经落地」及后续各轮为历史快照，按只追加不改写保留；
-> 同一事实若与本节冲突，以本节为准。状态词来自各组件 Evidence Card（`backend-references/*.yaml`）。
+## 当前状态（as-of 2026-12-16，第 61 轮）
 
-| 组件 / 能力 | 状态 | 依据 |
+| 指标 | 实测值 | 依据 |
 |---|---|---|
-| 图着色三路径（Native DFS + Z3 + OR-Tools CP-SAT） | **INTEGRATED**（首个闭环） | `backend-references/{z3,ortools}.yaml`、100 实例差分回归 |
-| 可达性双路径（Native BFS + Soufflé 2.5 Datalog） | **INTEGRATED** | `backend-references/souffle.yaml`、100 随机图对照 Floyd–Warshall |
-| Lark DSL / Token Explorer（36 token ledger） | **INTEGRATED** | `backend-references/lark.yaml` G4–G6、`tui/src/token_probe.ts` |
-| OpenTUI 展示层（Bun 1.4.x） | **INTEGRATED**（Bun）/ `RUNTIME_UNSUPPORTED`（Node） | `backend-references/opentui.yaml`；Node FFI 负例不外推 |
-| DuckDB / PyArrow 离线分析 | **INTEGRATED** | `requirements.lock.txt` 第 33 轮第二批、`layers/warehouse.py` |
-| clingo（ASP 第四路径） | **INTEGRATED**（独立验收，非默认路径） | `backend-references/clingo.yaml` |
-| egglog 14.0.0 | **REJECTED → SPIKE**（能力具备、成本理由未消除，不进锁文件、不标 INTEGRATED） | `docs/第四十六轮_A类集成完成与冻结决定.md`、`layers/egraph.py`（自研参考实现） |
-| 四栈（MiniZinc / OpenFOAM / LAMMPS / FEniCSx） | **SPIKE**（独立 Adapter 候选，白皮书阶段 V，非默认路径） | 同上第 46 轮冻结决定 |
-| 科学性实现（`layers/science.py`） | `REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK` | 纯 CPU 参考实现，不冒充 HPC |
-| UNSAT 机检证书（CaDiCaL DRAT + drat-trim 独立检查） | **INTEGRATED**（第 50 轮 G4/G5/G6；第 51 轮起为 UNSAT 默认佐证方式） | `src/polyglotlab/adapters/cadical_adapter.py`、`tests/test_round50_drat.py`、`tests/test_round51_default_corroboration.py`、`backend-references/{cadical,drat_trim}.yaml`；DSJC125.5（125 节点/3891 边）k=3/4/5 UNSAT 机检 `s VERIFIED` + 通用反例守卫，SAT witness 逐边 V1；小图证书路径结论与穷举 4/4 一致；契约 `not_in_scope` 已移除「SAT 证书导出」 |
-| 图着色 UNSAT 机检**能力曲线** | **MEASURED**（第 52 轮；仅 UNSAT 侧，不声明色数/SAT 侧） | `spikes/drat_k_sweep.py` + `spikes/drat_k_sweep_result.json`；DSJC125.5 逐级 k=3..9 全部 UNSAT 机检通过（求解 0.005→4.786s，证明 1.4KB→40.9MB，检查 0.048→4.428s，均带反例守卫 + 编码↔原图一致性核对 `encoding_fidelity=PASS`），k=10 在 120s 预算下求解超时 → `TIMEOUT`（首个超时点，非能力边界，k≥11 未测试）；deep probe：k=10 加长到 600s 求解成功（407.9s，1.64GB 证明）但检查超 300s → `CHECK_TIMEOUT`（求解用时已接近求解预算，检查所需时长未知，不归因瓶颈）。**第 53 轮已把 k=10 查完**：证明留在仓库外持久目录复用，加长检查预算到 1200s 后 drat-trim 484.9s 验证通过 + 反例守卫拒绝 → `UNSAT_CERTIFIED_TAMPER_OK`，故 k=3..10 全部 UNSAT 机检通过（k≥11 仍未测试）。`last_certified_k=9 / first_timeout_k=10 / higher_k_tested=false`，`tests/test_round52_k_sweep.py` 16 项结构+诚实断言（按结论分支，不写死本次结果）+ `tests/test_round53_k10_longcheck.py` 8 项 |
+| 测试 | **590 tests / 569 passed / 21 skipped / 0 failures / 0 errors** | JUnit 权威计数；21 项跳过全部带理由（制品缺失/环境边界，非源码缺陷） |
+| 类型 | mypy 1.18.2 严格口径 **57 文件 0 错** | `spikes/round36/mypy_strict.txt`（实际执行证据） |
+| 静态检查 | ruff 0.17.6 **0 项**（`--ignore EXE002`） | `spikes/round36/ruff_*` |
+| 声明门禁 | `check_claim_gate = PASS` | `tools/claim_gate.py` |
+| 后端 | 7 个：native-dfs / z3 4.15.3.0 / ortools 9.15.6755 / native-bfs / souffle 2.5 / cadical 1.7.3+drat-trim / clingo 5.8.3 | `polyglot doctor` |
+| 中等规模基准 | DSJC125.1 k=2 三路径全 UNSAT（V4 机检）；planted-k5-n100 双路径 SAT（V1） | `benchmarks/results/medium_bench_result.json` |
+| CI | GitHub Actions + 本地 `tools/local_ci.sh`（四步全 PASS） | `.github/workflows/ci.yml` |
+| 代码来源台账 | 精确层（整文件 SWH 字节匹配）+ **相似度层**（本地语料规范化行序列相似度 ≥ 阈值且无声明 = 红旗，抓"改过的"）；`UNDECLARED_MATCH`/`UNDECLARED_SIMILAR` 即红旗 | `docs/第六十轮_代码来源台账.md`、`spikes/round60_provenance_scan.json`、`tests/test_round62_similarity.py` |
+| **复现线** | v1：环境还原度评估 + 声明抽取 + **bubblewrap 沙箱执行** + 三级结论 + 可核验报告 | `polyglot repro`、`src/polyglotlab/repro/`、`tests/test_round61_repro.py` |
 
-**测试口径（并列，不覆盖）**：施工机全量 `476 tests / 445 passed / 31 skipped / 0 failures / 0 errors`
-（JUnit 权威计数 `tests=476, failures=0, errors=0, skipped=31`；`claims.json` 的
-`passed=445` 口径为 `tests−failures−errors−skipped`，skipped 单独计数，故 445 + 31 = 476；
-第 51 轮修正了旧口径 `passed=437`（曾把 31 项跳过混入通过数）。
-`claim_gate --claims` 自校验 PASS，第 53 轮实测，较第 52 轮 +17 项为第 53 轮 3 个新测试文件
-（`test_round52_k_sweep.py` +3、`test_round53_rpc_corroboration.py` +6、`test_round53_k10_longcheck.py` +8））。
-31 项跳过全部带理由：制品
-（release.zip/SHA256SUMS/RELEASE.md 等 git-ignored 生成物）在干净克隆正常缺失、
-无 `/dev/kvm`、`bun` 不在 PATH、`duckdb` 未装、lock 目标 Python≥3.12 而本机 3.11 等
-环境边界，非源码缺陷；诚实语义断言（不把 UNVERIFIED 写成 PASS、私钥不入库）永远跑。
-独立 Docker 隔离历史实测 `410 passed / 3 failed / 4 skipped / 0 errors`（详见文末 42–47 轮节），
-3 项失败属沙箱边界，非源码缺陷。
+UNSAT 机检能力曲线：DSJC125.5（125 节点/3891 边）k=3..10 全部经 CaDiCaL DRAT +
+drat-trim 独立机检通过（含反例守卫与编码一致性核对）；k≥11 未证明也未排除。
 
-**已知未完成 / 限制与边界**：正式 KMS 信任链（当前 `DEMO_SELF_SIGNED`）、L5 法律意见与逐项 SPDX
-（当前 `NOT_RENDERED` / `UNVERIFIED`）、跨真实物理机字节级复现、正式 L6 性能结论、
-AST 节点级 provenance（当前做到 token 级 + 规则级）。法律与供应链结论需外部主体，本仓库不伪造。
+## 快速开始
 
-## 本轮已经落地
-
-- **问题族一 · 图着色**：Native DFS + Z3 + OR-Tools CP-SAT 三条执行路径，三路径差分、100 实例回归
-- **问题族二 · 关系可达性**：独立语义契约、Native BFS、Floyd–Warshall 独立验证器、
-  **Soufflé 2.5 真实 Datalog 执行**、双路径差分、100 个随机有向图一致、可重放 Bundle
-- **Soufflé 从 UNVERIFIED 转正**：官方 release 资产被出网策略拒绝，改从官方 tag 源码 +
-  Ubuntu 镜像在用户态编译出可执行文件；G3 安装/运行/读结果/错误态四项全过，G4/G5 通过
-- 独立验证器不复用后端 lowering；SAT 标 V1，UNSAT 须独立佐证才标 V4
-- Experiment Bundle（原子提交 + SHA-256 校验）、元数据索引、Markdown 报告
-- G6 供应链：精确版本锁 + 全闭包 wheel SHA-256 + CycloneDX 1.6 SBOM + 原生/vendored 二进制清单 +
-  确定性制品 + SHA256SUMS + Ed25519 演示签名 + NOTICE
-- **阶段 I 工作包**：`worker-protocol/1.0` JSONL 协议、进程组生命周期与超时收割、
-  psutil 资源观测（缺失诚实降级）、Artifact 原子提交与篡改检测；
-  Soufflé Adapter 已切到统一 Worker Runner，双路径差分未回退
-- **L0 门禁已接入**：ruff 0.17.6（408 规则，`--ignore EXE002`）0 项、mypy 1.18.2 0 项 / 24 文件，状态 `GATED_ZERO_FINDINGS`；`check_l0_gate()` 用离线证据哈希校验，不现场调工具。第 16 轮基线（213/27）与 5 份原始输出原样保留；52 项 EXE002 是 virtiofs `0o777` 环境伪告警（第 18/19/20 轮共新增 5 个 .py，47→49→51→52），显式排除并留证；26 行 noqa 为逐行附理由的文档化抑制；门禁同时锁定证据哈希与源码树指纹，源码树与证据不一致即拒绝打包（第 17 轮收尾加固）
-- **归因修正 + 独立 userland 验证**：解包慢不是 proot 的锅（virtiofs 不支持 hard link，
-  换 overlay2 从 150 s → 1.2 s）；官方 2404 二进制在独立 Ubuntu 24.04 userland 内
-  G3 四项 + 三方差分 PASS。跨内核维度仍 UNVERIFIED（qemu 四项前置全缺）
-- **SBOM 输入补齐**：OR-Tools `Dependencies.txt` + 13 份上游 LICENSE、
-  OpenTUI 16 份内嵌许可原文 + 2 份 lock；自动 SPDX 判定实测不可靠已废弃，
-  全部 `REQUIRES_MANUAL_REVIEW`，L5 仍 UNVERIFIED
-- **官方 2.5 release 校验链 VERIFIED**：人工取得全套 7 资产，`sha512sum -c` 6/6 OK、
-  字节与双源清单逐项一致；官方 deb 二进制与 vendored 构建行为差分 PASS。
-  **不替换运行期二进制**，跨机器字节级可复现仍 UNVERIFIED
-- **本机可复现性第一层 PASS**：锁文件自足、证据无绝对路径泄漏、
-  7 组环境扰动（含从零重装到第三依赖路径）制品字节一致；跨真实机器仍 UNVERIFIED
-- **G6 原生二进制分层审计**：`native_inventory.json` 含 118 个 wheel 原生文件
-  （含 OR-Tools `.libs/` 99 个带版本后缀库）与 4 个 vendored 二进制；
-  `native_component_audit.json` 分五层，L5 静态链接组件许可证仍 UNVERIFIED
-- 稳定 CLI（无 TTY 可运行，含 `worker-run`）、Evidence Card ×5（含 OpenTUI / Lark 两张 G3 未接入卡）、测试金字塔 L1–L5 用例
-
-> ⚠️ 状态语义一：CP-SAT 在无目标模型上返回的 `OPTIMAL` 只表示模型求解完成，
-> **不等于**图着色最小色数最优性证明。本平台一律映射为 `SAT`，绝不升级为 `OPTIMAL`。
->
-> ⚠️ 状态语义二：Soufflé 输出的是**可达关系集合**，不是路径见证。平台侧用确定性 BFS
-> 把结果补成契约要求的 `path`，并在 `solution` 中标注 `witness_source`，不伪装成后端求解结果。
->
-> ⚠️ 供应链边界：Soufflé 是工程内自带的用户态编译二进制，不是官方 release `.deb`；
-> 官方 `sha512sum.txt` 未取得、二进制内嵌第三方组件清单与跨机器可复现构建仍 **UNVERIFIED**。
-
-## 明确未开工（按 v1.7 基线后移）
-
-clingo、egglog、DuckDB/Parquet、OpenTUI/TUI、Lark DSL 与 Token Explorer（G3 核验完成、未接入）、插件 SDK、
-六层缓存、工作站级调度、NUMA、多用户服务、科学计算扩展、L6 性能/扩展性测试、
-二进制内嵌第三方组件审计、跨机器可复现构建与正式发布信任链（KMS/硬件密钥）。
-历史章节与图片中出现的这些组件属于中长期路线，不代表当前版本。
-
-## 运行
+环境要求：**Linux x86_64 + Python 3.12**（锁定 wheel 均为 cp312）；git。
+TUI 额外需要 [Bun](https://bun.sh) 1.4.x（可选）。
 
 ```bash
-# 供应链与发布门禁（先跑一次）
-python tools/sbom.py
-python tools/generate_benchmark_manifest.py
-python tools/g6_release.py
-python tools/verify_release.py
+git clone https://github.com/dotfaker-sys/PolyglotLab.git && cd PolyglotLab
+python3 -m venv .venv && . .venv/bin/activate
 
-PYTHONPATH=src python -m polyglotlab.cli doctor
-PYTHONPATH=src python -m polyglotlab.cli compare examples/map-coloring-001.json
-PYTHONPATH=src python -m polyglotlab.cli reach-run examples/reach-chain-001.json --backend souffle
-PYTHONPATH=src python -m polyglotlab.cli reach-compare examples/reach-chain-001.json
-PYTHONPATH=src python -m polyglotlab.cli refs souffle
-PYTHONPATH=src python -m polyglotlab.cli worker-run examples/reach-chain-001.json
-PYTHONPATH=src python spikes/souffle_install_spike.py
-PYTHONPATH=src python -m pytest
+# 全闭包哈希锁安装（32 组件逐 wheel SHA-256 强制核对；平台不符会拒绝安装——这是设计）
+pip install --require-hashes -r requirements.lock.hashes.txt
+pip install -e . --no-deps          # 提供 polyglot 命令
+
+polyglot doctor                      # 环境与 7 后端健康检查
+polyglot compare examples/map-coloring-001.json --text   # 三路径差分，人话摘要
+polyglot reach-compare examples/reach-chain-001.json --text
+polyglot repro path/or/url/to/paper-repo    # 复现一个论文仓库（三级结论 + 报告）
+python -m pytest -q                  # 全量测试（约 40 秒）
 ```
 
-> 施工沙盒的 user site-packages 会在会话间重置；若 `python -m pytest` 提示缺包，
-> 按 `requirements.lock.txt` 重装精确版本即可（已验证重装后全量回归仍通过）。
+> **口径说明（干净克隆 vs 施工机）**：仓外持久层的回归日志与发布制品刻意不入库。
+> 干净克隆上 `pytest` 会如实 **skip** 一批依赖制品的测试、并跳过"声明↔实测"比对
+> （不跳过会被迫伪造证据）；本仓 CI 跑的就是干净克隆口径，全绿。施工机完整口径见下。
+> 要在干净克隆复现完整账本：准备锁定 mypy 1.18.2 环境
+> （见 `tools/bootstrap_env.sh`）后运行 `tools/rebuild_ledger.py`，它会生成仓外回归日志并
+> 重绑全部证据。计数建议用 `pytest --junitxml=…`（pytest 9 的 `-q` 无摘要行）。
+> 第 63 轮起施工机完整口径为 **590 / 569 passed / 21 skipped**。
 
-## 门禁
+自然语言入口（可选层：LLM 只做翻译，求解与证据全部本机真实执行）：
 
-`AGENTS.md` 写入 Research First 提示模板；`backend-references/*.yaml` 为各后端的 Evidence Card；
-`spikes/` 保存最小 spike 与真实运行日志。任何新后端必须通过 G0–G6 才可写入主依赖锁文件；
-G3 未通过时按基线三延长周期，不压缩验收、不伪造多路径结论。
-- **第 18 轮代码严谨度**：新增 `src/polyglotlab/checksums.py` 统一三处校验清单（Bundle / Artifact / 独立验签）的行解析与路径安全；畸形行、绝对路径、`..`、非法哈希一律明确 FAIL 而非崩溃或越界读文件。修正 `assert` 守卫与 JSONL 句柄泄漏。独立验签脚本保持不依赖运行时锁，靠回归测试守住两套实现同规则。
-- **第 19 轮 L5 输入台账**：`tools/build_l5_inputs.py` 把 OR-Tools 19 项版本声明、13 份上游 LICENSE、`bun.lock` 749 包、`Cargo.lock` 204 crate、OpenTUI 16 份内嵌许可原文结构化为 **988 条**逐项可复核台账，一律 `REQUIRES_MANUAL_REVIEW`。`Cargo.lock` 不含 license 字段、cargo deny/about 未跑，故不填任何许可证；**L5 仍 UNVERIFIED**。另在新快照上按第 12 轮口径复验 10 组环境扰动，全 SAME。
-- **第 20 轮自行下载**：18 文件 / 122.5 MB 全部自行取得（由程序自行取得）。Node v26.4.0 路径实测为 `RUNTIME_UNSUPPORTED`（engines 满足但 FFI 未实现，负例假通过留案）；qemu 6.2.0 TCG 成功启动 **6.8.0-155-generic** guest（宿主 6.6.69），跨内核 guest 启动 PASS。`regen_cross_kernel` 仍 `NOT_EXECUTED`。详见 `docs/第二十轮_自行下载与跨内核启动.md`。
-- **第 21 轮版本控制**：工程已纳入 git（`core.filemode=false` 应对 virtiofs `0o777`，`safe.directory` 应对 nobody/box 属主差异）。本地自签名私钥 `.gitignore` 首条排除，仓库元数据不进发布制品。git 解决源码/证据版本化与回滚，不解决 `/tmp` 重置——真相源是 `requirements.lock.txt`。详见 `docs/环境规范_批量IO与跨内核分工.md` 第 21 轮补记。
-- **第 22 轮离线环境引导**：实测 pip 装到 virtiofs 直接 `rc=2 [Errno 1]`（utime/hard link 不支持），且 444 MB 散装依赖放不进 500 MB 配额，故持久层只放单个 133 MB `runtime.tar.zst`，运行时仍在 overlay2。`tools/bootstrap_env.sh` 在环境重置后离线解包恢复（7.75 s，对比 pip 重装 22.3 s）；真相源仍是 `requirements.lock.txt`，归档不入库、不进制品。用法：`eval "$(sh tools/bootstrap_env.sh)"`。
-- **第 23 轮默认预算修正**：第 22 轮把 Soufflé flaky 挂起的理由（「改默认预算会让故障注入失真」）经核实是错的——所有 TIMEOUT 故障注入用例都显式传 `timeout_ms`，契约也未规定 5000。真因是 virtiofs 小文件抖动（20 个写+删 6.5 s）叠加 Worker 单次 2.0–2.2 s、5 s 预算余量过薄。新增 `DEFAULT_TIMEOUT_MS=15000` 并让 CLI 五处共用，TIMEOUT 映射规则一字未动；`tests/test_worker.py` 追加 2 例守住解耦。另在模拟完整重置（删运行时 + 删 HOME git 配置）后重跑全量回归，证明重置已不影响工程。
+```bash
+export POLYGLOTLAB_LLM_BASE_URL=https://api.deepseek.com/v1   # 任意 OpenAI 兼容端点
+export POLYGLOTLAB_LLM_API_KEY=sk-...    # 只从环境变量读，不入库、不入日志
+export POLYGLOTLAB_LLM_MODEL=deepseek-chat
+polyglot ask "三角形图用三种颜色能着色吗"        # 自动检测问题族→全后端→差分→摘要
+polyglot ask "s 能到达 t 吗" --dry-run          # 只生成问题 JSON 不执行
+```
 
-## 第 33 轮：白皮书第三层补全（2026-12-09）
+交互式 TUI（OpenTUI + Bun）——**第 61 轮起降级为 DEPRECATED_DEMO**：
+MCP 已是交互交付面，TUI 保留为历史演示资产（代码/测试不删、从 CI 解耦，
+无 bun 时测试按设计 skip）：
 
-> 上方「明确未开工」是第 26 轮快照，按只追加不改写保留；本节为实时状态。
-
-- **六范式 6/6**：ASP 由 `clingo 5.8.3` 真实接入（`adapters/clingo_adapter.py`，第四路径，
-  不并入默认三路径差分）；等价饱和由 `layers/egraph.py` 平台自研最小 e-graph 工作台提供。
-  `egglog 14.0.0` 按 43.6 撤回，未进锁文件，运行时已移除，证据见
-  `backend-references/egglog_withdrawn.yaml`。
-- **43 章 22 个工作包**全部有可运行实现：II-B/C/D、III-C/D、IV-A/B/D、V-A～V-E
-  （一维 Poisson 有限差分，含解析解/残差/收敛阶/可复现 Bundle）。
-- **26.1 v1.4 验收清单 11 条**全部有实现：Semantic Observatory、Adapter SDK、
-  Benchmark/Dataset Manifest、Counterexample Laboratory、六层缓存、性能分阶段、仓库边界。
-- **24 章实验数据仓库**：`duckdb 2.0.1` SQL 聚合 + `pyarrow 26.0.1` Parquet round-trip。
-- **46 章组件状态机**：六态 + 合法迁移拒绝，18 个组件真实状态。
-- **L6 框架**：受控重复测量 + 44.4 声明完整性检查；**仍不发布任何性能结论**。
-- **7.2 文本工作台**：`l3 workbench` 输出四面板快照，明确标 `TEXT_WORKBENCH_NOT_OPENTUI`；
-  交互式 OpenTUI 仍未接入。
-- 统一入口：`PYTHONPATH=src python -m polyglotlab.cli l3 <action>`，14 个 action。
-
-仍未开工（白皮书明确排除或需外部条件）：交互式 TUI、FEniCSx/OpenFOAM/LAMMPS、
-多用户服务与集群调度（v1.5/v1.6 明确排除）、跨真实机器可复现、L5 逐项 SPDX、
-KMS 信任链、正式 L6 性能结论。详见 `docs/第三十三轮_第三层补全.md`。
-
-## 第 34 轮：交互式 TUI（OpenTUI Core / Bun）
-
-> 第 33 轮「明确未开工」里的 TUI 项在本轮结清；上方快照按只追加不改写保留。
-
-- **唯一 TUI 框架**：`@opentui/core 0.9.17` + **Bun 1.4.0**（7.3 首选路线）。
-  Node v26.4.0 路径实测 `RUNTIME_UNSUPPORTED` 的负例原样保留，不外推。
-- **进程边界**：`polyglot rpc` 是 Python Compute Core（JSON Lines over stdio，
-  request_id / event_type / progress / diagnostic / cancel）；`polyglot ui` 进 TUI。
-  TUI **不承担求解、IR 语义或后端适配逻辑**。
-- **真交互**：`Tab`/`1-4` 切四面板、`↑↓`/`jk` 选后端、`Enter` 执行 run/compare、
-  `r` 刷新、`c` 取消、`q`/`Esc`/`Ctrl+C` 退出。pty 实测键盘驱动、
-  SAT 与 comparable 回屏、`ESC[?1049l` / `ESC[?25h` 终端恢复、无孤儿进程。
-- **生命周期**：所有退出路径 `destroy renderer → await renderer.closed → 停进程树`。
-- **无 TTY 明确降级**：`polyglot ui` 返回 `NO_TTY`（exit 2），普通 CLI 子命令仍可运行（9.1）。
-- **供应链**：`tui/bun.lock` exact + integrity、frozen install 字节不变；
-  16 份内嵌许可原文归档 `third_party/opentui_licenses/`；`node_modules/` 不入库不进制品。
-
-```sh
+```bash
 cd tui && bun install --frozen-lockfile && cd ..
-PYTHONPATH=src python3 -m polyglotlab.cli ui    # 需真 TTY
-bun tui/src/headless.ts                         # 无 TTY 帧断言
-python3 -m pytest -q tests/test_tui.py          # 协议 + pty 真交互
+polyglot ui                          # 需真 TTY；Tab 切面板，jk 选后端，Enter 执行
 ```
 
-详见 `docs/第三十四轮_真交互式TUI.md` 与 `backend-references/opentui.yaml`。
+作为 **MCP server** 接入 AI 助手（Qoder / Claude 等任意 stdio MCP 客户端；
+零第三方依赖的 JSON-RPC over stdio 实现）：
 
-## 第 35 轮：干净树可复现重放 + 44.4 字段清单
-
-> 评审意见「继续」。上方快照按只追加不改写保留。**本轮不发布任何性能结论。**
-
-- **修掉一个真实缺陷**：干净树重放发现制品夹带 3 份未入库的派生文档
-  （`SBOM.md` / `NOTICE.md` / `native_component_audit.md`），它们被
-  `.gitignore` 排除却漏出 `EXCLUDE_FILES`，导致「只能靠本机残留重建」。
-  已补进排除清单，并强制「制品成员 ⊆ 入库文件」。
-- **干净树重放**：`tools/clean_room_replay.py` 用 `git archive HEAD` 导出隔离树，
-  同解释器重建制品，验 L0 门禁、两次构建字节一致、与主仓制品比对。
-  **同机 / 同解释器 / 干净源码树**，不冒充跨真实机器 / 跨架构。
-- **44.4 字段清单**：`tools/l6_env_manifest.py` 把性能声明模板的 15 个字段
-  逐项标成 `AVAILABLE`(9) / `UNAVAILABLE`(1) / `NOT_CONDUCTED`(5)，
-  读不到的不伪造、没做实验的不填占位数字；输出确定性，进制品。
-  `gate: L6_NOT_CLAIMED`、`performance_conclusion: NONE`。
-- **没动**：KMS 仍 `DEMO_SELF_SIGNED`、L5 逐项 SPDX 仍 `UNVERIFIED`、
-  跨机器仍 `UNVERIFIED`、lark 仍 `SPIKE`、Token Explorer 无完整 token stream
-  （v1.7 基线明确后移，不为「继续」擅自改变既有结论）。
-
-```sh
-python3 tools/l6_env_manifest.py
-python3 tools/clean_room_replay.py
-python3 -m pytest -q tests/test_round35.py
+```bash
+polyglot mcp                         # 或 python -m polyglotlab.mcp_server
+# 暴露 8 个确定性工具：
+#   doctor / validate_problem / compare / verify_bundle / refs（求解与证据）
+#   provenance_scan（来源线）/ repro_audit / repro_env（复现线）
 ```
 
-详见 `docs/第三十五轮_干净重放与L6字段清单.md` 与 `spikes/round35_coverage.json`。
+复现线（第 61 轮）——给一个论文仓库（路径或 git URL），机器给出三级结论：
 
-## 第 36 轮：严谨代码审查 与 开源依赖三层溯源
-
-> 任务要求「代码严谨度严格审查、开源项目搜索极其严谨」。上方快照按只追加不改写保留。
-
-- **发现并修复 L0 证据过期**：旧证据写 mypy `0 / 24 文件`，按严格口径实际执行
-  （`--check-untyped-defs`，41 文件）曾有 **15 个类型错误**。全部真修，
-  **不用 `# type: ignore`**；egraph 的 `args` 标注按实现改为 `tuple[int, ...]`。
-- **审查工具** `tools/code_rigor_audit.py`：mypy / ruff 四口径 / AST 白皮书纪律 /
-  契约一致性 四类可复放；容错降级允许但**必须逐条登记理由**，未登记即 FAIL。
-  gated ruff 0、AST 未登记豁免 0。
-- **开源三层证据** `tools/license_evidence.py` → `supply_chain/license_evidence.json`：
-  L1 本地 dist-info 一手元数据 32 项（随 wheel 哈希固定）、L2 归档原文 35 份带 SHA-256、
-  L3 联网官方声明 + 变更节点 7 项。独立 21 轮联网溯源报告入库
-  `docs/第三十六轮_开源依赖溯源核验.md`。SCIP 8.0.3 许可变更取得 ZIB 官方原文。
-- **写死的边界**：`spdx_determination: LEFT_BLANK_BY_DESIGN`，L5 仍 `UNVERIFIED`，
-  信任链仍 `DEMO_SELF_SIGNED`，不把推断升级为官方声明、不把读不到写成不存在、
-  不发布性能结论。
-
-```sh
-python3 tools/license_evidence.py
-python3 tools/code_rigor_audit.py
-python3 -m pytest -q tests/test_round36.py
+```bash
+polyglot repro https://github.com/some/paper-repo         # 复现报告（report.md/json）
+polyglot repro ./repo --provenance                        # 附带来源台账红旗扫描（联网限流）
 ```
 
-详见 `docs/第三十六轮_严谨审查与开源溯源.md` 与 `spikes/round36_coverage.json`。
+来源审计的"改过的代码"判定（第 62 轮，相似度层；第 63 轮起可换用成熟引擎）：
 
-## 第 37 轮：完成剩余边界项（纠正「外部条件」的过度保守）
+```bash
+polyglot provenance ./repo --corpus /path/to/oss-corpus \
+  --similarity-threshold 0.8          # 离线兜底：规范化行序列相似度 ≥0.8 且无声明 = 红旗
+polyglot provenance ./repo --engine scanoss   # 成熟引擎：SCANOSS 官方扫描器（片段级；
+                                              # 需 pip install scanoss==1.54.3，联网/可配 key；
+                                              # 无 key 或限流时如实 NOT_QUERIED）
+```
 
-> 上方快照按只追加不改写保留。评审意见「推进剩余边界项」后逐项复核，
-> 发现第 36 轮把六件本机能做的事打包成了外部条件。
+复现支持数字型论文声明（`repro.claims.json` 的 `numeric` 种类）：命令输出按确定性
+regex 抽数值、按容差对照（MATCH/MISMATCH），这是"论文数字→机检"的通道。
 
-- **L5 逐项判定落地**：32 项 Python 组件逐项转录维护者声明（31 带 SPDX，
-  `duckdb` 留空）；40 份归档原文逐文件文本指纹（36 命中、4 混合不硬填）；
-  **16 份 OpenTUI 内嵌 LICENSE 与 `FFMPEG-SOURCE.md` 本来就在本地**，不需「等 tarball」。
-  `legal_opinion: NOT_RENDERED`，静态链接完整清单仍 `PARTIAL_NOT_FULL_REBUILD`。
-- **符号级二进制实读**：`readelf -d/-r` + `nm -DC` 对已发布 wheel 判定
-  Gurobi/Xpress 为 dlopen 适配层、**GLPK 为 protobuf 参数消息（非本体非桩）**、
-  Soplex 未构建、SCIP 随 wheel、Eigen/pybind11 header-only 符号证据。
-- **外部签名接收链路**：三文件即切换外部信任根，模拟外部密钥对端到端
-  9 例（1 正向 + 8 负向）全对；`trust_level` 仍 `DEMO_SELF_SIGNED` 不冒充。
-- **跨机器零准备**：`PolyglotLab_跨机器一键重放包/` 含 309 成员逐成员哈希与
-  `replay.sh`；架构拆成「源码归档 VERIFIED 无关」/「4 ELF+6 包 X86_64_ONLY」。
-- **L6 受限观测**（任务约束视为 44.4 的授权例外）：预热 2 / 重复 9，
-  44.4 字段填实；结论 `SANDBOX_ONLY_OBSERVATION_NOT_GENERALIZABLE`，
-  排名 `NOT_PUBLISHED`，不承诺 SLA。
+- `REPRODUCED`：声明全部对上且执行真实发生；
+- `NOT_REPRODUCIBLE_UNDER_PINNED_ENV`：环境为全量精确+哈希锁定仍有不符——**实验声明不可复现的机器证据**；
+- `INCONCLUSIVE_ENV` / `INCONCLUSIVE_EXECUTION`：环境未完整锁定 / 无真实执行——不归因实验方。
+- 执行一律在 bubblewrap 沙箱内（默认无网络）；沙箱不可用即拒绝执行，绝不无隔离执行。
 
-真实剩下的只有物理/密码学事实：信任根签发主体、另一台物理机、非 x86_64
-执行、全量重建链接图、密钥治理证据。详见
-`docs/第三十七轮_关键边界完成.md` 与 `spikes/round37_coverage.json`。
+代码来源台账（来源线 v1）见下文「代码来源审计」一节——审计任意仓库的
+"未声明开源代码"，查询失败如实记 `NOT_QUERIED`，绝不因"没查成"给 PASS。
 
-## 第 38 轮：主项目协议 AGPL-3.0
+在 Qoder 中的注册示例（用户级 MCP 配置）：
 
-> 上方快照按只追加不改写保留。背景：「协议使用AGPL-3.0」。
+```json
+{"command": "wsl.exe",
+ "args": ["-d", "Ubuntu", "--", "bash", "./polyglotlab-mcp.sh"]}
+```
 
-- 按 SPDX 规则落为 **`AGPL-3.0-only`**：`AGPL-3.0` 这个短标识符自
-  License List 3.0 起已弃用，GNU 官方要求明确 `-only` / `-or-later`；
-  原始要求未指定「或更新版本」，取最小授权。`AGPL-3.0-or-later` 记 `NOT_SELECTED`，
-  切换方式写在 `supply_chain/primary_license.json`。
-- 根目录 `LICENSE`：AGPL-3.0 全文 34020 B，`SHA-256 d8a6cc31…`，取自
-  SPDX 官方文本库；与 GNU 官方 `agpl-3.0.html` 的 §13 首段做逐字规范化比对，
-  5 项校验全过（gnu.org 的 .txt 直链在本沙盒 403，如实记录）。
-- **只适用于自研源码 / 文档**：32 个 Python 组件、`third_party/` 40 份上游
-  LICENSE 原文、vendored 二进制与 6 个官方 deb/rpm **全部保持原许可，
-  不重新许可、不覆盖**；测试会检查这一点。
-- `legal_opinion: NOT_RENDERED`、`compatibility_assessment: NOT_RENDERED`：
-  不出具合规或兼容性结论。§13 网络交互源码提供义务作事实转录；
-  公开源码发行定位不变。
-- CycloneDX 主组件标注 SPDX；`g6_release` 六项校验缺一拒打包；
-  `claim_gate` 新增 4 字段 + 4 诚实项；`tests/test_round38.py` 12 例。
+## 代码来源审计（第 60 轮 · 来源线 v1）
 
-详见 `docs/第三十八轮_主项目协议AGPL-3.0.md`。
+对**任意仓库目录**审计「用了公开代码却没声明」——每个文件要么自己写、
+要么带声明证据，否则是机器可核验的红旗：
 
-## 第 40 轮：第三层完结（后移 / 排除 / PROPOSED 全部完成）
+```bash
+polyglot provenance .                                  # 扫描当前仓库（SWH 公共内容端点）
+polyglot provenance path/to/repo --out ledger.json     # 输出全量台账
+polyglot provenance . --offline ledger.json            # 按台账离线重放（不联网）
+```
 
-> 上方快照按只追加不改写保留。背景：「把没做完的第三层做完」。
+口径：`SELF_WRITTEN`（档案库未知该内容）/ `DECLARED_UPSTREAM`（vendored 目录带
+LICENSE/SHA256SUMS 证据）/ `UNDECLARED_MATCH`（红旗）/ 待复核；查询失败一律记
+`NOT_QUERIED`，verdict 不会是 PASS。v1 只做整文件级精确匹配，不做相似度猜测；
+匿名限流 120 次/小时（`POLYGLOTLAB_SWH_TOKEN` 可升 1200），台账如实记录查询窗口
+并支持离线重放。详见 `docs/第六十轮_代码来源台账.md`。
 
-- **lark `INTEGRATED`（G4–G6）**：正式 `graph-coloring/decision` 文法、
-  `load_problem_dsl()` 并列入口、`l3 dsl`；**36 个语法 token 完整位置化流**
-  （切片回验 + 独立行列重算，0 violations）、Token Explorer、Bundle 内嵌
-  JSONL+SHA-256、G5 与 JSON 的 IR 语义差分、G6 本就在 lock/SBOM。
-  **未引入新包，DSL 不取代默认 JSON 格式**。
-- **8 个 `PROPOSED` 清零**：`/var/tmp` 逐个真实安装 + G0–G3 最小 spike，
-  8 张证据卡；cvc5 1.5.0 按 wheel 内真实 `TermManager` API 修正后实际执行发现 `sat`；
-  零候选写入 `requirements.lock.txt`；`egglog` 43.6 撤回案复核维持 `REJECTED`。
-- **阶段验收 `1/5 → 5/5`**：31/31 判据（并发/取消/异常/磁盘满注入、准入、
-  fuzz+缩减、原始 run 重算排名、领域契约）；43.6 不以接入库数量替代；
-  磁盘满明确标 `SIMULATED`，不等于生产 SLA。
-- **三领域独立 Adapter 契约**：FEniCSx / OpenFOAM / LAMMPS 各有
-  方程/单位/离散/验证/停止条件 + 纯 CPU 参考实现（收敛阶 2.0005、
-  FVM 守恒残差 3.6e-15、弹簧链残力 8.9e-16）。实现标
-  `REFERENCE_PURE_PYTHON_NOT_NATIVE_STACK`，**不冒充 HPC 原生栈已接入**。
-- **产品边界守卫**：15 项排除项从文档陈述变成机器可校验 `OUT_OF_SCOPE`
-  （`guard` / `assert_in_scope`），未知能力不默认放行。
-- 组件快照：`9 INTEGRATED / 8 ACCEPTED / 0 PROPOSED / 0 SPIKE / 1 REJECTED`。
+MCP 场景下外层 AI 就是前端的翻译层，服务端只提供确定性的执行与证据工具——
+AI 组织参数，证据永远来自本机真实执行。
 
-仍剩 8 类外部事实（KMS 签发主体、L5 法律意见与全量链接图、另一台物理机、
-正式 L6 结论、三套 HPC 原生栈、MiniZinc driver、真实故障演练、lark 可选能力）。
-默认求解路径、AGPL-3.0-only 主项目协议、B 定位与全部历史证据链未动。详见
-`docs/第四十轮_第三层完结.md` 与 `spikes/round40_coverage.json`。
+## 工作方式
 
-## 第 41 轮：剩余 8 类事实推到本机极限
+```
+输入（JSON / 自然语言）
+   │ validate：schema + 图规则契约校验
+   ▼
+统一 IR（graph-ir/1.0）
+   │ 能力路由：每个后端先声明"我能解什么"（capability.py）
+   ▼
+多后端执行（native-dfs / z3 / ortools / clingo / cadical / native-bfs / souffle）
+   │ 差分（diff.py）：同一契约下两两语义一致，不做速度排名
+   │ 独立验证（verifier.py）：SAT 逐边见证 V1；UNSAT 须 DRAT 机检 V4
+   ▼
+Experiment Bundle（原子提交 + SHA-256）+ 报告
+```
 
-> 上方快照按只追加不改写保留。背景：「核实并推进项目剩余项」。
+证据等级：`V1` 解见证验证 / `V2` 小规模完备对照 / `V4` UNSAT 机检
+（DRAT/LRAT 优先，有限域穷举回退）/ `UNVERIFIED` 算不出来。两种状态语义写死在代码里：
+CP-SAT 的 `OPTIMAL` 只映射为 `SAT`（不冒充色数最优性证明）；Soufflé 可达集合经确定性
+BFS 补成路径见证并标 `witness_source`（不伪装成后端原生输出）。
 
-- **真实故障演练**（`fake_injection_count=0`）：`/dev/full` 内核真 ENOSPC(28)、
-  `RLIMIT_FSIZE` 真 EFBIG(27)、空指针真 SIGSEGV(-11)、真超时与排队 Future
-  真取消、Bundle 写路径 ENOSPC 显式上抛。第 40 轮的 `SIMULATED` 被真实
-  内核/进程错误取代；集群故障仍属 46 章边界，不伪装演练。
-- **L6 真测**：20 次/后端重复 + 3 次预热，中位数/标准差/p95/bootstrap 95% CI；
-  `performance_conclusion=NONE`、`SANDBOX_ONLY`、不发布排名与 SLA。
-- **lark 可选能力全实测**：5 种解析策略全 PASS、standalone 真生成 130201 B
-  并编译、save/load 往返、两层溯源对照；4 个 extras 未装未审计并核实。
-  `CYK`/歧义用独立小文法，不冒充正式 DSL 文法支持。
-- **L5 全量链接图**：`readelf`/`nm` 实扫全部 116 个 `.so`，逐文件哈希与
-  NEEDED 边；`legal_opinion=NOT_RENDERED` 不变。目标机契约 +
-  `tools/target_verify.py` 一键预检（本机自检不冒充第二台物理机）。
-- **KMS / 原生栈 / driver**：外部签名接收通道复核 + 模拟密钥切换演练 +
-  KMS 接入契约（不改 `DEMO_SELF_SIGNED`）；4 个外部栈环境变量注入契约，
-  缺失 `NOT_AVAILABLE`、mock 注入验通道、系统二进制实测 NOT_FOUND 核实。
-- **第 39 轮复核点**：`/var/tmp` 为 `PARTIAL_PERSISTENCE`（runtime 留住、
-  marker 与探针目录被清），持久层 208 MB 归档仍是兜底。
+## 证据链与门禁（本项目的核心机制）
 
-仍缺 7 类**外部事实**：真 KMS 私钥、L5 法律意见与构建机链接图、第二台
-物理机、正式 L6 发布、三套 HPC 原生二进制、MiniZinc driver、真实集群故障。
-它们缺的是物理/法律/外部主体条件，不是本机代码；每项都已给实测核实证据与
-一键对接契约。详见 `docs/第四十一轮_剩余项核实完成.md` 与
-`spikes/round41_coverage.json`。
+| 机制 | 命令 | 说明 |
+|---|---|---|
+| 声明门禁 | `polyglot` 配套 `tools/claim_gate.py` | 发布前从原始证据重算全部可核对字段逐项比对；篡改任一声明当场 FAIL |
+| 一键重建账本 | `tools/rebuild_ledger.py` | 7 步：锁定 mypy 实际执行 → L0 树指纹 → 引导日志（动态 deselect 自指测试）→ settle → 完整日志绑定 → junit 全量确认 → **VCS 提交绑定** |
+| 本地 CI | `bash tools/local_ci.sh` | 哈希锁一致性 → 全量 pytest → ruff/mypy → 活账本 claim gate |
+| 云端 CI | `.github/workflows/ci.yml` | 哈希锁安装 + pytest；锁定版本 ruff/mypy |
+| 哈希锁 | `tools/gen_hash_lock.py` → `requirements.lock.hashes.txt` | 全闭包 32 组件 `--hash=sha256:`，供 `pip --require-hashes` |
+| 提交绑定 | `tools/vcs_binding.py` | 账本重建时落 commit/tree/dirty 戳，回答"证据来自哪个提交" |
+| 供应链 | `tools/sbom.py` / `native_audit.py` / `g6_release.py` | SBOM（含 CycloneDX）、五层二进制审计、确定性 release.zip + 演示签名 |
 
-## 第 42–47 轮：对抗审查、冻结决定与不成熟代码盘点（2026-12-10 ~ 12-11）
+上游组件准入规则见 [AGENTS.md](AGENTS.md)：任何新后端/新依赖必须过
+**G2 证据卡**（`backend-references/*.yaml`：仓库、精确版本、API 符号与源码行号、许可证）
+→ **G3 最小 spike** → 才允许进 `requirements.lock.txt` → **G6** 制品。
+未过 spike 的组件不进锁文件；升级任何锁定版本都要重跑全部门禁。
 
-> 上方快照按只追加不改写保留。本节是截至第 47 轮的实时状态；版本与声明均按实测口径陈述。
+## 仓库结构
 
-- **第 42–43 轮 对抗性严谨审查**：不信任上一轮全绿结论，先列可证伪假设再逐条实测
-  （验签覆盖范围、验证器是否读自己写的文件、制品是否含私钥、测试是否被 skip、
-  接收方能否真验签），证伪项也留痕。修复了「声明与旧快照自洽但过期」的自证循环：
-  `claim_gate.py` 改为从原始证据重算声明，任一不符拒打包。
-- **第 44–45 轮 不成熟代码盘点**：对 `src/`/`tools/`/`tui/`/`tests/` 全量扫描占位标记，
-  按 A 成熟复用件 / B 真占位 / C 设计自研件三分类处理。
-- **第 46 轮 A 类集成完成（方案 A 冻结）**：egglog 维持 `REJECTED → SPIKE`，
-  MiniZinc/OpenFOAM/LAMMPS/FEniCSx 四栈保持独立 Adapter 候选，均**不进默认路径、
-  不进 `requirements.lock.txt`**。理由：四栈属白皮书阶段 V 独立领域（CSP/CFD/MD/FEM），
-  与默认路径的图着色三路径 + 可达性双路径非同一问题族，塞进默认路径是架构错误。
-- **第 47 轮 GitHub 成熟方案替换**：遵循「不成熟功能不由 AI 自行编写、先复用 GitHub
-  已验证实现」原则；正式文法解析用 `lark 1.3.1`（36 token 位置化 ledger），
-  展示层用现成 `@opentui/core`（Bun 1.4.5），运行时探针 `token_probe.ts` 直接复用
-  `l3 dsl` 能力，不另写解析器。当前 `claim_gate` 36 字段 PASS，源码树指纹 `c3608de…`。
+```
+src/polyglotlab/        求解本体：frontend→ir→adapters(7 后端)→diff→verifier→report
+  cli.py                polyglot 入口（doctor/validate/compile/run/compare/ask/rpc/mcp/ui/l3…）
+  nl.py                 自然语言入口（可选层，零新增依赖，LLM 只做翻译）
+  mcp_server.py         MCP server（AI 助手直接调用证据链工具，纯标准库 stdio 协议）
+  rpc.py                JSONL Compute Core（供 TUI 调用）
+tui/                    OpenTUI 工作台（Bun + TypeScript）
+tools/                  证据链与供应链工具（claim_gate / rebuild_ledger / sbom / vcs_binding…）
+tests/                  522 项测试（行为测试 + 证据一致性断言 + pty 真交互）
+backend-references/     各组件 G2 证据卡（YAML）
+supply_chain/           账本、SBOM、许可证据、L0/L5/L6 留痕（验收证据入库）
+spikes/                 G3 最小 spike 与能力曲线原始结果
+benchmarks/             官方实例（DSJC125.x）+ 中等规模已知真值基准
+third_party/            vendored 二进制（souffle / cadical / drat-trim）与许可原文
+docs/                   轮次日志（见下）、施工记录、规范文档
+```
 
-**声明口径（限制与边界）**：施工机自述 `417 passed / 0 failed`，隔离为唯一口径的
-`src/tools/tests/spikes` 下 `.py`。在独立 Docker 隔离环境（audit-runner，非 root、
-断网）重算为 **410 通过 / 3 失败 / 4 跳过 / 0 错误**；3 项失败全属沙箱边界（无
-`/dev/kvm` 致跨内核预检如实报 `ABSENT_TCG_REQUIRED`、容器 glibc 2.41 ≠ 宿主快照
-记录值），非源码缺陷。正式发布信任链（KMS/硬件密钥，当前 `DEMO_SELF_SIGNED`）、
-L5 法律意见（`NOT_RENDERED`）、跨真实物理机字节级复现、正式 L6 性能结论、
-AST 节点级 provenance（当前做到 token 级 + 规则级）仍未验证。
-详见 `docs/第四十六轮_A类集成完成与冻结决定.md`、
-`docs/第四十七轮_不成熟代码盘点与GitHub成熟方案替换清单.md`。
+## 安全与凭据
 
-## 第 48 轮：解冻换规则 + 一条命令重建活证据（2026-12-12）
+- 演示用 Ed25519 **私钥绝不入库**（`.gitignore` 首条；制品排除清单同步排除）；
+- LLM API key 只从环境变量读取，不写入任何产物与日志（provenance 只记 endpoint host）；
+- 篡改检测工具本身能安全处理被篡改的清单（畸形行/绝对路径/`..` 一律明确 FAIL）。
 
-> 依据第二轮独立评审，最高优先级「干净克隆能跑通」，并把「诚实」变成可重复执行的命令。
+## 限制与边界（当前版本明确未做）
 
-- **`rebuild_evidence.py` 一条命令重建活证据**：环境预检 → ruff → pytest（JUnit 权威计数）→
-  声明树指纹 → 限制与边界 → 写 `claims.json` → `claim_gate --claims` 自校验。
-  本机实测 `REBUILT` + `self_check PASS`；版本低于 lock 目标时如实标注 `WARN` 不阻断证据计算。
-  声明由脚本从原始事实重算，RED 不作修饰。
-- **干净克隆 skip-with-reason**：11 个依赖 git-ignored 制品的测试改为带理由跳过，
-  诚实语义断言（UNVERIFIED 不转正、私钥不入库、排除规则）永远跑，不靠制品存在才成立。
-- **6 个 bug 行为级修复**（egraph 恒假守卫 / scheduler 空资源误判 / fuzz 按值删重复 /
-  clingo 异常误映射 / verify_bundle 坏 JSON 崩溃 / rpc.compare 缺门禁），
-  9 个回归测试锁死，见 `tests/test_defect_fixes_48.py`。
-- **冻结源码树指纹**：L0 门禁 / 回归 marker / 验收声明三处随本轮 `.py` 改动重建，
-  用真实全绿日志经 `mark_regression.py` + `claim_gate --build` 绑定。修复门禁自身 4 个真实
-  缺陷（mismatch 结构、日志路径绑定、JUnit 状态键冲突、派生声明自指扫描）。
-- **口径澄清**：`mypy_1.18.2_final.txt` 是第 18 轮弱口径历史快照（24 文件）保留原值，
-  当前严格口径 46 文件由 `round36/mypy_strict.txt` 承担；EXE002 环境伪告警两种环境都登记。
+- 正式 KMS/硬件密钥信任链（当前 `DEMO_SELF_SIGNED` 演示签名）；
+- L5 静态链接组件逐项 SPDX 与法律意见（`UNVERIFIED`，需外部主体）；
+- 跨真实物理机/跨架构的字节级可复现构建；
+- 正式 L6 性能结论（框架与字段清单已就绪，结论不发布）；
+- 上游 commit SHA 多数未核验（证据卡如实标 `UNVERIFIED`）；
+- 图着色只做判定不做优化（min_colors 未实现，不冒充分析最优性）。
 
-本轮实测 **427 收集 / 391 通过 / 36 跳过（带理由）/ 0 失败**，ruff 0 findings，
-`claim_gate` / `verify_claims` / `check_regression_marker` 全 PASS，源码树指纹四处一致。
-详见 `docs/第四十八轮_解冻换规则与证据重建.md`。
+法律与供应链结论需外部主体签名，本仓库不伪造。
 
-## 第 49 轮：UNSAT 机检证书 G3 最小 spike（2026-12-12）
+## 轮次索引（完整的 append-only 历史见 [docs/轮次日志.md](docs/轮次日志.md)）
 
-> 去玩具化第一步。验证「求解器出 DRAT 证明 + 独立检查器验证」替代穷举的可行性。
+| 轮次 | 主题 |
+|---|---|
+| 第 33 轮 | 白皮书第三层补全（六范式、22 个工作包） |
+| 第 34 轮 | 交互式 TUI（OpenTUI Core / Bun） |
+| 第 35 轮 | 干净树可复现重放 + L6 字段清单 |
+| 第 36 轮 | 严谨代码审查 + 开源依赖三层溯源（实际执行 mypy 修 15 错） |
+| 第 37 轮 | 完成剩余边界项（L5 逐项判定、符号级二进制实读、外部签名链路） |
+| 第 38 轮 | 主项目协议 AGPL-3.0-only |
+| 第 40 轮 | 第三层完结（后移/排除/PROPOSED 完成） |
+| 第 41 轮 | 剩余 8 类事实推到本机极限 |
+| 第 42–47 轮 | 对抗审查、冻结决定、不成熟代码盘点（含 Docker 隔离重放） |
+| 第 48 轮 | 解冻换规则 + 一条命令重建活证据 |
+| 第 49 轮 | UNSAT 机检证书 G3 最小 spike |
+| 第 50–54 轮 | DRAT 默认佐证、k 能力曲线、k=10 查完、k=11/12 探针、RPC 预算约束 |
+| 第 55 轮 | 证据链诚实性修复 + 一条命令重建账本 |
+| 第 56 轮 | 重建脚本去写死、回归计数口径修正 |
+| 第 57 轮 | 自然语言入口 + 人类可读摘要（`polyglot ask`） |
+| 第 58 轮 | CI 门禁 + 中等规模已知真值基准 + 提交绑定/哈希锁 |
+| 第 59 轮 | MCP server（`polyglot mcp`，5 个确定性工具，零依赖 stdio 协议） |
+| 第 60 轮 | 审计修复（干净克隆全绿）+ 代码来源台账（来源线 v1，MCP 第 6 个工具） |
+| 第 61 轮 | 复现线 v1（`polyglot repro`：环境评估/声明对照/沙箱执行/三级结论/报告）+ MCP 8 工具 + TUI 降级 |
+| 第 62 轮 | 来源线相似度层（抓改过的代码，阈值可配）+ 论文数字复现（numeric 声明） |
+| 第 63 轮 | 不成熟盘点与开源替换：片段匹配改接 **SCANOSS 官方扫描器**（MIT，可选 extra），未换项列明触发条件 |
 
-- **链路跑通**：DIMACS 真实图 DSJC125.5（125 节点/3891 边）k=3 UNSAT，CaDiCaL 1.7.3
-  输出 1416 字节 DRAT，drat-trim 独立验证 `s VERIFIED`（core 仅 28/11798 子句）；
-  DSJC125.1 k=12 SAT，witness 经项目 `verify_solution` 逐边 PASS。
-  3^125 ≈ 10^59 赋值穷举不可行，证书 0.041 秒验完。
-- **反例守卫**：删证明前 5 行 lemma → `s NOT VERIFIED`（rc=1），证明检查器有判别力。
-- **来源可信**：CaDiCaL 来自 Ubuntu noble deb（MIT）；drat-trim 来自 DRAT 提出者
-  `marijnheule/drat-trim` tag v05.22.2023（MIT，源码 tarball 哈希固定）；
-  实例来自 CMU COLOR 数据集镜像。二进制/数据集逐项 SHA-256 见
-  `third_party/SHA256SUMS.cadical_drat.txt`，重建配方见 `third_party/BUILD_cadical_drat.md`。
-- **限制与边界**：两张 Evidence Card（`cadical.yaml` / `drat_trim.yaml`）标 G1/G2/G3 PASS；
-  上游 tag/commit SHA 未核验项、L5 原生二进制内嵌组件审计仍 UNVERIFIED 如实登记；
-  不发布性能结论；**本轮仅 G3 spike，未接入 G4 Adapter / G5 差分 / G6 锁文件，
-  契约 `not_in_scope` 未改**，不把 spike 写成已集成能力。
+## 许可
 
-详见 `docs/第四十九轮_UNSAT机检证书G3 spike.md` 与 `spikes/drat_certificate_spike_result.json`。
+AGPL-3.0-only（见 [LICENSE](LICENSE)）。第三方组件许可见 `supply_chain/NOTICE.md`
+与 `supply_chain/license_evidence.json`。

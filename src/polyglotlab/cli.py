@@ -21,6 +21,7 @@ from .contracts import (
     SolverResult,
     VerificationReport,
     jsonl_envelope,
+    sha256_hex,
 )
 from .diff import compare_all, compare_reachability, minimize_counterexample
 from .env import environment_fingerprint
@@ -139,18 +140,20 @@ def _execute(problem_path: str, backend_id: str, config: RunConfig, out_root: st
             "storage_mode": store.mode, "storage_note": env["storage_note"]}
 
 
-def cadical_certificate_runner(ir):
+def cadical_certificate_runner(ir, *, timeout_ms: int | None = None):
     """第 51 轮：UNSAT 默认佐证器——现场跑 CaDiCaL+drat-trim 机检证书。
 
     返回 cadical_adapter 写入的机检证书摘要 dict；二进制缺失/超时/非 UNSAT
     一律返回 None，由 verifier 回退穷举。编排层注入，verifier 保持纯函数。
+    第 54 轮：新增 `timeout_ms` 可选参数——RPC 图形入口把请求的求解预算传进来
+    （第 53 轮评审：佐证器此前固定用自己的默认预算，与请求预算脱节）。
     """
     from .adapters.cadical_adapter import CadicalAdapter
     ad = CadicalAdapter()
     if not ad.health_check()[0]:
         return None
     try:
-        cfg = RunConfig()
+        cfg = RunConfig(timeout_ms=timeout_ms) if timeout_ms else RunConfig()
         result = ad.run(ad.lower(ir, cfg), cfg)
     finally:
         ad.cleanup()
@@ -193,6 +196,10 @@ def _compare_record(problem_path, config, out_root, backends, executor, compare_
         "family": ir.domain_name,
         "runs": [{"backend": r["result"].backend.get("id"),
                   "run_id": r["result"].run_id, "bundle": r["bundle_path"]} for r in runs],
+        "statuses": [{"backend": r["result"].backend.get("id"),
+                      "status": r["result"].status.value,
+                      "evidence_level": r["verification"].to_dict().get("evidence_level")}
+                     for r in runs],
         "comparison": cmp,
         "note": "差分比较的是共同问题契约下的语义一致性，不是性能排名；单路径不构成差分验收",
     }
@@ -211,6 +218,7 @@ def _compare_record(problem_path, config, out_root, backends, executor, compare_
                        "rounds": rounds, "status": "DISCOVERED-not-triaged",
                        "backends": backends}, f, ensure_ascii=False, indent=2)
     return {"comparison": cmp, "comparison_id": cid,
+            "statuses": record["statuses"],
             "bundles": [r["bundle_path"] for r in runs],
             "bundle_a": runs[0]["bundle_path"],
             "bundle_b": runs[1]["bundle_path"] if len(runs) > 1 else None}
@@ -228,6 +236,32 @@ def cmd_compare_reach(problem_path: str, config: RunConfig, out_root: str,
     """关系可达性差分。当前仅 Native BFS 通过 G3，默认单路径 → 明确不构成验收。"""
     return _compare_record(problem_path, config, out_root,
                            list(backends or REACH_BACKENDS), execute_reach, compare_reachability)
+
+
+def _compare_text_summary(label: str, out: dict) -> str:
+    """人类可读差分摘要（第 57 轮）；默认输出仍是 JSON，仅 --text 时使用。"""
+    cmp = out.get("comparison") or {}
+    lines = [f"问题: {label}",
+             f"差分: comparable={cmp.get('comparable')} agreement={cmp.get('agreement')}"]
+    for s in out.get("statuses") or []:
+        lines.append(f"  - {s.get('backend')!s:<12s} status={s.get('status')!s:<10s} "
+                     f"evidence={s.get('evidence_level')!s}")
+    reason = cmp.get("reason")
+    if reason:
+        lines.append(f"说明: {reason}")
+    for b in out.get("bundles") or []:
+        lines.append(f"bundle: {b}")
+    return "\n".join(lines)
+
+
+def _run_text_summary(out: dict) -> str:
+    v = out["verification"].to_dict()
+    return "\n".join([
+        f"run_id: {out['result'].run_id}",
+        f"status: {out['result'].status.value}",
+        f"verification: {v.get('status')} evidence={v.get('evidence_level')}",
+        f"bundle: {out['bundle_path']}",
+    ])
 
 
 def cmd_worker_run(problem_path: str, config: RunConfig, out_root: str) -> dict:
@@ -491,10 +525,12 @@ def main(argv=None) -> int:
     pr.add_argument("--seed", type=int, default=20261207)
     pr.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     pr.add_argument("--out", default=DEFAULT_OUT)
+    pr.add_argument("--text", action="store_true", help="人类可读摘要而非 JSON")
     pcm = sub.add_parser("compare"); pcm.add_argument("problem_file")
     pcm.add_argument("--seed", type=int, default=20261207)
     pcm.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     pcm.add_argument("--out", default=DEFAULT_OUT)
+    pcm.add_argument("--text", action="store_true", help="人类可读摘要而非 JSON")
     pve = sub.add_parser("verify"); pve.add_argument("bundle_dir")
     prf = sub.add_parser("refs"); prf.add_argument("backend", nargs="?", default="z3")
 
@@ -507,15 +543,38 @@ def main(argv=None) -> int:
     prr.add_argument("--seed", type=int, default=20261207)
     prr.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     prr.add_argument("--out", default=DEFAULT_OUT)
+    prr.add_argument("--text", action="store_true", help="人类可读摘要而非 JSON")
     prcm = sub.add_parser("reach-compare"); prcm.add_argument("problem_file")
     prcm.add_argument("--seed", type=int, default=20261207)
     prcm.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     prcm.add_argument("--out", default=DEFAULT_OUT)
+    prcm.add_argument("--text", action="store_true", help="人类可读摘要而非 JSON")
     # 阶段 I 工作包
     pwr = sub.add_parser("worker-run"); pwr.add_argument("problem_file")
     pwr.add_argument("--seed", type=int, default=20261207)
     pwr.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     pwr.add_argument("--out", default=DEFAULT_OUT)
+    # 第 60 轮：代码来源台账（来源线 v1）
+    pprov = sub.add_parser("provenance",
+                           help="代码来源台账：审计任意仓库的未声明开源代码（第 60 轮）")
+    pprov.add_argument("repo", nargs="?", default=".")
+    pprov.add_argument("--offline", default=None, metavar="LEDGER",
+                       help="按既有台账离线重放（不联网）")
+    pprov.add_argument("--delay", type=float, default=1.0,
+                       help="两次查询间隔秒数（匿名限流保护）")
+    pprov.add_argument("--max-files", type=int, default=1500)
+    pprov.add_argument("--out", default=None, help="写出全量台账 JSON 的路径")
+    # 第 62 轮：相似度判定（抓"改过的开源代码"）
+    pprov.add_argument("--corpus", action="append", default=None, metavar="DIR",
+                       help="本地开源源码语料目录（可多次给出）；给出则启用相似度红绿灯")
+    pprov.add_argument("--similarity-threshold", type=float, default=0.8,
+                       help="相似度阈值（默认 0.8；0.7 更严）")
+    pprov.add_argument("--similarity-min-lines", type=int, default=15)
+    pprov.add_argument("--engine", choices=["swh", "scanoss"], default="swh",
+                       help="精确匹配引擎：swh=Software Heritage 字节匹配（默认）；"
+                            "scanoss=调用 SCANOSS 官方扫描器（片段级，需 pip install scanoss，"
+                            "联网且受匿名限流；配置 SCANOSS_API_KEY 可提高额度）")
+    pprov.add_argument("--scanoss-timeout", type=int, default=180)
     # 第 33 轮：第三层工作包统一入口（43 章 II–V / 14 / 18 / 23 / 45 / 46）
     pl3 = sub.add_parser("l3", help="第三层工作包（白皮书 v1.7 中长期路线）")
     pl3.add_argument("action", choices=[
@@ -531,8 +590,30 @@ def main(argv=None) -> int:
     pl3.add_argument("--out-dir", default=None)
     # 7.3：JSON Lines 计算核心 + polyglot ui 交互式终端入口
     sub.add_parser("rpc", help="JSONL Compute Core over stdio（供 TUI 调用）")
+    sub.add_parser("mcp", help="MCP server over stdio（供 AI 助手直接调用证据链工具）")
     pui = sub.add_parser("ui", help="进入 OpenTUI 交互式终端工作台（需要 TTY）")
     pui.add_argument("--problem", default="examples/map-coloring-001.json")
+    # 第 57 轮：自然语言入口（可选层；LLM 只做翻译，证据仍来自本机真实执行）
+    pa = sub.add_parser("ask", help="自然语言→问题 JSON→本机求解与差分（需 OpenAI 兼容 LLM）")
+    pa.add_argument("text", nargs="?", default=None, help="自然语言问题描述；缺省读 stdin")
+    pa.add_argument("--file", default=None, help="从文件读取描述（与 text 二选一）")
+    pa.add_argument("--dry-run", action="store_true", help="只生成问题 JSON 并落盘，不执行求解")
+    pa.add_argument("--json", action="store_true", help="输出完整 JSON（默认人类可读摘要）")
+    pa.add_argument("--max-attempts", type=int, default=2)
+    pa.add_argument("--seed", type=int, default=20261207)
+    pa.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
+    pa.add_argument("--out", default=DEFAULT_OUT)
+    # 第 61 轮：复现线入口（论文仓库 → 环境评估/声明对照/三级结论/报告）
+    prep = sub.add_parser("repro", help="复现一个论文仓库：环境评估→声明对照→三级结论→报告")
+    prep.add_argument("target", help="本地仓库路径或 git URL")
+    prep.add_argument("--out", default="runs_workspace/repro")
+    prep.add_argument("--provenance", action="store_true",
+                      help="附带来源台账扫描（联网；匿名限流，建议 --provenance-max-files 控制）")
+    prep.add_argument("--provenance-max-files", type=int, default=60)
+    prep.add_argument("--timeout-ms", type=int, default=180000)
+    prep.add_argument("--claim-memory-mb", type=int, default=4096,
+                      help="单条声明执行的地址空间上限（MB）；重套件可调大")
+    prep.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
 
     try:
@@ -556,23 +637,35 @@ def main(argv=None) -> int:
             cfg = RunConfig(seed=args.seed, timeout_ms=args.timeout_ms)
             if args.cmd == "run":
                 out = execute(args.problem_file, args.backend, cfg, args.out)
-                print(json.dumps({"run_id": out["result"].run_id,
-                                  "status": out["result"].status.value,
-                                  "verification": out["verification"].to_dict(),
-                                  "bundle": out["bundle_path"]}, ensure_ascii=False, indent=2))
+                if args.text:
+                    print(_run_text_summary(out))
+                else:
+                    print(json.dumps({"run_id": out["result"].run_id,
+                                      "status": out["result"].status.value,
+                                      "verification": out["verification"].to_dict(),
+                                      "bundle": out["bundle_path"]}, ensure_ascii=False, indent=2))
             elif args.cmd == "compare":
                 out = cmd_compare(args.problem_file, cfg, args.out)
-                print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+                if args.text:
+                    print(_compare_text_summary(args.problem_file, out))
+                else:
+                    print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
             elif args.cmd == "reach-run":
                 out = execute_reach(args.problem_file, args.backend, cfg, args.out)
-                print(json.dumps({"run_id": out["result"].run_id,
-                                  "status": out["result"].status.value,
-                                  "verification": out["verification"].to_dict(),
-                                  "diagnostics": out["result"].diagnostics,
-                                  "bundle": out["bundle_path"]}, ensure_ascii=False, indent=2))
+                if args.text:
+                    print(_run_text_summary(out))
+                else:
+                    print(json.dumps({"run_id": out["result"].run_id,
+                                      "status": out["result"].status.value,
+                                      "verification": out["verification"].to_dict(),
+                                      "diagnostics": out["result"].diagnostics,
+                                      "bundle": out["bundle_path"]}, ensure_ascii=False, indent=2))
             else:
                 out = cmd_compare_reach(args.problem_file, cfg, args.out)
-                print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
+                if args.text:
+                    print(_compare_text_summary(args.problem_file, out))
+                else:
+                    print(json.dumps(out, ensure_ascii=False, indent=2, default=str))
         elif args.cmd == "worker-run":
             out = cmd_worker_run(args.problem_file,
                                  RunConfig(seed=args.seed, timeout_ms=args.timeout_ms),
@@ -590,6 +683,9 @@ def main(argv=None) -> int:
             # stdout 是 JSONL 协议流，绝不写别的；诊断日志走 stderr
             return serve_rpc(root=os.path.dirname(os.path.dirname(
                 os.path.dirname(os.path.abspath(__file__)))))
+        elif args.cmd == "mcp":
+            from .mcp_server import serve as serve_mcp
+            return serve_mcp()
         elif args.cmd == "ui":
             import shutil
             import subprocess
@@ -621,11 +717,135 @@ def main(argv=None) -> int:
         elif args.cmd == "l3":
             print(json.dumps(_l3(args), ensure_ascii=False, indent=2, default=str))
             return 0
+        elif args.cmd == "provenance":
+            if getattr(args, "engine", "swh") == "scanoss":
+                from .layers import scanoss_engine as _scanoss
+                led = _scanoss.scan(args.repo, timeout_s=args.scanoss_timeout)
+                print(json.dumps(led, ensure_ascii=False, indent=2))
+                return 0 if led.get("status") in ("OK",) else 1
+            from .layers import provenance as _prov
+            from .layers import similarity as _sim
+            offline = args.offline
+            client = None if offline else _prov.SwhClient(delay_seconds=args.delay)
+            ledger = _prov.scan(args.repo, client=client, offline_ledger=offline,
+                                max_files=args.max_files)
+            payload: dict = {"verdict": ledger["verdict"], "mode": ledger["mode"],
+                             "summary": ledger["summary"], "flags": ledger["flags"],
+                             "declared_roots": ledger["declared_roots"],
+                             "corpus": ledger["corpus"],
+                             "limitations": ledger["limitations"]}
+            if args.corpus:
+                sim = _sim.scan_similarity(
+                    args.repo, args.corpus,
+                    threshold=args.similarity_threshold,
+                    min_lines=args.similarity_min_lines)
+                payload["similarity"] = sim
+                if payload["verdict"] == "PASS" and sim["verdict"] == "FLAGS_FOUND":
+                    payload["verdict"] = "FLAGS_FOUND"
+            if args.out:
+                _prov.write_ledger(ledger, args.out)
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
         elif args.cmd == "refs":
             card = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
                                 "backend-references", f"{args.backend}.yaml")
             print(Path(card).read_text(encoding="utf-8") if os.path.isfile(card)
                   else f"Evidence Card not found: {card}")
+        elif args.cmd == "ask":
+            from . import nl as _nl
+            text: str | None = args.text
+            if args.file:
+                with open(args.file, encoding="utf-8") as f:
+                    text = f.read()
+            if not text:
+                if sys.stdin.isatty():
+                    print(json.dumps({"status": "NO_INPUT",
+                                      "message": "需要自然语言描述：polyglot ask \"...\" / --file / stdin"},
+                                     ensure_ascii=False, indent=2), file=sys.stderr)
+                    return 2
+                text = sys.stdin.read()
+            nl_cfg = _nl.config_from_env()
+            if nl_cfg is None:
+                print(json.dumps({
+                    "status": "LLM_NOT_CONFIGURED",
+                    "required_env": [_nl.ENV_BASE_URL, _nl.ENV_API_KEY, _nl.ENV_MODEL],
+                    "note": "LLM 只做自然语言→问题 JSON 的翻译；求解/差分/验证全部本机真实执行；"
+                            "密钥只从环境变量读取，不入库、不入日志",
+                    "examples": {
+                        "deepseek": {"POLYGLOTLAB_LLM_BASE_URL": "https://api.deepseek.com/v1",
+                                     "POLYGLOTLAB_LLM_MODEL": "deepseek-chat"},
+                        "qwen": {"POLYGLOTLAB_LLM_BASE_URL":
+                                 "https://dashscope.aliyuncs.com/compatible-mode/v1",
+                                 "POLYGLOTLAB_LLM_MODEL": "qwen-plus"}},
+                }, ensure_ascii=False, indent=2), file=sys.stderr)
+                return 3
+            try:
+                parsed = _nl.parse_nl_problem(text, nl_cfg, max_attempts=args.max_attempts)
+            except _nl.NLClientError as exc:
+                print(json.dumps({"status": "NL_PARSE_FAILED", "message": str(exc)},
+                                 ensure_ascii=False, indent=2), file=sys.stderr)
+                return 1
+            ask_id = f"ask-{uuid.uuid4().hex[:12]}"
+            ask_dir = os.path.join(args.out, "ask", ask_id)
+            os.makedirs(ask_dir, exist_ok=True)
+            problem_path = os.path.join(ask_dir, "problem.generated.json")
+            with open(problem_path, "w", encoding="utf-8") as f:
+                json.dump(parsed.raw, f, ensure_ascii=False, indent=2)
+            provenance = {
+                "schema": "polyglotlab-nl-provenance/1.0",
+                "ask_id": ask_id,
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "model": parsed.model,
+                "endpoint_host": _nl.endpoint_host(nl_cfg.base_url),
+                "attempts": parsed.attempts,
+                "family": parsed.family,
+                "problem_id": parsed.raw.get("problem_id"),
+                "description_sha256": sha256_hex(text.encode("utf-8")),
+                "prompt_sha256": parsed.prompt_sha256,
+                "response_sha256": parsed.response_sha256,
+                "problem_file": problem_path,
+                "note": "LLM 输出不是证据：问题 JSON 已过契约校验；求解与验证均为本机真实执行，"
+                        "证据等级不受 LLM 影响",
+            }
+            with open(os.path.join(ask_dir, "nl_provenance.json"), "w", encoding="utf-8") as f:
+                json.dump(provenance, f, ensure_ascii=False, indent=2)
+            if args.dry_run:
+                print(json.dumps({"status": "DRY_RUN", "ask_id": ask_id,
+                                  "family": parsed.family,
+                                  "generated_problem": parsed.raw,
+                                  "problem_file": problem_path,
+                                  "provenance_file": os.path.join(ask_dir, "nl_provenance.json"),
+                                  "provenance": provenance},
+                                 ensure_ascii=False, indent=2))
+                return 0
+            run_cfg = RunConfig(seed=args.seed, timeout_ms=args.timeout_ms)
+            if parsed.family == "reachability":
+                cmp_out = cmd_compare_reach(problem_path, run_cfg, args.out)
+            else:
+                cmp_out = cmd_compare(problem_path, run_cfg, args.out)
+            if args.json:
+                print(json.dumps({"status": "OK", "ask_id": ask_id, "family": parsed.family,
+                                  "problem_file": problem_path, "provenance": provenance,
+                                  "result": cmp_out}, ensure_ascii=False, indent=2, default=str))
+            else:
+                print(_compare_text_summary(problem_path, cmp_out))
+                print(f"provenance: {os.path.join(ask_dir, 'nl_provenance.json')}")
+            return 0
+        elif args.cmd == "repro":
+            from .repro import reproduce as _reproduce
+            rep = _reproduce(args.target, out_root=args.out,
+                             do_provenance=args.provenance,
+                             provenance_max_files=args.provenance_max_files,
+                             default_timeout_ms=args.timeout_ms,
+                             claim_memory_mb=args.claim_memory_mb)
+            if args.json:
+                print(json.dumps(rep, ensure_ascii=False, indent=2, default=str))
+            else:
+                print(f"结论: {rep.get('conclusion')}")
+                print(f"报告: {rep.get('out_dir')}/report.md")
+                if rep.get("status") == "ERROR":
+                    print(f"错误: {rep.get('error')}")
+                    return 1
+            return 0
     except ProblemValidationError as exc:
         print(json.dumps({"status": "INVALID_INPUT", "diagnostics": exc.diagnostics},
                          ensure_ascii=False, indent=2), file=sys.stderr)

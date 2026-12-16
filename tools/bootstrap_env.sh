@@ -34,6 +34,11 @@ ENV_HOME="$WORKSPACE/.polyglotlab_env"
 
 # 第 39 轮：默认运行时落在 /var/tmp（overlay2、非 /tmp、支持 utime/hardlink）。
 # 不再读 TMPDIR —— 平台里它恒为 /tmp，正是每轮被清的根因。
+# 第 56 轮： interpreter 可注入。原实现自检与三处 pip install 都写死 `python3`，
+# 用 3.12 解释器启动 pytest 但 PATH 里 python3 仍指向系统 3.11 时，脚本按 3.11
+# 重装，锁文件 wheel 多为 cp312 → 安装失败。默认仍是 `python3`（向后兼容），
+# 但调用方可经 POLYGLOTLAB_PYTHON 指定绝对路径，确保脚本与调用者同一解释器。
+PYTHON_BIN="${POLYGLOTLAB_PYTHON:-python3}"
 RUNTIME_BASE="${POLYGLOTLAB_RUNTIME_BASE:-/var/tmp}"
 RUNTIME_ROOT="$RUNTIME_BASE/polyglotlab_runtime"
 MARKER="$RUNTIME_BASE/.polyglotlab_runtime_marker"
@@ -53,7 +58,7 @@ runtime_ok() {
     [ -d "$MYPY/mypy" ] || return 1
     # 第 39 轮：自检必须覆盖全部新增依赖，否则旧归档会「看起来恢复成功」，
     # 实际 duckdb / clingo / pyarrow 仍缺失（第 38 轮就踩过）。
-    PYTHONPATH="$DEPS" python3 -c \
+    PYTHONPATH="$DEPS" "$PYTHON_BIN" -c \
         'import z3, ortools, pytest, cryptography, duckdb, clingo, pyarrow' \
         >/dev/null 2>&1 || return 1
     # 第 23 轮：求解热路径的本地副本也必须就位，否则 health_check 会落回 virtiofs
@@ -102,11 +107,11 @@ build_and_pack() {
     [ -f "$LOCK" ] || { log "[bootstrap] 缺锁文件 $LOCK"; return 1; }
     rm -rf "$RUNTIME_ROOT"
     mkdir -p "$DEPS" "$DEVTOOLS" "$MYPY" "$ENV_HOME"
-    python3 -m pip install --disable-pip-version-check --no-input \
+    "$PYTHON_BIN" -m pip install --disable-pip-version-check --no-input \
         --target "$DEPS" -r "$LOCK" >&2 || return 1
-    python3 -m pip install --disable-pip-version-check --no-input \
+    "$PYTHON_BIN" -m pip install --disable-pip-version-check --no-input \
         --target "$DEVTOOLS" ruff==0.17.6 types-PyYAML==6.0.12.20261206 >&2 || return 1
-    python3 -m pip install --disable-pip-version-check --no-input \
+    "$PYTHON_BIN" -m pip install --disable-pip-version-check --no-input \
         --target "$MYPY" mypy==1.18.2 >&2 || return 1
     sync_solver_assets || { log "[bootstrap] 求解器资产同步失败"; return 1; }
     runtime_ok || { log "[bootstrap] 重装后自检失败"; return 1; }

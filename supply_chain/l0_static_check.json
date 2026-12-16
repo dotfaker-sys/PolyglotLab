@@ -166,6 +166,8 @@
       "evidence_bytes": 900,
       "evidence_sha256": "af384d1000417ad4611f296dfe17d274fffcf0b7fdd2d7b4526018d522b2eb7f",
       "exit_code": 0,
+      "label": "WEAK_SCOPE_HISTORICAL_SNAPSHOT_ROUND18",
+      "scope_note": "第 18 轮弱口径快照：命令无 --check-untyped-defs、24 文件、证据正文含 5 处「函数体未被检查」提示；按「历史只追加不改写」保留原值。当前树的权威证据是 spikes/round36/mypy_strict.txt（严格口径，锁定 mypy 1.18.2 实际执行，版本登记在 round36_code_rigor.json）。",
       "source_files_checked": 24,
       "tail": "Success: no issues found in 24 source files",
       "version": "1.18.2 (compiled: yes)"
@@ -188,9 +190,18 @@
       "evidence_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "findings": 0
     },
-    "source_tree_files": 122,
+    "source_tree_files": 150,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "5dec02c4bad727d44dc4481f3283cff47eafce2d2fbd8fd937f52fce6f51c05b"
+    "source_tree_sha256": "8bb13525de52b97abedc9dd458e3cf1c28d6ccd6fa7e920c723d7f8c83633c09",
+    "strict_mypy_current": {
+      "command": "python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes --check-untyped-defs",
+      "errors": 0,
+      "evidence": "spikes/round36/mypy_strict.txt",
+      "generated_by": "tools/code_rigor_audit.py 在锁定版本环境实际执行（轮次无关；版本/文件数见本字段与权威口径段）",
+      "label": "CURRENT_STRICT_SCOPE",
+      "source_files_checked": 57,
+      "version_record": "spikes/round36_code_rigor.json audits.mypy.mypy_version"
+    }
   },
   "date": "2026-12-08",
   "evidence_sync_fix": {
@@ -605,8 +616,8 @@
     "mypy_strict_errors": 0,
     "mypy_strict_errors_before": 15,
     "mypy_strict_evidence": "spikes/round36/mypy_strict.txt",
-    "mypy_strict_evidence_sha256": "d65cae0083d77ec23a4483dfe03fa5cbfde2ebbad3bc4205bfa20ae5ff3edceb",
-    "mypy_strict_files_checked": 47,
+    "mypy_strict_evidence_sha256": "caf4cb276b1b834b69b4a51aa776668a80ee64e1a2fd04bb890970c67d4fd7e7",
+    "mypy_strict_files_checked": 57,
     "no_type_ignore": true,
     "old_mypy_evidence": {
       "errors": 0,
@@ -649,6 +660,15 @@
     "ruff_version": "0.17.6",
     "strict_mypy_current": 46,
     "weak_snapshot_preserved": 24
+  },
+  "round55_ledger_rebuild": {
+    "authoritative_strict_scope": {
+      "evidence": "spikes/round36/mypy_strict.txt",
+      "files": 57,
+      "mypy_version": "mypy 1.18.2 (compiled: yes)",
+      "version_record": "spikes/round36_code_rigor.json audits.mypy.mypy_version"
+    },
+    "note": "round48_retest 的 strict_mypy_current=46 与「本机 2.4.1」是第 48 轮历史记录，按只追加不改写保留；当前权威口径见本段与 current.strict_mypy_current，其文件数/版本由 tools/rebuild_ledger.py 从 code_rigor_audit.py 实际执行产物读回，不写死。树指纹由本脚本从原始事实重算，不再手改。"
   },
   "schema": "polyglotlab-l0-static-check/2.0",
   "scope": "L0 静态检查（第 16 轮建立基线，第 17 轮完成整改并接入离线证据门禁）"

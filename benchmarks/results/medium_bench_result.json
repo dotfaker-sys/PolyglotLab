@@ -1,0 +1,106 @@
+{
+  "schema": "polyglotlab-medium-bench/1.0",
+  "generated_by": "benchmarks/medium_bench.py",
+  "generated_at": "2026-12-16T05:44:40Z",
+  "purpose": "中等规模（n≥100）已知真值正确性基准：首次把三路径差分拉出 n≤11 的穷举验证范围；不发布性能结论",
+  "cases": [
+    {
+      "case": "DSJC125.1-k2",
+      "nodes": 125,
+      "edges": 736,
+      "colors": 2,
+      "instance": "benchmarks/instances/DSJC125.1.col",
+      "instance_sha256": "5f796d4e7c395d5817e144e9f8a638c132688f0acea7418875d9070e0c0a7d7e",
+      "expected": "UNSAT",
+      "bipartite_check": {
+        "bipartite": false,
+        "conflicts": 588,
+        "truth_basis": "不可二着色 ⇒ 存在奇环 ⇒ k=2 必然 UNSAT（BFS 独立于求解器）"
+      },
+      "backends": [
+        {
+          "backend": "z3",
+          "status": "UNSAT",
+          "verification_status": "PASS",
+          "evidence_level": "V4",
+          "elapsed_ms": 45.7
+        },
+        {
+          "backend": "ortools",
+          "status": "UNSAT",
+          "verification_status": "PASS",
+          "evidence_level": "V4",
+          "elapsed_ms": 4.0
+        },
+        {
+          "backend": "native-dfs",
+          "status": "UNSAT",
+          "verification_status": "PASS",
+          "evidence_level": "V4",
+          "elapsed_ms": 0.6
+        }
+      ],
+      "differential": {
+        "comparable": true,
+        "agreement": true,
+        "reason": "3 条执行路径在同一问题契约下两两一致（不要求赋值逐项相同）"
+      },
+      "drat_machine_check": "PASS",
+      "drat_check_detail": {
+        "returncode": 0,
+        "core": [
+          "c 9 of 1597 clauses in core",
+          "c 2 of 35 lemmas in core using 12 resolution steps",
+          "c 0 RAT lemmas in core; 0 redundant literals in core lemmas",
+          "c verification time: 0.029 seconds"
+        ]
+      },
+      "verdict": "CONSISTENT"
+    },
+    {
+      "case": "planted-k5-n100",
+      "nodes": 100,
+      "edges": 2012,
+      "colors": 5,
+      "instance": "确定性生成（seed=20261207, 5 部植入）",
+      "instance_sha256": "a03087cd7bb49b591bb38f88347c294ae0bf8664b825d23472c7643976599618",
+      "expected": "SAT",
+      "truth_basis": "同部无边 ⇒ 部号即合法见证",
+      "backends": [
+        {
+          "backend": "z3",
+          "status": "SAT",
+          "verification_status": "PASS",
+          "evidence_level": "V1",
+          "elapsed_ms": 1176.8
+        },
+        {
+          "backend": "ortools",
+          "status": "SAT",
+          "verification_status": "PASS",
+          "evidence_level": "V1",
+          "elapsed_ms": 74.8
+        },
+        {
+          "backend": "native-dfs",
+          "status": "TIMEOUT",
+          "verification_status": "NOT_APPLICABLE",
+          "evidence_level": "UNVERIFIED",
+          "elapsed_ms": 1645.9
+        }
+      ],
+      "differential": {
+        "comparable": false,
+        "agreement": null,
+        "reason": "存在不可比或不一致的路径；按 6.4/20 章先排除 timeout、目标差异与状态口径问题"
+      },
+      "verdict": "CONSISTENT"
+    }
+  ],
+  "limitations": [
+    "耗时仅作复现核对，不是性能结论（单机、VM 环境）",
+    "DSJC125.1 实例来自仓库内官方镜像（sha256 已记录），真值依据为独立 BFS 奇环检查",
+    "native-dfs 为无传播朴素 DFS，大图上超时如实记 TIMEOUT，不作为求解器代表",
+    "k=2 的 UNSAT 由 CaDiCaL DRAT 机检；其他 k 的机检能力曲线见 spikes/drat_k_sweep"
+  ]
+}

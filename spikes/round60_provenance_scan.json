@@ -1,0 +1,245 @@
+{
+  "corpus": {
+    "auth": "anonymous",
+    "endpoint": "https://archive.softwareheritage.org/api/1/content/sha1_git:{hash}/",
+    "engine": "software-heritage-content-api-v1",
+    "queried_at": "2026-12-16T06:07:46+00:00",
+    "rate_limit_limit": null,
+    "rate_limit_remaining": null
+  },
+  "declared_roots": {},
+  "engine": "provenance-scan/0.1.0",
+  "entries": [
+    {
+      "evidence": null,
+      "git_blob_sha1": "19836684952cfcf1fdae3464640eba631e49bc63",
+      "normalized_sha256": "f0b43d89a741dfe5ab8df30c7bddaa5441cade1a585d721cc46768ef39aa156c",
+      "note": "",
+      "path": "__init__.py",
+      "sha256": "e93c8c766445f557cde98e65d972ba6964730204e05d34cadaead73c2aa5771f",
+      "size_bytes": 949,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "49d23268317af2a35170d0a1f3ab3b90aa66379b",
+      "normalized_sha256": "8371f6d9d847a2824715131b49890b514f53e9c8a1c4b448fc1d1f362ec85f9f",
+      "note": "",
+      "path": "adapter_sdk.py",
+      "sha256": "815eadc947019bdf2122db94dd80cdbbe0f32fbc7758e6cc2a742a346b06a0ad",
+      "size_bytes": 2828,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "cb5962718ce97d3c3b03d600bb2fa59f47f61cb6",
+      "normalized_sha256": "6b02c9d8d983bfd67121e940711d648b8adde2bcc41c79bcaab0ae739f1b7654",
+      "note": "",
+      "path": "benchmark.py",
+      "sha256": "1ff27eb649c78852b64f55008d2ef871cdbbebfd450f7204eb0b8d061a384685",
+      "size_bytes": 4364,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "a58e223ee9a78cf3e8a0b60e6bf8fe1be7dffdef",
+      "normalized_sha256": "1e0f5308e3060cb4afbca1a862d846744103034413d24afab27951e6b0388dc3",
+      "note": "",
+      "path": "boundary.py",
+      "sha256": "5420a1f4d508cca869f0d9a0b1a610180bde103df9cd93f2c07d211218957b8b",
+      "size_bytes": 3805,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "d711f3172bdda71e3ffa42e5a1e7eac07c621080",
+      "normalized_sha256": "06ba4a076c709111e8d33e5d518dd7f5f49f71130447ec2413c0bce58477f70f",
+      "note": "",
+      "path": "cache.py",
+      "sha256": "84321f8e07641ce1d703668b422d06f3e44dd215b73e36fd85eb39e10137e166",
+      "size_bytes": 3803,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "1124314efebc60c3505d1f66849b4444bd6710e4",
+      "normalized_sha256": "af9935828f73d5bb3d97f0d4bf9d0f30487f5fbdb756ff45d45ffad22a747fc8",
+      "note": "",
+      "path": "dataset.py",
+      "sha256": "e0396d775acb0134e7c64c6dbac849b6606687bf4c5577cdd7e6f4c5516807dd",
+      "size_bytes": 1235,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "8b42615c01dd2e44db2b0aa2f88bfe5fd2599946",
+      "normalized_sha256": "3ac44d1a89d374629621db29882cf175ce419d913d4aa5c35aedaca16bfef38e",
+      "note": "",
+      "path": "domains.py",
+      "sha256": "ff254f5f797440ba37ea91daea50d45be97f8a16e05b1d41d9051f50e3c811c4",
+      "size_bytes": 10279,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "075ffded3cbe52436755dc485acace1e93a4672b",
+      "normalized_sha256": "3e4cdc5ceb2f736810634e14d6ef48172b016923843976d10e217128f00d5b68",
+      "note": "",
+      "path": "egraph.py",
+      "sha256": "be6f85b1d9adb56b5fa7f1daaa688c0fa97919f4c9ef592fdeeff79f06be8348",
+      "size_bytes": 6212,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "4c3568f96eb97a714cde19198d2d7ed14efd0793",
+      "normalized_sha256": "cfd602609c0ed1634eeb708fff3dee4cccfc25462d48af8765f147254db7f307",
+      "note": "",
+      "path": "events.py",
+      "sha256": "c96e6bf7f5d3ddd05489a08539a6daf55eda8a004e61e57c4986b59f38f0f4ba",
+      "size_bytes": 2130,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "5944878ac1d85e84a76fdc95d20a2edb1ea3ee86",
+      "normalized_sha256": "76b3cf65a9581403c18e433ff05a5d5df41dea8fbec11ee54aff779c4366a5d3",
+      "note": "",
+      "path": "faults.py",
+      "sha256": "a11ae46cc4855d93b54d3aebe1e65a0b2f2e20cf9d4d78e6dcc19f808a2e452a",
+      "size_bytes": 8001,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "4872a861afcdcc8d587ed8d8758de0414c7034a5",
+      "normalized_sha256": "0320abba5085df149d9a6d96808db3040d3c2f59632fff04967bd950e44282fe",
+      "note": "",
+      "path": "fuzz.py",
+      "sha256": "dcfc6b0223467f2a7b3be728faef39fee4ac6f75ce229a9aa7ce2f95f5b52ab9",
+      "size_bytes": 3659,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "91fd215553da08a9e45e9fe9beb873dbdfaad0c8",
+      "normalized_sha256": "5991da42800a371b4233019745df67ed756535b221568110f2e55c0e7ddfd8e8",
+      "note": "",
+      "path": "native_contract.py",
+      "sha256": "a11bccf4f9a6ded397ab525c17c2fadfa5602d69a14589f148314f42fb0b3e15",
+      "size_bytes": 3534,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "445aad475fd6ed735beaa8a94127d1a30d351d45",
+      "normalized_sha256": "5f8a7a4ad782a3b9703cca069bfb9d510661f328587a5163efdc52d42a51c6e7",
+      "note": "",
+      "path": "perf.py",
+      "sha256": "c1d062bcd9353bf651352c0a89267b1561dd33e2b876653a6a037120155df409",
+      "size_bytes": 2119,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "d4f0cf1af2d35e81bdf87d097b14e92b2521291b",
+      "normalized_sha256": "5967e5621b9e1a50dadd2b800757d7ac6437ccd0ceb9d509c8b4294a010f9c78",
+      "note": "",
+      "path": "provenance.py",
+      "sha256": "7bb97cc0bcef63ca6951a0b7952283ff88188410f1161e491f6fe81a2a344b93",
+      "size_bytes": 20956,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "cbb92a186bef3c620342f43792b2db53231f80db",
+      "normalized_sha256": "52dce7d090b3b006aec6e1d0645e2ae5ac62108f4eebbcaf8111c78f0233f04e",
+      "note": "",
+      "path": "registry.py",
+      "sha256": "dcebd7cc007f62413795ea4175da92b2752f14f7770fd3e0d2e4a18fca5cdb0e",
+      "size_bytes": 6230,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "1c1e654f2e0eb06e5d93a36abc7a3f20676ba016",
+      "normalized_sha256": "b093fd3e04dd75a1dd635f4ce8addff8939d83a0d26db66f43389e7fcc8d67c5",
+      "note": "",
+      "path": "scheduler.py",
+      "sha256": "d268aef4372075cdf696178f4b0e6f7b9fa84ced4d4642525a5d0ef2aaf19f45",
+      "size_bytes": 5265,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "99dd5f320a2ba9fe626f2d8eda6e8438e0f9b929",
+      "normalized_sha256": "da263266ff950f0245c56c8681b2b764731f747cf4efffafc2b1a68bdc9f8f65",
+      "note": "",
+      "path": "science.py",
+      "sha256": "be3abd2282fae2481ea0eea3b9492bae8406a95a50b66a329af0d3618cce43c2",
+      "size_bytes": 5097,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "f9cb0ba5a22f39ea5f1e9136845366448cd4f836",
+      "normalized_sha256": "a78789d1938ff919ac1bc23db45d88820c746b85c6d64579f1bc34fdee490690",
+      "note": "",
+      "path": "semantic.py",
+      "sha256": "39021e817e17739c6d59c3cc690c055f566b8ec266976e6aedac945c23b89b9b",
+      "size_bytes": 4180,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "a5e1696177d5e6a2e5467fc4f0ade8484cb5a1c7",
+      "normalized_sha256": "ec9b09e0ee712fa5a6ef6a20a5a58df4505c6c9b11e4a57e1bd5542e6858eaad",
+      "note": "",
+      "path": "warehouse.py",
+      "sha256": "fb7b510a7a91ac01b72b90d5194c5b79d07f26189838c61cb0d785035f4db648",
+      "size_bytes": 3457,
+      "status": "SELF_WRITTEN"
+    },
+    {
+      "evidence": null,
+      "git_blob_sha1": "e2c851eb76d8f35fe3ff06e1238f42f143efc3a9",
+      "normalized_sha256": "f62e8014f12b9bc336ea95fb2fd2b9ffe627190ced769a1e1110d703e90ac719",
+      "note": "",
+      "path": "workbench.py",
+      "sha256": "758b1bce905928780f69dbdf3d847ce7755ebc008d9dbdc6cce38e24c0b20cdf",
+      "size_bytes": 2435,
+      "status": "SELF_WRITTEN"
+    }
+  ],
+  "flags": [],
+  "limitations": [
+    "v1 只做整文件级精确匹配（git blob SHA-1 → SWH 内容已知性），不做片段级/近匹配；改写、混编、缩进重构检测不在本版范围",
+    "200=档案库已知该内容（存在某公开仓库含相同字节），但不列出 origin 仓库（该能力需认证接口）；404 只代表未收录于档案库，不等于网络不存在",
+    "工作区字节口径：行尾/编码差异可能与仓库原始 blob 不同而漏配",
+    "DECLARED_UPSTREAM 只表示 vendored 目录带许可/清单证据，不构成法律意见或逐项 SPDX 结论",
+    "许可名需跟随 license_url 逐条请求，档案库对多数内容无许可判定（实测 AGPL 全文亦 404），且翻倍消耗限流配额；本版只存指针不跟随",
+    "匿名限流 120 次/小时（认证 1200）；配额耗尽后续文件如实记 NOT_QUERIED，ledger 可能 INCOMPLETE",
+    "语料是移动靶：结论绑定查询窗口（corpus.queried_at / replayed_from）"
+  ],
+  "mode": "LIVE",
+  "root": "./src/polyglotlab/layers",
+  "scanned_at": "2026-12-16T06:07:46+00:00",
+  "schema": "polyglotlab-provenance-ledger/1.0",
+  "summary": {
+    "DECLARED_UPSTREAM": 0,
+    "EXCLUDED_BOILERPLATE": 0,
+    "NOT_QUERIED_NETWORK": 0,
+    "REPLAY_MISS": 0,
+    "SELF_WRITTEN": 20,
+    "SKIPPED_BINARY": 0,
+    "SKIPPED_LARGE": 0,
+    "SKIPPED_SMALL": 0,
+    "UNDECLARED_MATCH": 0,
+    "VENDORED_MODIFIED_OR_UNMATCHED": 0,
+    "aborted_after_network_errors": false,
+    "max_files": 1500,
+    "total_files": 20,
+    "truncated_by_max_files": false
+  },
+  "verdict": "PASS"
+}

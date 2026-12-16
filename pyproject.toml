@@ -17,6 +17,8 @@ requires-python = ">=3.12"
 dependencies = ["z3-solver==4.15.3.0", "ortools==9.15.6755"]
 
 [project.optional-dependencies]
+# 第 63 轮：来源审计的可选成熟引擎（MIT，官方扫描器；未入主锁，按需安装）
+provenance-scanoss = ["scanoss==1.54.3"]
 dev = [
   "pytest==9.0.1",
   "hypothesis==6.148.0",
@@ -48,6 +50,9 @@ polyglot = "polyglotlab.cli:main"
 pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+    "ledger_selfref: 读当前账本并断言 PASS 的自指测试；账本重建引导阶段需 deselect（名单由测试自己声明，重建脚本动态发现，不写死）",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

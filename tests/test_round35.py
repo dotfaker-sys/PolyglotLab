@@ -87,6 +87,30 @@ def test_l6_manifest_is_deterministic_and_has_no_host_specific_paths():
         assert forbidden not in text.lower()
 
 
+def test_l6_manifest_python_is_lock_target_not_runtime_interpreter():
+    """第 56 轮：清单 python 必须是锁文件目标版本（稳定、满足锁要求），
+    不能是运行它的解释器版本（易变量，否则 3.12 下重跑字节漂移、合锁名不副实）。"""
+    import re
+    d = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    python_field = d["fields"]["software_versions"]
+    target = python_field["value"]["python"]
+    assert target != "UNRESOLVED"
+    # 与锁文件头部声明一致（可核对，不是自说自话）
+    head = (ROOT / "requirements.lock.txt").read_text(encoding="utf-8")[:400]
+    m = re.search(r"Python\s+(\d+\.\d+(?:\.\d+)?)", head)
+    assert m and target == m.group(1), (target, m.group(1) if m else None)
+    # 满足锁文件要求 >= 3.12
+    nums = tuple(int(x) for x in target.split("."))
+    assert nums >= (3, 12), target
+    # 来源与口径分离写清楚
+    assert "requirements.lock.txt" in python_field["source"]
+    assert "目标版本" in python_field["note"]
+    # 运行解释器版本不写进清单，只在仓外快照留痕
+    text = MANIFEST.read_text(encoding="utf-8")
+    assert '"python": "3.11' not in text  # 施工机版本不得混入权威清单
+    assert "runtime.interpreter_python" in python_field["note"]  # 说明剥离去向
+
+
 def test_l6_manifest_input_hashes_match_examples():
     import hashlib
     d = json.loads(MANIFEST.read_text(encoding="utf-8"))

@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest  # 第48轮:制品缺失skip守卫
@@ -19,7 +21,14 @@ ENV_HOME = WS / ".polyglotlab_env"
 
 
 def _sh(*args: str) -> tuple[int, str, str]:
-    r = subprocess.run(["sh", str(BOOT), *args], cwd=ROOT,
+    # 第 56 轮：把当前解释器目录前置到 PATH，并用 POLYGLOTLAB_PYTHON 注入绝对路径，
+    # 使 bootstrap_env.sh 的自检与 pip 重装都用启动测试的同一个解释器。否则用 3.12
+    # 解释器起 pytest、脚本内部却解析到 PATH 里的系统 3.11，按 cp312 锁重装即失败。
+    env = os.environ.copy()
+    exe = os.path.realpath(sys.executable)
+    env["PATH"] = os.path.dirname(exe) + os.pathsep + env.get("PATH", "")
+    env["POLYGLOTLAB_PYTHON"] = exe
+    r = subprocess.run(["sh", str(BOOT), *args], cwd=ROOT, env=env,
                        capture_output=True, text=True, check=False)
     return r.returncode, r.stdout, r.stderr
 
@@ -55,6 +64,22 @@ def test_no_hardcoded_absolute_paths_in_bootstrap():
     for bad in ("/tmp/pl_deps", "<workspace>/PolyglotLab",
                 "/opt/yb/runtimes", "/tmp/polyglotlab_runtime/deps"):
         assert bad not in src, bad
+
+
+def test_bootstrap_interpreter_is_injectable_not_hardcoded():
+    """第 56 轮：自检与三处 pip 重装不得写死 python3，须走可注入的解释器变量。
+
+    否则 3.12 解释器起 pytest、脚本内部仍解析到系统 3.11 时，按 cp312 wheel
+    锁重装失败（评审核实 bootstrap_env.sh 根因）。默认 python3 兼容仍在，但
+    必须存在 POLYGLOTLAB_PYTHON 注入点且运行命令都引用它。
+    """
+    src = BOOT.read_text(encoding="utf-8")
+    assert 'PYTHON_BIN="${POLYGLOTLAB_PYTHON:-python3}"' in src
+    # 自检与三处安装都必须用变量，不得再出现裸 `python3 -m` / `python3 -c`
+    assert "python3 -c" not in src
+    assert "python3 -m pip" not in src
+    assert '"$PYTHON_BIN" -c' in src
+    assert src.count('"$PYTHON_BIN" -m pip') == 3
 
 
 def test_runtime_ok_covers_all_new_dependencies():

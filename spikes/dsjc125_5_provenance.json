@@ -1,0 +1,49 @@
+{
+  "schema": "polyglotlab-instance-provenance/1.2",
+  "round": 55,
+  "instance": "benchmarks/instances/DSJC125.5.col",
+  "local_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+  "local_bytes": 32627,
+  "file_header": {
+    "declared_source": "David Johnson (dsj@research.att.com)",
+    "declared_p_line": "p edge 125 7782",
+    "declared_nodes": 125,
+    "declared_edges_in_header": 7782,
+    "edge_lines_parsed": 3891,
+    "unique_undirected_edges": 3891,
+    "observed_fact": "文件头声明的边数（7782）是 e 行数（3891）的两倍；e 行无重复方向、无自环",
+    "interpretation_unverified": "「头按有向弧计数、e 行按无向边列出」是对 2× 现象的一种解释，本轮未查证出处，证据里只以观察到的事实为准",
+    "structure_checks": "无自环、无重复边、顶点均在 1..125（parse_dimacs_col 守卫）",
+    "admission_record": {
+      "code": "DECLARED_TWICE_PARSED",
+      "note": "第 55 轮评审：守卫放行时必须把按哪种口径放行写进结果——本实例按「声明数 = 2×e 行数」口径放行；按「声明数 = e 行数」口径放行的文件记 DECLARED_EQUALS_PARSED，两种口径在结果里可区分，丢一半 e 行的文件不会被静默放行"
+    }
+  },
+  "official_comparison": {
+    "compared_at_utc": "2026-12-13T14:02:00Z",
+    "official_file": "DSJC125.5.col（DIMACS 图着色标准实例，David Johnson 生成）",
+    "mirror_url": "https://raw.githubusercontent.com/BartMassey/instances/main/DSJC125.5.col",
+    "mirror_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+    "hash_match": true,
+    "secondary_reference": "https://mat.tepper.cmu.edu/COLOR/instances.html（CMU COLOR 官方索引：.col.b 登记 (125, 7782)，与文件头口径一致）；https://roars.dev/npbench/graphcoloring.html 登记 (125, 3891)，与唯一无向边数一致",
+    "secondary_reference_declared": {"nodes": 125, "edges_undirected": 3891},
+    "method": "下载镜像文件逐字节 sha256 与本地文件比对，一致；两处公开索引的参数分别对应头声明口径与 e 行口径，均与文件实况吻合"
+  },
+  "cross_check_observed_during_comparison": {
+    "file": "DSJC125.9.col（同系列官方实例，第 54 轮下载比对时顺带观察，未存入仓库）",
+    "mirror_url": "https://raw.githubusercontent.com/BartMassey/instances/main/DSJC125.9.col",
+    "mirror_sha256": "bbdff6016d269d8ca98b886f8680e11e00c6c52488ecf84ace60547c42ec32b1",
+    "declared_p_line": "p edge 125 13922",
+    "edge_lines_parsed": 6961,
+    "observed_fact": "同系列官方原件的头声明边数（13922）同样是 e 行数（6961）的两倍——2× 现象不是本实例孤例",
+    "note": "第 55 轮评审：此前写「官方原件同口径」但该文件不在库里、无证据对应；现把观察到的哈希与文件头登记在案，性质标注为下载比对时的一次性观察"
+  },
+  "parser_guard": {
+    "added_round": 54,
+    "updated_round": 55,
+    "rule": "parse_dimacs_col_with_header：头声明数 ∈ {e 行数, 2×e 行数} 才放行，放行口径（DECLARED_EQUALS_PARSED / DECLARED_TWICE_PARSED）随结果落盘；自环/重复边/越界顶点/其余头尾不一致一律 ValueError 拒绝进入编码链",
+    "known_side_effect": "按 2× 口径放行时，一个恰好丢一半 e 行的文件也会通过结构守卫——对已知实例，逐字节哈希比对才是真正的守卫；对未知文件，放行口径在结果里可见，需自行做哈希溯源",
+    "note": "第 53 轮评审指出编码↔原图核对共用同一解析函数只是旁证；官方哈希比对 + 结构守卫 + 头口径核对把实例来源闭环"
+  },
+  "note": "本文件由第 54/55 轮生成；官方哈希比对是一次性外部操作，测试侧断言本地文件 sha256 与本记录一致，防止实例被换而记录未更新"
+}
