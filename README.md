@@ -21,8 +21,14 @@ PolyglotLab 是一个把「科研结论必须可复现」当作软件工程问�
 | 代码来源台账 | 精确层（整文件 SWH 字节匹配）+ **相似度层**（本地语料规范化行序列相似度 ≥ 阈值且无声明 = 红旗，抓"改过的"）；`UNDECLARED_MATCH`/`UNDECLARED_SIMILAR` 即红旗 | `docs/第六十轮_代码来源台账.md`、`spikes/round60_provenance_scan.json`、`tests/test_round62_similarity.py` |
 | **复现线** | v1：环境还原度评估 + 声明抽取 + **bubblewrap 沙箱执行** + 三级结论 + 可核验报告 | `polyglot repro`、`src/polyglotlab/repro/`、`tests/test_round61_repro.py` |
 
-UNSAT 机检能力曲线：DSJC125.5（125 节点/3891 边）k=3..10 全部经 CaDiCaL DRAT +
-drat-trim 独立机检通过（含反例守卫与编码一致性核对）；k≥11 未证明也未排除。
+UNSAT 机检能力曲线（第 66 轮更新）：DSJC125.5（125 节点/3891 边）——**k=3..12 全部机检通过**
+（k=11/12 由弱编码+cadical 与标准编码+kissat 双路线互证；DRAT + drat-trim + 反例守卫）；
+**k=13/14/16 在 14–48 分钟预算内 TIMEOUT（如实入档，不作结论）**；
+17 着色 双见证闭环（自家 TABUCOL 确定性见证 + 颜色置换严格版）。
+文献基准：下界 13（Van Gelder 2008）/ 上界 17（2025 表），全部登记于
+`benchmarks/known_bounds.json`（`tools/known_bounds.py` 自动把任何 (实例,k,结果) 定位为
+REPRODUCES_KNOWN / IMPROVES_LOWER/UPPER_BOUND）。战役全景见
+`docs/第六十六轮_下界战役报告.md`。
 
 ## 快速开始
 
@@ -238,6 +244,9 @@ docs/                   轮次日志（见下）、施工记录、规范文档
 | 第 61 轮 | 复现线 v1（`polyglot repro`：环境评估/声明对照/沙箱执行/三级结论/报告）+ MCP 8 工具 + TUI 降级 |
 | 第 62 轮 | 来源线相似度层（抓改过的代码，阈值可配）+ 论文数字复现（numeric 声明） |
 | 第 63 轮 | 不成熟盘点与开源替换：片段匹配改接 **SCANOSS 官方扫描器**（MIT，可选 extra），未换项列明触发条件 |
+| 第 64 轮 | 文献已知界对照表（known_bounds）+ 结果自动定位 + 下界线冲锋 v1（团对称固定，可证引理） |
+| 第 65 轮 | 文献驱动复现线增强（CodeMeta/CITATION.cff、锁覆盖、徽章抽取、ACM 徽章自评） |
+| 第 66 轮 | DSJC125.5「做到 17」战役首夜：k≤12 双编码机检、17 着色双见证闭环、13–16 TIMEOUT 如实入档（详见 docs/第六十六轮_下界战役报告.md） |
 
 ## 许可
 
