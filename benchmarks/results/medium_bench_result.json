@@ -1,7 +1,7 @@
 {
   "schema": "polyglotlab-medium-bench/1.0",
   "generated_by": "benchmarks/medium_bench.py",
-  "generated_at": "2026-12-16T03:38:49Z",
+  "generated_at": "2026-12-16T05:44:40Z",
   "purpose": "中等规模（n≥100）已知真值正确性基准：首次把三路径差分拉出 n≤11 的穷举验证范围；不发布性能结论",
   "cases": [
     {
@@ -23,21 +23,21 @@
           "status": "UNSAT",
           "verification_status": "PASS",
           "evidence_level": "V4",
-          "elapsed_ms": 73.2
+          "elapsed_ms": 45.7
         },
         {
           "backend": "ortools",
           "status": "UNSAT",
           "verification_status": "PASS",
           "evidence_level": "V4",
-          "elapsed_ms": 16.0
+          "elapsed_ms": 4.0
         },
         {
           "backend": "native-dfs",
           "status": "UNSAT",
           "verification_status": "PASS",
           "evidence_level": "V4",
-          "elapsed_ms": 1.2
+          "elapsed_ms": 0.6
         }
       ],
       "differential": {
@@ -72,21 +72,21 @@
           "status": "SAT",
           "verification_status": "PASS",
           "evidence_level": "V1",
-          "elapsed_ms": 1193.7
+          "elapsed_ms": 1176.8
         },
         {
           "backend": "ortools",
           "status": "SAT",
           "verification_status": "PASS",
           "evidence_level": "V1",
-          "elapsed_ms": 84.9
+          "elapsed_ms": 74.8
         },
         {
           "backend": "native-dfs",
           "status": "TIMEOUT",
           "verification_status": "NOT_APPLICABLE",
           "evidence_level": "UNVERIFIED",
-          "elapsed_ms": 1743.8
+          "elapsed_ms": 1645.9
         }
       ],
       "differential": {

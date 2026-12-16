@@ -41,6 +41,13 @@ polyglot reach-compare examples/reach-chain-001.json --text
 python -m pytest -q                  # 全量测试（约 40 秒）
 ```
 
+> **口径说明（干净克隆 vs 施工机）**：仓外持久层的回归日志与发布制品刻意不入库。
+> 干净克隆上 `pytest` 会如实 **skip** 一批依赖制品的测试、并跳过"声明↔实测"比对
+> （不跳过会被迫伪造证据）；本仓 CI 跑的就是干净克隆口径，全绿。施工机完整口径为
+> 528 / 507 passed / 21 skipped。要在干净克隆复现完整账本：准备锁定 mypy 1.18.2 环境
+> （见 `tools/bootstrap_env.sh`）后运行 `tools/rebuild_ledger.py`，它会生成仓外回归日志并
+> 重绑全部证据。计数建议用 `pytest --junitxml=…`（pytest 9 的 `-q` 无摘要行）。
+
 自然语言入口（可选层：LLM 只做翻译，求解与证据全部本机真实执行）：
 
 ```bash

@@ -425,7 +425,11 @@ def check_honest_items() -> dict:
     # 排除派生的「声明本身」：claims.json / acceptance_claim.json 是重算产物，
     # 不是被扫描的原始证据。旧实现把它们算进去 → 生成 claims 后扫描数 +1，
     # 声明里记的却是生成前的值，测试 self-check 随生成顺序漂移（第 48 轮修）。
-    derived_claims = {"claims.json", "acceptance_claim.json"}
+    # 第 60 轮：vcs_binding.json（每次账本重建重写的提交戳，git-ignored）与
+    # release_manifest.json（g6_release 生成物，git-ignored）同属派生文件，
+    # 不排除会让开发机与干净克隆的扫描数漂移（88 vs 87，审计抓到的干净克隆红）。
+    derived_claims = {"claims.json", "acceptance_claim.json",
+                      "vcs_binding.json", "release_manifest.json"}
     for base in ("spikes", "supply_chain"):
         for q in Path(_p(base)).rglob("*.json"):
             if q.name in derived_claims:
