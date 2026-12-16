@@ -1,0 +1,70 @@
+{
+  "schema": "polyglotlab-known-bounds/1.0",
+  "purpose": "文献已知上下界登记表：让每个新结果可被自动定位为『复现已知』还是『改进已知』。数值必须带出处；未能核实的字段一律 null + UNVERIFIED，不猜。",
+  "classify_rules": {
+    "k <= lower_bound 且 UNSAT": "REPRODUCES_KNOWN_UNSAT（复现已知：低于文献下界）",
+    "lower_bound < k < upper_bound 且 UNSAT": "IMPROVES_LOWER_BOUND（若文献下界为整数值且 k >= LB+1，机检 UNSAT 即把下界抬到 k+1，候选改进）",
+    "lower_bound < k < upper_bound 且 SAT": "IMPROVES_UPPER_BOUND（找到着色即把上界压到 k，候选改进）",
+    "k >= upper_bound 且 SAT": "REPRODUCES_KNOWN_SAT（复现已知：达到文献上界）",
+    "lower_bound 为 null 或 upper_bound 为 null": "UNCLASSIFIABLE_BOUNDS_MISSING（先补登记表）"
+  },
+  "instances": {
+    "DSJC125.5": {
+      "file": "benchmarks/instances/DSJC125.5.col",
+      "sha256": null,
+      "n": 125,
+      "m": 3891,
+      "clique_number_verified_by_us": {
+        "value": 10,
+        "method": "OR-Tools CP-SAT 精确求解（OPTIMAL），clique=[6,34,46,48,52,56,90,111,114,125]，2026-12-16"
+      },
+      "lower_bound": {
+        "value": 13,
+        "status": "SNIPPET_VERIFIED_FULLTEXT_UNREAD",
+        "source": "A. Van Gelder, 'Another look at graph coloring via propositional satisfiability', Discrete Applied Mathematics 156(2):230-255 (2008), ScienceDirect S0166218X07001084",
+        "quote": "satisfiability encoding was able to demonstrate that the chromatic numbers are at least 13 [DSJC125.5] and 38 [DSJC125.9] within available time and space",
+        "note": "摘要片段证实；全文是否含更强下界（如 14-16）未读，按只增不清原则以 13 为已核实的保守下界"
+      },
+      "upper_bound": {
+        "value": 17,
+        "status": "TABLE_VERIFIED",
+        "source": "MDPI Mathematics 13(18):2976 (2025) 的 DIMACS 结果表：dsjc125.5 | 125 | 3891 | 17",
+        "note": "17 为已知最优着色的色数（上界）；是否已证精确（χ=17）未核实"
+      },
+      "our_machine_checked_unsat_curve": {
+        "k_range": "3..10",
+        "status": "ALL_WITHIN_KNOWN_LOWER_BOUND_(=13)_THUS_REPRODUCTION",
+        "evidence": "spikes/drat_k_sweep_result.json、spikes/drat_k10_longcheck_result.json",
+        "honest_note": "k≤10 的机检等价于团数 10（我们已求出的 ω=10）附近，属文献已知范围内的复现；k=11..12 为文献下界内；真正前沿是 k=13 打平 / k=14..16 改进下界 / k=16 UNSAT 则 χ=17 精确解"
+      }
+    },
+    "DSJC125.1": {
+      "file": "benchmarks/instances/DSJC125.1.col",
+      "sha256": null,
+      "n": 125,
+      "m": 736,
+      "clique_number_verified_by_us": null,
+      "lower_bound": null,
+      "upper_bound": null,
+      "status": "UNVERIFIED",
+      "note": "本轮未查证文献界；待补（同为 DIMACS 标准实例，常用值为 5，但未核实不得写入）"
+    }
+  },
+  "sources_checked": [
+    {
+      "date": "2026-12-16",
+      "url": "https://mat.tepper.cmu.edu/COLOR02/",
+      "result": "DIMACS 官方实例页：只有实例文件与元数据，无已知界表"
+    },
+    {
+      "date": "2026-12-16",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0166218X07001084",
+      "result": "Van Gelder 2008：摘要片段给出 DSJC125.5 下界 ≥13（SAT 机证）"
+    },
+    {
+      "date": "2026-12-16",
+      "url": "https://www.mdpi.com/2227-7390/13/18/2976",
+      "result": "MDPI 2025 表：DSJC125.5 最优已知着色 17"
+    }
+  ]
+}
