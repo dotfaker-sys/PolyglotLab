@@ -185,6 +185,17 @@ def _render_md(report: dict[str, Any]) -> str:
         lines.append(f"| {r['claim'].get('id')} | `{exp}` | `{act}` | **{r['verdict']}** |")
         if r.get("reason"):
             lines.append(f"|  |  | 理由：{r['reason']} |  |")
+    st = report.get("standards_alignment") or {}
+    if st:
+        acm = st.get("acm_badge_self_assessment") or {}
+        mm = st.get("machine_readable_metadata") or {}
+        lines += ["", "## 标准对齐（自评）", "",
+                  "- ACM 徽章自评：Available=" + str(acm.get("Available"))
+                  + "；Functional=" + str(acm.get("Functional"))
+                  + "；Results Reproduced=" + str(acm.get("Results_Reproduced")),
+                  "- 元数据：CodeMeta=" + ("有" if mm.get("codemeta") else "无")
+                  + " / CITATION.cff=" + ("有" if mm.get("citation_cff") else "无"),
+                  "- 引用口径：ACM Artifact Review and Badging；CodeMeta/CITATION.cff；REFORMS checklist"]
     if report.get("provenance"):
         pv = report["provenance"]
         lines += ["", "## 来源台账（红旗扫描）", ""]
@@ -262,6 +273,30 @@ def reproduce(target: str, *, out_root: str = "runs_workspace/repro",
             prov = {"status": "ERROR", "reason": repr(exc)[:300]}
 
     conclusion = _conclusion(env.get("pin_status", "NO_DECLARATION"), results)
+    _meta = env.get("metadata") or {}
+    meta_ok = bool(_meta.get("codemeta") or _meta.get("citation_cff"))
+    executed = [r for r in results if r["verdict"] in ("MATCH", "MISMATCH")]
+    standards = {
+        "acm_badge_self_assessment": {
+            "Available": ("仓库已公开获取（URL 目标）" if fetch["status"] == "CLONED"
+                          else "仅本地路径（未评估）"),
+            "Functional": ("声明执行成功" if executed else "无可执行声明"),
+            "Results_Reproduced": ("满足前提（结论 REPRODUCED）"
+                                   if conclusion == "REPRODUCED"
+                                   else "未满足（结论 " + conclusion + "）"),
+            "note": "自评非认证；徽章须由独立评估者授予（ACM Artifact Review and Badging 术语）",
+        },
+        "machine_readable_metadata": {
+            "codemeta": bool(_meta.get("codemeta")),
+            "citation_cff": bool(_meta.get("citation_cff")),
+            "status": "PRESENT" if meta_ok else "ABSENT",
+        },
+        "references": [
+            "ACM Artifact Review and Badging（Available/Functional/Results Reproduced 术语）",
+            "CodeMeta / CITATION.cff（机器可读软件元数据）",
+            "REFORMS checklist（问作者声称而非实际；本工具补的是后者）",
+        ],
+    }
     report: dict[str, Any] = {
         "schema": SCHEMA,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -273,6 +308,7 @@ def reproduce(target: str, *, out_root: str = "runs_workspace/repro",
         "claims_meta": claims_meta,
         "claims": results,
         "conclusion": conclusion,
+        "standards_alignment": standards,
         "provenance": prov,
         "sandbox_backend": "bubblewrap" if sbx.sandbox_available()[0] else "UNAVAILABLE",
         "wall_ms": round((time.perf_counter() - t0) * 1000.0, 1),

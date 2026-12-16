@@ -1,0 +1,116 @@
+{
+  "schema": "polyglotlab-frontier-k/1.0",
+  "k": 11,
+  "instance": "DSJC125.5.col",
+  "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+  "n": 125,
+  "m": 3891,
+  "admission": "DECLARED_TWICE_PARSED",
+  "symmetry_lemma": {
+    "statement": "颜色名置换封闭 ⇒ SAT(F) ⇔ SAT(F ∧ 团 units)；UNSAT(F∧units) ⇒ UNSAT(F)",
+    "clique": [
+      6,
+      34,
+      46,
+      48,
+      52,
+      56,
+      90,
+      111,
+      114,
+      125
+    ],
+    "clique_verified_pairwise_edges": true,
+    "units": [
+      [
+        6,
+        1
+      ],
+      [
+        34,
+        2
+      ],
+      [
+        46,
+        3
+      ],
+      [
+        48,
+        4
+      ],
+      [
+        52,
+        5
+      ],
+      [
+        56,
+        6
+      ],
+      [
+        90,
+        7
+      ],
+      [
+        111,
+        8
+      ],
+      [
+        114,
+        9
+      ],
+      [
+        125,
+        10
+      ]
+    ],
+    "third_party_hint": "按 unit 列表重建 CNF（one-hot 同构 encode_cnf）后跑 drat-trim 即复算"
+  },
+  "generated_at": "2026-12-16T11:25:42.372689+00:00",
+  "stages": {
+    "encoding": {
+      "clauses": 42936,
+      "fidelity": {
+        "graph_clauses_missing": 0,
+        "extras_match_units": true,
+        "status": "PASS"
+      },
+      "status": "PASS"
+    },
+    "solve": {
+      "status": "UNSAT",
+      "returncode": 20,
+      "wall_seconds": 0.015,
+      "proof_bytes": 201673
+    },
+    "check": {
+      "drat_trim": {
+        "argv": [
+          "/home/administrator/projects/PolyglotLab/third_party/drat-trim/bin/drat-trim",
+          "k11.cnf",
+          "k11.drat"
+        ],
+        "returncode": 0,
+        "stdout_tail": "\nc turning on binary mode checking\n\nc parsing input formula with 1375 variables and 42936 clauses\n\nc finished parsing, read 201673 bytes from proof file\n\nc detected empty clause; start verification via backward checking\n\nc 2138 of 42936 clauses in core                            \n\nc 812 of 2086 lemmas in core using 39845 resolution steps\n\nc 0 RAT lemmas in core; 236 redundant literals in core lemmas\n\ns VERIFIED\n\nc verification time: 0.061 seconds\n",
+        "stderr_tail": "",
+        "wall_seconds": 0.063,
+        "timed_out": false,
+        "timeout_limit_seconds": 720,
+        "core_summary": [
+          "c 2138 of 42936 clauses in core",
+          "c 812 of 2086 lemmas in core using 39845 resolution steps",
+          "c 0 RAT lemmas in core; 236 redundant literals in core lemmas",
+          "c verification time: 0.061 seconds"
+        ],
+        "verified": true
+      },
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.042
+      }
+    }
+  },
+  "verdict": "UNSAT_PROOF_CHECK_FAILED"
+}

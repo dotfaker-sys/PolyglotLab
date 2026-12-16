@@ -188,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
         chk = dk.verify_drat(cnf, proof, work)
         guard = dk.tamper_guard(cnf, work)
         result["stages"]["check"] = {"drat_trim": chk, "tamper_guard": guard}
-        ok = chk.get("status") == "PASS"
+        ok = bool(chk.get("verified"))  # verify_drat 的字段名是 verified（第 64 轮修正）
         result["verdict"] = ("UNSAT_CERTIFIED" if ok else "UNSAT_PROOF_CHECK_FAILED")
         if ok:
             sys.path.insert(0, str(ROOT / "tools"))

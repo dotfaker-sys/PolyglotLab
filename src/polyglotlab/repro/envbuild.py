@@ -35,6 +35,10 @@ except ImportError:  # pragma: no cover - 3.12 环境必有
 
 SCHEMA = "polyglotlab-repro-env/1.0"
 _HASH = re.compile(r"--hash=sha256:([0-9a-f]{64})")
+
+
+def _norm(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
 _REQ = re.compile(
     r"^([A-Za-z0-9][A-Za-z0-9._-]*)(\[[^\]]*\])?\s*(==|>=|<=|~=|!=|>|<)\s*([^\s;]+)")
 # 依赖目录不入扫描
@@ -155,6 +159,70 @@ def _pick_lock(repo: Path) -> tuple[str, Path, str] | None:
     return cands[0] if cands else None
 
 
+def _parse_codemeta(repo: Path) -> dict[str, Any] | None:
+    p = repo / "codemeta.json"
+    if not p.is_file():
+        return None
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"status": "UNPARSED", "reason": repr(exc)}
+    out = {"status": "PARSED"}
+    for key in ("name", "version", "license", "codeRepository"):
+        if isinstance(d.get(key), str):
+            out[key] = d[key]
+    return out
+
+
+def _parse_citation_cff(repo: Path) -> dict[str, Any] | None:
+    p = repo / "CITATION.cff"
+    if not p.is_file():
+        return None
+    try:
+        import yaml  # 锁内组件（PyYAML）；缺失则如实降级
+        d = yaml.safe_load(p.read_text(encoding="utf-8"))
+    except ImportError:
+        return {"status": "UNPARSED_NO_PYYAML"}
+    except (OSError, ValueError) as exc:
+        return {"status": "UNPARSED", "reason": repr(exc)}
+    if not isinstance(d, dict):
+        return {"status": "UNPARSED"}
+    out = {"status": "PARSED"}
+    for key in ("title", "version", "doi", "date-released"):
+        v = d.get(key)
+        if isinstance(v, (str, int, float)):
+            out[key] = str(v)
+    return out
+
+
+def _declared_names(repo: Path) -> list[str]:
+    p = repo / "pyproject.toml"
+    if not p.is_file():
+        return []
+    try:
+        d = tomllib.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    names: list[str] = []
+    for spec in ((d.get("project") or {}).get("dependencies") or []):
+        m = _REQ.match(str(spec).strip())
+        if m:
+            names.append(_norm(m.group(1)))
+    return names
+
+
+def _lock_coverage(repo: Path, deps: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """pyproject 声明的依赖是否都被锁文件覆盖（名称级；版本一致性另判）。"""
+    declared = _declared_names(repo)
+    if not declared or not deps:
+        return None
+    locked = {_norm(str(d["name"])) for d in deps}
+    missing = [n for n in declared if n not in locked]
+    return {"declared": len(declared), "covered": len(declared) - len(missing),
+            "missing": missing,
+            "status": "PASS" if not missing else "INCOMPLETE_LOCK"}
+
+
 def analyze(repo: str | Path) -> dict[str, Any]:
     """评估仓库的环境还原度；输出确定性 manifest。"""
     root = Path(repo).resolve()
@@ -177,6 +245,9 @@ def analyze(repo: str | Path) -> dict[str, Any]:
                 "deps": None, "pin_status": "UNSUPPORTED_FORMAT",
                 "limitations": limitations + ["conda 生态不在 v1 支持面内，如实标不支持"]}
     deps = globals()[parser](path) if parser else []
+    metadata = {"codemeta": _parse_codemeta(root),
+                "citation_cff": _parse_citation_cff(root)}
+    coverage = _lock_coverage(root, deps)
     exact = [d for d in deps if d["exact"]]
     hashed = [d for d in deps if d["exact"] and d["hashes"]]
     if not deps:
@@ -196,5 +267,7 @@ def analyze(repo: str | Path) -> dict[str, Any]:
                  "hashed": len(hashed), "unpinned": len(deps) - len(exact),
                  "packages": sorted(deps, key=lambda d: d["name"].lower())},
         "pin_status": status,
+        "metadata": metadata,
+        "lock_declared_coverage": coverage,
         "limitations": limitations,
     }
