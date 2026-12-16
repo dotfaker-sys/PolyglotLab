@@ -209,7 +209,9 @@ def test_mcp_registers_provenance_tool():
     from polyglotlab import mcp_server
     names = [t["name"] for t in mcp_server._TOOLS]
     assert "provenance_scan" in names
-    assert len(mcp_server._TOOLS) == 6
+    # 第 61 轮起加入复现线工具（repro_audit / repro_env），不再写死工具总数；
+    # 本测试只守住"来源工具必须在注册表里"这一事实。
+    assert len(mcp_server._TOOLS) >= 6
 
 
 def test_mcp_provenance_handler_offline(tmp_path):

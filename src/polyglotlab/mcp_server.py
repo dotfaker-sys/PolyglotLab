@@ -124,6 +124,36 @@ _TOOLS: list[dict[str, Any]] = [
             "required": [],
         },
     },
+    {
+        "name": "repro_audit",
+        "description": (
+            "复现一个论文仓库：环境还原度评估 → 声明抽取 → bubblewrap 沙箱执行对照"
+            "（默认无网络）→ 三级结论（REPRODUCED / NOT_REPRODUCIBLE_UNDER_PINNED_ENV"
+            "（环境全量锁定仍不符=实验不可复现的机器证据）/ INCONCLUSIVE_*）→ 可核验报告。"
+            "可选附带来源台账扫描（联网、匿名限流）。"),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "target": {"type": "string", "description": "本地仓库路径或 git URL"},
+                "provenance": {"type": "boolean",
+                               "description": "是否附带来源台账扫描（联网，默认 false）"},
+                "provenance_max_files": {"type": "integer",
+                                         "description": "来源扫描文件上限，默认 60"},
+                "timeout_ms": {"type": "integer",
+                               "description": "单条声明执行上限，默认 180000"},
+            },
+            "required": ["target"],
+        },
+    },
+    {
+        "name": "repro_env",
+        "description": "评估一个仓库的环境还原度（锁格式/精确版本/哈希核验/UNPINNED 如实标注），不执行任何代码。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"repo": {"type": "string", "description": "仓库目录"}},
+            "required": ["repo"],
+        },
+    },
 ]
 
 
@@ -241,6 +271,30 @@ def _tool_provenance_scan(args: dict[str, Any]) -> Any:
     }
 
 
+def _tool_repro_audit(args: dict[str, Any]) -> Any:
+    from .repro import reproduce as _reproduce
+
+    target = str(args.get("target") or "").strip()
+    if not target:
+        return {"status": "INVALID_INPUT", "reason": "target 必填（路径或 git URL）"}
+    rep = _reproduce(target,
+                     do_provenance=bool(args.get("provenance")),
+                     provenance_max_files=int(args.get("provenance_max_files") or 60),
+                     default_timeout_ms=int(args.get("timeout_ms") or 180000))
+    keep = ("status", "conclusion", "target", "fetch", "tree_sha256", "env",
+            "claims", "provenance", "sandbox_backend", "out_dir", "report_json_sha256")
+    return {k: rep.get(k) for k in keep}
+
+
+def _tool_repro_env(args: dict[str, Any]) -> Any:
+    from .repro import envbuild
+
+    repo = str(args.get("repo") or "").strip()
+    if not repo:
+        return {"status": "INVALID_INPUT", "reason": "repo 必填"}
+    return envbuild.analyze(repo)
+
+
 _HANDLERS: dict[str, Callable[[dict[str, Any]], Any]] = {
     "doctor": _tool_doctor,
     "validate_problem": _tool_validate_problem,
@@ -248,6 +302,8 @@ _HANDLERS: dict[str, Callable[[dict[str, Any]], Any]] = {
     "verify_bundle": _tool_verify_bundle,
     "refs": _tool_refs,
     "provenance_scan": _tool_provenance_scan,
+    "repro_audit": _tool_repro_audit,
+    "repro_env": _tool_repro_env,
 }
 
 

@@ -11,14 +11,15 @@ PolyglotLab 是一个把「科研结论必须可复现」当作软件工程问�
 
 | 指标 | 实测值 | 依据 |
 |---|---|---|
-| 测试 | **545 tests / 524 passed / 21 skipped / 0 failures / 0 errors** | JUnit 权威计数；21 项跳过全部带理由（制品缺失/环境边界，非源码缺陷） |
-| 类型 | mypy 1.18.2 严格口径 **50 文件 0 错** | `spikes/round36/mypy_strict.txt`（真跑证据） |
+| 测试 | **573 tests / 552 passed / 21 skipped / 0 failures / 0 errors** | JUnit 权威计数；21 项跳过全部带理由（制品缺失/环境边界，非源码缺陷） |
+| 类型 | mypy 1.18.2 严格口径 **55 文件 0 错** | `spikes/round36/mypy_strict.txt`（真跑证据） |
 | 静态检查 | ruff 0.17.6 **0 项**（`--ignore EXE002`） | `spikes/round36/ruff_*` |
 | 声明门禁 | `check_claim_gate = PASS` | `tools/claim_gate.py` |
 | 后端 | 7 个：native-dfs / z3 4.15.3.0 / ortools 9.15.6755 / native-bfs / souffle 2.5 / cadical 1.7.3+drat-trim / clingo 5.8.3 | `polyglot doctor` |
 | 中等规模基准 | DSJC125.1 k=2 三路径全 UNSAT（V4 机检）；planted-k5-n100 双路径 SAT（V1） | `benchmarks/results/medium_bench_result.json` |
 | CI | GitHub Actions + 本地 `tools/local_ci.sh`（四步全 PASS） | `.github/workflows/ci.yml` |
 | 代码来源台账 | v1：整文件 git blob SHA-1 → SWH 内容已知性；`UNDECLARED_MATCH` 即红旗 | `docs/第六十轮_代码来源台账.md`、`spikes/round60_provenance_scan.json` |
+| **复现线** | v1：环境还原度评估 + 声明抽取 + **bubblewrap 沙箱执行** + 三级结论 + 可核验报告 | `polyglot repro`、`src/polyglotlab/repro/`、`tests/test_round61_repro.py` |
 
 UNSAT 机检能力曲线：DSJC125.5（125 节点/3891 边）k=3..10 全部经 CaDiCaL DRAT +
 drat-trim 独立机检通过（含反例守卫与编码一致性核对）；k≥11 未证明也未排除。
@@ -39,6 +40,7 @@ pip install -e . --no-deps          # 提供 polyglot 命令
 polyglot doctor                      # 环境与 7 后端健康检查
 polyglot compare examples/map-coloring-001.json --text   # 三路径差分，人话摘要
 polyglot reach-compare examples/reach-chain-001.json --text
+polyglot repro path/or/url/to/paper-repo    # 复现一个论文仓库（三级结论 + 报告）
 python -m pytest -q                  # 全量测试（约 40 秒）
 ```
 
@@ -48,6 +50,7 @@ python -m pytest -q                  # 全量测试（约 40 秒）
 > 528 / 507 passed / 21 skipped。要在干净克隆复现完整账本：准备锁定 mypy 1.18.2 环境
 > （见 `tools/bootstrap_env.sh`）后运行 `tools/rebuild_ledger.py`，它会生成仓外回归日志并
 > 重绑全部证据。计数建议用 `pytest --junitxml=…`（pytest 9 的 `-q` 无摘要行）。
+> 第 61 轮起施工机完整口径为 **573 / 552 passed / 21 skipped**。
 
 自然语言入口（可选层：LLM 只做翻译，求解与证据全部本机真实执行）：
 
@@ -59,7 +62,9 @@ polyglot ask "三角形图用三种颜色能着色吗"        # 自动检测问�
 polyglot ask "s 能到达 t 吗" --dry-run          # 只生成问题 JSON 不执行
 ```
 
-真交互式 TUI（OpenTUI + Bun）：
+真交互式 TUI（OpenTUI + Bun）——**第 61 轮起降级为 DEPRECATED_DEMO**：
+MCP 已是交互交付面，TUI 保留为历史演示资产（代码/测试不删、从 CI 解耦，
+无 bun 时测试按设计 skip）：
 
 ```bash
 cd tui && bun install --frozen-lockfile && cd ..
@@ -71,8 +76,22 @@ polyglot ui                          # 需真 TTY；Tab 切面板，jk 选后端
 
 ```bash
 polyglot mcp                         # 或 python -m polyglotlab.mcp_server
-# 暴露 6 个确定性工具：doctor / validate_problem / compare / verify_bundle / refs / provenance_scan
+# 暴露 8 个确定性工具：
+#   doctor / validate_problem / compare / verify_bundle / refs（求解与证据）
+#   provenance_scan（来源线）/ repro_audit / repro_env（复现线）
 ```
+
+复现线（第 61 轮）——给一个论文仓库（路径或 git URL），机器给出三级结论：
+
+```bash
+polyglot repro https://github.com/some/paper-repo         # 复现报告（report.md/json）
+polyglot repro ./repo --provenance                        # 附带来源台账红旗扫描（联网限流）
+```
+
+- `REPRODUCED`：声明全部对上且执行真实发生；
+- `NOT_REPRODUCIBLE_UNDER_PINNED_ENV`：环境为全量精确+哈希锁定仍有不符——**实验声明不可复现的机器证据**；
+- `INCONCLUSIVE_ENV` / `INCONCLUSIVE_EXECUTION`：环境未完整锁定 / 无真实执行——不归因实验方。
+- 执行一律在 bubblewrap 沙箱内（默认无网络）；沙箱不可用即拒绝执行，绝不裸跑。
 
 代码来源台账（来源线 v1）见下文「代码来源审计」一节——审计任意仓库的
 "未声明开源代码"，查询失败如实记 `NOT_QUERIED`，绝不因"没查成"给 PASS。
@@ -200,6 +219,7 @@ docs/                   轮次日志（见下）、施工记录、规范文档
 | 第 58 轮 | CI 门禁 + 中等规模已知真值基准 + 提交绑定/哈希锁 |
 | 第 59 轮 | MCP server（`polyglot mcp`，5 个确定性工具，零依赖 stdio 协议） |
 | 第 60 轮 | 审计修复（干净克隆全绿）+ 代码来源台账（来源线 v1，MCP 第 6 个工具） |
+| 第 61 轮 | 复现线 v1（`polyglot repro`：环境评估/声明对照/沙箱执行/三级结论/报告）+ MCP 8 工具 + TUI 降级 |
 
 ## 许可
 

@@ -45,6 +45,10 @@ APPROVED_SWALLOWS = [
      "pty 读余量时管道关闭属预期；退出后余量已尽力读完，不影响断言"),
     ("benchmarks/medium_bench.py", 118,
      "基准中 adapter.cleanup() 失败不影响已记录的求解结果与证据等级（第 58 轮）"),
+    ("src/polyglotlab/worker/sandbox.py", 133,
+     "超时收割时进程组可能已随 --die-with-parent 退出，killpg 的 ProcessLookupError 属预期竞态（第 61 轮）"),
+    ("src/polyglotlab/worker/sandbox.py", 147,
+     "RLIMIT_NPROC 在部分内核/权限下不可设，跳过该限制并继续其余 rlimit，属诚实降级（第 61 轮）"),
 ]
 
 

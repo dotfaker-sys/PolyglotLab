@@ -1,7 +1,7 @@
 {
   "audits": {
     "ast": {
-      "approved_count": 7,
+      "approved_count": 9,
       "approved_register": [
         {
           "file": "src/polyglotlab/adapters/native_dfs.py",
@@ -42,10 +42,20 @@
           "file": "benchmarks/medium_bench.py",
           "line": 118,
           "reason": "基准中 adapter.cleanup() 失败不影响已记录的求解结果与证据等级（第 58 轮）"
+        },
+        {
+          "file": "src/polyglotlab/worker/sandbox.py",
+          "line": 133,
+          "reason": "超时收割时进程组可能已随 --die-with-parent 退出，killpg 的 ProcessLookupError 属预期竞态（第 61 轮）"
+        },
+        {
+          "file": "src/polyglotlab/worker/sandbox.py",
+          "line": 147,
+          "reason": "RLIMIT_NPROC 在部分内核/权限下不可设，跳过该限制并继续其余 rlimit，属诚实降级（第 61 轮）"
         }
       ],
       "counts": {
-        "EXCEPT_PASS": 7
+        "EXCEPT_PASS": 9
       },
       "findings": [
         {
@@ -80,6 +90,18 @@
         },
         {
           "approved": true,
+          "file": "src/polyglotlab/worker/sandbox.py",
+          "kind": "EXCEPT_PASS",
+          "line": 133
+        },
+        {
+          "approved": true,
+          "file": "src/polyglotlab/worker/sandbox.py",
+          "kind": "EXCEPT_PASS",
+          "line": 147
+        },
+        {
+          "approved": true,
           "file": "tests/test_tui.py",
           "kind": "EXCEPT_PASS",
           "line": 169
@@ -96,11 +118,11 @@
       "unapproved": []
     },
     "contract": {
-      "actual_src_py_files": 50,
+      "actual_src_py_files": 55,
       "claim_checked_fields": null,
       "claim_regression_passed": 524,
       "current_fact": "当前严格口径真跑文件数与源码树一致",
-      "current_mypy_reported_files": 50,
+      "current_mypy_reported_files": 55,
       "history_note": "第 36 轮：旧 L0 证据 24 文件、无 --check-untyped-defs，真跑暴露 15 错并修净至 41 文件。该段是历史，不是当前结论。",
       "l0_mypy_reported_files_historical": 24,
       "policy": "检测到证据过期必须让 overall_status FAIL；第 36–41 轮曾把 stale_evidence 只写进报告却仍 PASS，本轮修正。",
@@ -112,13 +134,13 @@
       "error_count": 0,
       "error_lines": [],
       "evidence_file": "spikes/round36/mypy_strict.txt",
-      "evidence_sha256": "cd9c340faf049f23b702d9a64d1ac922e06d74db0f0721886b346ae6282a3aad",
-      "files_checked_reported": 50,
+      "evidence_sha256": "8e71d79dbad0b69ea084d2b82ffa1e884da682da321d892911c2549f0a4a4d72",
+      "files_checked_reported": 55,
       "history_note": "第 36 轮曾暴露 15 个类型错误并真修；旧 24 文件快照为历史事件。",
       "mypy_version": "mypy 1.18.2 (compiled: yes)",
       "note": "第 42 轮：审查器真跑严格口径并要求 reported == 真实源码数；第 36 轮的 41 文件旧快照按只追加不改写保留在 L0 汇总里，不作为当前结论。",
-      "result_line": "Success: no issues found in 50 source files",
-      "source_files_in_tree": 50,
+      "result_line": "Success: no issues found in 55 source files",
+      "source_files_in_tree": 55,
       "status": "PASS"
     },
     "ruff": {

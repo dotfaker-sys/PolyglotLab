@@ -592,6 +592,15 @@ def main(argv=None) -> int:
     pa.add_argument("--seed", type=int, default=20261207)
     pa.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     pa.add_argument("--out", default=DEFAULT_OUT)
+    # 第 61 轮：复现线入口（论文仓库 → 环境评估/声明对照/三级结论/报告）
+    prep = sub.add_parser("repro", help="复现一个论文仓库：环境评估→声明对照→三级结论→报告")
+    prep.add_argument("target", help="本地仓库路径或 git URL")
+    prep.add_argument("--out", default="runs_workspace/repro")
+    prep.add_argument("--provenance", action="store_true",
+                      help="附带来源台账扫描（联网；匿名限流，建议 --provenance-max-files 控制）")
+    prep.add_argument("--provenance-max-files", type=int, default=60)
+    prep.add_argument("--timeout-ms", type=int, default=180000)
+    prep.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
 
     try:
@@ -793,6 +802,21 @@ def main(argv=None) -> int:
             else:
                 print(_compare_text_summary(problem_path, cmp_out))
                 print(f"provenance: {os.path.join(ask_dir, 'nl_provenance.json')}")
+            return 0
+        elif args.cmd == "repro":
+            from .repro import reproduce as _reproduce
+            rep = _reproduce(args.target, out_root=args.out,
+                             do_provenance=args.provenance,
+                             provenance_max_files=args.provenance_max_files,
+                             default_timeout_ms=args.timeout_ms)
+            if args.json:
+                print(json.dumps(rep, ensure_ascii=False, indent=2, default=str))
+            else:
+                print(f"结论: {rep.get('conclusion')}")
+                print(f"报告: {rep.get('out_dir')}/report.md")
+                if rep.get("status") == "ERROR":
+                    print(f"错误: {rep.get('error')}")
+                    return 1
             return 0
     except ProblemValidationError as exc:
         print(json.dumps({"status": "INVALID_INPUT", "diagnostics": exc.diagnostics},
