@@ -125,6 +125,11 @@ _TOOLS: list[dict[str, Any]] = [
                                           "（抓改过的代码：规范化行序列相似度 ≥ 阈值且无声明 = 红旗）"},
                 "similarity_threshold": {"type": "number",
                                          "description": "相似度阈值，默认 0.8（0.7 更严）"},
+                "engine": {"type": "string", "enum": ["swh", "scanoss"],
+                           "description": "精确匹配引擎：swh（默认，SWH 字节匹配）或 scanoss"
+                                          "（调用 SCANOSS 官方扫描器做片段级匹配；需 pip install scanoss，"
+                                          "联网、匿名限流；无 key/限流时如实 NOT_QUERIED）"},
+                "scanoss_timeout": {"type": "integer", "description": "scanoss 扫描超时秒数，默认 180"},
             },
             "required": [],
         },
@@ -252,6 +257,13 @@ def _tool_refs(args: dict[str, Any]) -> Any:
 
 
 def _tool_provenance_scan(args: dict[str, Any]) -> Any:
+    path_check = str(args.get("path") or str(ROOT))
+    if not os.path.isdir(path_check):
+        return {"status": "INVALID_INPUT", "reason": f"目录不存在: {path_check!r}"}
+    if str(args.get("engine") or "swh") == "scanoss":
+        from .layers import scanoss_engine
+        return scanoss_engine.scan(path_check,
+                                   timeout_s=int(args.get("scanoss_timeout") or 180))
     from .layers import provenance
 
     path = str(args.get("path") or str(ROOT))

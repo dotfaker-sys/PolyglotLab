@@ -11,8 +11,8 @@ PolyglotLab 是一个把「科研结论必须可复现」当作软件工程问�
 
 | 指标 | 实测值 | 依据 |
 |---|---|---|
-| 测试 | **583 tests / 562 passed / 21 skipped / 0 failures / 0 errors** | JUnit 权威计数；21 项跳过全部带理由（制品缺失/环境边界，非源码缺陷） |
-| 类型 | mypy 1.18.2 严格口径 **56 文件 0 错** | `spikes/round36/mypy_strict.txt`（真跑证据） |
+| 测试 | **590 tests / 569 passed / 21 skipped / 0 failures / 0 errors** | JUnit 权威计数；21 项跳过全部带理由（制品缺失/环境边界，非源码缺陷） |
+| 类型 | mypy 1.18.2 严格口径 **57 文件 0 错** | `spikes/round36/mypy_strict.txt`（真跑证据） |
 | 静态检查 | ruff 0.17.6 **0 项**（`--ignore EXE002`） | `spikes/round36/ruff_*` |
 | 声明门禁 | `check_claim_gate = PASS` | `tools/claim_gate.py` |
 | 后端 | 7 个：native-dfs / z3 4.15.3.0 / ortools 9.15.6755 / native-bfs / souffle 2.5 / cadical 1.7.3+drat-trim / clingo 5.8.3 | `polyglot doctor` |
@@ -50,7 +50,7 @@ python -m pytest -q                  # 全量测试（约 40 秒）
 > 528 / 507 passed / 21 skipped。要在干净克隆复现完整账本：准备锁定 mypy 1.18.2 环境
 > （见 `tools/bootstrap_env.sh`）后运行 `tools/rebuild_ledger.py`，它会生成仓外回归日志并
 > 重绑全部证据。计数建议用 `pytest --junitxml=…`（pytest 9 的 `-q` 无摘要行）。
-> 第 62 轮起施工机完整口径为 **583 / 562 passed / 21 skipped**。
+> 第 63 轮起施工机完整口径为 **590 / 569 passed / 21 skipped**。
 
 自然语言入口（可选层：LLM 只做翻译，求解与证据全部本机真实执行）：
 
@@ -88,11 +88,14 @@ polyglot repro https://github.com/some/paper-repo         # 复现报告（repor
 polyglot repro ./repo --provenance                        # 附带来源台账红旗扫描（联网限流）
 ```
 
-来源审计的"改过的代码"判定（第 62 轮，相似度层）：
+来源审计的"改过的代码"判定（第 62 轮，相似度层；第 63 轮起可换用成熟引擎）：
 
 ```bash
 polyglot provenance ./repo --corpus /path/to/oss-corpus \
-  --similarity-threshold 0.8          # 规范化行序列相似度 ≥0.8 且无声明 = UNDECLARED_SIMILAR 红旗
+  --similarity-threshold 0.8          # 离线兜底：规范化行序列相似度 ≥0.8 且无声明 = 红旗
+polyglot provenance ./repo --engine scanoss   # 成熟引擎：SCANOSS 官方扫描器（片段级；
+                                              # 需 pip install scanoss==1.54.3，联网/可配 key；
+                                              # 无 key 或限流时如实 NOT_QUERIED）
 ```
 
 复现支持数字型论文声明（`repro.claims.json` 的 `numeric` 种类）：命令输出按确定性
@@ -231,6 +234,7 @@ docs/                   轮次日志（见下）、施工记录、规范文档
 | 第 60 轮 | 审计修复（干净克隆全绿）+ 代码来源台账（来源线 v1，MCP 第 6 个工具） |
 | 第 61 轮 | 复现线 v1（`polyglot repro`：环境评估/声明对照/沙箱执行/三级结论/报告）+ MCP 8 工具 + TUI 降级 |
 | 第 62 轮 | 来源线相似度层（抓改过的代码，阈值可配）+ 论文数字复现（numeric 声明） |
+| 第 63 轮 | 不成熟盘点与开源替换：片段匹配改接 **SCANOSS 官方扫描器**（MIT，可选 extra），未换项列明触发条件 |
 
 ## 许可
 

@@ -570,6 +570,11 @@ def main(argv=None) -> int:
     pprov.add_argument("--similarity-threshold", type=float, default=0.8,
                        help="相似度阈值（默认 0.8；0.7 更严）")
     pprov.add_argument("--similarity-min-lines", type=int, default=15)
+    pprov.add_argument("--engine", choices=["swh", "scanoss"], default="swh",
+                       help="精确匹配引擎：swh=Software Heritage 字节匹配（默认）；"
+                            "scanoss=调用 SCANOSS 官方扫描器（片段级，需 pip install scanoss，"
+                            "联网且受匿名限流；配置 SCANOSS_API_KEY 可提高额度）")
+    pprov.add_argument("--scanoss-timeout", type=int, default=180)
     # 第 33 轮：第三层工作包统一入口（43 章 II–V / 14 / 18 / 23 / 45 / 46）
     pl3 = sub.add_parser("l3", help="第三层工作包（白皮书 v1.7 中长期路线）")
     pl3.add_argument("action", choices=[
@@ -711,6 +716,11 @@ def main(argv=None) -> int:
             print(json.dumps(_l3(args), ensure_ascii=False, indent=2, default=str))
             return 0
         elif args.cmd == "provenance":
+            if getattr(args, "engine", "swh") == "scanoss":
+                from .layers import scanoss_engine as _scanoss
+                led = _scanoss.scan(args.repo, timeout_s=args.scanoss_timeout)
+                print(json.dumps(led, ensure_ascii=False, indent=2))
+                return 0 if led.get("status") in ("OK",) else 1
             from .layers import provenance as _prov
             from .layers import similarity as _sim
             offline = args.offline

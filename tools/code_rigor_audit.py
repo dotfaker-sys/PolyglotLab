@@ -49,6 +49,10 @@ APPROVED_SWALLOWS = [
      "超时收割时进程组可能已随 --die-with-parent 退出，killpg 的 ProcessLookupError 属预期竞态（第 61 轮）"),
     ("src/polyglotlab/worker/sandbox.py", 147,
      "RLIMIT_NPROC 在部分内核/权限下不可设，跳过该限制并继续其余 rlimit，属诚实降级（第 61 轮）"),
+    ("src/polyglotlab/layers/scanoss_engine.py", 107,
+     "扫描器临时 JSON 输出文件的清理失败不影响已映射的台账结果（第 63 轮）"),
+    ("tests/test_round63_scanoss.py", 117,
+     "测试内 CLI --help 通过 SystemExit 退出属 argparse 正常行为（第 63 轮）"),
 ]
 
 
