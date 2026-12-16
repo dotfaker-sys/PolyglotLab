@@ -564,6 +564,12 @@ def main(argv=None) -> int:
                        help="两次查询间隔秒数（匿名限流保护）")
     pprov.add_argument("--max-files", type=int, default=1500)
     pprov.add_argument("--out", default=None, help="写出全量台账 JSON 的路径")
+    # 第 62 轮：相似度判定（抓"改过的开源代码"）
+    pprov.add_argument("--corpus", action="append", default=None, metavar="DIR",
+                       help="本地开源源码语料目录（可多次给出）；给出则启用相似度红绿灯")
+    pprov.add_argument("--similarity-threshold", type=float, default=0.8,
+                       help="相似度阈值（默认 0.8；0.7 更严）")
+    pprov.add_argument("--similarity-min-lines", type=int, default=15)
     # 第 33 轮：第三层工作包统一入口（43 章 II–V / 14 / 18 / 23 / 45 / 46）
     pl3 = sub.add_parser("l3", help="第三层工作包（白皮书 v1.7 中长期路线）")
     pl3.add_argument("action", choices=[
@@ -706,18 +712,27 @@ def main(argv=None) -> int:
             return 0
         elif args.cmd == "provenance":
             from .layers import provenance as _prov
+            from .layers import similarity as _sim
             offline = args.offline
             client = None if offline else _prov.SwhClient(delay_seconds=args.delay)
             ledger = _prov.scan(args.repo, client=client, offline_ledger=offline,
                                 max_files=args.max_files)
+            payload: dict = {"verdict": ledger["verdict"], "mode": ledger["mode"],
+                             "summary": ledger["summary"], "flags": ledger["flags"],
+                             "declared_roots": ledger["declared_roots"],
+                             "corpus": ledger["corpus"],
+                             "limitations": ledger["limitations"]}
+            if args.corpus:
+                sim = _sim.scan_similarity(
+                    args.repo, args.corpus,
+                    threshold=args.similarity_threshold,
+                    min_lines=args.similarity_min_lines)
+                payload["similarity"] = sim
+                if payload["verdict"] == "PASS" and sim["verdict"] == "FLAGS_FOUND":
+                    payload["verdict"] = "FLAGS_FOUND"
             if args.out:
                 _prov.write_ledger(ledger, args.out)
-            print(json.dumps({"verdict": ledger["verdict"], "mode": ledger["mode"],
-                              "summary": ledger["summary"], "flags": ledger["flags"],
-                              "declared_roots": ledger["declared_roots"],
-                              "corpus": ledger["corpus"],
-                              "limitations": ledger["limitations"]},
-                             ensure_ascii=False, indent=2))
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
         elif args.cmd == "refs":
             card = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
                                 "backend-references", f"{args.backend}.yaml")

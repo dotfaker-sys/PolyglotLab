@@ -95,7 +95,7 @@ def _load_manifest_claims(repo: Path) -> tuple[list[dict[str, Any]], dict[str, A
     good: list[dict[str, Any]] = []
     for c in claims:
         if not isinstance(c, dict) or not c.get("id") or c.get("kind") not in (
-                "pytest_counts", "command_exit"):
+                "pytest_counts", "command_exit", "numeric"):
             continue
         good.append({**c, "source": "manifest"})
     return good, {"source": "manifest", "schema": d.get("schema"), "count": len(good)}
@@ -176,6 +176,25 @@ def run_claim(claim: dict[str, Any], *, workdir: str, chdir: str,
     if r["status"] == "TIMEOUT":
         return {**base, "reason": "执行超预算（TIMEOUT 不推断结论）"}
     actual: dict[str, Any] | None
+    if claim["kind"] == "numeric":
+        # 论文数字复现通道：命令 stdout 中按确定性 regex 抽取数值，按容差对照。
+        expect = claim.get("expected") or {}
+        rx = str(expect.get("regex") or "")
+        val = expect.get("value")
+        tol = float(expect.get("tolerance") or 0.0)
+        if not rx or val is None:
+            return {**base, "reason": "numeric 声明缺少 expected.regex/value"}
+        m = re.search(rx, str(r.get("stdout_tail") or ""))
+        try:
+            got = float(m.group(1)) if m else None
+        except (IndexError, ValueError):
+            got = None
+        if got is None:
+            return {**base, "actual": None,
+                    "reason": "命令输出中未按 regex 抽到数值（见 stdout 哈希留证）"}
+        verdict = "MATCH" if abs(got - float(val)) <= tol else "MISMATCH"
+        return {**base, "actual": {"value": got},
+                "verdict": verdict, "reason": ""}
     if claim["kind"] == "pytest_counts":
         jp = Path(workdir) / chdir / JUNIT_NAME
         actual = junit_counts(jp)

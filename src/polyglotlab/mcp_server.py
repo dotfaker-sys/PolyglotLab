@@ -120,6 +120,11 @@ _TOOLS: list[dict[str, Any]] = [
                                   "description": "两次查询间隔秒数，默认 1.0（匿名限流保护）"},
                 "max_files": {"type": "integer",
                               "description": "最多扫描文件数，默认 300（避免长时间阻塞）"},
+                "corpus": {"type": "array", "items": {"type": "string"},
+                           "description": "本地开源源码语料目录列表；给出则启用相似度判定"
+                                          "（抓改过的代码：规范化行序列相似度 ≥ 阈值且无声明 = 红旗）"},
+                "similarity_threshold": {"type": "number",
+                                         "description": "相似度阈值，默认 0.8（0.7 更严）"},
             },
             "required": [],
         },
@@ -258,7 +263,7 @@ def _tool_provenance_scan(args: dict[str, Any]) -> Any:
     client = None if offline else provenance.SwhClient(delay_seconds=delay)
     ledger = provenance.scan(path, client=client, offline_ledger=offline,
                              max_files=int(args.get("max_files") or 300))
-    return {
+    out: dict[str, Any] = {
         "status": "OK",
         "verdict": ledger["verdict"],
         "mode": ledger["mode"],
@@ -269,6 +274,25 @@ def _tool_provenance_scan(args: dict[str, Any]) -> Any:
         "limitations": ledger["limitations"],
         "note": "全量逐文件台账请用 CLI：polyglot provenance <repo> --out ledger.json",
     }
+    corpus = args.get("corpus") or None
+    if corpus:
+        from .layers import similarity
+        dirs = [str(x) for x in corpus] if isinstance(corpus, list) else [str(corpus)]
+        thr_raw = args.get("similarity_threshold")
+        sim = similarity.scan_similarity(
+            path, dirs, threshold=float(thr_raw) if thr_raw is not None else 0.8)
+        out["similarity"] = {
+            "verdict": sim["verdict"], "threshold": sim["threshold"],
+            "files_compared": sim["files_compared"],
+            "corpus_files": sim["corpus"]["files"],
+            "counts": sim["counts"],
+            "flags": [{"path": f["path"], "similarity": f["similarity"],
+                       "corpus": f["corpus"]} for f in sim["flags"][:50]],
+            "limitations": sim["limitations"],
+        }
+        if out["verdict"] == "PASS" and sim["verdict"] == "FLAGS_FOUND":
+            out["verdict"] = "FLAGS_FOUND"
+    return out
 
 
 def _tool_repro_audit(args: dict[str, Any]) -> Any:
