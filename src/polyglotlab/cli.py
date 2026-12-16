@@ -554,6 +554,16 @@ def main(argv=None) -> int:
     pwr.add_argument("--seed", type=int, default=20261207)
     pwr.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
     pwr.add_argument("--out", default=DEFAULT_OUT)
+    # 第 60 轮：代码来源台账（来源线 v1）
+    pprov = sub.add_parser("provenance",
+                           help="代码来源台账：审计任意仓库的未声明开源代码（第 60 轮）")
+    pprov.add_argument("repo", nargs="?", default=".")
+    pprov.add_argument("--offline", default=None, metavar="LEDGER",
+                       help="按既有台账离线重放（不联网）")
+    pprov.add_argument("--delay", type=float, default=1.0,
+                       help="两次查询间隔秒数（匿名限流保护）")
+    pprov.add_argument("--max-files", type=int, default=1500)
+    pprov.add_argument("--out", default=None, help="写出全量台账 JSON 的路径")
     # 第 33 轮：第三层工作包统一入口（43 章 II–V / 14 / 18 / 23 / 45 / 46）
     pl3 = sub.add_parser("l3", help="第三层工作包（白皮书 v1.7 中长期路线）")
     pl3.add_argument("action", choices=[
@@ -685,6 +695,20 @@ def main(argv=None) -> int:
         elif args.cmd == "l3":
             print(json.dumps(_l3(args), ensure_ascii=False, indent=2, default=str))
             return 0
+        elif args.cmd == "provenance":
+            from .layers import provenance as _prov
+            offline = args.offline
+            client = None if offline else _prov.SwhClient(delay_seconds=args.delay)
+            ledger = _prov.scan(args.repo, client=client, offline_ledger=offline,
+                                max_files=args.max_files)
+            if args.out:
+                _prov.write_ledger(ledger, args.out)
+            print(json.dumps({"verdict": ledger["verdict"], "mode": ledger["mode"],
+                              "summary": ledger["summary"], "flags": ledger["flags"],
+                              "declared_roots": ledger["declared_roots"],
+                              "corpus": ledger["corpus"],
+                              "limitations": ledger["limitations"]},
+                             ensure_ascii=False, indent=2))
         elif args.cmd == "refs":
             card = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
                                 "backend-references", f"{args.backend}.yaml")

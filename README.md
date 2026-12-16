@@ -7,17 +7,18 @@ PolyglotLab 是一个把「科研结论必须可复现」当作软件工程问�
 
 当前覆盖两个问题族：**图着色**（判定）与**关系可达性**（判定）。
 
-## 当前状态（as-of 2026-12-16，第 59 轮）
+## 当前状态（as-of 2026-12-16，第 61 轮）
 
 | 指标 | 实测值 | 依据 |
 |---|---|---|
-| 测试 | **528 tests / 507 passed / 21 skipped / 0 failures / 0 errors** | JUnit 权威计数；21 项跳过全部带理由（制品缺失/环境边界，非源码缺陷） |
-| 类型 | mypy 1.18.2 严格口径 **49 文件 0 错** | `spikes/round36/mypy_strict.txt`（真跑证据） |
+| 测试 | **545 tests / 524 passed / 21 skipped / 0 failures / 0 errors** | JUnit 权威计数；21 项跳过全部带理由（制品缺失/环境边界，非源码缺陷） |
+| 类型 | mypy 1.18.2 严格口径 **50 文件 0 错** | `spikes/round36/mypy_strict.txt`（真跑证据） |
 | 静态检查 | ruff 0.17.6 **0 项**（`--ignore EXE002`） | `spikes/round36/ruff_*` |
 | 声明门禁 | `check_claim_gate = PASS` | `tools/claim_gate.py` |
 | 后端 | 7 个：native-dfs / z3 4.15.3.0 / ortools 9.15.6755 / native-bfs / souffle 2.5 / cadical 1.7.3+drat-trim / clingo 5.8.3 | `polyglot doctor` |
 | 中等规模基准 | DSJC125.1 k=2 三路径全 UNSAT（V4 机检）；planted-k5-n100 双路径 SAT（V1） | `benchmarks/results/medium_bench_result.json` |
 | CI | GitHub Actions + 本地 `tools/local_ci.sh`（四步全 PASS） | `.github/workflows/ci.yml` |
+| 代码来源台账 | v1：整文件 git blob SHA-1 → SWH 内容已知性；`UNDECLARED_MATCH` 即红旗 | `docs/第六十轮_代码来源台账.md`、`spikes/round60_provenance_scan.json` |
 
 UNSAT 机检能力曲线：DSJC125.5（125 节点/3891 边）k=3..10 全部经 CaDiCaL DRAT +
 drat-trim 独立机检通过（含反例守卫与编码一致性核对）；k≥11 未证明也未排除。
@@ -70,8 +71,11 @@ polyglot ui                          # 需真 TTY；Tab 切面板，jk 选后端
 
 ```bash
 polyglot mcp                         # 或 python -m polyglotlab.mcp_server
-# 暴露 5 个确定性工具：doctor / validate_problem / compare / verify_bundle / refs
+# 暴露 6 个确定性工具：doctor / validate_problem / compare / verify_bundle / refs / provenance_scan
 ```
+
+代码来源台账（来源线 v1）见下文「代码来源审计」一节——审计任意仓库的
+"未声明开源代码"，查询失败如实记 `NOT_QUERIED`，绝不因"没查成"给 PASS。
 
 在 Qoder 中的注册示例（用户级 MCP 配置）：
 
@@ -79,6 +83,23 @@ polyglot mcp                         # 或 python -m polyglotlab.mcp_server
 {"command": "wsl.exe",
  "args": ["-d", "Ubuntu", "--", "bash", "/home/administrator/projects/polyglotlab-mcp.sh"]}
 ```
+
+## 代码来源审计（第 60 轮 · 来源线 v1）
+
+对**任意仓库目录**审计「用了公开代码却没声明」——每个文件要么自己写、
+要么带声明证据，否则是机器可核验的红旗：
+
+```bash
+polyglot provenance .                                  # 扫描当前仓库（SWH 公共内容端点）
+polyglot provenance path/to/repo --out ledger.json     # 输出全量台账
+polyglot provenance . --offline ledger.json            # 按台账离线重放（不联网）
+```
+
+口径：`SELF_WRITTEN`（档案库未知该内容）/ `DECLARED_UPSTREAM`（vendored 目录带
+LICENSE/SHA256SUMS 证据）/ `UNDECLARED_MATCH`（红旗）/ 待复核；查询失败一律记
+`NOT_QUERIED`，verdict 不会是 PASS。v1 只做整文件级精确匹配，不做相似度猜测；
+匿名限流 120 次/小时（`POLYGLOTLAB_SWH_TOKEN` 可升 1200），台账如实记录查询窗口
+并支持离线重放。详见 `docs/第六十轮_代码来源台账.md`。
 
 MCP 场景下外层 AI 就是前端的翻译层，服务端只提供确定性的执行与证据工具——
 AI 组织参数，证据永远来自本机真实执行。
@@ -178,6 +199,7 @@ docs/                   轮次日志（见下）、施工记录、规范文档
 | 第 57 轮 | 自然语言入口 + 人类可读摘要（`polyglot ask`） |
 | 第 58 轮 | CI 门禁 + 中等规模已知真值基准 + 提交绑定/哈希锁 |
 | 第 59 轮 | MCP server（`polyglot mcp`，5 个确定性工具，零依赖 stdio 协议） |
+| 第 60 轮 | 审计修复（干净克隆全绿）+ 代码来源台账（来源线 v1，MCP 第 6 个工具） |
 
 ## 许可
 

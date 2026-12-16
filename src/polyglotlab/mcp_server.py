@@ -8,6 +8,7 @@
   compare          全后端求解 + 多路径差分 + 独立验证（SAT 逐边 V1 / UNSAT DRAT V4）
   verify_bundle    重放校验 Experiment Bundle（输入/输出/哈希）
   refs             读取组件 Evidence Card（G2 证据卡原文）
+  provenance_scan  代码来源台账（第 60 轮）：逐文件比对公开语料，未声明开源代码 = 红旗
 
 诚实边界：工具输出来自本机真实执行；未安装的后端如实报 UNAVAILABLE；
 差分不做速度排名；本服务不接入任何 LLM，也不产生任何"AI 生成的结论"。
@@ -99,6 +100,28 @@ _TOOLS: list[dict[str, Any]] = [
                 "backend": {"type": "string", "description": "如 z3 / ortools / souffle / cadical"},
             },
             "required": ["backend"],
+        },
+    },
+    {
+        "name": "provenance_scan",
+        "description": (
+            "代码来源台账（来源线）：逐文件计算 git blob SHA-1 并查询 Software Heritage "
+            "公开语料，结合仓库 vendored 目录的许可/清单证据判定四级来源状态"
+            "（SELF_WRITTEN / DECLARED_UPSTREAM / UNDECLARED_MATCH 红旗 / 待复核）。"
+            "查询失败记 NOT_QUERIED，verdict 不会因此为 PASS。不做 AI 相似度猜测。"),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string",
+                         "description": "本机仓库目录（默认 PolyglotLab 根）"},
+                "offline_ledger": {"type": "string",
+                                   "description": "既有台账 JSON 路径：离线重放，不联网"},
+                "delay_seconds": {"type": "number",
+                                  "description": "两次查询间隔秒数，默认 1.0（匿名限流保护）"},
+                "max_files": {"type": "integer",
+                              "description": "最多扫描文件数，默认 300（避免长时间阻塞）"},
+            },
+            "required": [],
         },
     },
 ]
@@ -193,12 +216,38 @@ def _tool_refs(args: dict[str, Any]) -> Any:
             "card": card.read_text(encoding="utf-8")}
 
 
+def _tool_provenance_scan(args: dict[str, Any]) -> Any:
+    from .layers import provenance
+
+    path = str(args.get("path") or str(ROOT))
+    if not os.path.isdir(path):
+        return {"status": "INVALID_INPUT", "reason": f"目录不存在: {path!r}"}
+    offline = args.get("offline_ledger") or None
+    delay_raw = args.get("delay_seconds")
+    delay = float(delay_raw) if delay_raw is not None else 1.0
+    client = None if offline else provenance.SwhClient(delay_seconds=delay)
+    ledger = provenance.scan(path, client=client, offline_ledger=offline,
+                             max_files=int(args.get("max_files") or 300))
+    return {
+        "status": "OK",
+        "verdict": ledger["verdict"],
+        "mode": ledger["mode"],
+        "summary": ledger["summary"],
+        "flags": ledger["flags"],
+        "declared_roots": ledger["declared_roots"],
+        "corpus": ledger["corpus"],
+        "limitations": ledger["limitations"],
+        "note": "全量逐文件台账请用 CLI：polyglot provenance <repo> --out ledger.json",
+    }
+
+
 _HANDLERS: dict[str, Callable[[dict[str, Any]], Any]] = {
     "doctor": _tool_doctor,
     "validate_problem": _tool_validate_problem,
     "compare": _tool_compare,
     "verify_bundle": _tool_verify_bundle,
     "refs": _tool_refs,
+    "provenance_scan": _tool_provenance_scan,
 }
 
 

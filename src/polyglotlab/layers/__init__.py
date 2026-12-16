@@ -14,6 +14,7 @@ from . import (
                events,
                fuzz,
                perf,
+               provenance,
                registry,
                scheduler,
                science,
@@ -23,5 +24,5 @@ from . import (
 )
 
 __all__ = ["adapter_sdk", "benchmark", "cache", "dataset", "egraph", "events",
-           "fuzz", "perf", "registry", "scheduler", "science", "semantic",
-           "warehouse", "workbench"]
+           "fuzz", "perf", "provenance", "registry", "scheduler", "science",
+           "semantic", "warehouse", "workbench"]
