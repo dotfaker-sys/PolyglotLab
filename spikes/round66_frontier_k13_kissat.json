@@ -80,6 +80,25 @@
       "got_total": 60468,
       "want_total": 60468,
       "status": "PASS"
+    },
+    "solve": {
+      "status": "UNSAT",
+      "returncode": 20,
+      "wall_seconds": 1717.846,
+      "proof_bytes": 3610472408
+    },
+    "check": {
+      "drat_verified": false,
+      "core_summary": null,
+      "drat_timed_out": true,
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.051
+      }
     }
-  }
+  },
+  "verdict": "UNSAT_PROOF_CHECK_FAILED"
 }
