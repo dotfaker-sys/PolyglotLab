@@ -569,6 +569,7 @@ def main(argv=None) -> int:
     pl3.add_argument("--out-dir", default=None)
     # 7.3：JSON Lines 计算核心 + polyglot ui 真交互式终端入口
     sub.add_parser("rpc", help="JSONL Compute Core over stdio（供 TUI 调用）")
+    sub.add_parser("mcp", help="MCP server over stdio（供 AI 助手直接调用证据链工具）")
     pui = sub.add_parser("ui", help="进入 OpenTUI 真交互式终端工作台（需要 TTY）")
     pui.add_argument("--problem", default="examples/map-coloring-001.json")
     # 第 57 轮：自然语言入口（可选层；LLM 只做翻译，证据仍来自本机真实执行）
@@ -650,6 +651,9 @@ def main(argv=None) -> int:
             # stdout 是 JSONL 协议流，绝不写别的；诊断日志走 stderr
             return serve_rpc(root=os.path.dirname(os.path.dirname(
                 os.path.dirname(os.path.abspath(__file__)))))
+        elif args.cmd == "mcp":
+            from .mcp_server import serve as serve_mcp
+            return serve_mcp()
         elif args.cmd == "ui":
             import shutil
             import subprocess

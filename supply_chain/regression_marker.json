@@ -4,9 +4,9 @@
   "regression_errors": 0,
   "regression_failed": 0,
   "regression_log": "PolyglotLab_最终回归日志.txt",
-  "regression_log_sha256": "b2815c06bb3fa1561308bebe024a7370e9bed7881ceec6c5c8dcadf68835da47",
-  "regression_passed": 501,
+  "regression_log_sha256": "50dec54e33640f0c24073622ac3c8e9f0b0b397658b9ad8aaa05ba6e933dd143",
+  "regression_passed": 507,
   "schema": "polyglotlab-regression-marker/1.0",
-  "source_tree_py_files": 134,
-  "source_tree_sha256": "51026d14bc4c1e0c82421762d344f17f1b4fc20156769bf037537bac78b372bc"
+  "source_tree_py_files": 136,
+  "source_tree_sha256": "3b5e5b47bc6a3658d05c092a115614d05b137416d696787d00dae55a713f4506"
 }

@@ -7,12 +7,12 @@ PolyglotLab 是一个把「科研结论必须可复现」当作软件工程问�
 
 当前覆盖两个问题族：**图着色**（判定）与**关系可达性**（判定）。
 
-## 当前状态（as-of 2026-12-16，第 58 轮）
+## 当前状态（as-of 2026-12-16，第 59 轮）
 
 | 指标 | 实测值 | 依据 |
 |---|---|---|
-| 测试 | **522 tests / 501 passed / 21 skipped / 0 failures / 0 errors** | JUnit 权威计数；21 项跳过全部带理由（制品缺失/环境边界，非源码缺陷） |
-| 类型 | mypy 1.18.2 严格口径 **48 文件 0 错** | `spikes/round36/mypy_strict.txt`（真跑证据） |
+| 测试 | **528 tests / 507 passed / 21 skipped / 0 failures / 0 errors** | JUnit 权威计数；21 项跳过全部带理由（制品缺失/环境边界，非源码缺陷） |
+| 类型 | mypy 1.18.2 严格口径 **49 文件 0 错** | `spikes/round36/mypy_strict.txt`（真跑证据） |
 | 静态检查 | ruff 0.17.6 **0 项**（`--ignore EXE002`） | `spikes/round36/ruff_*` |
 | 声明门禁 | `check_claim_gate = PASS` | `tools/claim_gate.py` |
 | 后端 | 7 个：native-dfs / z3 4.15.3.0 / ortools 9.15.6755 / native-bfs / souffle 2.5 / cadical 1.7.3+drat-trim / clingo 5.8.3 | `polyglot doctor` |
@@ -58,6 +58,24 @@ cd tui && bun install --frozen-lockfile && cd ..
 polyglot ui                          # 需真 TTY；Tab 切面板，jk 选后端，Enter 执行
 ```
 
+作为 **MCP server** 接入 AI 助手（Qoder / Claude 等任意 stdio MCP 客户端；
+零第三方依赖的 JSON-RPC over stdio 实现）：
+
+```bash
+polyglot mcp                         # 或 python -m polyglotlab.mcp_server
+# 暴露 5 个确定性工具：doctor / validate_problem / compare / verify_bundle / refs
+```
+
+在 Qoder 中的注册示例（用户级 MCP 配置）：
+
+```json
+{"command": "wsl.exe",
+ "args": ["-d", "Ubuntu", "--", "bash", "/home/administrator/projects/polyglotlab-mcp.sh"]}
+```
+
+MCP 场景下外层 AI 就是前端的翻译层，服务端只提供确定性的执行与证据工具——
+AI 组织参数，证据永远来自本机真实执行。
+
 ## 工作方式
 
 ```
@@ -100,8 +118,9 @@ BFS 补成路径见证并标 `witness_source`（不伪装成后端原生输出�
 
 ```
 src/polyglotlab/        求解本体：frontend→ir→adapters(7 后端)→diff→verifier→report
-  cli.py                polyglot 入口（doctor/validate/compile/run/compare/ask/rpc/ui/l3…）
+  cli.py                polyglot 入口（doctor/validate/compile/run/compare/ask/rpc/mcp/ui/l3…）
   nl.py                 自然语言入口（可选层，零新增依赖，LLM 只做翻译）
+  mcp_server.py         MCP server（AI 助手直接调用证据链工具，纯标准库 stdio 协议）
   rpc.py                JSONL Compute Core（供 TUI 调用）
 tui/                    OpenTUI 工作台（Bun + TypeScript）
 tools/                  证据链与供应链工具（claim_gate / rebuild_ledger / sbom / vcs_binding…）
@@ -151,6 +170,7 @@ docs/                   轮次日志（见下）、施工记录、规范文档
 | 第 56 轮 | 重建脚本去写死、回归计数口径修正 |
 | 第 57 轮 | 自然语言入口 + 人类可读摘要（`polyglot ask`） |
 | 第 58 轮 | CI 门禁 + 中等规模已知真值基准 + 提交绑定/哈希锁 |
+| 第 59 轮 | MCP server（`polyglot mcp`，5 个确定性工具，零依赖 stdio 协议） |
 
 ## 许可
 
