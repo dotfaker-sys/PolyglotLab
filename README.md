@@ -52,7 +52,10 @@ python -m pytest -q                  # 全量测试（约 40 秒）
 > 重绑全部证据。计数建议用 `pytest --junitxml=…`（pytest 9 的 `-q` 无摘要行）。
 > 第 63 轮起施工机完整口径为 **590 / 569 passed / 21 skipped**。
 
-自然语言入口（可选层：LLM 只做翻译，求解与证据全部本机真实执行）：
+自然语言入口——**只在"没有 AI 客户端的纯 CLI 批处理"场景需要**。在 MCP 客户端
+（Qoder/Claude/Cursor 等）里不要用它：**AI 客户端本身就是翻译层**，它直接把你的话
+组织成 validate_problem/compare 的 arguments（本仓已如此实测）。`polyglot ask` 作为
+无 AI 环境的外挂保留（LLM 只做翻译，求解与证据全部本机真实执行）：
 
 ```bash
 export POLYGLOTLAB_LLM_BASE_URL=https://api.deepseek.com/v1   # 任意 OpenAI 兼容端点
@@ -179,7 +182,7 @@ BFS 补成路径见证并标 `witness_source`（不伪装成后端原生输出�
 ```
 src/polyglotlab/        求解本体：frontend→ir→adapters(7 后端)→diff→verifier→report
   cli.py                polyglot 入口（doctor/validate/compile/run/compare/ask/rpc/mcp/ui/l3…）
-  nl.py                 自然语言入口（可选层，零新增依赖，LLM 只做翻译）
+  nl.py                 无 AI 客户端时的自然语言外挂（MCP 场景下由 AI 客户端直接充当翻译层）
   mcp_server.py         MCP server（AI 助手直接调用证据链工具，纯标准库 stdio 协议）
   rpc.py                JSONL Compute Core（供 TUI 调用）
 tui/                    OpenTUI 工作台（Bun + TypeScript）
