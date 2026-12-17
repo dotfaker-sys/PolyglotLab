@@ -118,6 +118,10 @@ regex 抽数值、按容差对照（MATCH/MISMATCH），这是"论文数字→�
 代码来源台账（来源线 v1）见下文「代码来源审计」一节——审计任意仓库的
 "未声明开源代码"，查询失败如实记 `NOT_QUERIED`，绝不因"没查成"给 PASS。
 
+一键安装（Linux/WSL/macOS）：`bash tools/install.sh`（建 venv+哈希锁安装+打印 MCP 配置片段）。
+**完整部署矩阵与各 AI 客户端接入**（Claude Desktop / Claude Code / Cursor / Cline / Continue /
+Zed / Gemini CLI / 无 WSL 的 Windows / Docker）见 [docs/部署与MCP接入指南.md](docs/部署与MCP接入指南.md)。
+
 在 Qoder 中的注册示例（用户级 MCP 配置）：
 
 ```json
