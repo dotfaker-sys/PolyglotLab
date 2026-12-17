@@ -31,7 +31,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .provenance import _collect_declared_roots, _declared_root_for
+from .provenance import _collect_declared_roots, _declared_root_with_evidence
 
 API_KEY_ENV = "SCANOSS_API_KEY"
 INSTALL_HINT = "python3 -m pip install scanoss==1.54.3（MIT；亦可用 --extra provenance-scanoss）"
@@ -126,9 +126,7 @@ def scan(repo: str | Path, *, timeout_s: int = 180) -> dict[str, Any]:
             entries.append({"path": rel, "verdict": "NO_MATCH_IN_SCANOSS_KB"})
             continue
         m0 = matches[0] if isinstance(matches[0], dict) else {}
-        decl = _declared_root_for(rel, declared)
-        if decl and not declared[decl].get("has_evidence"):
-            decl = None  # 仅目录名命中、无许可/清单证据：不构成声明（第 71 轮）
+        decl = _declared_root_with_evidence(rel, declared)
         verdict = "DECLARED_UPSTREAM" if decl else "UNDECLARED_MATCH"
         e = {"path": rel, "verdict": verdict,
              "match": {"id": m0.get("id"), "matched": m0.get("matched"),

@@ -239,11 +239,32 @@ def _collect_declared_roots(root: Path) -> dict[str, dict[str, Any]]:
 
 
 def _declared_root_for(rel_path: str, declared: dict[str, dict[str, Any]]) -> str | None:
+    """返回路径分段命中的最深 vendored 目录（**不**过滤证据）。
+
+    provenance.scan 依赖此语义来区分"声明目录但缺证据"（专门提示）；
+    需要"有证据才算声明"的调用方（相似度/SCANOSS）用 _declared_root_with_evidence。
+    """
     parts = Path(rel_path).parts
     best: str | None = None
     for idx in range(1, len(parts)):
         candidate = Path(*parts[:idx]).as_posix()
         if candidate in declared:
+            best = candidate
+    return best
+
+
+def _declared_root_with_evidence(rel_path: str,
+                                 declared: dict[str, dict[str, Any]]) -> str | None:
+    """返回**有许可/清单证据**的最深声明根（第 72 轮）。
+
+    常见布局 third_party/LICENSE + third_party/pkg/（子目录无自有许可）时，
+    只在有证据的候选里取最深，避免子目录把父级声明遮掉。
+    """
+    parts = Path(rel_path).parts
+    best: str | None = None
+    for idx in range(1, len(parts)):
+        candidate = Path(*parts[:idx]).as_posix()
+        if candidate in declared and declared[candidate].get("has_evidence"):
             best = candidate
     return best
 

@@ -25,7 +25,7 @@ from typing import Any
 
 from .provenance import (
     _collect_declared_roots,
-    _declared_root_for,
+    _declared_root_with_evidence,
     _looks_binary,
     _walk_files,
 )
@@ -160,9 +160,7 @@ def scan_similarity(repo: str | Path, corpus_dirs: list[str], *,
         ratio, best = _best_match(lines, corpus, index, threshold)
         if best is None or ratio < 0.5:
             continue
-        decl = _declared_root_for(rel, declared)
-        if decl and not declared[decl].get("has_evidence"):
-            decl = None  # 仅目录名命中、无许可/清单证据：不构成声明（第 71 轮）
+        decl = _declared_root_with_evidence(rel, declared)
         if ratio >= threshold:
             verdict = "DECLARED_UPSTREAM" if decl else "UNDECLARED_SIMILAR"
         else:
