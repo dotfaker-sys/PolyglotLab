@@ -163,6 +163,24 @@ def test_pruned_directories_not_scanned(tmp_path):
     assert ledger["entries"] == []
 
 
+# ── 「一个文件都没比对过」绝不写成 PASS（第 74 轮补） ──────────────
+def test_empty_directory_is_incomplete_not_pass(tmp_path):
+    ledger = prov.scan(tmp_path, client=FakeClient())
+    assert ledger["summary"]["total_files"] == 0
+    assert ledger["verdict"] == prov.VERDICT_INCOMPLETE
+
+
+def test_all_excluded_or_skipped_is_incomplete_not_pass(tmp_path):
+    _write(tmp_path / "LICENSE", "AGPL-3.0 full text placeholder\n")
+    _write(tmp_path / "package-lock.json", "{}\n")
+    _write(tmp_path / "tiny.py", "x=1\n")
+    (tmp_path / "bin.dat").write_bytes(b"\x00" * 64)
+    ledger = prov.scan(tmp_path, client=FakeClient())
+    assert ledger["summary"]["total_files"] == 4
+    assert ledger["summary"][prov.ST_UNDECLARED_MATCH] == 0
+    assert ledger["verdict"] == prov.VERDICT_INCOMPLETE
+
+
 # ── 截断与离线重放 ───────────────────────────────────────────────
 def test_max_files_truncation_marks_incomplete(tmp_path):
     for i in range(3):

@@ -354,8 +354,15 @@ def scan(
     not_queried = summary.get(ST_NOT_QUERIED, 0)
     replay_miss = summary.get(ST_REPLAY_MISS, 0)
 
+    compared = (summary[ST_SELF_WRITTEN] + summary[ST_DECLARED_UPSTREAM]
+                + summary[ST_UNDECLARED_MATCH] + summary[ST_VENDORED_UNMATCHED]
+                + summary[ST_REPLAY_MISS])
     if flags:
         verdict = VERDICT_FLAGS
+    elif compared == 0:
+        # 没有任何文件真正进入比对（空目录、全排除、全跳过）：不能写成 PASS。
+        # total_files 只能说明「看见了几个文件」，不等于「审计过几个文件」。
+        verdict = VERDICT_INCOMPLETE
     elif replay is not None:
         verdict = VERDICT_PASS if replay_miss == 0 else VERDICT_INCOMPLETE
     elif not_queried > 0 or truncated:

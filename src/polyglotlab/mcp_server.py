@@ -332,6 +332,11 @@ def _tool_repro_env(args: dict[str, Any]) -> Any:
     return envbuild.analyze(repo)
 
 
+_PARAM_KEYS: dict[str, frozenset[str]] = {
+    str(t["name"]): frozenset((t.get("inputSchema") or {}).get("properties") or {})
+    for t in _TOOLS
+}
+
 _HANDLERS: dict[str, Callable[[dict[str, Any]], Any]] = {
     "doctor": _tool_doctor,
     "validate_problem": _tool_validate_problem,
@@ -373,7 +378,17 @@ def _handle(msg: dict[str, Any]) -> dict[str, Any] | None:
         try:
             if not isinstance(arguments, dict):
                 raise TypeError("arguments 必须是对象")
-            result = handler(arguments)
+            # 参数名打错不能静默回退到默认值（例如把 path 写成 root 会去扫
+            # 项目根目录），否则调用方拿到的是「另一个对象」的报告。
+            unknown = sorted(set(arguments) - _PARAM_KEYS.get(name, frozenset()))
+            if unknown:
+                result: Any = {
+                    "status": "INVALID_INPUT",
+                    "reason": f"未知参数: {', '.join(unknown)}",
+                    "allowed": sorted(_PARAM_KEYS.get(name, frozenset())),
+                }
+            else:
+                result = handler(arguments)
             is_error = isinstance(result, dict) and \
                 result.get("status") in ("INVALID_INPUT", "NOT_FOUND")
             return {"jsonrpc": "2.0", "id": mid, "result": {
