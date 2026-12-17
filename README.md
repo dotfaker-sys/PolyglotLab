@@ -54,6 +54,20 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 "核对"本身也落成了规程：[来源审计核对规程](docs/来源审计核对规程.md)——固定快照、相似度公式、
 对照真相算准确率/召回率（已知样本 1.0/1.0）、双跑一致、加声明后红旗必须消失；扣分的人工四步也写明。
 
+### 真实审计抓到的一条（2026-12-17）
+
+拿 [pip](https://github.com/pypa/pip)、[setuptools](https://github.com/pypa/setuptools)、
+[pex](https://github.com/pex-tool/pex) 三个真实项目（都 pin 到 commit）逐个核对它们打包的第三方代码
+有没有附许可证文本，共 **61 个包**：
+
+- 60 个都有（有的把许可证放在 `LICENSE` 文件里，有的放在 `*.dist-info` 目录里，两种真实布局都认）；
+- **1 个缺**：pex 里打包的 [ansicolors](https://pypi.org/project/ansicolors/) 只有元数据里写了
+  `License: ISC`，没有附许可证文本文件（ISC/MIT 这类条款要求随分发附带许可声明）；
+- 另有 19 个缺口是 pex 打包的**旧版 pip/setuptools** 里沿袭下来的嵌套包——那是"包里的包"，如实分开算。
+
+数据与逐包清单：[spikes/round73_real_audit_result.json](spikes/round73_real_audit_result.json)。
+缺文本是测量事实；是否构成违约、责任在谁，平台不下结论，交人工与法务。
+
 ## 诚实边界
 
 - 后端缺失/沙箱不可用时如实报 UNAVAILABLE / INCONCLUSIVE，绝不冒充；
