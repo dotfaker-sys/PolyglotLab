@@ -21,9 +21,10 @@ PolyglotLab 是一个把「科研结论必须可复现」当作软件工程问�
 | 代码来源台账 | 精确层（整文件 SWH 字节匹配）+ **相似度层**（本地语料规范化行序列相似度 ≥ 阈值且无声明 = 红旗，抓"改过的"）；`UNDECLARED_MATCH`/`UNDECLARED_SIMILAR` 即红旗 | `docs/第六十轮_代码来源台账.md`、`spikes/round60_provenance_scan.json`、`tests/test_round62_similarity.py` |
 | **复现线** | v1：环境还原度评估 + 声明抽取 + **bubblewrap 沙箱执行** + 三级结论 + 可核验报告 | `polyglot repro`、`src/polyglotlab/repro/`、`tests/test_round61_repro.py` |
 
-UNSAT 机检能力曲线（第 66 轮更新）：DSJC125.5（125 节点/3891 边）——**k=3..12 全部机检通过**
-（k=11/12 由弱编码+cadical 与标准编码+kissat 双路线互证；DRAT + drat-trim + 反例守卫）；
-**k=13/14/16 在 14–48 分钟预算内 TIMEOUT（如实入档，不作结论）**；
+UNSAT 机检能力曲线（第 66 轮更新）：DSJC125.5（125 节点/3891 边）——**k=3..13 全部机检通过**
+（k=11/12 双编码双求解器互证；**k=13 = 打平文献下界 13**：kissat 求解 1717.8s、3.6GB 证明、
+drat-trim 核验 4447.7s `s VERIFIED`；全部经反例守卫）；
+**k=14/16 在 45–48 分钟预算内 TIMEOUT（如实入档，不作结论）**；
 17 着色 双见证闭环（自家 TABUCOL 确定性见证 + 颜色置换严格版）。
 文献基准：下界 13（Van Gelder 2008）/ 上界 17（2025 表），全部登记于
 `benchmarks/known_bounds.json`（`tools/known_bounds.py` 自动把任何 (实例,k,结果) 定位为

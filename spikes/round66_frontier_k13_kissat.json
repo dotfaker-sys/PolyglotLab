@@ -88,17 +88,35 @@
       "proof_bytes": 3610472408
     },
     "check": {
-      "drat_verified": false,
-      "core_summary": null,
-      "drat_timed_out": true,
+      "drat_verified": true,
+      "mode": "-u (default propagation; 前向 -f 模式被中止，不采用)",
+      "verification_time_seconds": 4447.729,
+      "core_summary": [
+        "c 22582 of 60468 clauses in core",
+        "c 32184958 of 43731865 lemmas in core using 1791466525 resolution steps",
+        "c 13691 RAT lemmas in core; 12714264 redundant literals in core lemmas",
+        "c verification time: 4447.729 seconds"
+      ],
+      "drat_timed_out": false,
+      "check_budget_seconds": 21600,
       "tamper_guard": {
         "mutation": "以裸空子句 0 替换整份证明",
         "rejected": true,
         "returncode": 1,
         "timed_out": false,
-        "wall_seconds": 0.051
-      }
+        "wall_seconds": 0.055
+      },
+      "note": "第 66 轮收口：600s/2700s 两次预算超时后，systemd 长跑（-u）在 4447.7s 内 VERIFIED；此前超时均为预算不足，非证明失败"
     }
   },
-  "verdict": "UNSAT_PROOF_CHECK_FAILED"
+  "verdict": "UNSAT_CERTIFIED",
+  "literature_classification": {
+    "instance": "DSJC125.5",
+    "k": 13,
+    "result": "UNSAT",
+    "lower_bound": 13,
+    "upper_bound": 17,
+    "label": "REPRODUCES_KNOWN_UNSAT",
+    "note": "k=13 ≤ 文献下界 13：复现已知，不构成改进"
+  }
 }

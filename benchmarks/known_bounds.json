@@ -53,11 +53,23 @@
             "proof_bytes": 9489226,
             "solve_seconds": 4.996,
             "verdict": "UNSAT_CERTIFIED(DRAT VERIFIED)"
+          },
+          "k=13": {
+            "encoding": "标准编码+团units+kissat",
+            "literature_classification": "REPRODUCES_KNOWN_UNSAT（打平文献下界 13）",
+            "proof_bytes": 3610472408,
+            "solve_seconds": 1717.846,
+            "verdict": "UNSAT_CERTIFIED(DRAT VERIFIED)",
+            "verification": {
+              "checker": "drat-trim -u",
+              "tamper_guard_rejected": true,
+              "verification_seconds": 4447.729,
+              "verified": true
+            }
           }
         },
-        "honest_note": "k≤12 均为文献已知范围内复现（文献机证下界 13）；13..16 本轮预算内未证出，如实记 TIMEOUT；χ=17 精确解仍未达成，下一步武器见 docs/第六十六轮_下界战役报告.md",
+        "honest_note": "k≤13 均为文献已知范围内复现（k=13 打平 Van Gelder 2008）；k=14/16 本轮预算内未证出，如实 TIMEOUT；χ=17 精确解未达成。",
         "timeouts": {
-          "k=13": "840s 预算 TIMEOUT（残片 1.9GB）；kissat solo 3000s 加时进行中",
           "k=14": "1620s 预算 TIMEOUT（残片 4.6GB）",
           "k=16": "三路线均 TIMEOUT：标准编码 kissat 2700s(9.2GB残片) / 标准编码 cadical 2700s(7.7GB) / 弱编码 cadical 2880s(7.3GB)"
         },
