@@ -33,6 +33,19 @@ def classify(instance: str, k: int, result: str, reg: dict | None = None) -> dic
     ub = (inst.get("upper_bound") or {}).get("value")
     base = {"instance": instance, "k": k, "result": result,
             "lower_bound": lb, "upper_bound": ub}
+    # 单边界支持：SAT 只需上界已知即可判"复现已知上界"；UNSAT 同理只需下界。
+    if result.upper() == "SAT" and lb is None and ub is not None:
+        if k >= ub:
+            return {**base, "label": "REPRODUCES_KNOWN_SAT",
+                    "note": f"k={k} ≥ 文献上界 {ub}：复现已知着色（下界未登记）"}
+        return {**base, "label": "IMPROVES_UPPER_BOUND",
+                "note": f"k={k} < 文献上界 {ub} 且找到合法着色：上界可压到 {k}（下界未登记）"}
+    if result.upper() == "UNSAT" and ub is None and lb is not None:
+        if k <= lb:
+            return {**base, "label": "REPRODUCES_KNOWN_UNSAT",
+                    "note": f"k={k} ≤ 文献下界 {lb}：复现已知（上界未登记）"}
+        return {**base, "label": "IMPROVES_LOWER_BOUND",
+                "note": f"k={k} > 文献下界 {lb} 且机检 UNSAT：下界可抬到 {k + 1}（上界未登记）"}
     if lb is None or ub is None:
         return {**base, "label": "UNCLASSIFIABLE_BOUNDS_MISSING",
                 "note": "登记表存在未核实的界（null），拒绝给出改进标签"}

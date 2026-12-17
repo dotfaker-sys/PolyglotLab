@@ -1,0 +1,239 @@
+{
+  "schema": "polyglotlab-known-repro/1.0",
+  "generated_by": "spikes/reproduce_known.py",
+  "sat_solver": "kissat (deterministic, no seed)",
+  "cases": [
+    {
+      "mode": "SAT_WITNESS",
+      "instance": "le450_5a",
+      "k": 5,
+      "seconds": 0.0,
+      "solver": "cached_witness",
+      "solver_rc": "cached",
+      "vertices": 450,
+      "result": "SAT_WITNESS_OK",
+      "witness_file": "spikes/round68_known_repro/witness_le450_5a_k5.json",
+      "witness_sha256": "12c85ff1e1e8caa7d2459803adc8609705d0c88e981c092d55686c02d13b121d",
+      "generated_by_original": "标准着色编码 + kissat 4.0.5（600s 上限） via spikes/reproduce_known.py",
+      "recheck_from_file_ok": true,
+      "literature_classification": {
+        "instance": "le450_5a",
+        "k": 5,
+        "result": "SAT",
+        "lower_bound": null,
+        "upper_bound": 5,
+        "label": "REPRODUCES_KNOWN_SAT",
+        "note": "k=5 ≥ 文献上界 5：复现已知着色（下界未登记）"
+      }
+    },
+    {
+      "mode": "SAT_WITNESS",
+      "instance": "le450_5b",
+      "k": 5,
+      "seconds": 0.0,
+      "solver": "cached_witness",
+      "solver_rc": "cached",
+      "vertices": 450,
+      "result": "SAT_WITNESS_OK",
+      "witness_file": "spikes/round68_known_repro/witness_le450_5b_k5.json",
+      "witness_sha256": "33e4335b8b8489bd54eb70df1c6f4144b104912290f1be1c04525c74a281b6cb",
+      "generated_by_original": "标准着色编码 + kissat 4.0.5（600s 上限） via spikes/reproduce_known.py",
+      "recheck_from_file_ok": true,
+      "literature_classification": {
+        "instance": "le450_5b",
+        "k": 5,
+        "result": "SAT",
+        "lower_bound": null,
+        "upper_bound": 5,
+        "label": "REPRODUCES_KNOWN_SAT",
+        "note": "k=5 ≥ 文献上界 5：复现已知着色（下界未登记）"
+      }
+    },
+    {
+      "mode": "SAT_WITNESS",
+      "instance": "le450_5c",
+      "k": 5,
+      "seconds": 0.0,
+      "solver": "cached_witness",
+      "solver_rc": "cached",
+      "vertices": 450,
+      "result": "SAT_WITNESS_OK",
+      "witness_file": "spikes/round68_known_repro/witness_le450_5c_k5.json",
+      "witness_sha256": "64a0f6b8c3aaa339df597216b059fed379eb034b098f020b9ab0fdd31f0655a6",
+      "generated_by_original": "标准着色编码 + kissat 4.0.5（600s 上限） via spikes/reproduce_known.py",
+      "recheck_from_file_ok": true,
+      "literature_classification": {
+        "instance": "le450_5c",
+        "k": 5,
+        "result": "SAT",
+        "lower_bound": null,
+        "upper_bound": 5,
+        "label": "REPRODUCES_KNOWN_SAT",
+        "note": "k=5 ≥ 文献上界 5：复现已知着色（下界未登记）"
+      }
+    },
+    {
+      "mode": "SAT_WITNESS",
+      "instance": "le450_5d",
+      "k": 5,
+      "seconds": 0.0,
+      "solver": "cached_witness",
+      "solver_rc": "cached",
+      "vertices": 450,
+      "result": "SAT_WITNESS_OK",
+      "witness_file": "spikes/round68_known_repro/witness_le450_5d_k5.json",
+      "witness_sha256": "ff8af9e8d54f3bcb3916c857f471e465ae93be7eba4e5d304746f355bd4f7e12",
+      "generated_by_original": "标准着色编码 + kissat 4.0.5（600s 上限） via spikes/reproduce_known.py",
+      "recheck_from_file_ok": true,
+      "literature_classification": {
+        "instance": "le450_5d",
+        "k": 5,
+        "result": "SAT",
+        "lower_bound": null,
+        "upper_bound": 5,
+        "label": "REPRODUCES_KNOWN_SAT",
+        "note": "k=5 ≥ 文献上界 5：复现已知着色（下界未登记）"
+      }
+    },
+    {
+      "mode": "SAT_WITNESS",
+      "instance": "le450_15a",
+      "k": 15,
+      "seconds": 0.0,
+      "solver": "cached_witness",
+      "solver_rc": "cached",
+      "vertices": 450,
+      "result": "SAT_WITNESS_OK",
+      "witness_file": "spikes/round68_known_repro/witness_le450_15a_k15.json",
+      "witness_sha256": "19e0ec716b316a493145a3de0f11270a01a1e5a5c04af49d7715afae9c241b4c",
+      "generated_by_original": "标准着色编码 + kissat 4.0.5（600s 上限） via spikes/reproduce_known.py",
+      "recheck_from_file_ok": true,
+      "literature_classification": {
+        "instance": "le450_15a",
+        "k": 15,
+        "result": "SAT",
+        "lower_bound": null,
+        "upper_bound": 15,
+        "label": "REPRODUCES_KNOWN_SAT",
+        "note": "k=15 ≥ 文献上界 15：复现已知着色（下界未登记）"
+      }
+    },
+    {
+      "mode": "SAT_WITNESS",
+      "instance": "le450_15b",
+      "k": 15,
+      "seconds": 0.0,
+      "solver": "cached_witness",
+      "solver_rc": "cached",
+      "vertices": 450,
+      "result": "SAT_WITNESS_OK",
+      "witness_file": "spikes/round68_known_repro/witness_le450_15b_k15.json",
+      "witness_sha256": "f0ef83d0a1c227237734a95e0b1c418118105ad2cc250674e601f9ae467e3240",
+      "generated_by_original": "标准着色编码 + kissat 4.0.5（600s 上限） via spikes/reproduce_known.py",
+      "recheck_from_file_ok": true,
+      "literature_classification": {
+        "instance": "le450_15b",
+        "k": 15,
+        "result": "SAT",
+        "lower_bound": null,
+        "upper_bound": 15,
+        "label": "REPRODUCES_KNOWN_SAT",
+        "note": "k=15 ≥ 文献上界 15：复现已知着色（下界未登记）"
+      }
+    },
+    {
+      "mode": "SAT_WITNESS",
+      "instance": "le450_15c",
+      "k": 15,
+      "seconds": 0.0,
+      "solver": "cached_witness",
+      "solver_rc": "cached",
+      "vertices": 450,
+      "result": "SAT_WITNESS_OK",
+      "witness_file": "spikes/round68_known_repro/witness_le450_15c_k15.json",
+      "witness_sha256": "16771facb6b01f5d49e6e66176e029203d4eb7e040835c08446c61bae9d19605",
+      "generated_by_original": "TABUCOL（冲突边邻域；tenure=0.6|V_conf|+rnd(10)；aspiration） via outputs/15c_e1.out",
+      "recheck_from_file_ok": true,
+      "literature_classification": {
+        "instance": "le450_15c",
+        "k": 15,
+        "result": "SAT",
+        "lower_bound": null,
+        "upper_bound": 15,
+        "label": "REPRODUCES_KNOWN_SAT",
+        "note": "k=15 ≥ 文献上界 15：复现已知着色（下界未登记）"
+      }
+    },
+    {
+      "mode": "SAT_WITNESS",
+      "instance": "le450_15d",
+      "k": 15,
+      "seconds": 0.0,
+      "solver": "cached_witness",
+      "solver_rc": "cached",
+      "vertices": 450,
+      "result": "SAT_WITNESS_OK",
+      "witness_file": "spikes/round68_known_repro/witness_le450_15d_k15.json",
+      "witness_sha256": "887f1f779901b2190f15c5652a9149cfed96b7e9f34a1f1ac4332161419f43ef",
+      "generated_by_original": "TABUCOL（冲突边邻域；tenure=0.6|V_conf|+rnd(10)；aspiration） via outputs/15d_f16.out",
+      "recheck_from_file_ok": true,
+      "literature_classification": {
+        "instance": "le450_15d",
+        "k": 15,
+        "result": "SAT",
+        "lower_bound": null,
+        "upper_bound": 15,
+        "label": "REPRODUCES_KNOWN_SAT",
+        "note": "k=15 ≥ 文献上界 15：复现已知着色（下界未登记）"
+      }
+    },
+    {
+      "mode": "SAT_WITNESS",
+      "instance": "DSJC125.1",
+      "k": 5,
+      "seconds": 0.0,
+      "solver": "cached_witness",
+      "solver_rc": "cached",
+      "vertices": 125,
+      "result": "SAT_WITNESS_OK",
+      "witness_file": "spikes/round68_known_repro/witness_DSJC125.1_k5.json",
+      "witness_sha256": "1bbeb41bade71ec608e2a0896c96e5d675f30d746a156fa56519bd01daa0977c",
+      "generated_by_original": "标准着色编码 + kissat 4.0.5（600s 上限） via spikes/reproduce_known.py",
+      "recheck_from_file_ok": true,
+      "literature_classification": {
+        "instance": "DSJC125.1",
+        "k": 5,
+        "result": "SAT",
+        "lower_bound": null,
+        "upper_bound": 5,
+        "label": "REPRODUCES_KNOWN_SAT",
+        "note": "k=5 ≥ 文献上界 5：复现已知着色（下界未登记）"
+      }
+    },
+    {
+      "mode": "UNSAT_CERT",
+      "instance": "DSJC125.1",
+      "k": 4,
+      "frontier_rc": 0,
+      "frontier_stdout_tail": "{\n  \"k\": 4,\n  \"solver\": \"kissat\",\n  \"verdict\": \"UNSAT_CERTIFIED\",\n  \"solve\": {\n    \"status\": \"UNSAT\",\n    \"returncode\": 20,\n    \"wall_seconds\": 0.003,\n    \"proof_bytes\": 10766\n  },\n  \"out\": \"round68_frontier_DSJC125.1_k4_kissat.json\"\n}\n",
+      "verdict": "UNSAT_CERTIFIED",
+      "solve": {
+        "status": "UNSAT",
+        "returncode": 20,
+        "wall_seconds": 0.003,
+        "proof_bytes": 10766
+      },
+      "drat_verified": true,
+      "literature_classification": {
+        "instance": "DSJC125.1",
+        "k": 4,
+        "result": "UNSAT",
+        "lower_bound": null,
+        "upper_bound": 5,
+        "label": "UNCLASSIFIABLE_BOUNDS_MISSING",
+        "note": "登记表存在未核实的界（null），拒绝给出改进标签"
+      }
+    }
+  ],
+  "all_reproduced": true
+}

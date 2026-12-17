@@ -1,0 +1,88 @@
+{
+  "schema": "polyglotlab-frontier-std/1.0",
+  "k": 4,
+  "solver": "kissat",
+  "solver_version": "kissat",
+  "instance": "DSJC125.1.col",
+  "instance_sha256": "5f796d4e7c395d5817e144e9f8a638c132688f0acea7418875d9070e0c0a7d7e",
+  "n": 125,
+  "m": 736,
+  "admission": "DECLARED_TWICE_PARSED",
+  "encoding": {
+    "scheme": "one-hot + at-most-one(pairwise) + edges",
+    "vars": 500,
+    "clauses": 3823,
+    "baseline_v1_weak_encoding": false
+  },
+  "proof_chain": {
+    "L1": "k 可着色 ⇔ 标准编码 SAT（编码自明）；UNSAT(标准编码) ⇒ 不可 k 着色",
+    "L2": "颜色名置换封闭 ⇒ SAT(F)⇔SAT(F∧clique-units)；UNSAT(F∧units)⇒UNSAT(F)",
+    "clique": [
+      9,
+      14,
+      52,
+      61
+    ],
+    "clique_verified_pairwise_edges": true,
+    "units": [
+      [
+        9,
+        1
+      ],
+      [
+        14,
+        2
+      ],
+      [
+        52,
+        3
+      ],
+      [
+        61,
+        4
+      ]
+    ]
+  },
+  "generated_at": "2026-12-17T05:23:10.704636+00:00",
+  "stages": {
+    "encoding_check": {
+      "clause_multiset_match": true,
+      "got_total": 3823,
+      "want_total": 3823,
+      "status": "PASS"
+    },
+    "solve": {
+      "status": "UNSAT",
+      "returncode": 20,
+      "wall_seconds": 0.003,
+      "proof_bytes": 10766
+    },
+    "check": {
+      "drat_verified": true,
+      "core_summary": [
+        "c 54 of 3823 clauses in core",
+        "c 59 of 546 lemmas in core using 197 resolution steps",
+        "c 0 RAT lemmas in core; 5 redundant literals in core lemmas",
+        "c verification time: 0.032 seconds"
+      ],
+      "drat_timed_out": false,
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.033
+      }
+    }
+  },
+  "verdict": "UNSAT_CERTIFIED",
+  "literature_classification": {
+    "instance": "DSJC125.1",
+    "k": 4,
+    "result": "UNSAT",
+    "lower_bound": null,
+    "upper_bound": 5,
+    "label": "UNCLASSIFIABLE_BOUNDS_MISSING",
+    "note": "登记表存在未核实的界（null），拒绝给出改进标签"
+  }
+}

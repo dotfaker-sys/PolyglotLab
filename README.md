@@ -36,6 +36,7 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 ## 演示过的硬结果
 
 - DSJC125.5：**k=13 机器可检 UNSAT 证明**（drat-trim VERIFIED，打平文献下界 13）；17 着色双见证（χ∈[13,17]）
+- DSJC125.1：k=4 UNSAT 机检 + k=5 着色 ⇒ **χ=5（证书对直接给出）**；已知答案复现 10/10（Leighton le450 全系 8 个见证 + 上述双向）
 - 证据等级：SAT 逐边 V1；UNSAT 须 DRAT 机检 V4；TIMEOUT 绝不当作结论
 
 ## 诚实边界

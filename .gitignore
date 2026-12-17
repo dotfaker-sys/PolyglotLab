@@ -50,3 +50,6 @@ spikes/drat_spike_work/
 
 # 第 34 轮：OpenTUI / Bun 运行期依赖树不入库（bun.lock 与源码入库）
 node_modules/
+
+# 实验二进制（由源码编译，不入库）
+spikes/bin/

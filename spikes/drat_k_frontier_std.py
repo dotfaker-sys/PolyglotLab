@@ -32,9 +32,9 @@ import drat_k_sweep as dk
 from drat_k_sweep import parse_dimacs_col_with_header, run, sha256
 
 CADICAL = ROOT / "third_party/cadical/bin/cadical"
-KISSAT = Path("/tmp/kissat_build/build/kissat")
+KISSAT = Path("/home/administrator/projects/.drat_big/bin/kissat")
+BIG = Path("/home/administrator/projects/.drat_big")
 INSTANCE = ROOT / "benchmarks/instances/DSJC125.5.col"
-BIG = Path.home() / "projects" / ".drat_big"
 CLIQUE_CACHE = ROOT / "spikes/round64_clique.json"
 RC_SAT, RC_UNSAT = 10, 20
 
@@ -71,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(prog="drat_k_frontier_std")
     ap.add_argument("--k", type=int, required=True)
+    ap.add_argument("--instance", default=str(INSTANCE))
     ap.add_argument("--solver", choices=["kissat", "cadical"], default="kissat")
     ap.add_argument("--solve-timeout", type=int, default=3000)
     ap.add_argument("--check-timeout", type=int, default=600)
@@ -79,12 +80,14 @@ def main(argv: list[str] | None = None) -> int:
     exe = KISSAT if args.solver == "kissat" else CADICAL
     if not exe.is_file():
         raise SystemExit(f"求解器不存在: {exe}")
+    instance = Path(args.instance)
     BIG.mkdir(parents=True, exist_ok=True)
-    work = BIG / f"std_k{args.k}_{args.solver}"
-    work.mkdir(exist_ok=True)
-
-    n, edges, admission = parse_dimacs_col_with_header(INSTANCE)
-    clique = json.loads(CLIQUE_CACHE.read_text(encoding="utf-8"))["clique"]
+    work = BIG / f"std_k{args.k}_{args.solver}_{instance.stem}"
+    work.mkdir(parents=True, exist_ok=True)
+    n, edges, admission = parse_dimacs_col_with_header(instance)
+    cache = (CLIQUE_CACHE if instance.resolve() == INSTANCE.resolve() else
+             ROOT / "spikes" / f"clique_{instance.stem}.json")
+    clique = json.loads(cache.read_text(encoding="utf-8"))["clique"]
     if not verify_clique(edges, clique):
         raise SystemExit("团逐边核验失败：拒绝使用")
     units = [(x, i + 1) for i, x in enumerate(clique[: args.k])]
@@ -96,12 +99,12 @@ def main(argv: list[str] | None = None) -> int:
     nclauses = len(base_clauses) + len(unit_lines)
     cnf_text = f"p cnf {nv} {nclauses}\n" + body + "\n".join(unit_lines) + "\n"
 
-    out_path = ROOT / "spikes" / f"round66_frontier_k{args.k}_{args.solver}.json"
+    out_path = ROOT / "spikes" / f"round68_frontier_{instance.stem}_k{args.k}_{args.solver}.json"
     result: dict = {
         "schema": "polyglotlab-frontier-std/1.0",
         "k": args.k, "solver": args.solver,
         "solver_version": args.solver,
-        "instance": INSTANCE.name, "instance_sha256": sha256(INSTANCE),
+        "instance": instance.name, "instance_sha256": sha256(instance),
         "n": n, "m": len(edges), "admission": admission,
         "encoding": {"scheme": "one-hot + at-most-one(pairwise) + edges",
                      "vars": nv, "clauses": nclauses,
@@ -166,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
             sys.path.insert(0, str(ROOT / "tools"))
             import known_bounds
             result["literature_classification"] = known_bounds.classify(
-                "DSJC125.5", args.k, "UNSAT")
+                instance.stem, args.k, "UNSAT")
     elif rc == RC_SAT:
         result["verdict"] = "SAT_WITNESS_GENERATED_NEEDS_SEPARATE_VERIFY"
     else:
