@@ -24,7 +24,7 @@ from .contracts import (
     sha256_hex,
 )
 from .diff import compare_all, compare_reachability, minimize_counterexample
-from .env import environment_fingerprint
+from .env import environment_fingerprint, runtime_capabilities
 from .experiment import SQLiteStore, create_bundle, verify_bundle
 from .frontend import load_problem, load_reachability_problem
 from .ir import build_ir, build_reachability_ir
@@ -619,6 +619,7 @@ def main(argv=None) -> int:
     try:
         if args.cmd == "doctor":
             print(json.dumps({"environment": environment_fingerprint(),
+                              "runtime": runtime_capabilities(),
                               "capability_registry": capability.REGISTRY,
                               "family_backends": FAMILY_BACKENDS,
                               "backend_health": {b: get_adapter(b).health_check()

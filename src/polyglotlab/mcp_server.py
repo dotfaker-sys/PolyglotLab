@@ -31,7 +31,7 @@ from typing import IO, Any
 from . import capability
 from .adapters import get_adapter
 from .contracts import ProblemValidationError, sha256_hex
-from .env import environment_fingerprint
+from .env import environment_fingerprint, runtime_capabilities
 from .experiment import verify_bundle
 from .frontend import validate_problem_dict, validate_reachability_dict
 
@@ -173,6 +173,7 @@ def _json_text(obj: Any) -> str:
 
 def _tool_doctor(_args: dict[str, Any]) -> Any:
     return {"environment": environment_fingerprint(),
+            "runtime": runtime_capabilities(),
             "backend_health": {b: get_adapter(b).health_check()
                                for b in capability.REGISTRY}}
 

@@ -20,8 +20,8 @@
         },
         {
           "file": "src/polyglotlab/env.py",
-          "line": 22,
-          "reason": "psutil 缺失 → memory_total_mb 为 None，环境指纹明确标不可用"
+          "line": 64,
+          "reason": "psutil 缺失 → memory_total_mb 为 None，环境指纹明确标不可用（第 69 轮 runtime 探测使行号从 22 平移）"
         },
         {
           "file": "src/polyglotlab/experiment.py",
@@ -90,7 +90,7 @@
           "approved": true,
           "file": "src/polyglotlab/env.py",
           "kind": "EXCEPT_PASS",
-          "line": 22
+          "line": 64
         },
         {
           "approved": true,
@@ -142,7 +142,7 @@
     "contract": {
       "actual_src_py_files": 57,
       "claim_checked_fields": null,
-      "claim_regression_passed": 582,
+      "claim_regression_passed": 585,
       "current_fact": "当前严格口径真跑文件数与源码树一致",
       "current_mypy_reported_files": 57,
       "history_note": "第 36 轮：旧 L0 证据 24 文件、无 --check-untyped-defs，真跑暴露 15 错并修净至 41 文件。该段是历史，不是当前结论。",
