@@ -127,6 +127,8 @@ def scan(repo: str | Path, *, timeout_s: int = 180) -> dict[str, Any]:
             continue
         m0 = matches[0] if isinstance(matches[0], dict) else {}
         decl = _declared_root_for(rel, declared)
+        if decl and not declared[decl].get("has_evidence"):
+            decl = None  # 仅目录名命中、无许可/清单证据：不构成声明（第 71 轮）
         verdict = "DECLARED_UPSTREAM" if decl else "UNDECLARED_MATCH"
         e = {"path": rel, "verdict": verdict,
              "match": {"id": m0.get("id"), "matched": m0.get("matched"),

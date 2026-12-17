@@ -40,6 +40,18 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 - 非染色机检：**R(4,4)=18**（K18 UNSAT DRAT + K17 见证）与 **Schur S(4)=45**（45 UNSAT DRAT + 44 见证），均证书对
 - 证据等级：SAT 逐边 V1；UNSAT 须 DRAT 机检 V4；TIMEOUT 绝不当作结论
 
+## 来源审计实测（公开案例，2026-12-17）
+
+| 案例 | 结果 |
+|---|---|
+| [pypa/pip](https://github.com/pypa/pip) 自带的 vendored [requests](https://github.com/psf/requests)（`_vendor` + vendor.txt + LICENSE） | 16 个文件相似度 ≥0.8（最高 1.0）→ 判 **DECLARED_UPSTREAM，0 红旗** |
+| [attrs](https://github.com/python-attrs/attrs) 的 70% 源文件被"无声明"拷入合成样本 | 7 个文件相似度 1.0 → **UNDECLARED_SIMILAR 红旗** |
+| [openeuler 镜像打包仓](https://github.com/openeuler-mirror/python-tinydb)（对照 [msiemens/tinydb](https://github.com/msiemens/tinydb)，阴性对照） | PASS，0 红旗 |
+
+判定依据是"相似度事实 + 声明证据"，不是法律结论；逐文件数据与复跑方法见
+[spikes/round71_provenance_cases.json](spikes/round71_provenance_cases.json)。
+这组实测还抓出并修复了一个真 bug：pip 的 `_vendor` 目录约定未被识别，曾把"有声明也报红旗"。
+
 ## 诚实边界
 
 - 后端缺失/沙箱不可用时如实报 UNAVAILABLE / INCONCLUSIVE，绝不冒充；

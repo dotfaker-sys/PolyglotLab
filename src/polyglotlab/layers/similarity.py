@@ -161,6 +161,8 @@ def scan_similarity(repo: str | Path, corpus_dirs: list[str], *,
         if best is None or ratio < 0.5:
             continue
         decl = _declared_root_for(rel, declared)
+        if decl and not declared[decl].get("has_evidence"):
+            decl = None  # 仅目录名命中、无许可/清单证据：不构成声明（第 71 轮）
         if ratio >= threshold:
             verdict = "DECLARED_UPSTREAM" if decl else "UNDECLARED_SIMILAR"
         else:

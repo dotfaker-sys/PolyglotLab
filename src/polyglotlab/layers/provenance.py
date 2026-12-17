@@ -73,7 +73,9 @@ PRUNE_DIRS = frozenset({
     ".hypothesis", "site-packages",
 })
 
-VENDOR_DIR_NAMES = frozenset({"third_party", "third-party", "vendor", "vendored", "external"})
+VENDOR_DIR_NAMES = frozenset({"third_party", "third-party", "vendor", "vendors",
+                              "vendored", "_vendor", "_vendored", "external",
+                              "thirdparty"})
 
 # 许可证/清单类文件天然与公开仓库逐字相同，不构成来源红旗，整文件排除。
 EXCLUDE_BASENAMES = frozenset({".gitignore", ".gitattributes", ".editorconfig", ".mailmap"})
