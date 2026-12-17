@@ -9,7 +9,7 @@
 
 ```bash
 git clone https://github.com/dotfaker-sys/PolyglotLab.git && cd PolyglotLab
-bash tools/install.sh        # 建 venv + 哈希锁安装 + 打印配置片段
+bash tools/install.sh        # 建 venv → 依赖安装（哈希锁只对同平台有效，不适用时自动改走重新解析安装）→ 打印配置片段
 ```
 
 把打印出的片段放进任一 MCP 客户端（Qoder / Claude Desktop / Cursor / Cline / Continue /
@@ -29,7 +29,7 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 | `validate_problem` / `compare` | 问题校验；全后端求解 + 差分 + 独立验证（V1 解见证 / V4 DRAT 机检） |
 | `verify_bundle` | 实验包重放校验 |
 | `repro_audit` / `repro_env` | 论文仓库复现（REPRODUCED / NOT_REPRODUCIBLE_UNDER_PINNED_ENV / INCONCLUSIVE_*）与环境评估 |
-| `provenance_scan` / `refs` | 代码来源台账（SWH 精确 + 相似度 + SCANOSS 可选）／证据卡 |
+| `provenance_scan` / `refs` | 代码来源台账（精确匹配 + 相似度 + 许可证据核对 + SCANOSS 可选）／证据卡 |
 
 无 AI 客户端时可直接用 CLI：`polyglot doctor | compare | repro | provenance`。
 
@@ -38,6 +38,7 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 - DSJC125.5：**k=13 机器可检 UNSAT 证明**（drat-trim VERIFIED，打平文献下界 13）；17 着色双见证（χ∈[13,17]）
 - DSJC125.1：k=4 UNSAT 机检 + k=5 着色 ⇒ **χ=5（证书对直接给出）**；已知答案复现 10/10（Leighton le450 全系 8 个见证 + 上述双向）
 - 非染色机检：**R(4,4)=18**（K18 UNSAT DRAT + K17 见证）与 **Schur S(4)=45**（45 UNSAT DRAT + 44 见证），均证书对
+- 真实声明审计：对 pip/setuptools/pex 共 61 个打包的第三方包逐包核对许可证据，**抓到 1 个缺许可证文本**（pex 里的 ansicolors）
 - 证据等级：SAT 逐边 V1；UNSAT 须 DRAT 机检 V4；TIMEOUT 绝不当作结论
 
 ## 来源审计实测（真实公开项目，2026-12-17）
@@ -68,9 +69,16 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 数据与逐包清单：[spikes/round73_real_audit_result.json](spikes/round73_real_audit_result.json)。
 缺文本是测量事实；是否构成违约、责任在谁，平台不下结论，交人工与法务。
 
+## 正在做（未完成，如实标注）
+
+- 跨域复现引擎：已选型 Snakemake / DVC / pytest-regressions（[G2 证据卡](runner-references/snakemake.yaml)），
+  `doctor` 已探测 GPU/容器，本机 GPU 位级双跑一致已实测；**尚未接入 repro_audit，
+  材料/生信/金融的实验一个还没真跑**——不接受"已完成"的说法。
+
 ## 诚实边界
 
 - 后端缺失/沙箱不可用时如实报 UNAVAILABLE / INCONCLUSIVE，绝不冒充；
+- 来源审计需要本地语料或联网知识库，不是"全网查重"；跨语言翻译、纯改写思路检不出；
 - 复现线只做确定性声明对照（不自动安装依赖；只有标题、README 数字与清单命令）；
 - L5 逐项 SPDX / KMS 信任链 / 跨物理机字节复现 未完成（标 UNVERIFIED）；
 - 性能结论不发布；演示私钥不入库。
