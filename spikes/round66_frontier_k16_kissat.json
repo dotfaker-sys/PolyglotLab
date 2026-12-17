@@ -1,0 +1,92 @@
+{
+  "schema": "polyglotlab-frontier-std/1.0",
+  "k": 16,
+  "solver": "kissat",
+  "solver_version": "kissat",
+  "instance": "DSJC125.5.col",
+  "instance_sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+  "n": 125,
+  "m": 3891,
+  "admission": "DECLARED_TWICE_PARSED",
+  "encoding": {
+    "scheme": "one-hot + at-most-one(pairwise) + edges",
+    "vars": 2000,
+    "clauses": 77391,
+    "baseline_v1_weak_encoding": false
+  },
+  "proof_chain": {
+    "L1": "k 可着色 ⇔ 标准编码 SAT（编码自明）；UNSAT(标准编码) ⇒ 不可 k 着色",
+    "L2": "颜色名置换封闭 ⇒ SAT(F)⇔SAT(F∧clique-units)；UNSAT(F∧units)⇒UNSAT(F)",
+    "clique": [
+      6,
+      34,
+      46,
+      48,
+      52,
+      56,
+      90,
+      111,
+      114,
+      125
+    ],
+    "clique_verified_pairwise_edges": true,
+    "units": [
+      [
+        6,
+        1
+      ],
+      [
+        34,
+        2
+      ],
+      [
+        46,
+        3
+      ],
+      [
+        48,
+        4
+      ],
+      [
+        52,
+        5
+      ],
+      [
+        56,
+        6
+      ],
+      [
+        90,
+        7
+      ],
+      [
+        111,
+        8
+      ],
+      [
+        114,
+        9
+      ],
+      [
+        125,
+        10
+      ]
+    ]
+  },
+  "generated_at": "2026-12-16T12:44:26.198512+00:00",
+  "stages": {
+    "encoding_check": {
+      "clause_multiset_match": true,
+      "got_total": 77391,
+      "want_total": 77391,
+      "status": "PASS"
+    },
+    "solve": {
+      "status": "TIMEOUT",
+      "returncode": "TIMEOUT",
+      "wall_seconds": 2700.11,
+      "proof_bytes": 9246343168
+    }
+  },
+  "verdict": "TIMEOUT"
+}

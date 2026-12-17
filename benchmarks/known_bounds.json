@@ -1,0 +1,110 @@
+{
+  "classify_rules": {
+    "k <= lower_bound 且 UNSAT": "REPRODUCES_KNOWN_UNSAT（复现已知：低于文献下界）",
+    "k >= upper_bound 且 SAT": "REPRODUCES_KNOWN_SAT（复现已知：达到文献上界）",
+    "lower_bound < k < upper_bound 且 SAT": "IMPROVES_UPPER_BOUND（找到着色即把上界压到 k，候选改进）",
+    "lower_bound < k < upper_bound 且 UNSAT": "IMPROVES_LOWER_BOUND（若文献下界为整数值且 k >= LB+1，机检 UNSAT 即把下界抬到 k+1，候选改进）",
+    "lower_bound 为 null 或 upper_bound 为 null": "UNCLASSIFIABLE_BOUNDS_MISSING（先补登记表）"
+  },
+  "instances": {
+    "DSJC125.1": {
+      "clique_number_verified_by_us": null,
+      "file": "benchmarks/instances/DSJC125.1.col",
+      "lower_bound": null,
+      "m": 736,
+      "n": 125,
+      "note": "本轮未查证文献界；待补（同为 DIMACS 标准实例，常用值为 5，但未核实不得写入）",
+      "sha256": null,
+      "status": "UNVERIFIED",
+      "upper_bound": null
+    },
+    "DSJC125.5": {
+      "clique_number_verified_by_us": {
+        "method": "OR-Tools CP-SAT 精确求解（OPTIMAL），clique=[6,34,46,48,52,56,90,111,114,125]，2026-12-16",
+        "value": 10
+      },
+      "file": "benchmarks/instances/DSJC125.5.col",
+      "lower_bound": {
+        "note": "摘要片段证实；全文是否含更强下界（如 14-16）未读，按只增不清原则以 13 为已核实的保守下界",
+        "quote": "satisfiability encoding was able to demonstrate that the chromatic numbers are at least 13 [DSJC125.5] and 38 [DSJC125.9] within available time and space",
+        "source": "A. Van Gelder, 'Another look at graph coloring via propositional satisfiability', Discrete Applied Mathematics 156(2):230-255 (2008), ScienceDirect S0166218X07001084",
+        "status": "SNIPPET_VERIFIED_FULLTEXT_UNREAD",
+        "value": 13
+      },
+      "m": 3891,
+      "n": 125,
+      "our_machine_checked_unsat_curve": {
+        "as_of": "2026-12-16 当日验证（第 66 轮）",
+        "certified": {
+          "k=11": {
+            "encoding": "弱编码+标准编码 双路线",
+            "proof_bytes": [
+              201673,
+              393666
+            ],
+            "solve_seconds": [
+              0.015,
+              0.173
+            ],
+            "verdict": "UNSAT_CERTIFIED(DRAT VERIFIED×2)"
+          },
+          "k=12": {
+            "encoding": "标准编码+团units+kissat",
+            "proof_bytes": 9489226,
+            "solve_seconds": 4.996,
+            "verdict": "UNSAT_CERTIFIED(DRAT VERIFIED)"
+          },
+          "k=13": {
+            "encoding": "标准编码+团units+kissat",
+            "literature_classification": "REPRODUCES_KNOWN_UNSAT（独立复现文献记录的 k=13 UNSAT 边界）",
+            "proof_bytes": 3610472408,
+            "solve_seconds": 1717.846,
+            "verdict": "UNSAT_CERTIFIED(DRAT VERIFIED)",
+            "verification": {
+              "checker": "drat-trim -u",
+              "tamper_guard_rejected": true,
+              "verification_seconds": 4447.729,
+              "verified": true
+            }
+          }
+        },
+        "honest_note": "k≤13 均为文献已知范围内复现（k=13 独立复现 Van Gelder 2008）；k=14/16 本轮预算内未证出，如实 TIMEOUT；χ=17 精确解未达成。",
+        "timeouts": {
+          "k=14": "1620s 预算 TIMEOUT（残片 4.6GB）",
+          "k=16": "三路线均 TIMEOUT：标准编码 kissat 2700s(9.2GB残片) / 标准编码 cadical 2700s(7.7GB) / 弱编码 cadical 2880s(7.3GB)"
+        },
+        "upper_bound_witness": {
+          "k17_free": "TABUCOL(seed=20261207, 迭代停机 3,090,549) → spikes/round66_witness/DSJC125.5_k17_witness.json",
+          "k17_units": "颜色置换构造（团→1..m）→ spikes/round66_witness/DSJC125.5_k17_units_witness.json",
+          "verification": "逐边 0 冲突 + units 满足 + 文件重读复核（脚本化）"
+        }
+      },
+      "sha256": null,
+      "upper_bound": {
+        "note": "17 为已知最优着色的色数（上界）；是否已证精确（χ=17）未核实",
+        "source": "MDPI Mathematics 13(18):2976 (2025) 的 DIMACS 结果表：dsjc125.5 | 125 | 3891 | 17",
+        "status": "TABLE_VERIFIED",
+        "value": 17
+      }
+    }
+  },
+  "purpose": "文献已知上下界登记表：让每个新结果可被自动定位为『复现已知』还是『改进已知』。数值必须带出处；未能核实的字段一律 null + UNVERIFIED，不猜。",
+  "schema": "polyglotlab-known-bounds/1.0",
+  "sources_checked": [
+    {
+      "date": "2026-12-16",
+      "result": "DIMACS 官方实例页：只有实例文件与元数据，无已知界表",
+      "url": "https://mat.tepper.cmu.edu/COLOR02/"
+    },
+    {
+      "date": "2026-12-16",
+      "result": "Van Gelder 2008：摘要片段给出 DSJC125.5 下界 ≥13（SAT 机证）",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0166218X07001084"
+    },
+    {
+      "date": "2026-12-16",
+      "result": "MDPI 2025 表：DSJC125.5 最优已知着色 17",
+      "url": "https://www.mdpi.com/2227-7390/13/18/2976"
+    }
+  ]
+}

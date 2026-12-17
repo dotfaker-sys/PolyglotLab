@@ -21,8 +21,15 @@ PolyglotLab 是一个把「科研结论必须可复现」当作软件工程问�
 | 代码来源台账 | 精确层（整文件 SWH 字节匹配）+ **相似度层**（本地语料规范化行序列相似度 ≥ 阈值且无声明 = 红旗，抓"改过的"）；`UNDECLARED_MATCH`/`UNDECLARED_SIMILAR` 即红旗 | `docs/第六十轮_代码来源台账.md`、`spikes/round60_provenance_scan.json`、`tests/test_round62_similarity.py` |
 | **复现线** | v1：环境还原度评估 + 声明抽取 + **bubblewrap 沙箱执行** + 三级结论 + 可核验报告 | `polyglot repro`、`src/polyglotlab/repro/`、`tests/test_round61_repro.py` |
 
-UNSAT 机检能力曲线：DSJC125.5（125 节点/3891 边）k=3..10 全部经 CaDiCaL DRAT +
-drat-trim 独立机检通过（含反例守卫与编码一致性核对）；k≥11 未证明也未排除。
+UNSAT 机检能力曲线（第 66 轮更新）：DSJC125.5（125 节点/3891 边）——**k=3..13 全部机检通过**
+（k=11/12 双编码双求解器互证；**k=13 = 独立复现文献记录的 k=13 UNSAT 边界**：kissat 求解 1717.8s、3.6GB 证明、
+drat-trim 核验 4447.7s `s VERIFIED`；全部经反例守卫）；
+**k=14/16 在 45–48 分钟预算内 TIMEOUT（如实入档，不作结论）**；
+17 着色 双见证闭环（自家 TABUCOL 确定性见证 + 颜色置换严格版）。
+文献基准：下界 13（Van Gelder 2008）/ 上界 17（2025 表），全部登记于
+`benchmarks/known_bounds.json`（`tools/known_bounds.py` 自动把任何 (实例,k,结果) 定位为
+REPRODUCES_KNOWN / IMPROVES_LOWER/UPPER_BOUND）。验证全景见
+`docs/第六十六轮_边界验证报告.md`。
 
 ## 快速开始
 
@@ -52,7 +59,10 @@ python -m pytest -q                  # 全量测试（约 40 秒）
 > 重绑全部证据。计数建议用 `pytest --junitxml=…`（pytest 9 的 `-q` 无摘要行）。
 > 第 63 轮起施工机完整口径为 **590 / 569 passed / 21 skipped**。
 
-自然语言入口（可选层：LLM 只做翻译，求解与证据全部本机真实执行）：
+自然语言入口——**只在"没有 AI 客户端的纯 CLI 批处理"场景需要**。在 MCP 客户端
+（Qoder/Claude/Cursor 等）里不要用它：**AI 客户端本身就是翻译层**，它直接把你的话
+组织成 validate_problem/compare 的 arguments（本仓已如此实测）。`polyglot ask` 作为
+无 AI 环境的外挂保留（LLM 只做翻译，求解与证据全部本机真实执行）：
 
 ```bash
 export POLYGLOTLAB_LLM_BASE_URL=https://api.deepseek.com/v1   # 任意 OpenAI 兼容端点
@@ -108,6 +118,10 @@ regex 抽数值、按容差对照（MATCH/MISMATCH），这是"论文数字→�
 
 代码来源台账（来源线 v1）见下文「代码来源审计」一节——审计任意仓库的
 "未声明开源代码"，查询失败如实记 `NOT_QUERIED`，绝不因"没查成"给 PASS。
+
+一键安装（Linux/WSL/macOS）：`bash tools/install.sh`（建 venv+哈希锁安装+打印 MCP 配置片段）。
+**完整部署矩阵与各 AI 客户端接入**（Claude Desktop / Claude Code / Cursor / Cline / Continue /
+Zed / Gemini CLI / 无 WSL 的 Windows / Docker）见 [docs/部署与MCP接入指南.md](docs/部署与MCP接入指南.md)。
 
 在 Qoder 中的注册示例（用户级 MCP 配置）：
 
@@ -179,7 +193,7 @@ BFS 补成路径见证并标 `witness_source`（不伪装成后端原生输出�
 ```
 src/polyglotlab/        求解本体：frontend→ir→adapters(7 后端)→diff→verifier→report
   cli.py                polyglot 入口（doctor/validate/compile/run/compare/ask/rpc/mcp/ui/l3…）
-  nl.py                 自然语言入口（可选层，零新增依赖，LLM 只做翻译）
+  nl.py                 无 AI 客户端时的自然语言外挂（MCP 场景下由 AI 客户端直接充当翻译层）
   mcp_server.py         MCP server（AI 助手直接调用证据链工具，纯标准库 stdio 协议）
   rpc.py                JSONL Compute Core（供 TUI 调用）
 tui/                    OpenTUI 工作台（Bun + TypeScript）
@@ -235,6 +249,9 @@ docs/                   轮次日志（见下）、施工记录、规范文档
 | 第 61 轮 | 复现线 v1（`polyglot repro`：环境评估/声明对照/沙箱执行/三级结论/报告）+ MCP 8 工具 + TUI 降级 |
 | 第 62 轮 | 来源线相似度层（抓改过的代码，阈值可配）+ 论文数字复现（numeric 声明） |
 | 第 63 轮 | 不成熟盘点与开源替换：片段匹配改接 **SCANOSS 官方扫描器**（MIT，可选 extra），未换项列明触发条件 |
+| 第 64 轮 | 文献已知界对照表（known_bounds）+ 结果自动定位 + 下界线冲锋 v1（团对称固定，可证引理） |
+| 第 65 轮 | 文献驱动复现线增强（CodeMeta/CITATION.cff、锁覆盖、徽章抽取、ACM 徽章自评） |
+| 第 66 轮 | DSJC125.5「做到 17」验证首日：k≤12 双编码机检、17 着色双见证闭环、13–16 TIMEOUT 如实入档（详见 docs/第六十六轮_边界验证报告.md） |
 
 ## 许可
 

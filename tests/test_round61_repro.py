@@ -196,3 +196,32 @@ def test_pipeline_provenance_integration(tmp_path, monkeypatch):
     assert pv["status"] == "OK"
     assert pv["counts"]["UNDECLARED_MATCH"] == 1
     assert pv["undeclared_matches"] == ["a.py"]
+
+
+# ---------- 第 65 轮：标准元数据/徽章/锁覆盖 ----------
+def test_env_reads_codemeta_and_citation(tmp_path):
+    repo = mk_repo(tmp_path, files={
+        "codemeta.json": json.dumps({"name": "x", "version": "1.0", "license": "MIT"}),
+        "CITATION.cff": "cff-version: 1.2.0\ntitle: X\nversion: 1.0\n",
+        "requirements.txt": f"foo==1.0 --hash=sha256:{SHA}\n"})
+    d = envbuild.analyze(repo)
+    assert d["metadata"]["codemeta"]["name"] == "x"
+    assert d["metadata"]["citation_cff"]["title"] == "X"
+
+
+def test_env_lock_declared_coverage(tmp_path):
+    repo = mk_repo(tmp_path, files={
+        "pyproject.toml": '[project]\nname="x"\ndependencies=["foo==1.0", "bar==2.0"]\n',
+        "requirements.txt": f"foo==1.0 --hash=sha256:{SHA}\n"})
+    d = envbuild.analyze(repo)
+    cov = d["lock_declared_coverage"]
+    assert cov["status"] == "INCOMPLETE_LOCK" and cov["missing"] == ["bar"]
+
+
+def test_claims_badge_extraction(tmp_path):
+    readme = ('<img src="https://img.shields.io/badge/tests-12%20passed-green">\n'
+              "说明文字。\n")
+    repo = mk_repo(tmp_path, readme=readme)
+    cs, meta = claims_mod.load_claims(repo)
+    assert cs and cs[0]["expected"]["passed"] == 12
+    assert meta["candidates"]["badge_passed"] == [12]

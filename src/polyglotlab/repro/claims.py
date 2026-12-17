@@ -35,6 +35,10 @@ SCHEMA = "polyglotlab-repro-claims/1.0"
 
 _PASSED = re.compile(r"(\d{1,7})\s+(?:tests?\s+)?passed\b", re.IGNORECASE)
 _TESTS = re.compile(r"(\d{1,7})\s+tests?\b(?!\s+passed)", re.IGNORECASE)
+# shields.io 徽章：/badge/tests-<N>%20passed（README 内嵌徽章数字）
+_BADGE = re.compile(
+    r"img\.shields\.io/badge/(?:tests?|build)-([0-9]{1,7})(?:%20passed|%20pass)",
+    re.IGNORECASE)
 _FAILED = re.compile(r"(\d{1,7})\s+failed\b", re.IGNORECASE)
 _SKIPPED = re.compile(r"(\d{1,7})\s+skipped\b", re.IGNORECASE)
 
@@ -53,11 +57,15 @@ def _readme_claims(repo: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if not text:
         return [], meta
     passed = sorted({int(m.group(1)) for m in _PASSED.finditer(text)})
+    badge_passed = sorted({int(m.group(1)) for m in _BADGE.finditer(text)})
     failed = sorted({int(m.group(1)) for m in _FAILED.finditer(text)})
     skipped = sorted({int(m.group(1)) for m in _SKIPPED.finditer(text)})
     tests = sorted({int(m.group(1)) for m in _TESTS.finditer(text)})
     meta.update({"candidates": {"passed": passed, "failed": failed,
-                                "skipped": skipped, "tests": tests}})
+                                "skipped": skipped, "tests": tests,
+                                "badge_passed": badge_passed}})
+    if badge_passed:
+        passed = sorted(set(passed) | set(badge_passed))
     if not passed and not tests:
         return [], meta
     ambiguous = len(passed) > 1 or len(tests) > 1 or len(failed) > 1
