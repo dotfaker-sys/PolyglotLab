@@ -1,7 +1,7 @@
 {
   "charter_regen_cross_kernel": "PASS",
   "charter_status": "EXECUTED_PASS_SAME",
-  "honest_evidence_files_scanned": 111,
+  "honest_evidence_files_scanned": 113,
   "honest_evidence_files_with_pending_markers": 18,
   "honest_items": [],
   "mypy_source_files": 24,
@@ -27,12 +27,12 @@
   "regression_failed": 0,
   "regression_log": "PolyglotLab_最终回归日志.txt",
   "regression_marker_log_sha256": "958eedc9b10a95ab9ac4d6741dd5a0010988b9154ffdf1feafd14010894ad50c",
-  "regression_marker_tree": "87db0b117bb2152c2a7b09b19130e2f34d8a5da12c39bb00c94c6643fdf06b6c",
+  "regression_marker_tree": "8144ccc22132be4ebd600acb2eedab08b5639a28e83300a50d5477709a96506b",
   "regression_passed": 591,
   "ruff_full_exe002": 0,
   "ruff_full_total": 0,
   "ruff_gated_findings": 0,
   "schema": "polyglotlab-acceptance-claim/1.0",
-  "source_tree_py_files": 158,
-  "source_tree_sha256": "87db0b117bb2152c2a7b09b19130e2f34d8a5da12c39bb00c94c6643fdf06b6c"
+  "source_tree_py_files": 160,
+  "source_tree_sha256": "8144ccc22132be4ebd600acb2eedab08b5639a28e83300a50d5477709a96506b"
 }
