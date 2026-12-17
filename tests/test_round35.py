@@ -77,9 +77,19 @@ def _l6_stable_view(d: dict) -> dict:
     import copy
     d = copy.deepcopy(d)
     d.pop("status_counts", None)
+
+    def scrub(obj):
+        if isinstance(obj, dict):
+            for key in ("value", "status", "source", "reason", "volatility"):
+                obj.pop(key, None)
+            for v in obj.values():
+                scrub(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                scrub(v)
+
     for f in d.get("fields", {}).values():
-        for key in ("value", "status", "source", "reason"):
-            f.pop(key, None)
+        scrub(f)
     return d
 
 

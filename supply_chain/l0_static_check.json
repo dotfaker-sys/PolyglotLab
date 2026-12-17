@@ -191,7 +191,7 @@
     },
     "source_tree_files": 154,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "9b608c29ffd3cf137a41355fe0c08d4cbb0c53c21c2704d6732279b85579fd2b",
+    "source_tree_sha256": "039ecd1c0714822b63b75b0430e82aa3b7416d43e4288e01d638fc463cef5bae",
     "strict_mypy_current": {
       "command": "python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes --check-untyped-defs",
       "errors": 0,
