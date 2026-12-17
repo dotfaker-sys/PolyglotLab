@@ -74,7 +74,9 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 - 跨域复现引擎：**首个真实数值实验已跑通**——一维热方程（Snakemake 9.27 编排），两次独立运行
   误差指标一致（同机校验和逐位相同），故意改坏算法一版被容差比较器当场抓出；
   证据 [round74_engine_pilot_result.json](spikes/round74_engine_pilot_result.json)。
-  **材料/生信/金融领域模板仍未接；容器与 GPU runner 未接入**（本地 runner 试点）。
+- GPU 试点：RTX 5060（8GB）上 f32 矩阵乘 A/B **位级一致**，伪造输入指纹的一版被比较器判 MISMATCH；
+  证据 [round75_engine_gpu_pilot_result.json](spikes/round75_engine_gpu_pilot_result.json)。
+  **材料/生信/金融领域模板仍未接；容器内 GPU（NVIDIA Container Toolkit）未接入**（本地 runner 试点）。
 - 论文仓库复现线尚未拿真实论文做过一次完整实战。
 
 ## 诚实边界
