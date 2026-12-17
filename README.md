@@ -40,17 +40,17 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 - 非染色机检：**R(4,4)=18**（K18 UNSAT DRAT + K17 见证）与 **Schur S(4)=45**（45 UNSAT DRAT + 44 见证），均证书对
 - 证据等级：SAT 逐边 V1；UNSAT 须 DRAT 机检 V4；TIMEOUT 绝不当作结论
 
-## 来源审计实测（公开案例，2026-12-17）
+## 来源审计实测（真实公开项目，2026-12-17）
 
-| 案例 | 结果 |
-|---|---|
-| [pypa/pip](https://github.com/pypa/pip) 自带的 vendored [requests](https://github.com/psf/requests)（`_vendor` + vendor.txt + LICENSE） | 16 个文件相似度 ≥0.8（最高 1.0）→ 判 **DECLARED_UPSTREAM，0 红旗** |
-| [attrs](https://github.com/python-attrs/attrs) 的 70% 源文件被"无声明"拷入合成样本 | 7 个文件相似度 1.0 → **UNDECLARED_SIMILAR 红旗** |
-| [openeuler 镜像打包仓](https://github.com/openeuler-mirror/python-tinydb)（对照 [msiemens/tinydb](https://github.com/msiemens/tinydb)，阴性对照） | PASS，0 红旗 |
+拿三个真实场景试了"用了别人的开源代码，有没有老实说"：
 
-判定依据是"相似度事实 + 声明证据"，不是法律结论；逐文件数据与复跑方法见
-[spikes/round71_provenance_cases.json](spikes/round71_provenance_cases.json)。
-这组实测还抓出并修复了一个真 bug：pip 的 `_vendor` 目录约定未被识别，曾把"有声明也报红旗"。
+1. **写了声明 → 不算问题**：pip 里自带一份改过的 [requests](https://github.com/psf/requests)，但它带着许可证和版本清单（`vendor.txt` 里写着 `requests==2.34.2`）。检测出 16 个文件高度相似（最高一字不差），因为有署名声明，判为"借用已署名"，不报问题。
+   （pip 仓库共 1102 个文件，本次只比对了前 400 个，如实说明没扫完。）
+2. **没写声明 → 抓住**：把 [attrs](https://github.com/python-attrs/attrs) 的 13 个源文件拿走 9 个（约七成）、不写任何来源说明。检测出 **9 个文件全部与 attrs 一字不差**，判为"用了别人的代码但没署名"。
+3. **没有代码可比 → 不算数**：[openeuler 的 tinydb 镜像仓](https://github.com/openeuler-mirror/python-tinydb)里只有 2 个打包清单文件、没有源码，所以"没发现问题"其实是因为什么都没比对——这条不能当反例，如实写出来。
+
+一句话：**平台分得清"用了别人的代码但写明了"和"用了但不写"**。判定依据是可复算的逐文件相似度，不是法律结论；
+每个案例的快照版本号、逐文件数据和复跑方法都在 [证据文件](spikes/round71_provenance_cases.json) 里。
 
 ## 诚实边界
 
