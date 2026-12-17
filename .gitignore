@@ -53,3 +53,6 @@ node_modules/
 
 # 实验二进制（由源码编译，不入库）
 spikes/bin/
+
+# 构建产物（editable install 生成，不入库）
+*.egg-info/
