@@ -71,9 +71,11 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 
 ## 正在做（未完成，如实标注）
 
-- 跨域复现引擎：已选型 Snakemake / DVC / pytest-regressions（[G2 证据卡](runner-references/snakemake.yaml)），
-  `doctor` 已探测 GPU/容器，本机 GPU 位级双跑一致已实测；**尚未接入 repro_audit，
-  材料/生信/金融的实验一个还没真跑**——不接受"已完成"的说法。
+- 跨域复现引擎：**首个真实数值实验已跑通**——一维热方程（Snakemake 9.27 编排），两次独立运行
+  误差指标一致（同机校验和逐位相同），故意改坏算法一版被容差比较器当场抓出；
+  证据 [round74_engine_pilot_result.json](spikes/round74_engine_pilot_result.json)。
+  **材料/生信/金融领域模板仍未接；容器与 GPU runner 未接入**（本地 runner 试点）。
+- 论文仓库复现线尚未拿真实论文做过一次完整实战。
 
 ## 诚实边界
 
