@@ -61,7 +61,7 @@ Continue / Zed / Gemini CLI……位置见[部署指南](docs/部署与MCP接入
 
 ## 需求与限制
 
-Linux（含 WSL2）完整可用；macOS/Windows 的 Python 侧可用，Linux 二进制后端会如实报不可用。
+支持 Linux 与 Windows（通过 WSL2 使用）；macOS 与无 WSL 的原生 Windows 不在支持范围。
 复现执行需要 `bubblewrap`（`apt install bubblewrap`），缺失时会拒绝执行而不是裸跑。
 详细能力矩阵、审计边界与未验证项都在文档里，不在这里堆。
 

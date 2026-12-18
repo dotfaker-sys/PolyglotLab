@@ -1,6 +1,6 @@
 #!/bin/bash
 # PolyglotLab 一行安装器（从 GitHub Release 标签拉取源码包，不 clone 全仓）
-# 用法（Linux/macOS/WSL）：
+# 用法（Linux / WSL2）：
 #   curl -fsSL https://raw.githubusercontent.com/dotfaker-sys/PolyglotLab/v0.1-submission/tools/one_line_install.sh | bash
 # 行为：下载 tag 的源码 zip → 解压到 ~/.polyglotlab/src → 运行 tools/install.sh
 set -eu
