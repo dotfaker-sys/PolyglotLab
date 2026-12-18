@@ -4,6 +4,38 @@
 
 它不替你说"我做了"，它给你任何人可复核的文件。8 个工具，stdio 接入，无端口、无服务。
 
+## 运行逻辑
+
+```mermaid
+flowchart LR
+    U["AI 客户端 / 终端"] -->|MCP over stdio / CLI| S["PolyglotLab<br/>8 个工具"]
+
+    S --> P1["validate_problem<br/>契约校验"]
+    S --> P2["compare<br/>多后端求解"]
+    S --> P3["verify_bundle<br/>重放实验包"]
+    S --> P4["repro_env / repro_audit<br/>仓库复现"]
+    S --> P5["provenance_scan<br/>代码来源审计"]
+    S --> P6["doctor / refs<br/>环境与证据卡"]
+
+    P1 --> IR["问题 IR"]
+    P2 --> IR
+    IR --> B["多后端求解<br/>native-dfs · z3 · ortools<br/>native-bfs · souffle"]
+    B --> V["独立验证 + 差分<br/>SAT：逐边解见证（V1）<br/>UNSAT：CaDiCaL → DRAT → drat-trim（V4）"]
+    V --> E["Experiment Bundle<br/>不可变证据包 + SHA-256"]
+
+    P4 --> R1["环境评估 → 声明抽取"]
+    R1 --> R2["bubblewrap 沙箱执行<br/>默认断网 · 缺失即拒绝"]
+    R2 --> R3["三级结论<br/>REPRODUCED / NOT_REPRODUCIBLE / INCONCLUSIVE"]
+
+    P5 --> Q["逐文件比对<br/>Software Heritage / 行序列相似度 / SCANOSS"]
+    Q --> QV["来源台账 + 红旗"]
+
+    E -.-> OUT["可复核结果<br/>哈希 · 证据等级 · 报告"]
+    R3 -.-> OUT
+    QV -.-> OUT
+    OUT -.-> U
+```
+
 ## 它能干什么
 
 - **解题并给证据**：同一问题交给多个求解后端，结果互相差分；SAT 类结论逐边验证，UNSAT 类必须 DRAT 机检；
