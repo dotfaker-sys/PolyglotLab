@@ -1,7 +1,7 @@
 {
   "audits": {
     "ast": {
-      "approved_count": 8,
+      "approved_count": 10,
       "approved_register": [
         {
           "file": "src/polyglotlab/adapters/native_dfs.py",
@@ -25,12 +25,12 @@
         },
         {
           "file": "tests/test_tui.py",
-          "line": 169,
+          "line": 179,
           "reason": "pty 键盘写入时子进程已退出属预期终止条件；测试随后显式断言退出码与 trace"
         },
         {
           "file": "tests/test_tui.py",
-          "line": 186,
+          "line": 196,
           "reason": "pty 读余量时管道关闭属预期；退出后余量已尽力读完，不影响断言"
         },
         {
@@ -112,34 +112,21 @@
           "line": 117
         },
         {
-          "approved": false,
+          "approved": true,
           "file": "tests/test_tui.py",
           "kind": "EXCEPT_PASS",
           "line": 179
         },
         {
-          "approved": false,
+          "approved": true,
           "file": "tests/test_tui.py",
           "kind": "EXCEPT_PASS",
           "line": 196
         }
       ],
       "policy": "容错降级允许存在，但必须逐条登记理由并带 noqa；未登记的裸 except / except:pass / eval / shell=True 一律 FAIL",
-      "status": "FAIL",
-      "unapproved": [
-        {
-          "approved": false,
-          "file": "tests/test_tui.py",
-          "kind": "EXCEPT_PASS",
-          "line": 179
-        },
-        {
-          "approved": false,
-          "file": "tests/test_tui.py",
-          "kind": "EXCEPT_PASS",
-          "line": 196
-        }
-      ]
+      "status": "PASS",
+      "unapproved": []
     },
     "contract": {
       "actual_src_py_files": 57,
@@ -215,7 +202,7 @@
     "AST 审查覆盖本工程 Python 源码；TypeScript / Bash 不在此工具范围内",
     "本审查不改变 L5 / KMS / 跨机器 / L6 的状态"
   ],
-  "overall_status": "FAIL",
+  "overall_status": "PASS",
   "purpose": "第 42 轮代码严谨度审查：真跑、真修、豁免逐条登记；证据过期必须阻断，不硬编码 PASS",
   "schema": "polyglotlab-code-rigor/1.0"
 }
