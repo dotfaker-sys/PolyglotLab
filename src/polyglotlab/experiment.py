@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import subprocess
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -33,6 +34,30 @@ REQUIRED_FILES = [
 
 def _utc_now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def _git_commit() -> str:
+    """第 77 轮修复：旧写法把 `UNVERIFIED (construction sandbox has no git
+    repository)` 硬编码进 manifest——而项目本身就在 git 仓库里，这句自述现场即为假。
+    现读真实 HEAD；读不到时如实写明原因，仍然不臆造哈希。
+    工作区有未提交改动时追加 `-dirty`，避免把脏树说成干净版本。"""
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
+                              capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return f"UNVERIFIED (git unavailable: {type(exc).__name__})"
+    sha = head.stdout.strip()
+    if head.returncode != 0 or not sha:
+        return "UNVERIFIED (not a git worktree, or git rev-parse failed)"
+    try:
+        dirty = subprocess.run(["git", "status", "--porcelain"], cwd=repo,
+                               capture_output=True, text=True, timeout=10)
+        if dirty.returncode == 0 and dirty.stdout.strip():
+            return f"{sha}-dirty"
+    except (OSError, subprocess.SubprocessError):
+        return f"{sha}-dirty-state-unknown"
+    return sha
 
 
 def _write(path: str, text: str) -> None:
@@ -81,7 +106,7 @@ def create_bundle(
         "validation_policy": {"verifier": "independent-checker",
                               "evidence_level": verification.evidence_level.value},
         "code_version": "polyglotlab 0.1.0",
-        "git_commit": "UNVERIFIED (construction sandbox has no git repository)",
+        "git_commit": _git_commit(),
         "status_semantics": "SAT/UNSAT/OPTIMAL/FEASIBLE/UNKNOWN/TIMEOUT/ERROR/UNSUPPORTED 不折叠",
     }
 

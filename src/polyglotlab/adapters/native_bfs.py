@@ -58,24 +58,37 @@ class NativeBFSAdapter(BackendAdapter):
         q = deque([ir.source])
         found = ir.source == ir.target
         diagnostics: list[dict] = []
+        budget_exhausted = False
 
-        while q and not found:
-            if time.monotonic() > deadline:
-                raise BudgetExceeded("BFS 超出 max_time_in_seconds 预算")
-            if explored >= config.max_nodes_explored:
-                raise BudgetExceeded("BFS 超出 max_nodes_explored 预算")
-            cur = q.popleft()
-            explored += 1
-            for nxt in adj[cur]:
-                if nxt not in prev:
-                    prev[nxt] = cur
-                    if nxt == ir.target:
-                        found = True
-                        break
-                    q.append(nxt)
+        try:
+            while q and not found:
+                if time.monotonic() > deadline:
+                    raise BudgetExceeded("BFS 超出 max_time_in_seconds 预算")
+                if explored >= config.max_nodes_explored:
+                    raise BudgetExceeded("BFS 超出 max_nodes_explored 预算")
+                cur = q.popleft()
+                explored += 1
+                for nxt in adj[cur]:
+                    if nxt not in prev:
+                        prev[nxt] = cur
+                        if nxt == ir.target:
+                            found = True
+                            break
+                        q.append(nxt)
+        except BudgetExceeded:
+            # 第 77 轮修复：旧写法让 BudgetExceeded 直接冒到调用方，与 native-dfs
+            # 的处置不对称。预算耗尽必须在适配器内落成 TIMEOUT，绝不写成 UNSAT。
+            found = False
+            budget_exhausted = True
 
         solution = None
-        if found:
+        if budget_exhausted:
+            status = ResultStatus.TIMEOUT
+            diagnostics.append({
+                "diagnostic_id": "T001", "stage": "solver", "severity": "WARNING",
+                "message": "预算耗尽：TIMEOUT 不等于 UNSAT",
+            })
+        elif found:
             path: list[str] = []
             node: str | None = ir.target
             while node is not None:
@@ -97,6 +110,7 @@ class NativeBFSAdapter(BackendAdapter):
             "nodes_explored": explored,
             "path_length": (len(solution["path"]) - 1) if solution else None,
             "enforcement": "deadline + max_nodes_explored (algorithmic budget)",
+            "budget_exhausted": budget_exhausted,
             "algorithm": "forward BFS",
         }
         return SolverResult(

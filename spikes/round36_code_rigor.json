@@ -1,7 +1,7 @@
 {
   "audits": {
     "ast": {
-      "approved_count": 11,
+      "approved_count": 10,
       "approved_register": [
         {
           "file": "src/polyglotlab/adapters/native_dfs.py",
@@ -14,19 +14,14 @@
           "reason": "importlib.metadata 查询失败 → 版本门禁保守返回 False 分支，不静默放行"
         },
         {
-          "file": "src/polyglotlab/cli.py",
-          "line": 108,
-          "reason": "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据（第 57 轮 sha256_hex import 使行号从 107 平移）"
-        },
-        {
           "file": "src/polyglotlab/env.py",
           "line": 64,
           "reason": "psutil 缺失 → memory_total_mb 为 None，环境指纹明确标不可用（第 69 轮 runtime 探测使行号从 22 平移）"
         },
         {
           "file": "src/polyglotlab/experiment.py",
-          "line": 203,
-          "reason": "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理（第 48 轮 verify_bundle 修复使行号从 189 平移）"
+          "line": 228,
+          "reason": "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理（第 48 轮从 189 平移；第 77 轮 _git_commit 插入使行号 203→228）"
         },
         {
           "file": "tests/test_tui.py",
@@ -65,7 +60,7 @@
         }
       ],
       "counts": {
-        "EXCEPT_PASS": 11
+        "EXCEPT_PASS": 10
       },
       "findings": [
         {
@@ -82,12 +77,6 @@
         },
         {
           "approved": true,
-          "file": "src/polyglotlab/cli.py",
-          "kind": "EXCEPT_PASS",
-          "line": 108
-        },
-        {
-          "approved": true,
           "file": "src/polyglotlab/env.py",
           "kind": "EXCEPT_PASS",
           "line": 64
@@ -96,7 +85,7 @@
           "approved": true,
           "file": "src/polyglotlab/experiment.py",
           "kind": "EXCEPT_PASS",
-          "line": 203
+          "line": 228
         },
         {
           "approved": true,
@@ -142,7 +131,7 @@
     "contract": {
       "actual_src_py_files": 57,
       "claim_checked_fields": null,
-      "claim_regression_passed": 603,
+      "claim_regression_passed": 606,
       "current_fact": "当前严格口径真跑文件数与源码树一致",
       "current_mypy_reported_files": 57,
       "history_note": "第 36 轮：旧 L0 证据 24 文件、无 --check-untyped-defs，真跑暴露 15 错并修净至 41 文件。该段是历史，不是当前结论。",

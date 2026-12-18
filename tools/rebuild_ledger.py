@@ -141,7 +141,10 @@ def _run_pytest_to_log(log_path: Path, *, deselect: list[str] | None = None) -> 
     cmd = [sys.executable, "-m", "pytest", "-p", "no:pylama", "-q", "--tb=no"]
     for t in (deselect or []):
         cmd += ["--deselect", t]
-    fd, tmp = tempfile.mkstemp(prefix="pl_ledger_", suffix=".log")
+    # 临时文件必须与目标日志同盘，否则 os.replace 会因跨设备（/tmp 常为 tmpfs）报 EXDEV
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".pl_ledger_", suffix=".log",
+                               dir=str(log_path.parent))
     os.close(fd)
     try:
         with open(tmp, "w", encoding="utf-8") as f:

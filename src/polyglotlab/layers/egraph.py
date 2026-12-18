@@ -76,7 +76,13 @@ class EGraph:
         applied: list[str] = []
         for _ in range(rounds):
             changed = False
-            for i, n in enumerate(self._nodes):
+            # 第 77 轮修复：mul_zero 分支会在规则应用过程中 self.num(0) 追加新节点。
+            # 旧写法 `for i, n in enumerate(self._nodes)` 边迭代边扩容，语义不确定；
+            # 现按本轮开始时的节点数遍历（索引稳定），新节点由 rebuild() 合并、
+            # 下一轮再参与重写。
+            round_nodes = len(self._nodes)
+            for i in range(round_nodes):
+                n = self._nodes[i]
                 # 第 48 轮修复：旧写法 self._find(i) != self._find(i) 恒假，守卫从未生效。
                 # 意图是跳过已被合并到其他根的节点（i 不再是自己的根）。
                 if self._find(i) != i:

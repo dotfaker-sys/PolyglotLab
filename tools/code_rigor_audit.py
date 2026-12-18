@@ -33,12 +33,12 @@ APPROVED_SWALLOWS = [
      "resource.getrusage 探测失败 → peak_rss_mb 保持 None，明确降级而非伪造数值（8.3）"),
     ("src/polyglotlab/adapters/z3_adapter.py", 45,
      "importlib.metadata 查询失败 → 版本门禁保守返回 False 分支，不静默放行"),
-    ("src/polyglotlab/cli.py", 108,
-     "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据（第 57 轮 sha256_hex import 使行号从 107 平移）"),
+    # 第 77 轮：原 cli.py:108 的 `except Exception: pass`（adapter.cleanup()）已删除，
+    # 改为 _cleanup_warning() 把失败落成 C002 诊断/ stderr 告警，不再需要豁免。
     ("src/polyglotlab/env.py", 64,
      "psutil 缺失 → memory_total_mb 为 None，环境指纹明确标不可用（第 69 轮 runtime 探测使行号从 22 平移）"),
-    ("src/polyglotlab/experiment.py", 203,
-     "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理（第 48 轮 verify_bundle 修复使行号从 189 平移）"),
+    ("src/polyglotlab/experiment.py", 228,
+     "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理（第 48 轮从 189 平移；第 77 轮 _git_commit 插入使行号 203→228）"),
     ("tests/test_tui.py", 169,
      "pty 键盘写入时子进程已退出属预期终止条件；测试随后显式断言退出码与 trace"),
     ("tests/test_tui.py", 186,

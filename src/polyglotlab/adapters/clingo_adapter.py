@@ -83,6 +83,14 @@ class ClingoAdapter(BackendAdapter):
             ctl.ground([("base", [])])
             with ctl.solve(yield_=True) as handle:
                 models = [m.symbols(shown=True) for m in handle]
+                # 第 77 轮修复：必须读 SolveResult，不能把「没有模型」直接当 UNSAT。
+                # clingo 的 SolveResult.satisfiable 为 True/False/None，None 表示
+                # UNKNOWN（被打断 / 资源耗尽 / 未穷举）。旧写法 `if not models:
+                # UNSAT` 会把 UNKNOWN 的零模型求解记成 UNSAT——正是本项目
+                # 最不能犯的错（不确定绝不写成确定）。取不到 SolveResult 时
+                # 同样按 UNKNOWN 处理，不猜。
+                getter = getattr(handle, "get", None)
+                solve_result = getter() if callable(getter) else None
         except (RuntimeError, ValueError, TypeError) as exc:
             # 第 48 轮修复：旧写法把 RuntimeError/ValueError/TypeError 一律映射成
             # BudgetExceeded（→TIMEOUT），把真实求解错误伪装成预算耗尽。
@@ -96,20 +104,57 @@ class ClingoAdapter(BackendAdapter):
                 raise BudgetExceeded(f"clingo solve budget exceeded: {exc!r}") from exc
             raise
         elapsed = (time.monotonic() - t0) * 1000.0
-        if not models:
-            status = ResultStatus.UNSAT
-            solution = None
+        satisfiable = getattr(solve_result, "satisfiable", None)
+        exhausted = bool(getattr(solve_result, "exhausted", False))
+        diagnostics: list[dict] = []
+        solution = None
+        if satisfiable is False:
+            # 只有求解器明确报告「不满足且已穷举」才是 UNSAT；未穷举的 False
+            # 理论上不出现，但出现时仍按 UNKNOWN 处理（见下）。
+            if exhausted:
+                status = ResultStatus.UNSAT
+            else:
+                status = ResultStatus.UNKNOWN
+                diagnostics.append({
+                    "diagnostic_id": "ASP002", "stage": "solver", "severity": "WARNING",
+                    "message": "clingo 报告 unsatisfiable 但未穷举搜索空间；按 UNKNOWN 处理，不写 UNSAT",
+                })
+        elif satisfiable is True:
+            if not models:
+                status = ResultStatus.ERROR
+                diagnostics.append({
+                    "diagnostic_id": "ASP003", "stage": "solver", "severity": "ERROR",
+                    "message": "clingo 报告 SAT 却未交出模型；按 ERROR 处理，不写 UNSAT",
+                })
+            else:
+                assignment: dict[str, int] = {}
+                for sym in models[0]:
+                    if sym.name == "assign" and len(sym.arguments) == 2:
+                        node_i = sym.arguments[0].number
+                        color = sym.arguments[1].number - 1
+                        assignment[reverse[node_i]] = color
+                status = (ResultStatus.SAT if len(assignment) == len(ir.nodes)
+                          else ResultStatus.ERROR)
+                solution = assignment if status is ResultStatus.SAT else None
         else:
-            assignment: dict[str, int] = {}
-            for sym in models[0]:
-                if sym.name == "assign" and len(sym.arguments) == 2:
-                    node_i = sym.arguments[0].number
-                    color = sym.arguments[1].number - 1
-                    assignment[reverse[node_i]] = color
-            status = ResultStatus.SAT if len(assignment) == len(ir.nodes) else ResultStatus.ERROR
-            solution = assignment if status is ResultStatus.SAT else None
+            # UNKNOWN：无模型且求解器自述不确定（或拿不到 SolveResult）。
+            # 墙钟已过预算则归 TIMEOUT，否则保持 UNKNOWN——两者都不是 UNSAT。
+            if elapsed >= config.timeout_ms:
+                raise BudgetExceeded(
+                    f"clingo 求解超出预算且无确定结论（UNKNOWN, {elapsed:.0f} ms）")
+            status = ResultStatus.UNKNOWN
+            diagnostics.append({
+                "diagnostic_id": "ASP002", "stage": "solver", "severity": "WARNING",
+                "message": "clingo 未给出确定结论（UNKNOWN）；零模型不等于 UNSAT",
+            })
+        if status is ResultStatus.UNSAT:
+            diagnostics.append({
+                "diagnostic_id": "ASP001", "stage": "solver", "severity": "INFO",
+                "message": "ASP 无稳定模型不等于独立 UNSAT 证明；须平台侧佐证"})
         self._metrics = {"solver_wall_time_ms": round(elapsed, 3),
                          "models_found": len(models),
+                         "clingo_satisfiable": satisfiable,
+                         "clingo_exhausted": exhausted,
                          "ground_program_atoms": len(program.splitlines()),
                          "enforcement": limit_note}
         return SolverResult(
@@ -121,9 +166,7 @@ class ClingoAdapter(BackendAdapter):
             metrics=dict(self._metrics),
             verification={"status": "PENDING", "method": "independent-checker"},
             seed=config.seed, parameters=config.to_dict(),
-            diagnostics=[] if status is not ResultStatus.UNSAT else [
-                {"diagnostic_id": "ASP001", "stage": "solver", "severity": "INFO",
-                 "message": "ASP 无稳定模型不等于独立 UNSAT 证明；须平台侧佐证"}])
+            diagnostics=diagnostics)
 
     def normalize(self, raw: dict) -> dict:
         return {"status": raw.get("status"), "solution": raw.get("solution")}
