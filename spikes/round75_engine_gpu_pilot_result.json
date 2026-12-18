@@ -8,21 +8,21 @@
   },
   "device": {
     "name": "NVIDIA GeForce RTX 5060 Laptop GPU",
-    "cupy": "14.2.0",
+    "cupy": "14.3.0",
     "cuda_runtime": 12090
   },
   "A": {
-    "seconds": 0.257,
+    "seconds": 0.237,
     "fro_norm": 92667.0390625,
     "sha": "6a5572c9de88eeebec6694f1badebcb1a0268769aed84e32a0e702d69254b065"
   },
   "B": {
-    "seconds": 0.211,
+    "seconds": 0.218,
     "fro_norm": 92667.0390625,
     "sha": "6a5572c9de88eeebec6694f1badebcb1a0268769aed84e32a0e702d69254b065"
   },
   "C_sabotaged": {
-    "seconds": 0.227,
+    "seconds": 0.218,
     "fro_norm": 92667.0390625,
     "sha": "5e8411f0893b67e7bf85a359cb61ba289ac42ce2e5e35872de71bf7374d09cd2"
   },
