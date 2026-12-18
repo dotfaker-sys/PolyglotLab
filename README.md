@@ -94,7 +94,11 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 - **三个领域模板已跑通**（Snakemake 编排、各 A/B 两次 + 阴性对照）：
   材料（Lennard-Jones 能量守恒）、生信（k-mer/GC 公式核对）、金融（蒙特卡洛对 Black–Scholes 4σ 检验）
   ——[round81_domain_templates_result.json](spikes/round81_domain_templates_result.json)。
-  未达：GPU 显存/算力配额、多卡、跨驱动一致；真实论文级领域仓库仍未接。
+- **GPU 边界已实测**：设备选择可用（含沙箱内 `CUDA_VISIBLE_DEVICES`）；显存/算力配额在当前
+  NVIDIA 运行时不可用，如实标 UNSUPPORTED（[round82 证据](spikes/round82_gpu_quota_and_paper_result.json)）。
+- 论文仓库已在两个真实目标上端到端跑过复现线；两份 README 都没有可对照的测试数字，
+  结论按设计为"没有可比数字"——论文实战的**执行面**仍待有数字声明的目标仓库。
+  未达：多卡、跨驱动一致。
 - 论文仓库复现线尚未拿真实论文做过一次完整实战。
 
 ## 诚实边界

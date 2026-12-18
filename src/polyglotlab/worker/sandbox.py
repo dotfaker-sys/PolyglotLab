@@ -48,6 +48,7 @@ class SandboxSpec:
     repo_dir: str | None = None
     network: bool = False
     gpu: bool = False
+    gpu_devices: tuple[int, ...] = ()
     env: dict[str, str] = field(default_factory=dict)
     chdir: str | None = None
     extra_ro_binds: tuple[str, ...] = ()
@@ -134,6 +135,9 @@ def build_bwrap_argv(spec: SandboxSpec) -> list[str]:
         argv += ["--share-net"]
     env = {"HOME": spec.workdir, "TMPDIR": "/tmp", "PATH": "/usr/local/bin:/usr/bin:/bin",
            "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1"}
+    if spec.gpu and spec.gpu_devices:
+        # 第 82 轮：设备选择（显存/算力配额在当前 NVIDIA 运行时不可用，如实边界）
+        env["CUDA_VISIBLE_DEVICES"] = ",".join(str(d) for d in spec.gpu_devices)
     env.update(spec.env)
     for k, v in sorted(env.items()):
         argv += ["--setenv", k, v]

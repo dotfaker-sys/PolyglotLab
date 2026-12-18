@@ -40,17 +40,17 @@
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 95,
+          "line": 96,
           "reason": "/proc 扫描失败（非 Linux/权限）→ 退回 psutil 计数，属诚实降级（第 79 轮零依赖线程计数）"
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 181,
+          "line": 185,
           "reason": "超时收割时进程组可能已随 --die-with-parent 退出，killpg 的 ProcessLookupError 属预期竞态（第 61 轮；第 79 轮 GPU 块使行号 142→181）"
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 195,
+          "line": 199,
           "reason": "RLIMIT_NPROC 在部分内核/权限下不可设，跳过该限制并继续其余 rlimit，属诚实降级（第 61 轮；第 79 轮 GPU 块使行号 156→195）"
         },
         {
@@ -102,19 +102,19 @@
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 95
+          "line": 96
         },
         {
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 181
+          "line": 185
         },
         {
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 195
+          "line": 199
         },
         {
           "approved": true,
