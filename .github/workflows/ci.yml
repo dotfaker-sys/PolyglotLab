@@ -45,6 +45,10 @@ jobs:
           python-version: "3.12.12"
       - name: 安装 bubblewrap
         run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - name: 放宽 ubuntu-24.04 非特权 userns 限制（AppArmor；bwrap 需要）
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apparmor_parser -R /etc/apparmor.d/unprivileged_userns 2>/dev/null || true
       - name: 哈希锁安装
         run: python -m pip install --require-hashes -r requirements.lock.hashes.txt
       - name: 功能探针（bwrap 必须真的能执行一次隔离命令）

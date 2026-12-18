@@ -44,7 +44,8 @@ def _git_commit() -> str:
     repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     try:
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
-                              capture_output=True, text=True, timeout=10)
+                              capture_output=True, text=True, timeout=10,
+                              check=False)
     except (OSError, subprocess.SubprocessError) as exc:
         return f"UNVERIFIED (git unavailable: {type(exc).__name__})"
     sha = head.stdout.strip()
@@ -52,7 +53,8 @@ def _git_commit() -> str:
         return "UNVERIFIED (not a git worktree, or git rev-parse failed)"
     try:
         dirty = subprocess.run(["git", "status", "--porcelain"], cwd=repo,
-                               capture_output=True, text=True, timeout=10)
+                               capture_output=True, text=True, timeout=10,
+                               check=False)
         if dirty.returncode == 0 and dirty.stdout.strip():
             return f"{sha}-dirty"
     except (OSError, subprocess.SubprocessError):

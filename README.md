@@ -36,10 +36,20 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 ## 演示过的硬结果
 
 - DSJC125.5：**k=13 机器可检 UNSAT 证明**（drat-trim VERIFIED，打平文献下界 13）；17 着色双见证（χ∈[13,17]）
-- DSJC125.1：k=4 UNSAT 机检 + k=5 着色 ⇒ **χ=5（证书对直接给出）**；已知答案复现 10/10（Leighton le450 全系 8 个见证 + 上述双向）
+  —— 证据 [round66_frontier_k13_kissat.json](spikes/round66_frontier_k13_kissat.json)
+- DSJC125.1：k=4 UNSAT 机检 + k=5 着色 ⇒ **χ=5（证书对直接给出）**；已知答案核对 10/10
+  —— 但这 10 条里 **9 条是把已存见证文件回读复检**（见证原件由 kissat 4.0.5 / TABUCOL 产出，本机 0.0s），
+  **1 条（DSJC125.1 k=4）是现场 kissat 求解 + DRAT 机检**；也就是说这是 10 次"核对"，
+  不是 10 次"重跑求解"，证据 [round68_known_repro_result.json](spikes/round68_known_repro_result.json)
 - 非染色机检：**R(4,4)=18**（K18 UNSAT DRAT + K17 见证）与 **Schur S(4)=45**（45 UNSAT DRAT + 44 见证），均证书对
+  —— 证据 [round70_ramsey44_result.json](spikes/round70_ramsey44_result.json)、
+  [round70_schur_result.json](spikes/round70_schur_result.json)
 - 真实声明审计：对 pip/setuptools/pex 共 61 个打包的第三方包逐包核对许可证据，**抓到 1 个缺许可证文本**（pex 里的 ansicolors）
 - 证据等级：SAT 逐边 V1；UNSAT 须 DRAT 机检 V4；TIMEOUT 绝不当作结论
+
+**怎么复核这些数字**：它们由 `spikes/` 下的脚本跑出并留下证据文件（上面已逐条给出链接）。
+8 个 MCP 工具目前**不直接重跑**这三条头条结果（`compare` 的 bundle 还没收录这些实例）；
+复核方式是按对应的 `spikes/round*.py` 重跑，或直接对证据文件做见证重检 / drat-trim 机检。
 
 ## 来源审计实测（真实公开项目，2026-12-17）
 
@@ -82,6 +92,8 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 ## 诚实边界
 
 - 后端缺失/沙箱不可用时如实报 UNAVAILABLE / INCONCLUSIVE，绝不冒充；
+- **"没找到解"不等于 UNSAT**：native DFS/BFS 预算耗尽报 TIMEOUT（诊断 T001）；clingo/ASP 的
+  "无稳定模型"只有在搜索**穷尽**时才算 UNSAT（诊断 ASP001 提示须平台侧佐证），未穷尽一律 UNKNOWN；
 - 来源审计需要本地语料或联网知识库，不是"全网查重"；跨语言翻译、纯改写思路检不出；
 - 复现线只做确定性声明对照（不自动安装依赖；只有标题、README 数字与清单命令）；
 - L5 逐项 SPDX / KMS 信任链 / 跨物理机字节复现 未完成（标 UNVERIFIED）；
@@ -90,6 +102,9 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 ## 开发与历史
 
 - 门禁：`bash tools/local_ci.sh`（哈希锁一致性 → pytest → ruff/mypy → claim gate）
+- 改了 `src/` `tests/` `tools/` `spikes/` 下任何 `.py` 后，证据账本（L0 树指纹 / 回归数 /
+  验收声明）会自检为不一致，需跑一次 `tools/rebuild_ledger.py` 重算并重新绑定
+  （需 `POLYGLOTLAB_MYPY` 指向含 `mypy/` 的目录，用锁定版 1.18.2）
 - 完整轮次历史（自第 41 轮起）见 [docs/轮次日志.md](docs/轮次日志.md)；
 - 部署/平台矩阵见 [部署与MCP接入指南](docs/部署与MCP接入指南.md)
 

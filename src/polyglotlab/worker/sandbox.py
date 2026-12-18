@@ -59,6 +59,12 @@ def sandbox_available() -> tuple[bool, str]:
 
 
 def _uid_process_count() -> int:
+    """当前 UID 的**线程数**（RLIMIT_NPROC 按 task 计数，不只进程）。
+
+    第 78 轮修复：旧实现只数进程（psutil.process_iter），全量测试下线程数（OpenBLAS/
+    ortools 线程）会超过 prlimit --nproc 上限 → bwrap clone 失败
+    "Creating new namespace failed: Resource temporarily unavailable"。
+    """
     try:
         import psutil
     except ImportError:
@@ -68,7 +74,10 @@ def _uid_process_count() -> int:
     for p in psutil.process_iter(["uids"]):
         info = p.info.get("uids")
         if info is not None and getattr(info, "real", None) == uid:
-            n += 1
+            try:
+                n += p.num_threads()
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                n += 1
     return n
 
 

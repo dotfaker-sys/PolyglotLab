@@ -1,7 +1,7 @@
 {
   "audits": {
     "ast": {
-      "approved_count": 10,
+      "approved_count": 8,
       "approved_register": [
         {
           "file": "src/polyglotlab/adapters/native_dfs.py",
@@ -20,8 +20,8 @@
         },
         {
           "file": "src/polyglotlab/experiment.py",
-          "line": 228,
-          "reason": "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理（第 48 轮从 189 平移；第 77 轮 _git_commit 插入使行号 203→228）"
+          "line": 230,
+          "reason": "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理（第 48 轮从 189 平移；第 77 轮 203→228；第 78 轮 check=False 使 228→230）"
         },
         {
           "file": "tests/test_tui.py",
@@ -40,12 +40,12 @@
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 133,
+          "line": 142,
           "reason": "超时收割时进程组可能已随 --die-with-parent 退出，killpg 的 ProcessLookupError 属预期竞态（第 61 轮）"
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 147,
+          "line": 156,
           "reason": "RLIMIT_NPROC 在部分内核/权限下不可设，跳过该限制并继续其余 rlimit，属诚实降级（第 61 轮）"
         },
         {
@@ -85,7 +85,7 @@
           "approved": true,
           "file": "src/polyglotlab/experiment.py",
           "kind": "EXCEPT_PASS",
-          "line": 228
+          "line": 230
         },
         {
           "approved": true,
@@ -97,13 +97,13 @@
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 133
+          "line": 142
         },
         {
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 147
+          "line": 156
         },
         {
           "approved": true,
@@ -112,26 +112,39 @@
           "line": 117
         },
         {
-          "approved": true,
+          "approved": false,
           "file": "tests/test_tui.py",
           "kind": "EXCEPT_PASS",
-          "line": 169
+          "line": 179
         },
         {
-          "approved": true,
+          "approved": false,
           "file": "tests/test_tui.py",
           "kind": "EXCEPT_PASS",
-          "line": 186
+          "line": 196
         }
       ],
       "policy": "容错降级允许存在，但必须逐条登记理由并带 noqa；未登记的裸 except / except:pass / eval / shell=True 一律 FAIL",
-      "status": "PASS",
-      "unapproved": []
+      "status": "FAIL",
+      "unapproved": [
+        {
+          "approved": false,
+          "file": "tests/test_tui.py",
+          "kind": "EXCEPT_PASS",
+          "line": 179
+        },
+        {
+          "approved": false,
+          "file": "tests/test_tui.py",
+          "kind": "EXCEPT_PASS",
+          "line": 196
+        }
+      ]
     },
     "contract": {
       "actual_src_py_files": 57,
       "claim_checked_fields": null,
-      "claim_regression_passed": 606,
+      "claim_regression_passed": 616,
       "current_fact": "当前严格口径真跑文件数与源码树一致",
       "current_mypy_reported_files": 57,
       "history_note": "第 36 轮：旧 L0 证据 24 文件、无 --check-untyped-defs，真跑暴露 15 错并修净至 41 文件。该段是历史，不是当前结论。",
@@ -202,7 +215,7 @@
     "AST 审查覆盖本工程 Python 源码；TypeScript / Bash 不在此工具范围内",
     "本审查不改变 L5 / KMS / 跨机器 / L6 的状态"
   ],
-  "overall_status": "PASS",
+  "overall_status": "FAIL",
   "purpose": "第 42 轮代码严谨度审查：真跑、真修、豁免逐条登记；证据过期必须阻断，不硬编码 PASS",
   "schema": "polyglotlab-code-rigor/1.0"
 }

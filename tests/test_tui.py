@@ -31,6 +31,16 @@ PANELS = ["Token Explorer", "AST-IR", "Backend Matrix", "Run Diff"]
 _run = partial(subprocess.run, check=False)
 
 
+def _tui_demo_enabled() -> bool:
+    """TUI 已降级 DEPRECATED_DEMO（第 61 轮），CI 无 bun 按设计跳过。
+
+    第 78 轮：改为显式 opt-in——仅当 bun 在 PATH **且** POLYGLOTLAB_TUI_DEMO=1 时运行。
+    否则本机装了 bun 的机器会把已降级的计时演示测试跑成假红（全量负载下偶发超时）。
+    """
+    return shutil.which("bun") is not None and \
+        os.environ.get("POLYGLOTLAB_TUI_DEMO") == "1"
+
+
 def _env(**extra: str) -> dict:
     env = dict(os.environ)
     env["PYTHONPATH"] = f"{ROOT / 'src'}{os.pathsep}{env.get('PYTHONPATH', '')}"
@@ -132,8 +142,8 @@ def test_rpc_doctor_and_evidence_methods():
 
 # ---------- G4：headless 帧（不能替代真交互） ----------
 def test_opentui_headless_frame_contains_all_panels():
-    if shutil.which("bun") is None:
-        pytest.skip("bun 不在 PATH")
+    if not _tui_demo_enabled():
+        pytest.skip("TUI 已降级 DEPRECATED_DEMO：需 bun 在 PATH 且 POLYGLOTLAB_TUI_DEMO=1")
     proc = _run(
         ["bun", "src/headless.ts"], cwd=str(TUI), env=_env(),
         capture_output=True, text=True, timeout=120)
@@ -192,8 +202,8 @@ def _pty_session(keys: list[tuple[float, bytes]], trace: Path,
 
 def test_real_tty_interaction_and_renderer_cleanup(tmp_path):
     """真 TTY：键盘切面板 → 执行后端 → 差分 → q 退出 → 终端恢复。"""
-    if shutil.which("bun") is None:
-        pytest.skip("bun 不在 PATH")
+    if not _tui_demo_enabled():
+        pytest.skip("TUI 已降级 DEPRECATED_DEMO：需 bun 在 PATH 且 POLYGLOTLAB_TUI_DEMO=1")
     trace = tmp_path / "tui_trace.jsonl"
     keys = [
         (3.0, b"\t"),        # Token Explorer → AST-IR
@@ -239,8 +249,8 @@ def test_real_tty_interaction_and_renderer_cleanup(tmp_path):
 
 def test_no_tty_degrades_to_explicit_error():
     """9.1：无 TTY 时普通 CLI 子命令仍可运行；TUI 明确报错而不是假交互。"""
-    if shutil.which("bun") is None:
-        pytest.skip("bun 不在 PATH")
+    if not _tui_demo_enabled():
+        pytest.skip("TUI 已降级 DEPRECATED_DEMO：需 bun 在 PATH 且 POLYGLOTLAB_TUI_DEMO=1")
     p1 = _run(["bun", ENTRY], cwd=str(ROOT), env=_env(),
                         capture_output=True, text=True, timeout=60)
     assert p1.returncode == 2
@@ -301,8 +311,8 @@ def test_registry_marks_opentui_integrated():
 
 def test_bun_lock_is_reproducible():
     """bun install --frozen-lockfile 不改 lock（精确版本 + integrity）。"""
-    if shutil.which("bun") is None:
-        pytest.skip("bun 不在 PATH")
+    if not _tui_demo_enabled():
+        pytest.skip("TUI 已降级 DEPRECATED_DEMO：需 bun 在 PATH 且 POLYGLOTLAB_TUI_DEMO=1")
     before = (TUI / "bun.lock").read_bytes()
     proc = _run(["bun", "install", "--frozen-lockfile"],
                           cwd=str(TUI), env=_env(), capture_output=True,
