@@ -1,0 +1,49 @@
+{
+  "schema": "polyglotlab-paper-repro/1.0",
+  "generated_by": "spikes/round83_paper_repro_bbp/run_paper_repro.sh",
+  "case_1_bbp_paper": {
+    "schema": "polyglotlab-paper-repro-bbp/1.0",
+    "paper": {
+      "title": "On the Rapid Computation of Various Polylogarithmic Constants",
+      "authors": "Bailey, Borwein, Plouffe",
+      "venue": "Mathematics of Computation 66(218):903-911 (1997)",
+      "formula": "pi = sum_k 1/16^k (4/(8k+1) - 2/(8k+4) - 1/(8k+5) - 1/(8k+6))；位提取用 16^{n-k} mod m 的模 1 分数部分"
+    },
+    "method": "论文公式实现（BBP 位提取） vs 独立高精度展开（mpmath）",
+    "checks": [
+      {
+        "position": 0,
+        "bbp_paper_formula": "243F6A88",
+        "mpmath_independent": "243F6A88",
+        "match": true
+      },
+      {
+        "position": 10000,
+        "bbp_paper_formula": "8AC8FCFB",
+        "mpmath_independent": "8AC8FCFB",
+        "match": true
+      }
+    ],
+    "verdict": "REPRODUCED",
+    "honest_notes": [
+      "双路径一致性检验；不等价于第三方 peer review",
+      "浮点位提取在 double 精度下本测试覆盖 n=0 与 n=10^4；更大 n 未覆盖"
+    ]
+  },
+  "case_2_micrograd_suite": {
+    "repo": "karpathy/micrograd",
+    "url": "https://github.com/karpathy/micrograd",
+    "snapshot_commit": "7bc720e951fe422b8f8814aa5aa1b64121d26b4c",
+    "sandbox": "bubblewrap",
+    "exit_code": 0,
+    "tests_passed": 2,
+    "tests_failed": 0,
+    "tail": [
+      "",
+      "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+      "2 passed, 1 warning in 0.64s"
+    ],
+    "verdict": "TESTS_PASS"
+  },
+  "all_reproduced": true
+}

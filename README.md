@@ -92,6 +92,9 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
   （[round81](spikes/round81_domain_templates_result.json)）；
 - 论文仓库已在两个真实目标端到端跑过复现线，两份 README 没有可对照数字 → 如实判
   "没有可比数字"（[round82](spikes/round82_gpu_quota_and_paper_result.json)）。
+- **论文级复现已做一次实打实的**：BBP 1997（π 十六进制位提取，论文公式 vs 独立高精度展开，
+  双路径逐字一致）＋ micrograd 测试套件在沙箱里真跑通过（2 passed，commit 固定）
+  ——[round83](spikes/round83_paper_repro_result.json)。
 
 ## 还差什么（真边界，不是欠账）
 
