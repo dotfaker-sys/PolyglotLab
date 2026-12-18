@@ -61,6 +61,35 @@ python3.12 -m venv .venv            # 必须 3.12：运行时依赖均按 cp312 
 "别人已验证"的字样**——DRAT 证明必须在你自己的机器上重新过 drat-trim。
 `polyglot doctor` 会输出环境指纹，跨机对比时以此为据，而不是比对版本号字符串。
 
+### 1.3 三种分发形态（选一种即可）
+
+| 形态 | 适合谁 | 怎么用 |
+|---|---|---|
+| **uvx 一行拉取（推荐给 MCP 用户）** | 已装 [uv](https://docs.astral.sh/uv/) 的人 | MCP 配置里 command 直接用 `uvx`（见下方 JSON），首次启动自动从 GitHub 拉取并缓存环境，无需 clone/建 venv |
+| **Release 安装器** | 没有 uv、不想手工 | `curl -fsSL https://raw.githubusercontent.com/dotfaker-sys/PolyglotLab/v0.1-submission/tools/one_line_install.sh \| bash`（只下载 tag 源码包，不 clone 全仓；Windows 用 `tools\\install.ps1`） |
+| **Docker（可选）** | 完全不想装环境 | 见 §6；镜像属另一条信任链 |
+
+uvx 形态的 MCP 配置（把 tag 换成你想锁的版本）：
+
+```jsonc
+{"mcpServers": {"polyglotlab": {
+  "command": "uvx",
+  "args": ["--from", "git+https://github.com/dotfaker-sys/PolyglotLab@v0.1-submission",
+           "polyglot", "mcp"]}}}
+```
+
+首次启动会下载依赖（ortools/clingo 等数百 MB），之后走 uv 缓存。Windows 装 uv：
+`winget install astral-sh.uv`（或 `powershell -c "irm https://astral.sh/uv/install.ps1 | iex"`），其余相同。
+
+### 1.4 对照：不用 uvx 时的手动安装
+
+```bash
+# 方式 A：一键脚本（建 venv + 依赖 + 可编辑安装 + 打印配置）
+bash tools/install.sh
+# 方式 B：Release 安装器（等价于 clone + install.sh，但不拉全仓历史）
+curl -fsSL .../tools/one_line_install.sh | bash
+```
+
 ## 2. 标准部署（Linux / WSL / macOS）
 
 ```bash

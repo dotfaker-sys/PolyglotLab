@@ -115,7 +115,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12.12"
+          # 跨平台 runner 的可用补丁版本随时变化；这里用 3.12 系列最新，
+          # 逐字节证据环境仍由 Linux job 的 3.12.12 + 哈希锁负责。
+          python-version: "3.12"
       - name: 依赖安装（跨平台解析安装）
         run: python -m pip install -e .
       - name: 全量测试（Linux 专属能力应如实 skip/degrade）
