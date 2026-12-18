@@ -10,9 +10,13 @@
 | 环境 | Python 层（CLI/证据链/复现分析/来源审计） | 7 后端求解 | vendored 二进制（souffle/cadical/drat-trim） | 沙箱复现执行（bwrap） | DRAT 机检 |
 |---|---|---|---|---|---|
 | Linux x86_64（含 WSL2） | ✅ 完整 | ✅ | ✅（随仓库分发，Linux ELF） | ✅（需 `apt install bubblewrap`） | ✅ |
-| macOS（arm64/x86_64） | ✅ | z3/ortools/clingo 可用 | ❌ Linux ELF 不可执行（如实报 UNAVAILABLE） | ❌ 无 bwrap（复现执行如实记 INCONCLUSIVE） | ❌ |
-| Windows（无 WSL） | ✅（Python 侧） | z3/ortools/clingo 可用 | ❌ | ❌ | ❌ |
+| macOS（arm64/x86_64） | ✅ 已在 macOS runner 原生验证 | z3/ortools/clingo 可用 | ❌ Linux ELF 不可执行（如实报 UNAVAILABLE） | ❌ 无 bwrap（复现执行如实记 INCONCLUSIVE） | ❌ |
+| Windows（无 WSL） | ✅ 已在 windows runner 原生验证 | z3/ortools/clingo 可用 | ❌ | ❌ | ❌ |
 | Docker（Linux 容器） | ✅ 完整 | ✅ | ✅ | ⚠️ 需放开 user namespace（见 §6） | ✅ |
+
+**说明**：macOS/Windows 的"原生验证"指全量测试在这两个平台上真跑通过；其中
+断言 Linux 专属事实的用例按 `tests/conftest.py` 理由表显式跳过（不是静默放过）。
+跨平台 job 使用解析安装（哈希锁按构建平台生成，不在别的 OS 复用）。
 
 **降级原则**：缺失能力一律如实报 `UNAVAILABLE / NOT_INSTALLED / INCONCLUSIVE_*`，绝不冒充可用。
 
