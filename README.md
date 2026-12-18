@@ -79,25 +79,26 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 数据与逐包清单：[spikes/round73_real_audit_result.json](spikes/round73_real_audit_result.json)。
 缺文本是测量事实；是否构成违约、责任在谁，平台不下结论，交人工与法务。
 
-## 正在做（未完成，如实标注）
+## 已做到哪一步（截至 v0.1-submission）
 
-- 跨域复现引擎：**首个真实数值实验已跑通**——一维热方程（Snakemake 9.27 编排），两次独立运行
-  误差指标一致（同机校验和逐位相同），故意改坏算法一版被容差比较器当场抓出；
-  证据 [round74_engine_pilot_result.json](spikes/round74_engine_pilot_result.json)。
-- GPU 试点：RTX 5060（8GB）上 f32 矩阵乘 A/B **位级一致**，伪造输入指纹的一版被比较器判 MISMATCH；
-  证据 [round75_engine_gpu_pilot_result.json](spikes/round75_engine_gpu_pilot_result.json)。
-- **GPU 沙箱已通**：平台自己的隔离沙箱里可见显卡，同一算子"沙箱内跑 vs 宿主跑"结果**逐位一致**
-  （[round79_gpu_sandbox_result.json](spikes/round79_gpu_sandbox_result.json)）；原子加/多流这类
-  非确定算子实测**位级不一致**（只承诺容差级，[round79_gpu_nondet_result.json](spikes/round79_gpu_nondet_result.json)）。
-- **容器内 GPU（OCI）已通**：钉版本镜像（[Dockerfile](spikes/round80_oci_gpu/Dockerfile)）里跑同一算子，
-  与宿主结果**逐位一致**（[round80_oci_gpu_result.json](spikes/round80_oci_gpu_result.json)）。
-- **三个领域模板已跑通**（Snakemake 编排、各 A/B 两次 + 阴性对照）：
-  材料（Lennard-Jones 能量守恒）、生信（k-mer/GC 公式核对）、金融（蒙特卡洛对 Black–Scholes 4σ 检验）
-  ——[round81_domain_templates_result.json](spikes/round81_domain_templates_result.json)。
-- **GPU 边界已实测**：设备选择可用（含沙箱内 `CUDA_VISIBLE_DEVICES`）；显存/算力配额在当前
-  NVIDIA 运行时不可用，如实标 UNSUPPORTED（[round82 证据](spikes/round82_gpu_quota_and_paper_result.json)）。
-- 论文仓库已在两个真实目标上端到端跑过复现线；两份 README 都没有可对照的测试数字，
-  结论按设计为"没有可比数字"——论文实战的**执行面**仍待有数字声明的目标仓库。
+- **复现引擎**：Snakemake 编排跑通——热方程试点双跑一致、篡改版被容差比较器当场抓出
+  （[round74](spikes/round74_engine_pilot_result.json)）；
+- **GPU**：直算与复现试点位级一致（[round75](spikes/round75_engine_gpu_pilot_result.json)）；
+  平台沙箱内可用卡且"沙箱 vs 宿主"逐位一致（[round79](spikes/round79_gpu_sandbox_result.json)）；
+  原子加/多流实测非确定，只承诺容差（[round79_nondet](spikes/round79_gpu_nondet_result.json)）；
+  OCI 镜像内同样逐位一致（[round80](spikes/round80_oci_gpu_result.json)）；
+- **三个领域模板**全部通过（各 A/B 双跑 + 阴性对照）：材料（Lennard-Jones 能量守恒）、
+  生信（k-mer/GC 公式核对）、金融（蒙特卡洛对 Black–Scholes 4σ 检验）
+  （[round81](spikes/round81_domain_templates_result.json)）；
+- 论文仓库已在两个真实目标端到端跑过复现线，两份 README 没有可对照数字 → 如实判
+  "没有可比数字"（[round82](spikes/round82_gpu_quota_and_paper_result.json)）。
+
+## 还差什么（真边界，不是欠账）
+
+- **GPU 显存/算力配额**：当前 NVIDIA 运行时直接拒绝，RTX 5060 Laptop 无 MIG → 标 UNSUPPORTED；
+- **多卡、跨驱动一致**：本机单卡单驱动，未覆盖，跨驱动只承诺容差级；
+- **论文复现的执行面**：管线就绪，但需要目标仓库写出可对照的数字（测试数/指标）；
+- 更远一步（未开工）：把上述模板接进 MCP `repro_audit` 的 runner 参数（当前仍是 spikes 脚本）。
   未达：多卡、跨驱动一致。
 - 论文仓库复现线尚未拿真实论文做过一次完整实战。
 
@@ -113,6 +114,7 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 
 ## 开发与历史
 
+- 发行版：[v0.1-submission](https://github.com/dotfaker-sys/PolyglotLab/releases/tag/v0.1-submission)（GitHub Releases）
 - 门禁：`bash tools/local_ci.sh`（哈希锁一致性 → pytest → ruff/mypy → claim gate）
 - 改了 `src/` `tests/` `tools/` `spikes/` 下任何 `.py` 后，证据账本（L0 树指纹 / 回归数 /
   验收声明）会自检为不一致，需跑一次 `tools/rebuild_ledger.py` 重算并重新绑定
