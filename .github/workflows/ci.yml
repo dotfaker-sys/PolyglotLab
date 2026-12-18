@@ -111,6 +111,9 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      # 第 84 轮：Windows 默认代码页无法编码中文输出；子进程统一 UTF-8 是最稳的修法
+      PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
