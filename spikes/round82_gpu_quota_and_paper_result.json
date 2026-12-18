@@ -1,0 +1,218 @@
+{
+  "schema": "polyglotlab-gpu-quota-paper/1.0",
+  "generated_by": "spikes/round82_gpu_quota_and_paper.py",
+  "gpu_quota": {
+    "device_selection": {
+      "supported": true,
+      "probe": {
+        "rc": 0,
+        "out_tail": [
+          "GPU 0: NVIDIA GeForce RTX 5060 Laptop GPU (UUID: GPU-986ce6d7-ea99-aaa1-b777-ac41a0b3bd46)"
+        ],
+        "err_tail": []
+      }
+    },
+    "vram_quota": {
+      "supported": false,
+      "probe": {
+        "rc": 125,
+        "out_tail": [],
+        "err_tail": [
+          "",
+          "Run 'docker run --help' for more information"
+        ]
+      }
+    },
+    "compute_capability_flag": {
+      "supported": false,
+      "probe": {
+        "rc": 125,
+        "out_tail": [],
+        "err_tail": [
+          "",
+          "Run 'docker run --help' for more information"
+        ]
+      }
+    },
+    "note": "显存/算力配额在 NVIDIA Container Toolkit 当前版本不可用（运行时直接拒绝）；RTX 5060 Laptop 不支持 MIG。平台如实标注 UNSUPPORTED，不假装限流。"
+  },
+  "sandbox_device_env": {
+    "status": "OK",
+    "exit_code": 0,
+    "stdout_tail": "CVD=0\n",
+    "stderr_tail": ""
+  },
+  "paper_repo": {
+    "micrograd": {
+      "status": null,
+      "conclusion": "UNEXECUTED_NO_CLAIMS",
+      "target": "https://github.com/karpathy/micrograd",
+      "fetch": {
+        "status": "CLONED",
+        "target": "https://github.com/karpathy/micrograd",
+        "dir": "runs_workspace/repro-round82/repro-micrograd-775f6db2/repo",
+        "commit": "7bc720e951fe422b8f8814aa5aa1b64121d26b4c",
+        "network_used": true
+      },
+      "tree_sha256": "956c2d21bff4c410978f6ac09292fe58296e918c4eaf745a16d366f9d65c2d80",
+      "env": {
+        "schema": "polyglotlab-repro-env/1.0",
+        "repo": "./runs_workspace/repro-round82/repro-micrograd-775f6db2/repo",
+        "lock": {
+          "format": "setup.py",
+          "file": "setup.py",
+          "sha256": "80c7a5b4ff6977aaca18f0e534561900d60c3ff093600d1f46ee5af0ef129c0f"
+        },
+        "deps": {
+          "total": 0,
+          "pinned_exact": 0,
+          "hashed": 0,
+          "unpinned": 0,
+          "packages": []
+        },
+        "pin_status": "UNPINNED",
+        "metadata": {
+          "codemeta": null,
+          "citation_cff": null
+        },
+        "lock_declared_coverage": null,
+        "limitations": [
+          "v1 只分析 Python 生态依赖声明，不自动安装、不执行目标仓库代码（执行在沙箱部件）",
+          "范围声明（>=、~= 等）按 UNPINNED 计——它不提供可还原的确定版本",
+          "哈希核验面只反映锁定文件中声明的 --hash；下载来源的真实性另行核验"
+        ]
+      },
+      "claims": [],
+      "sandbox_backend": "bubblewrap",
+      "out_dir": "runs_workspace/repro-round82/repro-micrograd-775f6db2",
+      "report_json_sha256": "56740ce3dc08b3d8178d7a151fa56fd63cd1a021399c66f117e2dc5078afc744"
+    },
+    "bayesopt": {
+      "status": null,
+      "conclusion": "UNEXECUTED_NO_CLAIMS",
+      "target": "https://github.com/fmfn/BayesianOptimization",
+      "fetch": {
+        "status": "CLONED",
+        "target": "https://github.com/fmfn/BayesianOptimization",
+        "dir": "runs_workspace/repro-round82/repro-BayesianOptimization-a6a3133e/repo",
+        "commit": "34c9f5d834e434b98e2c47b7a3c0bfa28ea19fde",
+        "network_used": true
+      },
+      "tree_sha256": "e701b297c8cea52946357d1e857cb75e432b9441a0e02d42c943080bf33553e2",
+      "env": {
+        "schema": "polyglotlab-repro-env/1.0",
+        "repo": "./runs_workspace/repro-round82/repro-BayesianOptimization-a6a3133e/repo",
+        "lock": {
+          "format": "pyproject",
+          "file": "pyproject.toml",
+          "sha256": "4bb53d4ca6ddf4497c5a4bfff235f5ebbbca141dd8f666717a3998bb99b044f2"
+        },
+        "deps": {
+          "total": 11,
+          "pinned_exact": 0,
+          "hashed": 0,
+          "unpinned": 11,
+          "packages": [
+            {
+              "name": "colorama",
+              "version": null,
+              "exact": false,
+              "hashes": [],
+              "source": "pyproject.toml"
+            },
+            {
+              "name": "numpy",
+              "version": null,
+              "exact": false,
+              "hashes": [],
+              "source": "pyproject.toml"
+            },
+            {
+              "name": "numpy",
+              "version": null,
+              "exact": false,
+              "hashes": [],
+              "source": "pyproject.toml"
+            },
+            {
+              "name": "numpy",
+              "version": null,
+              "exact": false,
+              "hashes": [],
+              "source": "pyproject.toml"
+            },
+            {
+              "name": "packaging",
+              "version": null,
+              "exact": false,
+              "hashes": [],
+              "source": "pyproject.toml"
+            },
+            {
+              "name": "packaging",
+              "version": null,
+              "exact": false,
+              "hashes": [],
+              "source": "pyproject.toml"
+            },
+            {
+              "name": "scikit-learn",
+              "version": null,
+              "exact": false,
+              "hashes": [],
+              "source": "pyproject.toml"
+            },
+            {
+              "name": "scikit-learn",
+              "version": null,
+              "exact": false,
+              "hashes": [],
+              "source": "pyproject.toml"
+            },
+            {
+              "name": "scipy",
+              "version": null,
+              "exact": false,
+              "hashes": [],
+              "source": "pyproject.toml"
+            },
+            {
+              "name": "scipy",
+              "version": null,
+              "exact": false,
+              "hashes": [],
+              "source": "pyproject.toml"
+            },
+            {
+              "name": "scipy",
+              "version": null,
+              "exact": false,
+              "hashes": [],
+              "source": "pyproject.toml"
+            }
+          ]
+        },
+        "pin_status": "UNPINNED",
+        "metadata": {
+          "codemeta": null,
+          "citation_cff": null
+        },
+        "lock_declared_coverage": {
+          "declared": 11,
+          "covered": 11,
+          "missing": [],
+          "status": "PASS"
+        },
+        "limitations": [
+          "v1 只分析 Python 生态依赖声明，不自动安装、不执行目标仓库代码（执行在沙箱部件）",
+          "范围声明（>=、~= 等）按 UNPINNED 计——它不提供可还原的确定版本",
+          "哈希核验面只反映锁定文件中声明的 --hash；下载来源的真实性另行核验"
+        ]
+      },
+      "claims": [],
+      "sandbox_backend": "bubblewrap",
+      "out_dir": "runs_workspace/repro-round82/repro-BayesianOptimization-a6a3133e",
+      "report_json_sha256": "add7bda091eb23f3aac24bd89ea532369311522db6a02590e13643bac13e4935"
+    }
+  }
+}

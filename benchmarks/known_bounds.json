@@ -8,15 +8,39 @@
   },
   "instances": {
     "DSJC125.1": {
-      "clique_number_verified_by_us": null,
       "file": "benchmarks/instances/DSJC125.1.col",
       "lower_bound": null,
       "m": 736,
       "n": 125,
-      "note": "本轮未查证文献界；待补（同为 DIMACS 标准实例，常用值为 5，但未核实不得写入）",
-      "sha256": null,
-      "status": "UNVERIFIED",
-      "upper_bound": null
+      "note": "第 68 轮：A+C 复现目标（4 色 UNSAT 机检 + 5 色见证）",
+      "our_machine_checked": {
+        "as_of": "2026-12-17 第 68 轮 A+C",
+        "exact_chromatic_number": {
+          "basis": "k=4 UNSAT 机检 + k=5 合法着色见证 ⇒ χ(DSJC125.1)=5（我们自己的证书对；文献最优着色 5 同上）",
+          "value": 5
+        },
+        "honest_note": "文献层未核到 4 色不可行的公开证明（下界字段保持 null）；χ=5 由本仓证书对直接给出。",
+        "k=4": {
+          "checker": "drat-trim",
+          "encoding": "one-hot + at-most-one + edges（标准编码；vars=500, clauses=3823）",
+          "evidence": "spikes/round68_frontier_DSJC125.1_k4_kissat.json",
+          "proof_bytes": 10766,
+          "solve_seconds": 0.003,
+          "tamper_guard_rejected": true,
+          "verdict": "UNSAT_CERTIFIED(DRAT VERIFIED)",
+          "verification_seconds": 0.032
+        },
+        "k=5": {
+          "verdict": "SAT_WITNESS_OK（逐边 0 冲突 + 文件重读复核）",
+          "witness": "spikes/round68_known_repro/witness_DSJC125.1_k5.json"
+        }
+      },
+      "upper_bound": {
+        "note": "5 为最优已知着色的色数（上界）；4 色不可行是否有公开证明未核到→下界留空",
+        "source": "MDPI Mathematics 13(18):2976 (2025) 附录表：dsjc125.1 最优着色 5",
+        "status": "TABLE_VERIFIED",
+        "value": 5
+      }
     },
     "DSJC125.5": {
       "clique_number_verified_by_us": {
@@ -86,9 +110,168 @@
         "status": "TABLE_VERIFIED",
         "value": 17
       }
+    },
+    "le450_15a": {
+      "file": "benchmarks/instances/le450_15a.col",
+      "lower_bound": null,
+      "m": 8168,
+      "n": 450,
+      "note": "第 68 轮：复现已知 k 着色见证并逐边验证",
+      "our_machine_checked": {
+        "as_of": "2026-12-17 第 68 轮 A",
+        "method": "kissat 标准编码",
+        "verdict": "SAT_WITNESS_OK（k=15，逐边 0 冲突 + 文件重读复核）",
+        "witness": "spikes/round68_known_repro/witness_le450_15a_k15.json"
+      },
+      "upper_bound": {
+        "note": "元数据保证存在 k 着色；更低色数不可行性无公开证明",
+        "source": "DIMACS COLOR02 实例页（mat.tepper.cmu.edu/COLOR02）：Leighton graphs with guaranteed coloring size，le450_15a 标注 15（Morgenstern; Leighton 1979）",
+        "status": "TABLE_VERIFIED",
+        "value": 15
+      }
+    },
+    "le450_15b": {
+      "file": "benchmarks/instances/le450_15b.col",
+      "lower_bound": null,
+      "m": 8169,
+      "n": 450,
+      "note": "第 68 轮：复现已知 k 着色见证并逐边验证",
+      "our_machine_checked": {
+        "as_of": "2026-12-17 第 68 轮 A",
+        "method": "kissat 标准编码",
+        "verdict": "SAT_WITNESS_OK（k=15，逐边 0 冲突 + 文件重读复核）",
+        "witness": "spikes/round68_known_repro/witness_le450_15b_k15.json"
+      },
+      "upper_bound": {
+        "note": "元数据保证存在 k 着色；更低色数不可行性无公开证明",
+        "source": "DIMACS COLOR02 实例页（mat.tepper.cmu.edu/COLOR02）：Leighton graphs with guaranteed coloring size，le450_15b 标注 15（Morgenstern; Leighton 1979）",
+        "status": "TABLE_VERIFIED",
+        "value": 15
+      }
+    },
+    "le450_15c": {
+      "file": "benchmarks/instances/le450_15c.col",
+      "lower_bound": null,
+      "m": 16680,
+      "n": 450,
+      "note": "第 68 轮：复现已知 k 着色见证并逐边验证",
+      "our_machine_checked": {
+        "as_of": "2026-12-17 第 68 轮 A",
+        "method": "TABUCOL（冲突边邻域；500 万–1.4 亿迭代内收敛；kissat 600s 未解）",
+        "verdict": "SAT_WITNESS_OK（k=15，逐边 0 冲突 + 文件重读复核）",
+        "witness": "spikes/round68_known_repro/witness_le450_15c_k15.json"
+      },
+      "upper_bound": {
+        "note": "元数据保证存在 k 着色；更低色数不可行性无公开证明",
+        "source": "DIMACS COLOR02 实例页（mat.tepper.cmu.edu/COLOR02）：Leighton graphs with guaranteed coloring size，le450_15c 标注 15（Morgenstern; Leighton 1979）",
+        "status": "TABLE_VERIFIED",
+        "value": 15
+      }
+    },
+    "le450_15d": {
+      "file": "benchmarks/instances/le450_15d.col",
+      "lower_bound": null,
+      "m": 16750,
+      "n": 450,
+      "note": "第 68 轮：复现已知 k 着色见证并逐边验证",
+      "our_machine_checked": {
+        "as_of": "2026-12-17 第 68 轮 A",
+        "method": "TABUCOL（冲突边邻域；500 万–1.4 亿迭代内收敛；kissat 600s 未解）",
+        "verdict": "SAT_WITNESS_OK（k=15，逐边 0 冲突 + 文件重读复核）",
+        "witness": "spikes/round68_known_repro/witness_le450_15d_k15.json"
+      },
+      "upper_bound": {
+        "note": "元数据保证存在 k 着色；更低色数不可行性无公开证明",
+        "source": "DIMACS COLOR02 实例页（mat.tepper.cmu.edu/COLOR02）：Leighton graphs with guaranteed coloring size，le450_15d 标注 15（Morgenstern; Leighton 1979）",
+        "status": "TABLE_VERIFIED",
+        "value": 15
+      }
+    },
+    "le450_5a": {
+      "file": "benchmarks/instances/le450_5a.col",
+      "lower_bound": null,
+      "m": 5714,
+      "n": 450,
+      "note": "第 68 轮：复现已知 k 着色见证并逐边验证",
+      "our_machine_checked": {
+        "as_of": "2026-12-17 第 68 轮 A",
+        "method": "kissat 标准编码",
+        "verdict": "SAT_WITNESS_OK（k=5，逐边 0 冲突 + 文件重读复核）",
+        "witness": "spikes/round68_known_repro/witness_le450_5a_k5.json"
+      },
+      "upper_bound": {
+        "note": "元数据保证存在 k 着色；更低色数不可行性无公开证明",
+        "source": "DIMACS COLOR02 实例页（mat.tepper.cmu.edu/COLOR02）：Leighton graphs with guaranteed coloring size，le450_5a 标注 5（Morgenstern; Leighton 1979）",
+        "status": "TABLE_VERIFIED",
+        "value": 5
+      }
+    },
+    "le450_5b": {
+      "file": "benchmarks/instances/le450_5b.col",
+      "lower_bound": null,
+      "m": 5734,
+      "n": 450,
+      "note": "第 68 轮：复现已知 k 着色见证并逐边验证",
+      "our_machine_checked": {
+        "as_of": "2026-12-17 第 68 轮 A",
+        "method": "kissat 标准编码",
+        "verdict": "SAT_WITNESS_OK（k=5，逐边 0 冲突 + 文件重读复核）",
+        "witness": "spikes/round68_known_repro/witness_le450_5b_k5.json"
+      },
+      "upper_bound": {
+        "note": "元数据保证存在 k 着色；更低色数不可行性无公开证明",
+        "source": "DIMACS COLOR02 实例页（mat.tepper.cmu.edu/COLOR02）：Leighton graphs with guaranteed coloring size，le450_5b 标注 5（Morgenstern; Leighton 1979）",
+        "status": "TABLE_VERIFIED",
+        "value": 5
+      }
+    },
+    "le450_5c": {
+      "file": "benchmarks/instances/le450_5c.col",
+      "lower_bound": null,
+      "m": 9803,
+      "n": 450,
+      "note": "第 68 轮：复现已知 k 着色见证并逐边验证",
+      "our_machine_checked": {
+        "as_of": "2026-12-17 第 68 轮 A",
+        "method": "kissat 标准编码",
+        "verdict": "SAT_WITNESS_OK（k=5，逐边 0 冲突 + 文件重读复核）",
+        "witness": "spikes/round68_known_repro/witness_le450_5c_k5.json"
+      },
+      "upper_bound": {
+        "note": "元数据保证存在 k 着色；更低色数不可行性无公开证明",
+        "source": "DIMACS COLOR02 实例页（mat.tepper.cmu.edu/COLOR02）：Leighton graphs with guaranteed coloring size，le450_5c 标注 5（Morgenstern; Leighton 1979）",
+        "status": "TABLE_VERIFIED",
+        "value": 5
+      }
+    },
+    "le450_5d": {
+      "file": "benchmarks/instances/le450_5d.col",
+      "lower_bound": null,
+      "m": 9757,
+      "n": 450,
+      "note": "第 68 轮：复现已知 k 着色见证并逐边验证",
+      "our_machine_checked": {
+        "as_of": "2026-12-17 第 68 轮 A",
+        "method": "kissat 标准编码",
+        "verdict": "SAT_WITNESS_OK（k=5，逐边 0 冲突 + 文件重读复核）",
+        "witness": "spikes/round68_known_repro/witness_le450_5d_k5.json"
+      },
+      "upper_bound": {
+        "note": "元数据保证存在 k 着色；更低色数不可行性无公开证明",
+        "source": "DIMACS COLOR02 实例页（mat.tepper.cmu.edu/COLOR02）：Leighton graphs with guaranteed coloring size，le450_5d 标注 5（Morgenstern; Leighton 1979）",
+        "status": "TABLE_VERIFIED",
+        "value": 5
+      }
     }
   },
   "purpose": "文献已知上下界登记表：让每个新结果可被自动定位为『复现已知』还是『改进已知』。数值必须带出处；未能核实的字段一律 null + UNVERIFIED，不猜。",
+  "round68_summary": {
+    "all_reproduced": true,
+    "cases": "10/10（8 Leighton 见证 + DSJC125.1 k=5 见证 + k=4 DRAT UNSAT）",
+    "hard_cases_note": "le450_15c/15d 对 CDCL（kissat 12 seeds×30min 含团 units 全未解）与我们初版 TABUCOL（顶点邻域）均顽固；换冲突边邻域 + aspiration 后分别 5.15M / 1.39M 迭代解出。",
+    "result": "spikes/round68_known_repro_result.json",
+    "script": "spikes/reproduce_known.py"
+  },
   "schema": "polyglotlab-known-bounds/1.0",
   "sources_checked": [
     {

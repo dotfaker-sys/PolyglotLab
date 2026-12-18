@@ -72,12 +72,21 @@ def render_report(ctx: dict) -> str:
     L.append("")
     L.append("## 6. 未实现 / 后移（v1.7 基线裁定）")
     L.append("")
-    L.append("图着色已有 Native DFS / Z3 / OR-Tools CP-SAT 三条执行路径。"
+    L.append("图着色已有 Native DFS / Z3 / OR-Tools CP-SAT 三条默认执行路径；"
+             "clingo（ASP 稳定模型）已接入并在 `asp` 子命令单独呈现，"
+             "不并入默认三路径差分（`ADAPTERS` / `FAMILY_BACKENDS` 可核对）。"
              "第二问题族「关系可达性」已有 Native BFS 与 Soufflé 2.5 双路径"
              "（vendored 用户态编译二进制，G3–G5 通过），差分验收通过。"
              "Soufflé 输出的是可达关系集合；path 由平台侧 BFS 重建并标注 witness_source，"
              "独立验证器仍使用 Floyd–Warshall + 逐边检查。"
-             "clingo、egglog、DuckDB/Parquet、OpenTUI/TUI、Lark DSL、插件 SDK、"
-             "六层缓存、工作站级调度、NUMA、多用户服务与科学计算扩展仍不在当前版本内。")
+             "已接入（登记见 `layers/registry.py`）：DuckDB/Parquet 数据面、"
+             "lark 正式文法 DSL、OpenTUI 0.9.17（Bun 1.4.0，需真 TTY；Node 26 FFI 路径 "
+             "RUNTIME_UNSUPPORTED 为实测负例）、六层缓存与工作站级调度的参考实现。")
+    L.append("")
+    L.append("仍未实现 / 后移：最优性证明（V3，本版不产生）；跨内核与跨机器复现"
+             "（NOT_EXECUTED）；NUMA 绑定、多用户服务、Slurm/Ray/Dask/Kubernetes 等"
+             "集群能力（`layers/boundary.py` 机器拒绝）；科学计算原生栈"
+             "（FEniCSx / OpenFOAM / LAMMPS 仅独立契约 + 纯 Python 参考实现）；"
+             "egglog（第 40 轮复核维持 43.6 撤回，等价饱和由平台自研 egraph 参考实现承担）。")
     L.append("")
     return "\n".join(L)

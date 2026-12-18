@@ -1,0 +1,23 @@
+{
+  "schema": "polyglotlab-gpu-spike/1.0",
+  "generated_by": "spikes/round69_gpu_spike.py",
+  "purpose": "GPU 复现等级边界（双跑同输入）",
+  "hardware": {
+    "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "memory_total_mb": 8124,
+    "cupy_version": "14.2.0",
+    "cuda_runtime": 12090
+  },
+  "workload": {
+    "op": "matmul f32",
+    "n": 2048,
+    "seed": 20261207
+  },
+  "run1_seconds": 0.201,
+  "run2_seconds": 0.002,
+  "bitwise_identical": true,
+  "max_abs_diff": 0.0,
+  "verdict": "BITWISE_IDENTICAL",
+  "implication": "若 BITWISE_IDENTICAL 可宣称位级复现；否则 GPU 实验只能走'种子+容差'等级，容差下限以 max_abs_diff 实测为据（不得拍脑袋）",
+  "honest_note": "单卡单次双跑；未覆盖多流并发/atom 操作等更强非确定性源。"
+}

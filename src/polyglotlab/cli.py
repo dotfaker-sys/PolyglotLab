@@ -24,7 +24,7 @@ from .contracts import (
     sha256_hex,
 )
 from .diff import compare_all, compare_reachability, minimize_counterexample
-from .env import environment_fingerprint
+from .env import environment_fingerprint, runtime_capabilities
 from .experiment import SQLiteStore, create_bundle, verify_bundle
 from .frontend import load_problem, load_reachability_problem
 from .ir import build_ir, build_reachability_ir
@@ -103,10 +103,12 @@ def _execute(problem_path: str, backend_id: str, config: RunConfig, out_root: st
         verification = _timed(lambda: verifier(ir, result), timings, "validation")
         result.verification = verification.to_dict()
         lowering = lowered.to_dict()
-        try:
-            adapter.cleanup()
-        except Exception:  # noqa: BLE001, S110 - 容错降级：后端/证据不可用时返回明确状态而非崩溃（8.3 证据门禁约定）；有意忽略：探测失败即视为该能力不可用，不改变主流程
-            pass
+        cleanup_warning = _cleanup_warning(adapter)
+        if cleanup_warning:
+            result.diagnostics.append({
+                "diagnostic_id": "C002", "stage": "cleanup", "severity": "WARNING",
+                "message": cleanup_warning,
+            })
 
     env = environment_fingerprint()
     stdout_log = json.dumps(jsonl_envelope(
@@ -140,6 +142,18 @@ def _execute(problem_path: str, backend_id: str, config: RunConfig, out_root: st
             "storage_mode": store.mode, "storage_note": env["storage_note"]}
 
 
+def _cleanup_warning(adapter) -> str | None:
+    """第 77 轮修复：adapter.cleanup() 此前被 `except Exception: pass` 裸吞，
+    清理失败（残留进程 / 无法关闭临时目录）完全不可见。现返回告警文本，
+    由调用方落到 result.diagnostics 或 stderr；仍不让清理失败中断主流程。"""
+    try:
+        adapter.cleanup()
+    except Exception as exc:  # noqa: BLE001 - 清理失败不改变求解结论，但必须留痕
+        return (f"adapter.cleanup() 失败（{type(exc).__name__}: {exc}）；"
+                "可能残留子进程/临时资源")
+    return None
+
+
 def cadical_certificate_runner(ir, *, timeout_ms: int | None = None):
     """第 51 轮：UNSAT 默认佐证器——现场跑 CaDiCaL+drat-trim 机检证书。
 
@@ -156,7 +170,15 @@ def cadical_certificate_runner(ir, *, timeout_ms: int | None = None):
         cfg = RunConfig(timeout_ms=timeout_ms) if timeout_ms else RunConfig()
         result = ad.run(ad.lower(ir, cfg), cfg)
     finally:
-        ad.cleanup()
+        warn = _cleanup_warning(ad)
+        if warn:
+            # 求解结果已拿到时把告警挂到结果上；异常路径下只能进 stderr。
+            if "result" in locals():
+                result.diagnostics.append({
+                    "diagnostic_id": "C002", "stage": "cleanup",
+                    "severity": "WARNING", "message": warn})
+            else:
+                print(f"WARNING: {warn}", file=sys.stderr)
     if result.status == ResultStatus.UNSAT:
         cert = (result.metrics or {}).get("verification")
         return cert if isinstance(cert, dict) else None
@@ -485,14 +507,18 @@ def _l3(args) -> dict:
         ir = build_ir(prob)
         cfg = RunConfig()
         results = []
+        cleanup_warnings = []
         for bid in CERT_BACKENDS:
             ad = get_adapter(bid)
             results.append(ad.run(ad.lower(ir, cfg), cfg))
-            ad.cleanup()
+            warn = _cleanup_warning(ad)
+            if warn:
+                cleanup_warnings.append({"backend": bid, "warning": warn})
         return {
             "backends": [r.backend.get("id") for r in results],
             "statuses": [r.status.value for r in results],
             "verification": [r.verification for r in results],
+            "cleanup_warnings": cleanup_warnings,
             "differential": compare_all(ir, results),
             "note": "cadical 路径的 UNSAT 由 drat-trim 独立机检；SAT witness 由 verifier 逐边验证；"
                     "默认 graph-coloring 三路径差分不变",
@@ -619,6 +645,7 @@ def main(argv=None) -> int:
     try:
         if args.cmd == "doctor":
             print(json.dumps({"environment": environment_fingerprint(),
+                              "runtime": runtime_capabilities(),
                               "capability_registry": capability.REGISTRY,
                               "family_backends": FAMILY_BACKENDS,
                               "backend_health": {b: get_adapter(b).health_check()

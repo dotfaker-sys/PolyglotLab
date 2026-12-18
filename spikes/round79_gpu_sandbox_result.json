@@ -1,0 +1,23 @@
+{
+  "schema": "polyglotlab-gpu-sandbox/1.0",
+  "generated_by": "spikes/round79_gpu_sandbox.py",
+  "isolation": "bubblewrap 命名空间（user/pid/net）+ 宿主 WSL 驱动透传；非 OCI 镜像隔离",
+  "sandbox_visible_gpu": {
+    "exit_code": 0,
+    "stdout_tail": "dxg_visible\nGPU 0: NVIDIA GeForce RTX 5060 Laptop GPU (UUID: GPU-986ce6d7-ea99-aaa1-b777-ac41a0b3bd46)\n",
+    "dxg_visible": true
+  },
+  "gemm_in_sandbox": {
+    "exit_code": 0,
+    "stderr_tail": "",
+    "sha256": "7a7c607b3e6f56ce3a8a768c6a1387663f4b545ecd6349f1503724ecb35f33ba"
+  },
+  "host_sha256_n1024": "7a7c607b3e6f56ce3a8a768c6a1387663f4b545ecd6349f1503724ecb35f33ba",
+  "bitwise_equal_host_vs_sandbox": true,
+  "reference_75k_A_sha": "6a5572c9de88eeebec6694f1badebcb1a0268769aed84e32a0e702d69254b065",
+  "honest_notes": [
+    "本轮达到：GPU 沙箱（命名空间隔离）可用、确定性算子跨隔离层位级一致；",
+    "未达到：OCI 镜像内复现——docker 守护进程在但 WSL 集成未开；apptainer 1.4.5 已装，但 hub/daocloud 镜像层下载均被网络中断（unexpected EOF）；",
+    "GPU 资源限制（显存/算力配额）未实现；多卡未覆盖。"
+  ]
+}

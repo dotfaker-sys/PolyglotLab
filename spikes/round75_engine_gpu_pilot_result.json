@@ -1,0 +1,48 @@
+{
+  "schema": "polyglotlab-gpu-pilot/1.0",
+  "generated_by": "spikes/round75_engine_gpu_pilot/run_gpu_pilot.sh",
+  "experiment": {
+    "name": "gpu-gemm-f32",
+    "n": 2048,
+    "seed": 20261207
+  },
+  "device": {
+    "name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "cupy": "14.3.0",
+    "cuda_runtime": 12090
+  },
+  "A": {
+    "seconds": 0.237,
+    "fro_norm": 92667.0390625,
+    "sha": "6a5572c9de88eeebec6694f1badebcb1a0268769aed84e32a0e702d69254b065"
+  },
+  "B": {
+    "seconds": 0.218,
+    "fro_norm": 92667.0390625,
+    "sha": "6a5572c9de88eeebec6694f1badebcb1a0268769aed84e32a0e702d69254b065"
+  },
+  "C_sabotaged": {
+    "seconds": 0.218,
+    "fro_norm": 92667.0390625,
+    "sha": "5e8411f0893b67e7bf85a359cb61ba289ac42ce2e5e35872de71bf7374d09cd2"
+  },
+  "AB": {
+    "same_inputs": true,
+    "same_result_bits": true
+  },
+  "negative_control": {
+    "design": "C 改了输入一个元素；再把 C 的 inputs_sha256 伪造为与 A 相同，交比较器判定",
+    "c_inputs_differ_from_a": true,
+    "c_result_bits_differ": true,
+    "forged_comparator_verdict": "MISMATCH",
+    "forged_comparator_rc": 2,
+    "fro_norm_rel_diff": 0.0,
+    "passed": true
+  },
+  "verdict": "GPU_PILOT_REPRODUCED_BITWISE",
+  "honest_notes": [
+    "单卡单进程；未覆盖多流并发/原子操作/不同 cuBLAS 算法选择等强非确定源",
+    "本地 runner；容器内 GPU（NVIDIA Container Toolkit）与 Docker 未接入（daemon 未启动）",
+    "不同驱动/cuBLAS 版本的位级一致性未验证——跨机只承诺容差级"
+  ]
+}

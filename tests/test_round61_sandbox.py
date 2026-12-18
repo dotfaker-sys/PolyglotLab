@@ -44,8 +44,13 @@ def test_network_isolated_by_default(tmp_path):
 def test_network_switch_restores_host_net(tmp_path):
     r = _run(tmp_path, ["/bin/sh", "-c", "cat /proc/net/dev"], network=True)
     assert r["status"] == "COMPLETED"
-    if "eth0" not in r["stdout_tail"]:
-        pytest.skip("宿主无 eth0（非常规环境），网络恢复语义按 bwrap --share-net 语义为准")
+    ifaces = []
+    for ln in r["stdout_tail"].splitlines():
+        if ":" in ln:
+            ifaces.append(ln.split(":")[0].strip())
+    non_lo = [i for i in ifaces if i and i != "lo"]
+    if not non_lo:
+        pytest.skip("宿主无任何非回环接口（非常规环境），网络恢复语义按 bwrap --share-net 为准")
 
 
 def test_host_home_masked(tmp_path):

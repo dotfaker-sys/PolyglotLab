@@ -6,6 +6,10 @@
   3. 跨内核维度仍 UNVERIFIED（四项前置全缺）；
   4. OR-Tools / OpenTUI 的 SPDX 一律 REQUIRES_MANUAL_REVIEW，L5 不许转正；
   5. TUI 仍 G3_SPIKE_PASS_NOT_INTEGRATED。
+
+注：第 5 条是第 15 轮当时的口径。第 77 轮已按 backend-references/opentui.yaml
+（G0–G6 全 PASS，Bun 1.4.0，锁版 0.9.17）确认 OpenTUI 处于 INTEGRATED；
+本文件内的断言未涉及该项，此注释仅防止旧口径被误读为现状。
 """
 from __future__ import annotations
 

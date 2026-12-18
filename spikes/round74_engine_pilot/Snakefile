@@ -1,0 +1,17 @@
+# 第 74 轮试点：一维热方程（Snakemake 编排的最小真实数值实验）
+# 运行：snakemake --cores 1 --directory <rundir> （config 由 run_pilot.sh 生成）
+rule all:
+    input:
+        "metrics.json"
+
+rule heat:
+    output:
+        "metrics.json"
+    params:
+        n=config["n"],
+        alpha=config["alpha"],
+        tfinal=config["tfinal"],
+        python=config.get("python", "python3"),
+    shell:
+        "{params.python} exp_heat1d.py --n {params.n} --alpha {params.alpha} "
+        "--tfinal {params.tfinal} --out {output}"

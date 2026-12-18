@@ -1,0 +1,49 @@
+{
+  "schema": "polyglotlab-schur/1.0",
+  "claim": "S(4)=45：1..45 四色必有同色 x+y=z；1..44 可避开",
+  "reference": "Baumert 1965（经典计算构造；本机独立机检）",
+  "stages": {
+    "solve45": [
+      {
+        "solver": "cadical",
+        "status": "UNSAT",
+        "wall_seconds": 11.913
+      }
+    ],
+    "check45": {
+      "checker": "drat-trim",
+      "drat_verified": true,
+      "proof_bytes": 30648109,
+      "core_summary": [
+        "c 1925 of 2340 clauses in core",
+        "c 588855 of 738344 lemmas in core using 13865650 resolution steps",
+        "c 0 RAT lemmas in core; 220685 redundant literals in core lemmas",
+        "c verification time: 16.888 seconds"
+      ],
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.029
+      }
+    },
+    "witness44": {
+      "assigned": 44,
+      "colors_used": 4,
+      "violated_triples": 0,
+      "valid": true
+    }
+  },
+  "unsat_45": {
+    "vars": 180,
+    "clauses": 2340,
+    "cnf_sha256": "35acc44cb2d029c9c4cac44d602e864c9122a710a89f8680d7dad97dc28fc966"
+  },
+  "upper_45_certified": true,
+  "sat_44": {
+    "clauses": 2245
+  },
+  "verdict": "SCHUR_S4_45_CERTIFIED",
+  "total_seconds": 28.96
+}

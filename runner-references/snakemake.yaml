@@ -1,0 +1,41 @@
+# G2 证据卡：Snakemake（复现引擎 · 工作流编排层）
+# 纪律：新组件必须有 G2 卡（为什么选它/许可证/活跃度/集成面）+ G3 spike。
+schema: polyglotlab-evidence-card/1.0
+component: snakemake
+role: "复现引擎工作流编排（仓库+recipe → 容器内执行 → 产物收集 → 断点续跑）"
+license: MIT
+repository: https://github.com/snakemake/snakemake
+version_checked: "9.27.2（2026-11，调研代理核实；本项目暂未锁定版本）"
+activity: "活跃（2026-11 release）"
+sources:
+  - https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html
+  - https://snakemake.readthedocs.io/en/stable/snakefiles/deployment.html
+capabilities_relied_on:
+  - "容器执行：--sdm apptainer / docker（由 workflow 而非我们实现调度）"
+  - "镜像生成：--containerize > Dockerfile / --containerize apptainer > x.def（从 conda 环境直接出镜像，不手写 Dockerfile）"
+  - "断点续跑：输出时间戳 + params 哈希（rerun-triggers）"
+  - "资源声明：gpu / gpu_manufacturer / gpu_model（本地仅做调度限流）"
+  - "Python API：snakemake.api（可被 MCP 工具内部调用，不引入新工具面）"
+integration_surface:
+  ours: "写 Snakefile 模板 + 调用 snakemake（子进程或 API）+ 解析 DAG 结果与产物清单"
+  not_ours: "调度器、容器引擎、断点续跑、资源建模"
+honest_limits:
+  - "本地执行不授予 GPU 设备访问：容器内 GPU 需 --apptainer-args '--nv'（Apptainer）或 Docker --gpus all（NCTK）——由运行时层负责"
+  - "WSL2 下驱动在 Windows 宿主侧；镜像 CUDA 版本必须 ≤ 驱动支持上限"
+fallbacks:
+  - name: Nextflow
+    trigger: "目标仓库已是 nf-core / .cwl 资产，或需要跨节点 HPC 大规模调度"
+  - name: cwltool
+    trigger: "仓库自带 .cwl 描述（反向生成 CWL 成本最高，不选作默认）"
+not_chosen:
+  - name: Popper
+    reason: "最后 release v2020.09.1，事实停更"
+  - name: Gigantum
+    reason: "原仓库不可见，按死项目处理"
+  - name: 自研编排
+    reason: "编排是成熟红海，自研违反开源成品优先"
+related_cards:
+  - containerize_or_repo2docker: "镜像生成：默认 Snakemake --containerize；Binder/Jupyter 布局仓库改用 repo2docker（BSD-3）"
+  - runtime: "Docker + NVIDIA Container Toolkit（默认）/ Apptainer ≥1.6.1（无 root/HPC）"
+  - artifacts: "DVC（treeverse/dvc，Apache-2.0）管数据与产物；运行清单自建 JSON（provenance 归 PolyglotLab 账本）"
+  - comparators: "pytest-regressions + pytest.approx 为主体；自写 glue ≤20 行（容差策略/字段映射）"

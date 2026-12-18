@@ -1,0 +1,93 @@
+{
+  "schema": "polyglotlab-ramsey/1.0",
+  "claim": "R(4,4)=18：K18 两色必含单色 K4（UNSAT 证书）",
+  "reference": "Greenwood & Gleason 1955（经典结果；本机独立机检）",
+  "instance": {
+    "n": 18,
+    "vars": 153,
+    "clauses": 6129,
+    "cnf_sha256": "f94e17a94b721842d48591363c1604931efa64650bc37648ec8eead9d42ba5b2"
+  },
+  "symmetry_breaking": {
+    "units": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        1,
+        10
+      ]
+    ],
+    "lemma": "任一染色存在一点其≥9 条同色边；颜色名交换+顶点重标号可令该点为 1、9 个邻居为 2..10 且为红。故 units 下 UNSAT ⇒ 原 UNSAT。"
+  },
+  "stages": {
+    "solve_attempts": [
+      {
+        "solver": "cadical",
+        "status": "UNSAT",
+        "wall_seconds": 0.085
+      }
+    ],
+    "solve": {
+      "solver": "cadical",
+      "status": "UNSAT",
+      "wall_seconds": 0.085,
+      "proof_bytes": 443161
+    },
+    "check": {
+      "checker": "drat-trim",
+      "drat_verified": true,
+      "core_summary": [
+        "c 219 of 6129 clauses in core",
+        "c 7373 of 13727 lemmas in core using 99223 resolution steps",
+        "c 0 RAT lemmas in core; 1077 redundant literals in core lemmas",
+        "c verification time: 0.091 seconds"
+      ],
+      "tamper_guard": {
+        "mutation": "以裸空子句 0 替换整份证明",
+        "rejected": true,
+        "returncode": 1,
+        "timed_out": false,
+        "wall_seconds": 0.034
+      }
+    },
+    "lower_witness_k17": {
+      "solver_status": 10,
+      "wall_seconds": 0.031,
+      "red_edges": 68,
+      "monochromatic_k4": 0,
+      "valid": true
+    }
+  },
+  "verdict": "R44_EQUALS_18_CERTIFIED",
+  "total_seconds": 0.26
+}

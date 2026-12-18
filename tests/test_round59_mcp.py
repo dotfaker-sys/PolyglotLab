@@ -84,6 +84,17 @@ def test_tools_list_and_ping(proc):
     assert _rpc(proc, {"jsonrpc": "2.0", "id": 3, "method": "ping"})["result"] == {}
 
 
+def test_unknown_argument_rejected_not_silently_ignored(proc):
+    """参数名打错必须报错：root 不是 provenance_scan 的参数，静默回退会扫错对象。"""
+    _init(proc)
+    msg = _call(proc, "provenance_scan", {"root": "/tmp", "delay_seconds": 0})
+    assert msg["result"]["isError"] is True
+    d = _text(msg)
+    assert d["status"] == "INVALID_INPUT"
+    assert "root" in d["reason"]
+    assert "path" in d["allowed"]
+
+
 def test_doctor_via_mcp(proc):
     _init(proc)
     d = _text(_call(proc, "doctor", {}))

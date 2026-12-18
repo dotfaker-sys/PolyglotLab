@@ -1,0 +1,24 @@
+{
+  "schema": "polyglotlab-gpu-nondet/1.0",
+  "generated_by": "spikes/round79_gpu_nondet/run_probe.sh",
+  "experiment": "gpu-atomic-scatter-add（重复索引 dup=8）",
+  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "default_stream": {
+    "a1_sha": "25c27d6409499043dae27992f86bed3c5d9091ed1c7d79f41d30d52cbc716d94",
+    "a2_sha": "1b32c3cf2a882aec0df09344c7d5dac520e47ac7dec3f09f869b3e3c296bfd97",
+    "bitwise_same": false,
+    "fro_norm_rel_diff": 0.0
+  },
+  "multi_stream_4": {
+    "s1_sha": "1ade4fa72365982c0f9d2cb79e002cbc3fe1c51c93462751909faf779e3f36d9",
+    "s2_sha": "d5e64581740afdb2bd472f0436d7fdf02c3beb5060bd4d1b4cc5014a6e7d3126",
+    "bitwise_same": false,
+    "fro_norm_rel_diff": 0.0
+  },
+  "verdict": "NONDET_OBSERVED",
+  "implication": "原子散射加属非确定算子：即使本机本次逐位一致，也不得把位级承诺推广到该算子；平台对这类实验只允许容差/统计比较。",
+  "honest_notes": [
+    "单卡单驱动；结论只描述本机本驱动本次运行",
+    "若两模式均逐位一致，说明本次竞争未改变求和顺序——不能反证该算子确定性"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "polyglotlab-instance-sources/1.0",
+  "note": "官方 DIMACS 镜像下载后本地实测 SHA-256；URL 与时间如实记录",
+  "fetched_at": "2026-12-17",
+  "instances": {
+    "DSJC125.1.col": {
+      "sha256": "5f796d4e7c395d5817e144e9f8a638c132688f0acea7418875d9070e0c0a7d7e",
+      "bytes": 6551,
+      "url": "repo-provided (round54 provenance)"
+    },
+    "DSJC125.5.col": {
+      "sha256": "86c44d3da8aa58a544b58ef3b248ff342fcd37d04f3aaea11eb793251f69a746",
+      "bytes": 32627,
+      "url": "repo-provided (round54 provenance)"
+    },
+    "le450_15a.col": {
+      "sha256": "8536ae4db665d8129b347f187cbfb3ad2927fdca57bf776aa161da12b5f83b63",
+      "bytes": 78818,
+      "url": "https://mat.tepper.cmu.edu/COLOR02/INSTANCES/le450_15a.col"
+    },
+    "le450_15b.col": {
+      "sha256": "1cca583867dfdd03b59dae48939f95f5057e6e88487a6fcda6cc25f11f9aa3c7",
+      "bytes": 78938,
+      "url": "https://mat.tepper.cmu.edu/COLOR02/INSTANCES/le450_15b.col"
+    },
+    "le450_15c.col": {
+      "sha256": "13c18c5ce061a900eef434c0003fc03df0896fc035a6a35639c9c7b49f62d1fb",
+      "bytes": 159925,
+      "url": "https://mat.tepper.cmu.edu/COLOR02/INSTANCES/le450_15c.col"
+    },
+    "le450_15d.col": {
+      "sha256": "f4e06dba0c68e5d07584fcb52e92d89ac2eeee63a849c3dfa29d151690f5b24e",
+      "bytes": 160613,
+      "url": "https://mat.tepper.cmu.edu/COLOR02/INSTANCES/le450_15d.col"
+    },
+    "le450_5a.col": {
+      "sha256": "a39058fbffffa5220e7c70e64403196b0be19ec859d7d29a105738bf80785490",
+      "bytes": 55501,
+      "url": "https://mat.tepper.cmu.edu/COLOR02/INSTANCES/le450_5a.col"
+    },
+    "le450_5b.col": {
+      "sha256": "b645467611cc3cbc6ae7e0ff80810b920e345dedd8668f793f231e04a005fc79",
+      "bytes": 55589,
+      "url": "https://mat.tepper.cmu.edu/COLOR02/INSTANCES/le450_5b.col"
+    },
+    "le450_5c.col": {
+      "sha256": "cf8f6072c1ae6e4ca2b97c5606d2e89c4652684e5212b318923b0e29bf2809d9",
+      "bytes": 94368,
+      "url": "https://mat.tepper.cmu.edu/COLOR02/INSTANCES/le450_5c.col"
+    },
+    "le450_5d.col": {
+      "sha256": "a0d91f59afed9c8fe04df2f14b0f37c44acc95790959ba5d1a2b9304ef2c9212",
+      "bytes": 93979,
+      "url": "https://mat.tepper.cmu.edu/COLOR02/INSTANCES/le450_5d.col"
+    }
+  }
+}

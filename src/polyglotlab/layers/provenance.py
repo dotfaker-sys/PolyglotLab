@@ -73,7 +73,9 @@ PRUNE_DIRS = frozenset({
     ".hypothesis", "site-packages",
 })
 
-VENDOR_DIR_NAMES = frozenset({"third_party", "third-party", "vendor", "vendored", "external"})
+VENDOR_DIR_NAMES = frozenset({"third_party", "third-party", "vendor", "vendors",
+                              "vendored", "_vendor", "_vendored", "external",
+                              "thirdparty"})
 
 # 许可证/清单类文件天然与公开仓库逐字相同，不构成来源红旗，整文件排除。
 EXCLUDE_BASENAMES = frozenset({".gitignore", ".gitattributes", ".editorconfig", ".mailmap"})
@@ -216,6 +218,35 @@ def _walk_files(root: Path) -> list[Path]:
     return files
 
 
+def _license_evidence_in_subtree(root: Path, max_depth: int = 4,
+                                 max_entries: int = 500) -> list[str]:
+    """在 vendored 根的子树叶子里找许可证据（第 73 轮）。
+
+    真实世界三种布局都要认：
+      pip:        _vendor/<pkg>/LICENSE
+      setuptools: _vendor/<pkg>-<ver>.dist-info/LICENSE（与包目录平级）
+      pex:        _vendored/<pkg>/<pkg>-<ver>.dist-info/licenses/LICENSE（嵌套）
+    只认许可/清单类文件名；**光有 dist-info 元数据不算**（ansicolors 案例教训）。
+    """
+    hits: list[str] = []
+    base_depth = len(root.parts)
+    seen = 0
+    for dirpath, dirnames, filenames in os.walk(root):
+        rel_depth = len(Path(dirpath).parts) - base_depth
+        if rel_depth >= max_depth:
+            dirnames[:] = []
+        for n in sorted(filenames):
+            seen += 1
+            low = n.lower()
+            if low.startswith(("license", "licence", "copying", "notice")):
+                hits.append(os.path.relpath(os.path.join(dirpath, n), root))
+                if len(hits) >= 3:
+                    return hits
+        if seen > max_entries:
+            break
+    return hits
+
+
 def _collect_declared_roots(root: Path) -> dict[str, dict[str, Any]]:
     """识别 vendored 声明根：路径分段命中第三方目录名，且目录内有许可/清单证据。"""
     declared: dict[str, dict[str, Any]] = {}
@@ -230,6 +261,8 @@ def _collect_declared_roots(root: Path) -> dict[str, dict[str, Any]]:
             if n.lower().startswith(DECLARATION_FILE_PREFIXES)
             or n.lower().endswith((".sha256", ".sha256sums", ".sums"))
         )
+        if not evidence:
+            evidence = _license_evidence_in_subtree(Path(dirpath))
         key = rel.as_posix() if rel.parts else "."
         declared[key] = {"evidence_files": evidence,
                          "has_evidence": bool(evidence)}
@@ -237,11 +270,32 @@ def _collect_declared_roots(root: Path) -> dict[str, dict[str, Any]]:
 
 
 def _declared_root_for(rel_path: str, declared: dict[str, dict[str, Any]]) -> str | None:
+    """返回路径分段命中的最深 vendored 目录（**不**过滤证据）。
+
+    provenance.scan 依赖此语义来区分"声明目录但缺证据"（专门提示）；
+    需要"有证据才算声明"的调用方（相似度/SCANOSS）用 _declared_root_with_evidence。
+    """
     parts = Path(rel_path).parts
     best: str | None = None
     for idx in range(1, len(parts)):
         candidate = Path(*parts[:idx]).as_posix()
         if candidate in declared:
+            best = candidate
+    return best
+
+
+def _declared_root_with_evidence(rel_path: str,
+                                 declared: dict[str, dict[str, Any]]) -> str | None:
+    """返回**有许可/清单证据**的最深声明根（第 72 轮）。
+
+    常见布局 third_party/LICENSE + third_party/pkg/（子目录无自有许可）时，
+    只在有证据的候选里取最深，避免子目录把父级声明遮掉。
+    """
+    parts = Path(rel_path).parts
+    best: str | None = None
+    for idx in range(1, len(parts)):
+        candidate = Path(*parts[:idx]).as_posix()
+        if candidate in declared and declared[candidate].get("has_evidence"):
             best = candidate
     return best
 
@@ -300,8 +354,15 @@ def scan(
     not_queried = summary.get(ST_NOT_QUERIED, 0)
     replay_miss = summary.get(ST_REPLAY_MISS, 0)
 
+    compared = (summary[ST_SELF_WRITTEN] + summary[ST_DECLARED_UPSTREAM]
+                + summary[ST_UNDECLARED_MATCH] + summary[ST_VENDORED_UNMATCHED]
+                + summary[ST_REPLAY_MISS])
     if flags:
         verdict = VERDICT_FLAGS
+    elif compared == 0:
+        # 没有任何文件真正进入比对（空目录、全排除、全跳过）：不能写成 PASS。
+        # total_files 只能说明「看见了几个文件」，不等于「审计过几个文件」。
+        verdict = VERDICT_INCOMPLETE
     elif replay is not None:
         verdict = VERDICT_PASS if replay_miss == 0 else VERDICT_INCOMPLETE
     elif not_queried > 0 or truncated:

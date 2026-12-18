@@ -25,6 +25,7 @@ import signal
 import subprocess
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 _RO_BINDS = ("/usr", "/bin", "/lib", "/lib64", "/sbin", "/etc")
@@ -46,6 +47,8 @@ class SandboxSpec:
     workdir: str
     repo_dir: str | None = None
     network: bool = False
+    gpu: bool = False
+    gpu_devices: tuple[int, ...] = ()
     env: dict[str, str] = field(default_factory=dict)
     chdir: str | None = None
     extra_ro_binds: tuple[str, ...] = ()
@@ -59,16 +62,51 @@ def sandbox_available() -> tuple[bool, str]:
 
 
 def _uid_process_count() -> int:
+    """当前 UID 的**线程数**（RLIMIT_NPROC 按 task 计数，不只进程）。
+
+    第 78 轮修复：旧实现只数进程（psutil.process_iter），全量测试下线程数（OpenBLAS/
+    ortools 线程）会超过 prlimit --nproc 上限 → bwrap clone 失败
+    "Creating new namespace failed: Resource temporarily unavailable"。
+    第 79 轮加固：直接读 /proc（零依赖）——在未装 psutil 的解释器里旧实现返回 0，
+    会退回 128 的硬上限，同样触发 EAGAIN。psutil 仅在无 /proc 平台兜底。
+    """
+    uid = os.getuid()
+    total = 0
+    try:
+        for st in Path("/proc").iterdir():
+            if not st.name.isdigit():
+                continue
+            try:
+                txt = (st / "status").read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            real_uid = None
+            threads = 1
+            for line in txt.splitlines():
+                if line.startswith("Uid:"):
+                    real_uid = int(line.split()[1])
+                elif line.startswith("Threads:"):
+                    threads = int(line.split()[1])
+                if real_uid is not None and threads != 1:
+                    break
+            if real_uid == uid:
+                total += max(threads, 1)
+        if total > 0:
+            return total
+    except OSError:
+        pass
     try:
         import psutil
     except ImportError:
         return 0
-    uid = os.getuid()
     n = 0
     for p in psutil.process_iter(["uids"]):
         info = p.info.get("uids")
         if info is not None and getattr(info, "real", None) == uid:
-            n += 1
+            try:
+                n += p.num_threads()
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                n += 1
     return n
 
 
@@ -78,6 +116,14 @@ def build_bwrap_argv(spec: SandboxSpec) -> list[str]:
         if os.path.isdir(d) or os.path.islink(d):
             argv += ["--ro-bind", d, d]
     argv += ["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/home"]
+    if spec.gpu:
+        # 第 79 轮：GPU 透传（命名空间隔离 + 宿主驱动；不是 OCI 镜像隔离）。
+        # WSL2 经 /dev/dxg 暴露显卡；实测只透 dxg 时 cuInit 报
+        # "OS call failed or operation not supported"，需整棵 /dev 透传。
+        # 代价：GPU 模式下 /dev 隔离弱于默认模式——如实记录，不改默认路径。
+        if not os.path.exists("/dev/dxg"):
+            raise ValueError("宿主无 /dev/dxg：拒绝声明 GPU 沙箱可用（本机 GPU 透传不可用）")
+        argv += ["--dev-bind", "/dev", "/dev", "--ro-bind", "/sys", "/sys"]
     for extra in spec.extra_ro_binds:
         if os.path.exists(extra):
             argv += ["--ro-bind", extra, extra]
@@ -89,6 +135,9 @@ def build_bwrap_argv(spec: SandboxSpec) -> list[str]:
         argv += ["--share-net"]
     env = {"HOME": spec.workdir, "TMPDIR": "/tmp", "PATH": "/usr/local/bin:/usr/bin:/bin",
            "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1"}
+    if spec.gpu and spec.gpu_devices:
+        # 第 82 轮：设备选择（显存/算力配额在当前 NVIDIA 运行时不可用，如实边界）
+        env["CUDA_VISIBLE_DEVICES"] = ",".join(str(d) for d in spec.gpu_devices)
     env.update(spec.env)
     for k, v in sorted(env.items()):
         argv += ["--setenv", k, v]
@@ -110,22 +159,25 @@ def run(command: list[str], *, spec: SandboxSpec, limits: RunLimits | None = Non
 
     # 优先用 util-linux prlimit 注入 rlimit（无 preexec_fn 的线程安全问题）；
     # prlimit 缺失才回退 preexec_fn，且回退点已登记审计豁免。
+    # 第 79 轮：GPU 模式跳过 RLIMIT_AS——WSL 的 libcuda 会预留巨大虚拟地址空间
+    # （实测 8GB 仍报 cudaErrorMemoryAllocation，32GB 可），地址空间配额对 GPU 实验
+    # 本就不成立；此代价写入结果 sandbox.limits（as_limited=False），不静默。
+    as_limited = not spec.gpu
     prlimit = shutil.which("prlimit")
     preexec: Any = None
     if prlimit:
-        argv = [
-            prlimit,
-            f"--as={lim.memory_mb * 1024 * 1024}",
-            f"--fsize={lim.fsize_mb * 1024 * 1024}",
-            "--core=0",
-            f"--nproc={nproc_limit}",
-            f"--cpu={cpu_s}",
-            "--",
-            *argv,
-        ]
+        argv = [prlimit,
+                f"--fsize={lim.fsize_mb * 1024 * 1024}",
+                "--core=0",
+                f"--nproc={nproc_limit}",
+                f"--cpu={cpu_s}",
+                "--", *argv]
+        if as_limited:
+            argv = [prlimit, f"--as={lim.memory_mb * 1024 * 1024}", "--", *argv]
     else:
         def preexec() -> None:  # pragma: no cover - 仅在无 prlimit 的环境
-            resource.setrlimit(resource.RLIMIT_AS, (lim.memory_mb * 1024 * 1024,) * 2)
+            if as_limited:
+                resource.setrlimit(resource.RLIMIT_AS, (lim.memory_mb * 1024 * 1024,) * 2)
             resource.setrlimit(resource.RLIMIT_FSIZE, (lim.fsize_mb * 1024 * 1024,) * 2)
             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
             try:
@@ -169,7 +221,9 @@ def run(command: list[str], *, spec: SandboxSpec, limits: RunLimits | None = Non
             "repo_readonly": bool(spec.repo_dir),
             "limits": {"timeout_ms": lim.timeout_ms, "memory_mb": lim.memory_mb,
                        "fsize_mb": lim.fsize_mb, "cpu_seconds": cpu_s,
-                       "nproc_limit": nproc_limit},
+                       "nproc_limit": nproc_limit,
+                       "as_limited": as_limited,
+                       "gpu": spec.gpu},
             "argv_sha256": hashlib.sha256(
                 "\0".join(argv).encode("utf-8", "replace")).hexdigest(),
         },

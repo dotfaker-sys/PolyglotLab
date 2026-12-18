@@ -1,0 +1,14 @@
+# 第 81 轮：跨域模板的通用 Snakefile（由 run_domains.sh 生成 config.yaml）
+rule all:
+    input:
+        "metrics.json"
+
+rule run_experiment:
+    output:
+        "metrics.json"
+    params:
+        python=config["python"],
+        script=config["script"],
+        args=config.get("args", ""),
+    shell:
+        "{params.python} {params.script} {params.args} --out {output}"

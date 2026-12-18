@@ -70,13 +70,44 @@ def test_l6_manifest_covers_all_44_4_fields_without_claiming_performance():
     assert "不能作为正式性能结论" in d["honest_statement"]
 
 
+def _l6_stable_view(d: dict) -> dict:
+    """跨环境稳定子集：去掉宿主可用性字段（status/value/source/reason 与计数）后比较。
+    清单对硬件字段的 AVAILABLE/UNAVAILABLE 是**按事实**标记的（读不到就 UNAVAILABLE），
+    这不是不确定性——跨机断言只能比结构，不能比宿主事实（第 67 轮 CI 修复）。"""
+    import copy
+    d = copy.deepcopy(d)
+    d.pop("status_counts", None)
+
+    def scrub(obj):
+        if isinstance(obj, dict):
+            for key in ("value", "status", "source", "reason", "volatility"):
+                obj.pop(key, None)
+            for v in obj.values():
+                scrub(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                scrub(v)
+
+    for f in d.get("fields", {}).values():
+        scrub(f)
+    return d
+
+
 def test_l6_manifest_is_deterministic_and_has_no_host_specific_paths():
     if not MANIFEST.is_file():
         pytest.skip("L6_MANIFEST_ABSENT_IN_CLEAN_CLONE: 跑 tools/l6_env_manifest.py 可重建")
     mod = _load("l6_env_manifest")
     before = MANIFEST.read_bytes()
     assert mod.main() == 0
-    assert MANIFEST.read_bytes() == before, "清单必须字节确定（进制品）"
+    run1 = MANIFEST.read_bytes()
+    assert mod.main() == 0
+    run2 = MANIFEST.read_bytes()
+    # 同环境确定性：连续两次重算必须字节一致（"进制品"的前提是这个）
+    assert run1 == run2, "同一环境重跑清单必须字节确定（进制品）"
+    # 跨环境：与已提交清单只比稳定子集（宿主硬件字段按事实标记，允许合法差异）
+    assert json.loads(before)["fields"].keys() == json.loads(run2)["fields"].keys()
+    assert _l6_stable_view(json.loads(before)) == _l6_stable_view(json.loads(run2)), \
+        "除宿主可用性字段外，清单必须跨环境一致"
     text = MANIFEST.read_text(encoding="utf-8")
     assert "<workspace>" not in text
     assert "/home/" not in text

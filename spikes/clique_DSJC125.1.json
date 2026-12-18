@@ -1,0 +1,12 @@
+{
+ "instance": "DSJC125.1",
+ "clique": [
+  9,
+  14,
+  52,
+  61
+ ],
+ "size": 4,
+ "method": "networkx Bron–Kerbosch (find_cliques) 精确最大团",
+ "verified_pairwise_edges": true
+}

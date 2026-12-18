@@ -31,6 +31,56 @@ jobs:
         # CI 不再安装 Bun；test_tui 在无 bun 时按设计显式 skip（理由见测试自身）。
         run: python -m pytest -q
 
+  sandbox:
+    # 第 75 轮补：沙箱用例在干净克隆里整体 skip，等于「没跑也算绿」。
+    # 本 job 显式安装 bwrap，先做功能探针，再要求沙箱/复现用例 0 skip。
+    name: bubblewrap 沙箱真实执行（跳过即失败）
+    runs-on: ubuntu-24.04
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.12"
+      - name: 安装 bubblewrap
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - name: 放宽 ubuntu-24.04 非特权 userns 限制（AppArmor；bwrap 需要）
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apparmor_parser -R /etc/apparmor.d/unprivileged_userns 2>/dev/null || true
+      - name: 哈希锁安装
+        run: python -m pip install --require-hashes -r requirements.lock.hashes.txt
+      - name: 功能探针（bwrap 必须真的能执行一次隔离命令）
+        run: |
+          python - <<'PY'
+          import shutil, tempfile
+          from pathlib import Path
+          from polyglotlab.worker import sandbox as sbx
+          assert shutil.which("bwrap"), "bwrap 不在 PATH"
+          ok, why = sbx.sandbox_available()
+          assert ok, why
+          with tempfile.TemporaryDirectory() as d:
+              spec = sbx.SandboxSpec(workdir=str(Path(d) / "work"))
+              r = sbx.run(["/bin/echo", "ci-probe"], spec=spec,
+                          limits=sbx.RunLimits(timeout_ms=10000))
+          assert r["status"] == "COMPLETED" and r["exit_code"] == 0, r
+          assert "ci-probe" in r["stdout_tail"], r
+          assert r["sandbox"]["backend"] == "bubblewrap", r["sandbox"]
+          print("sandbox probe PASS")
+          PY
+      - name: 沙箱与复现测试（skip 视为失败）
+        run: |
+          python -m pytest tests/test_round61_sandbox.py tests/test_round61_repro.py \
+            -q --junitxml=/tmp/sandbox-junit.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("/tmp/sandbox-junit.xml").getroot()
+          skipped = [tc.get("classname") + "::" + tc.get("name")
+                     for tc in root.iter("testcase") if tc.find("skipped") is not None]
+          assert not skipped, f"沙箱用例被跳过：{skipped}"
+          PY
+
   rigor:
     name: 严格类型与静态检查（锁定版本）
     runs-on: ubuntu-24.04

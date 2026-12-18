@@ -123,9 +123,20 @@ def _copy_for_execution(src: Path, dst: Path) -> dict[str, Any]:
 
 
 def _runtime_binds() -> tuple[tuple[str, ...], str]:
+    """沙箱要看到的解释器运行时闭包。
+
+    - sys.prefix：venv 根（含 pyvenv.cfg 与 site-packages），非 venv 时等于 base_prefix；
+    - sys.base_prefix：标准库；
+    - sys.executable 所在目录：解释器入口可能是 PATH 上的符号链接 shim
+      （如 /var/tmp/polyglotlab_runtime/pyshim/python3），链接本体在 prefix 之外，
+      不单独绑定会让 bwrap 的 execvp 直接 ENOENT。
+    """
     binds: set[str] = set()
-    if sys.base_prefix:
-        binds.add(sys.base_prefix)
+    for p in (sys.prefix, sys.base_prefix):
+        if p and os.path.isdir(p):
+            binds.add(p)
+    if sys.executable and os.path.isabs(sys.executable):
+        binds.add(os.path.dirname(sys.executable))
     pp = [p for p in os.environ.get("PYTHONPATH", "").split(":") if p]
     for p in pp:
         if os.path.exists(p):

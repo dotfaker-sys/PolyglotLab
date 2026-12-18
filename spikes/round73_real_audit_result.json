@@ -1,0 +1,566 @@
+{
+  "schema": "polyglotlab-real-audit/1.0",
+  "generated_at": "2026-12-17",
+  "rule": "许可文本（LICENSE/NOTICE/COPYING，含 dist-info/licenses 嵌套）才算声明证据；dist-info 元数据字段不算",
+  "audits": [
+    {
+      "repo": "pypa/pip",
+      "url": "https://github.com/pypa/pip",
+      "snapshot_commit": "4a58567566995695d5b3ca5c7699316cc92a30c0",
+      "vendor_roots": [
+        "src/pip/_vendor"
+      ],
+      "packages_checked": 18,
+      "packages_without_license_text": [],
+      "detail": [
+        {
+          "package": "src/pip/_vendor/cachecontrol",
+          "evidence": "cachecontrol/LICENSE.txt",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/certifi",
+          "evidence": "certifi/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/distlib",
+          "evidence": "distlib/LICENSE.txt",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/distro",
+          "evidence": "distro/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/idna",
+          "evidence": "idna/LICENSE.md",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/msgpack",
+          "evidence": "msgpack/COPYING",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/packaging",
+          "evidence": "packaging/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/pkg_resources",
+          "evidence": "pkg_resources/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/platformdirs",
+          "evidence": "platformdirs/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/pygments",
+          "evidence": "pygments/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/pyproject_hooks",
+          "evidence": "pyproject_hooks/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/requests",
+          "evidence": "requests/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/resolvelib",
+          "evidence": "resolvelib/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/rich",
+          "evidence": "rich/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/tomli",
+          "evidence": "tomli/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/tomli_w",
+          "evidence": "tomli_w/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/truststore",
+          "evidence": "truststore/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "src/pip/_vendor/urllib3",
+          "evidence": "urllib3/LICENSE.txt",
+          "nested": false
+        }
+      ]
+    },
+    {
+      "repo": "pypa/setuptools",
+      "url": "https://github.com/pypa/setuptools",
+      "snapshot_commit": "049ae8e3083514378aedb352a2017fbc306bd126",
+      "vendor_roots": [
+        "setuptools/_vendor"
+      ],
+      "packages_checked": 10,
+      "packages_without_license_text": [],
+      "detail": [
+        {
+          "package": "setuptools/_vendor/autocommand",
+          "evidence": "autocommand-2.2.2.dist-info/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "setuptools/_vendor/backports",
+          "evidence": "backports.tarfile-1.2.0.dist-info/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "setuptools/_vendor/importlib_metadata",
+          "evidence": "importlib_metadata-8.7.1.dist-info/licenses/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "setuptools/_vendor/jaraco",
+          "evidence": "jaraco.text-4.0.0.dist-info/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "setuptools/_vendor/more_itertools",
+          "evidence": "more_itertools-10.8.0.dist-info/licenses/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "setuptools/_vendor/packaging",
+          "evidence": "packaging-26.3.dist-info/licenses/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "setuptools/_vendor/platformdirs",
+          "evidence": "platformdirs-4.4.0.dist-info/licenses/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "setuptools/_vendor/tomli",
+          "evidence": "tomli-2.4.0.dist-info/licenses/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "setuptools/_vendor/wheel",
+          "evidence": "wheel-0.46.3.dist-info/licenses/LICENSE.txt",
+          "nested": false
+        },
+        {
+          "package": "setuptools/_vendor/zipp",
+          "evidence": "zipp-3.23.0.dist-info/licenses/LICENSE",
+          "nested": false
+        }
+      ]
+    },
+    {
+      "repo": "pex-tool/pex",
+      "url": "https://github.com/pex-tool/pex",
+      "snapshot_commit": "4fad5b4cc1e904d12fddd8d182ab21820caab600",
+      "vendor_roots": [
+        "pex/third_party",
+        "pex/vendor",
+        "pex/vendor/_vendored",
+        "pex/vendor/_vendored/pip/pip/_vendor",
+        "pex/vendor/_vendored/setuptools/pkg_resources/_vendor",
+        "pex/vendor/_vendored/setuptools/setuptools/_vendor"
+      ],
+      "packages_checked": 33,
+      "packages_without_license_text": [
+        {
+          "package": "pex/vendor/_vendored/ansicolors",
+          "evidence": null,
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/cachecontrol",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/certifi",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/chardet",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/colorama",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/distlib",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/html5lib",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/idna",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/msgpack",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/packaging",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/pep517",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/pkg_resources",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/progress",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/requests",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/resolvelib",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/toml",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/urllib3",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/webencodings",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/setuptools/pkg_resources/_vendor/packaging",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/setuptools/setuptools/_vendor/packaging",
+          "evidence": null,
+          "nested": true
+        }
+      ],
+      "detail": [
+        {
+          "package": "pex/vendor/_vendored",
+          "evidence": "_vendored/packaging_26_3/packaging-26.3.dist-info/licenses/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/ansicolors",
+          "evidence": null,
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/appdirs",
+          "evidence": "appdirs/appdirs-1.4.4.dist-info/LICENSE.txt",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/attrs",
+          "evidence": "attrs/attrs-21.5.0.dev0.dist-info/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/packaging_20_9",
+          "evidence": "packaging_20_9/packaging-20.9.dist-info/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/packaging_21_3",
+          "evidence": "packaging_21_3/packaging-21.3.dist-info/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/packaging_24_0",
+          "evidence": "packaging_24_0/packaging-24.0.dist-info/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/packaging_26_2",
+          "evidence": "packaging_26_2/packaging-26.2.dist-info/licenses/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/packaging_26_3",
+          "evidence": "packaging_26_3/packaging-26.3.dist-info/licenses/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/packaging_26_4",
+          "evidence": "packaging_26_4/packaging-26.4.dist-info/licenses/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/pip",
+          "evidence": "pip/pip-20.3.4.dist-info/LICENSE.txt",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/setuptools",
+          "evidence": "setuptools/setuptools-44.0.0+3acb925dd708430aeaf197ea53ac8a752f7c1863.dist-info/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/toml",
+          "evidence": "toml/toml-0.10.2.dist-info/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/tomli",
+          "evidence": "tomli/tomli-2.0.1.dist-info/LICENSE",
+          "nested": false
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/cachecontrol",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/certifi",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/chardet",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/colorama",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/distlib",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/html5lib",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/idna",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/msgpack",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/packaging",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/pep517",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/pkg_resources",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/progress",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/requests",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/resolvelib",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/toml",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/urllib3",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/pip/pip/_vendor/webencodings",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/setuptools/pkg_resources/_vendor/packaging",
+          "evidence": null,
+          "nested": true
+        },
+        {
+          "package": "pex/vendor/_vendored/setuptools/setuptools/_vendor/packaging",
+          "evidence": null,
+          "nested": true
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "repos": 3,
+    "packages_checked": 61,
+    "missing_license_text": 20,
+    "missing_top_level": 1,
+    "missing_nested_inherited": 19
+  },
+  "findings": [
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/ansicolors",
+      "nested": false
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/cachecontrol",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/certifi",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/chardet",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/colorama",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/distlib",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/html5lib",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/idna",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/msgpack",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/packaging",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/pep517",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/pkg_resources",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/progress",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/requests",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/resolvelib",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/toml",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/urllib3",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/pip/pip/_vendor/webencodings",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/setuptools/pkg_resources/_vendor/packaging",
+      "nested": true
+    },
+    {
+      "repo": "pex-tool/pex",
+      "package": "pex/vendor/_vendored/setuptools/setuptools/_vendor/packaging",
+      "nested": true
+    }
+  ],
+  "classification_note": "top-level = 该仓库直接 vendored 的包（其分发责任在仓库本身）；nested = 仓库又打包了旧版 pip/setuptools，其中的 vendored 包缺许可证文本（沿袭上游旧版本布局，属继承性缺口）",
+  "framing": "事实测量（缺许可文本文件），是否构成合规问题以许可证条款与法务判断为准；ISC/MIT 类许可证要求随分发附带许可声明",
+  "how_to_reproduce": "python spikes/round73_real_audit.py（按各 repo 的 snapshot_commit 拉取）"
+}

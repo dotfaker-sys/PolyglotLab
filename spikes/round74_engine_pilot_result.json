@@ -1,0 +1,85 @@
+{
+  "schema": "polyglotlab-engine-pilot/1.0",
+  "generated_by": "spikes/round74_engine_pilot/run_pilot.sh",
+  "engine": {
+    "orchestrator": "snakemake",
+    "version": "9.27.2",
+    "runner": "local（容器/GPU 层未接入，如实标注）"
+  },
+  "experiment": {
+    "name": "heat1d-ftcs（一维热方程，显式格式，与解析解对照）",
+    "type": "deterministic-numeric",
+    "params": {
+      "n": 101,
+      "alpha": 0.1,
+      "tfinal": 0.1
+    }
+  },
+  "runs": {
+    "A": {
+      "max_error": 1.029827205367706e-05,
+      "checksum": "87f0a8ff4f3dd9bd7dad588bae1177c13c8965f7c4d59dac6681cbcb60e6e7cf"
+    },
+    "B": {
+      "max_error": 1.029827205367706e-05,
+      "checksum": "87f0a8ff4f3dd9bd7dad588bae1177c13c8965f7c4d59dac6681cbcb60e6e7cf"
+    },
+    "C_sabotaged": {
+      "max_error": 9.974121122124924e-05,
+      "checksum": "e3947cfeced8423ef401ace7f287c45a2c86ba98fa94c1081fa6a7b1283afb94"
+    }
+  },
+  "comparison_AB": {
+    "verdict": "REPRODUCED_WITH_TOLERANCE",
+    "tolerance_abs": 1e-12,
+    "worst_abs_diff": 0.0,
+    "checksum_equal": true,
+    "fields": {
+      "max_error": {
+        "a": 1.029827205367706e-05,
+        "b": 1.029827205367706e-05,
+        "abs_diff": 0.0
+      },
+      "l2_error": {
+        "a": 7.245838931785923e-06,
+        "b": 7.245838931785923e-06,
+        "abs_diff": 0.0
+      }
+    },
+    "note": "checksum 不等但误差在容差内时，说明存在非确定性归约/平台差异；本试点为纯逐元素运算，应相等——不等即如实暴露"
+  },
+  "comparison_AC": {
+    "verdict": "MISMATCH",
+    "tolerance_abs": 1e-12,
+    "worst_abs_diff": 8.944293916757218e-05,
+    "checksum_equal": false,
+    "fields": {
+      "max_error": {
+        "a": 1.029827205367706e-05,
+        "b": 9.974121122124924e-05,
+        "abs_diff": 8.944293916757218e-05
+      },
+      "l2_error": {
+        "a": 7.245838931785923e-06,
+        "b": 7.01776713237737e-05,
+        "abs_diff": 6.293183239198777e-05
+      }
+    },
+    "note": "checksum 不等但误差在容差内时，说明存在非确定性归约/平台差异；本试点为纯逐元素运算，应相等——不等即如实暴露"
+  },
+  "verdict": "PILOT_REPRODUCED_WITH_TOLERANCE",
+  "negative_control": {
+    "expected": "MISMATCH（同参数指纹、算法被改 1.001 倍）",
+    "observed": "MISMATCH",
+    "passed": true
+  },
+  "evidence_hashes": {
+    "snakefile_sha256": "55f89c79fd3e08ef651c8022a22cb3a2d3de70722e19d9c8dac58edd8e3eb074",
+    "exp_sha256": "45fa4f0a8f317fb292bbc02801ad1b3bbe957f94037a7391daf7ee795c6aa929"
+  },
+  "honest_notes": [
+    "这是引擎的第一次真实数值试验（物理数值类），不是材料/生信/金融领域模板；",
+    "本地 runner；容器（Docker daemon 未启动）与 GPU 层尚未接入；",
+    "容差 1e-12 为本次实测值下限；不同平台 BLAS 差异未在此覆盖（逐元素运算无归约）。"
+  ]
+}

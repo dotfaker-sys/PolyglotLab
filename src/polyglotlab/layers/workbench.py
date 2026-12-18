@@ -37,8 +37,13 @@ def render(problem: dict, *, ir: dict | None = None,
             "renderer": "TEXT_WORKBENCH_NOT_OPENTUI",
             "interactive_tty": False, "panels": panels,
             "honest_boundary": [
-                ("OpenTUI 仍为 G3_SPIKE_PASS_NOT_INTEGRATED；Node 26 路径实测 "
-                 "RUNTIME_UNSUPPORTED"),
+                # 第 77 轮修复：此条原写「OpenTUI 仍为 G3_SPIKE_PASS_NOT_INTEGRATED」，
+                # 是第 34 轮接入前的旧口径，与 backend-references/opentui.yaml
+                # （G0–G6 全过、status: INTEGRATED）和 layers/registry.py 直接矛盾。
+                # 现按现状陈述：接入已完成，但本模块渲染的是文本快照，不是 TUI。
+                ("OpenTUI 已接入（backend-references/opentui.yaml G0–G6，Bun 1.4.0，"
+                 "锁版 0.9.17）；Node 26 路径实测 RUNTIME_UNSUPPORTED，负例外推。"
+                 "本模块输出的是无 TTY 文本快照，不替代交互验收"),
                 "文本快照不等于 TUI 接入，不用于替代交互验收",
                 "无 TTY 时普通 CLI 子命令仍可运行（9.1）"]}
 

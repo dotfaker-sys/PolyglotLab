@@ -14,28 +14,23 @@
           "reason": "importlib.metadata 查询失败 → 版本门禁保守返回 False 分支，不静默放行"
         },
         {
-          "file": "src/polyglotlab/cli.py",
-          "line": 108,
-          "reason": "adapter.cleanup() 失败不影响已完成的求解结果；主流程继续输出证据（第 57 轮 sha256_hex import 使行号从 107 平移）"
-        },
-        {
           "file": "src/polyglotlab/env.py",
-          "line": 22,
-          "reason": "psutil 缺失 → memory_total_mb 为 None，环境指纹明确标不可用"
+          "line": 64,
+          "reason": "psutil 缺失 → memory_total_mb 为 None，环境指纹明确标不可用（第 69 轮 runtime 探测使行号从 22 平移）"
         },
         {
           "file": "src/polyglotlab/experiment.py",
-          "line": 203,
-          "reason": "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理（第 48 轮 verify_bundle 修复使行号从 189 平移）"
+          "line": 230,
+          "reason": "清理零字节 SQLite 残留文件失败可忽略，后续打开路径有独立错误处理（第 48 轮从 189 平移；第 77 轮 203→228；第 78 轮 check=False 使 228→230）"
         },
         {
           "file": "tests/test_tui.py",
-          "line": 169,
+          "line": 179,
           "reason": "pty 键盘写入时子进程已退出属预期终止条件；测试随后显式断言退出码与 trace"
         },
         {
           "file": "tests/test_tui.py",
-          "line": 186,
+          "line": 196,
           "reason": "pty 读余量时管道关闭属预期；退出后余量已尽力读完，不影响断言"
         },
         {
@@ -45,13 +40,18 @@
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 133,
-          "reason": "超时收割时进程组可能已随 --die-with-parent 退出，killpg 的 ProcessLookupError 属预期竞态（第 61 轮）"
+          "line": 96,
+          "reason": "/proc 扫描失败（非 Linux/权限）→ 退回 psutil 计数，属诚实降级（第 79 轮零依赖线程计数）"
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 147,
-          "reason": "RLIMIT_NPROC 在部分内核/权限下不可设，跳过该限制并继续其余 rlimit，属诚实降级（第 61 轮）"
+          "line": 185,
+          "reason": "超时收割时进程组可能已随 --die-with-parent 退出，killpg 的 ProcessLookupError 属预期竞态（第 61 轮；第 79 轮 GPU 块使行号 142→181）"
+        },
+        {
+          "file": "src/polyglotlab/worker/sandbox.py",
+          "line": 199,
+          "reason": "RLIMIT_NPROC 在部分内核/权限下不可设，跳过该限制并继续其余 rlimit，属诚实降级（第 61 轮；第 79 轮 GPU 块使行号 156→195）"
         },
         {
           "file": "src/polyglotlab/layers/scanoss_engine.py",
@@ -82,21 +82,15 @@
         },
         {
           "approved": true,
-          "file": "src/polyglotlab/cli.py",
-          "kind": "EXCEPT_PASS",
-          "line": 108
-        },
-        {
-          "approved": true,
           "file": "src/polyglotlab/env.py",
           "kind": "EXCEPT_PASS",
-          "line": 22
+          "line": 64
         },
         {
           "approved": true,
           "file": "src/polyglotlab/experiment.py",
           "kind": "EXCEPT_PASS",
-          "line": 203
+          "line": 230
         },
         {
           "approved": true,
@@ -108,13 +102,19 @@
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 133
+          "line": 96
         },
         {
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 147
+          "line": 185
+        },
+        {
+          "approved": true,
+          "file": "src/polyglotlab/worker/sandbox.py",
+          "kind": "EXCEPT_PASS",
+          "line": 199
         },
         {
           "approved": true,
@@ -126,13 +126,13 @@
           "approved": true,
           "file": "tests/test_tui.py",
           "kind": "EXCEPT_PASS",
-          "line": 169
+          "line": 179
         },
         {
           "approved": true,
           "file": "tests/test_tui.py",
           "kind": "EXCEPT_PASS",
-          "line": 186
+          "line": 196
         }
       ],
       "policy": "容错降级允许存在，但必须逐条登记理由并带 noqa；未登记的裸 except / except:pass / eval / shell=True 一律 FAIL",
@@ -142,7 +142,7 @@
     "contract": {
       "actual_src_py_files": 57,
       "claim_checked_fields": null,
-      "claim_regression_passed": 579,
+      "claim_regression_passed": 618,
       "current_fact": "当前严格口径实际执行文件数与源码树一致",
       "current_mypy_reported_files": 57,
       "history_note": "第 36 轮：旧 L0 证据 24 文件、无 --check-untyped-defs，实际执行暴露 15 错并修净至 41 文件。该段是历史，不是当前结论。",
