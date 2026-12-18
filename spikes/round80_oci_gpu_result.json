@@ -1,0 +1,28 @@
+{
+  "schema": "polyglotlab-oci-gpu/1.0",
+  "generated_by": "spikes/round80_oci_gpu/run_oci_gpu.sh",
+  "image": {
+    "tag": "polyglotlab-gpu-exp:0.1",
+    "id": "sha256:12ecf96aa5537817698d652fd18e7116b119591ff62400f033931925b672d047",
+    "base": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "dockerfile_sha256": "4c6832b91d73c1cc785c81507b898af592bb0bd23ab8ef7e219c1da3c19d6f29"
+  },
+  "runtime": "Docker（WSL 集成已开）+ NVIDIA Container Toolkit（--gpus all）",
+  "container": {
+    "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "sha256": "7a7c607b3e6f56ce3a8a768c6a1387663f4b545ecd6349f1503724ecb35f33ba",
+    "fro_norm": 32785.5546875,
+    "seconds": 3.552
+  },
+  "host": {
+    "sha256": "7a7c607b3e6f56ce3a8a768c6a1387663f4b545ecd6349f1503724ecb35f33ba",
+    "fro_norm": 32785.5546875,
+    "seconds": 0.286
+  },
+  "bitwise_equal_container_vs_host": true,
+  "honest_notes": [
+    "容器与宿主使用同一宿主驱动（WSL 直通），CUDA/cuBLAS 来自镜像内 pip 钉版本；",
+    "镜像构建时间点相关（基础镜像按 digest 记录）；",
+    "网络在容器内为 --network none；仅 GPU/文件系统面参与。"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "polyglotlab-domain-templates/1.0",
+  "generated_by": "spikes/round81_domain_templates/run_domains.sh",
+  "orchestrator": "snakemake（每个模板 A/B 两次独立运行）",
+  "materials": {
+    "experiment": "lj2d-nve",
+    "kind": "numeric-tolerance(浮点确定性)",
+    "A_sha": "dd6e34a065e7195510b7647ab64a8e9577163c4de06764db2eb8ae41c16d1f44",
+    "B_sha": "dd6e34a065e7195510b7647ab64a8e9577163c4de06764db2eb8ae41c16d1f44",
+    "bitwise_same": true,
+    "energy_drift_rel_A": 0.0004161952168181847,
+    "energy_drift_threshold_ok": true,
+    "verdict": "REPRODUCED"
+  },
+  "bioinfo": {
+    "experiment": "kmer-count",
+    "kind": "deterministic(counts)",
+    "counts_same": true,
+    "gc_abs_error_A": 0.0,
+    "formula_check_ok": true,
+    "verdict": "REPRODUCED"
+  },
+  "finance": {
+    "experiment": "bs-mc-call",
+    "kind": "确定性种子 + 统计正确性",
+    "mc_price_A": 7.175781375513675,
+    "mc_price_B": 7.175781375513675,
+    "bs_price": 7.1280646692617395,
+    "stderr": 0.028259569905335187,
+    "same_seed_bitwise_same": true,
+    "within_4se": true,
+    "negative_control": {
+      "seed_C": 7,
+      "price_differs": true
+    },
+    "verdict": "REPRODUCED"
+  },
+  "all_reproduced": true
+}

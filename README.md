@@ -89,8 +89,12 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
 - **GPU 沙箱已通**：平台自己的隔离沙箱里可见显卡，同一算子"沙箱内跑 vs 宿主跑"结果**逐位一致**
   （[round79_gpu_sandbox_result.json](spikes/round79_gpu_sandbox_result.json)）；原子加/多流这类
   非确定算子实测**位级不一致**（只承诺容差级，[round79_gpu_nondet_result.json](spikes/round79_gpu_nondet_result.json)）。
-  未达：OCI 镜像内复现（Docker WSL 集成未开、镜像层下载被网络中断）；GPU 显存配额未实现。
-  **材料/生信/金融领域模板仍未接**。
+- **容器内 GPU（OCI）已通**：钉版本镜像（[Dockerfile](spikes/round80_oci_gpu/Dockerfile)）里跑同一算子，
+  与宿主结果**逐位一致**（[round80_oci_gpu_result.json](spikes/round80_oci_gpu_result.json)）。
+- **三个领域模板已跑通**（Snakemake 编排、各 A/B 两次 + 阴性对照）：
+  材料（Lennard-Jones 能量守恒）、生信（k-mer/GC 公式核对）、金融（蒙特卡洛对 Black–Scholes 4σ 检验）
+  ——[round81_domain_templates_result.json](spikes/round81_domain_templates_result.json)。
+  未达：GPU 显存/算力配额、多卡、跨驱动一致；真实论文级领域仓库仍未接。
 - 论文仓库复现线尚未拿真实论文做过一次完整实战。
 
 ## 诚实边界
