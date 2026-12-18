@@ -11,6 +11,16 @@ result(cancelled=true) 并跳过剩余阶段，不伪装成 TIMEOUT/UNSAT。
 """
 from __future__ import annotations
 
+import sys as _sys
+
+for _s in (_sys.stdout, _sys.stderr):
+    _rc = getattr(_s, "reconfigure", None)
+    if callable(_rc):
+        try:
+            _rc(encoding="utf-8", errors="replace")
+        except (ValueError, OSError):
+            continue  # 第 84 轮：无法重配时保持原状，不阻断导入
+
 import json
 import queue
 import sys

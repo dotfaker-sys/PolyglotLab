@@ -71,7 +71,8 @@ def verify() -> dict:
     sums_path = os.path.join(SC, "SHA256SUMS")
     if not os.path.isfile(sums_path):
         return {"status": "FAIL", "reason": "SHA256SUMS 缺失；先运行 tools/g6_release.py"}
-    data = Path(sums_path).read_bytes()
+    # 第 84 轮：签名以 LF 规范形为准；Windows 检出/写入可能带 CRLF，验签前规范化
+    data = Path(sums_path).read_bytes().replace(b"\r\n", b"\n")
     bad: list[dict] = []
     checked = 0
     try:

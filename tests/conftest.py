@@ -24,6 +24,7 @@ NON_LINUX_SKIP_MODULES = {
     "test_g6_release.py": "发布链（g6）预检依赖 Linux 内核能力",
     "test_round42.py": "L6 宿主清单稳定性是 Linux 证据合同",
     "test_round38.py": "primary_license 工具链依赖 Linux 路径/换行合同",
+    "test_round63_scanoss.py": "假 CLI 以 POSIX 脚本注入；Windows 下真实产品走 pip 安装的 .exe",
 }
 
 
