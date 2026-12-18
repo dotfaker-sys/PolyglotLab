@@ -537,6 +537,14 @@ def _l3(args) -> dict:
 
 
 def main(argv=None) -> int:
+    # 第 84 轮：Windows 控制台默认代码页无法编码中文 JSON → 统一 UTF-8（失败则保持原状）
+    for _s in (sys.stdout, sys.stderr):
+        _rc = getattr(_s, "reconfigure", None)
+        if callable(_rc):
+            try:
+                _rc(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                continue
     ir: Any  # 两个问题族共用同一 CLI 入口；IR 形状由各问题族契约定义
     p = argparse.ArgumentParser(prog="polyglot", description="PolyglotLab v1.7 first slice")
     sub = p.add_subparsers(dest="cmd", required=True)

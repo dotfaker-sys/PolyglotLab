@@ -408,6 +408,13 @@ def serve(stdin: IO[str] | None = None, stdout: IO[str] | None = None) -> int:
     """MCP over stdio 主循环：stdout 只允许协议消息。"""
     fin = stdin or sys.stdin
     fout = stdout or sys.stdout
+    # 第 84 轮：Windows 默认代码页无法编码中文 JSON → stdout 统一 UTF-8
+    _rc = getattr(fout, "reconfigure", None)
+    if callable(_rc):
+        try:
+            _rc(encoding="utf-8", errors="replace")
+        except (ValueError, OSError):
+            _rc = None  # 保持原状
     sys.stderr.write(f"[mcplab] {SERVER_NAME} {SERVER_VERSION} ready "
                      f"({time.strftime('%H:%M:%S')})\n")
     sys.stderr.flush()

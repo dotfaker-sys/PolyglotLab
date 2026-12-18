@@ -1,0 +1,11 @@
+# 跨平台换行与二进制属性（第 84 轮：Windows 检出默认 CRLF 会破坏哈希与证据比对）
+* text=auto eol=lf
+
+*.zip binary
+*.tar.gz binary
+*.gz binary
+*.png binary
+*.jpg binary
+*.pem binary
+*.so binary
+*.whl binary

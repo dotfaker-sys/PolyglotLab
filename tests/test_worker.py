@@ -11,6 +11,13 @@ import sys
 
 import pytest
 
+# 第 84 轮：worker 的 vendored 求解器是 Linux ELF；macOS/Windows 上按设计不可执行，
+# 本模块真实执行类断言仅在 Linux 有意义（跨平台 job 只验证 Python 层）。
+pytestmark = pytest.mark.skipif(
+    sys.platform != "linux",
+    reason="vendored Linux ELF：仅 Linux 可真实执行")
+
+
 from polyglotlab.adapters import souffle_adapter
 from polyglotlab.adapters.base import RunConfig
 from polyglotlab.cli import cmd_worker_run
