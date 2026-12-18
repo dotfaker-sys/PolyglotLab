@@ -86,7 +86,11 @@ Zed / Gemini CLI … 配置位置见 [部署指南](docs/部署与MCP接入指�
   证据 [round74_engine_pilot_result.json](spikes/round74_engine_pilot_result.json)。
 - GPU 试点：RTX 5060（8GB）上 f32 矩阵乘 A/B **位级一致**，伪造输入指纹的一版被比较器判 MISMATCH；
   证据 [round75_engine_gpu_pilot_result.json](spikes/round75_engine_gpu_pilot_result.json)。
-  **材料/生信/金融领域模板仍未接；容器内 GPU（NVIDIA Container Toolkit）未接入**（本地 runner 试点）。
+- **GPU 沙箱已通**：平台自己的隔离沙箱里可见显卡，同一算子"沙箱内跑 vs 宿主跑"结果**逐位一致**
+  （[round79_gpu_sandbox_result.json](spikes/round79_gpu_sandbox_result.json)）；原子加/多流这类
+  非确定算子实测**位级不一致**（只承诺容差级，[round79_gpu_nondet_result.json](spikes/round79_gpu_nondet_result.json)）。
+  未达：OCI 镜像内复现（Docker WSL 集成未开、镜像层下载被网络中断）；GPU 显存配额未实现。
+  **材料/生信/金融领域模板仍未接**。
 - 论文仓库复现线尚未拿真实论文做过一次完整实战。
 
 ## 诚实边界

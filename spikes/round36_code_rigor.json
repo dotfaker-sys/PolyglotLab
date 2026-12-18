@@ -1,7 +1,7 @@
 {
   "audits": {
     "ast": {
-      "approved_count": 10,
+      "approved_count": 11,
       "approved_register": [
         {
           "file": "src/polyglotlab/adapters/native_dfs.py",
@@ -40,13 +40,18 @@
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 142,
-          "reason": "超时收割时进程组可能已随 --die-with-parent 退出，killpg 的 ProcessLookupError 属预期竞态（第 61 轮）"
+          "line": 95,
+          "reason": "/proc 扫描失败（非 Linux/权限）→ 退回 psutil 计数，属诚实降级（第 79 轮零依赖线程计数）"
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 156,
-          "reason": "RLIMIT_NPROC 在部分内核/权限下不可设，跳过该限制并继续其余 rlimit，属诚实降级（第 61 轮）"
+          "line": 181,
+          "reason": "超时收割时进程组可能已随 --die-with-parent 退出，killpg 的 ProcessLookupError 属预期竞态（第 61 轮；第 79 轮 GPU 块使行号 142→181）"
+        },
+        {
+          "file": "src/polyglotlab/worker/sandbox.py",
+          "line": 195,
+          "reason": "RLIMIT_NPROC 在部分内核/权限下不可设，跳过该限制并继续其余 rlimit，属诚实降级（第 61 轮；第 79 轮 GPU 块使行号 156→195）"
         },
         {
           "file": "src/polyglotlab/layers/scanoss_engine.py",
@@ -60,7 +65,7 @@
         }
       ],
       "counts": {
-        "EXCEPT_PASS": 10
+        "EXCEPT_PASS": 11
       },
       "findings": [
         {
@@ -97,13 +102,19 @@
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 142
+          "line": 95
         },
         {
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 156
+          "line": 181
+        },
+        {
+          "approved": true,
+          "file": "src/polyglotlab/worker/sandbox.py",
+          "kind": "EXCEPT_PASS",
+          "line": 195
         },
         {
           "approved": true,

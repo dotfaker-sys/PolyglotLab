@@ -189,9 +189,9 @@
       "evidence_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "findings": 0
     },
-    "source_tree_files": 172,
+    "source_tree_files": 175,
     "source_tree_scope": "src/tools/tests/spikes 下所有 .py：按相对路径排序，逐文件拼 rel+NUL+内容+NUL 后 sha256",
-    "source_tree_sha256": "92a6ecba17b433b3dc90e9d9ff30c394d49e3030d86db7b016c945bb0c6c07ae",
+    "source_tree_sha256": "dac1eb35901b1446356e7e695322464756cfc05a0e02b987a2359a079c08acf8",
     "strict_mypy_current": {
       "command": "python3 -m mypy src/polyglotlab --ignore-missing-imports --show-error-codes --check-untyped-defs",
       "errors": 0,
