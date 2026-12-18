@@ -18,7 +18,12 @@ import json
 import os
 import platform
 import re
-import resource
+
+try:
+    import resource  # POSIX-only；Windows 上置 None 并如实报不可用
+except ImportError:  # pragma: no cover - Windows
+    resource = None  # type: ignore[assignment]
+
 import sys
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path

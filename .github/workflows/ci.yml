@@ -118,9 +118,9 @@ jobs:
           # 跨平台 runner 的可用补丁版本随时变化；这里用 3.12 系列最新，
           # 逐字节证据环境仍由 Linux job 的 3.12.12 + 哈希锁负责。
           python-version: "3.12"
-      - name: 依赖安装（跨平台解析安装；pytest 为测试工具，不在运行时依赖里）
+      - name: 依赖安装（跨平台解析安装；测试与可选功能依赖单独装）
         run: |
           python -m pip install -e .
-          python -m pip install pytest
+          python -m pip install pytest cryptography lark pyyaml
       - name: 全量测试（Linux 专属能力应如实 skip/degrade）
         run: python -m pytest -q
