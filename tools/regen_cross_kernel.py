@@ -108,7 +108,7 @@ def cmd_preflight() -> dict:
         "dev_kvm": "PRESENT" if kvm else "ABSENT_TCG_REQUIRED",
         "glibc": platform.libc_ver()[1] or "UNVERIFIED",
         "mkfs_ext4_available": bool(mkfs),
-        "uid": os.getuid(),
+        "uid": os.getuid() if hasattr(os, "getuid") else "UNSUPPORTED_ON_WINDOWS",
         "host_kernel": platform.release(),
         "assets_total": len(assets),
         "assets_failed": bad,

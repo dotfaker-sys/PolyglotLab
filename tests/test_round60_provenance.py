@@ -39,7 +39,7 @@ def _known(blob: str) -> dict:
 
 def _write(path: Path, text: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    path.write_bytes(text.encode("utf-8"))  # 第84轮：避免 Windows 文本模式写 CRLF
     return path
 
 

@@ -165,6 +165,9 @@ def test_independent_closure_matches_bfs_on_100_random_graphs(tmp_path):
 SOUFFLE_OK = get_adapter("souffle").health_check()[0]
 
 
+@pytest.mark.skipif(
+    not SOUFFLE_OK,
+    reason="souffle 不可用（vendored Linux ELF；非 Linux 按设计跳过）")
 def test_souffle_health_check_and_evidence_card():
     ok, msg = get_adapter("souffle").health_check()
     assert ok, msg

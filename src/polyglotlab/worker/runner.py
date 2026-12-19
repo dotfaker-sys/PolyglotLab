@@ -181,7 +181,19 @@ class WorkerRunner:
         return "".join(lines)
 
     def _kill_group(self, proc: subprocess.Popen) -> str:
-        """先 TERM 整组，宽限期后 KILL 整组；返回实际用过的信号名。"""
+        """先 TERM 整组，宽限期后 KILL 整组；返回实际用过的信号名。
+
+        第 84 轮：Windows 无 getpgid/killpg → 退化为单进程终止并如实返回其名字。
+        """
+        if not hasattr(os, "getpgid") or not hasattr(os, "killpg"):
+            # Windows：进程组语义不同；直接杀进程，信号名如实标注。
+            try:
+                proc.terminate()
+                proc.wait(timeout=max(0.01, self.kill_grace_ms / 1000.0))
+                return "TERMINATE"
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                return "KILL"
         used = []
         try:
             pgid = os.getpgid(proc.pid)

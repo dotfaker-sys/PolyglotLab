@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import subprocess
 import zipfile
 from itertools import pairwise
 from pathlib import Path
@@ -277,8 +278,21 @@ def test_release_zip_not_polluted_by_l0_caches():
         pytest.skip("RELEASE_ZIP_ABSENT_IN_CLEAN_CLONE: 跑 tools/g6_release.py 可重建")
     names = zipfile.ZipFile(zpath).namelist()
     assert not [x for x in names if "/.mypy_cache/" in x or "/.ruff_cache/" in x]
-    assert len(names) < 400, f"制品文件数异常膨胀：{len(names)}"
     assert not [x for x in names if "/demo_runs" in x]
+    assert len(names) == len(set(names)), "制品包含重名成员"
+    prefix = "polyglotlab/"
+    assert all(x.startswith(prefix) for x in names), "制品包含未封装的根级成员"
+    tracked = {
+        item.decode("utf-8")
+        for item in subprocess.check_output(
+            ["git", "ls-tree", "-r", "-z", "--name-only", "HEAD"],
+            cwd=ROOT,
+        ).split(b"\0")
+        if item
+    }
+    untracked_members = sorted(x[len(prefix):] for x in names
+                               if x[len(prefix):] not in tracked)
+    assert not untracked_members, f"制品混入未跟踪文件：{untracked_members[:10]}"
 
 
 def test_repo_metadata_and_signing_key_never_enter_release():

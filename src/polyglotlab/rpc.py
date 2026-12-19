@@ -11,6 +11,16 @@ result(cancelled=true) 并跳过剩余阶段，不伪装成 TIMEOUT/UNSAT。
 """
 from __future__ import annotations
 
+import sys as _sys
+
+for _s in (_sys.stdout, _sys.stderr):
+    _rc = getattr(_s, "reconfigure", None)
+    if callable(_rc):
+        try:
+            _rc(encoding="utf-8", errors="replace")
+        except (ValueError, OSError):
+            continue  # 第 84 轮：无法重配时保持原状，不阻断导入
+
 import json
 import queue
 import sys
@@ -80,8 +90,10 @@ class ComputeCore:
         self._lock = threading.Lock()
 
     def emit(self, request_id: str, event_type: str, payload: dict) -> None:
+        # 第 84 轮：协议流固定 ASCII 转义输出，与 Windows 控制台代码页解耦
+        # （中文消息以 \uXXXX 形式传输；JSON 语义不变，任何终端/管道都可安全写）
         self.out.write(json.dumps(envelope(request_id, event_type, payload),
-                                  ensure_ascii=False, sort_keys=True) + "\n")
+                                  ensure_ascii=True, sort_keys=True) + "\n")
         self.out.flush()
 
     def progress(self, request_id: str, stage: str, message: str,

@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import re
+import zipfile
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
@@ -67,11 +68,20 @@ def _sha256(path: str) -> str:
     return h.hexdigest()
 
 
+def _sha256_zip_member(archive: zipfile.ZipFile, name: str) -> str:
+    h = hashlib.sha256()
+    with archive.open(name) as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def verify() -> dict:
     sums_path = os.path.join(SC, "SHA256SUMS")
     if not os.path.isfile(sums_path):
         return {"status": "FAIL", "reason": "SHA256SUMS 缺失；先运行 tools/g6_release.py"}
-    data = Path(sums_path).read_bytes()
+    # 第 84 轮：签名以 LF 规范形为准；Windows 检出/写入可能带 CRLF，验签前规范化
+    data = Path(sums_path).read_bytes().replace(b"\r\n", b"\n")
     bad: list[dict] = []
     checked = 0
     try:
@@ -79,21 +89,54 @@ def verify() -> dict:
     except UnicodeDecodeError:
         bad.append({"file": "SHA256SUMS", "reason": "NON_UTF8"})
         text = ""
-    for line in text.splitlines():
-        if not line.strip():
-            continue
+    zip_path = os.path.join(WORKSPACE, "PolyglotLab_release.zip")
+    archive = None
+    if os.path.isfile(zip_path):
         try:
-            expected, name = _parse_checksum_line(line)
-        except _BadLine as exc:
-            bad.append({"file": exc.line[:120], "reason": exc.reason})
-            continue
-        fp = os.path.join(WORKSPACE, name)
-        if not os.path.isfile(fp):
-            bad.append({"file": name, "reason": "MISSING"})
-            continue
-        checked += 1
-        if _sha256(fp) != expected:
-            bad.append({"file": name, "reason": "HASH_MISMATCH"})
+            archive = zipfile.ZipFile(zip_path)
+            seen: set[str] = set()
+            for info in archive.infolist():
+                if info.filename in seen:
+                    bad.append({"file": info.filename, "reason": "DUPLICATE_ZIP_MEMBER"})
+                seen.add(info.filename)
+        except (OSError, zipfile.BadZipFile):
+            bad.append({"file": "PolyglotLab_release.zip", "reason": "UNREADABLE_ZIP"})
+            archive = None
+
+    checked_zip_members = 0
+    try:
+        for line in text.splitlines():
+            if not line.strip():
+                continue
+            try:
+                expected, name = _parse_checksum_line(line)
+            except _BadLine as exc:
+                bad.append({"file": exc.line[:120], "reason": exc.reason})
+                continue
+
+            try:
+                if name.startswith("polyglotlab/") and archive is not None:
+                    actual = _sha256_zip_member(archive, name)
+                    checked_zip_members += 1
+                else:
+                    fp = os.path.join(WORKSPACE, name)
+                    if not os.path.isfile(fp):
+                        bad.append({"file": name, "reason": "MISSING"})
+                        continue
+                    actual = _sha256(fp)
+            except KeyError:
+                bad.append({"file": name, "reason": "MISSING"})
+                continue
+            except (OSError, RuntimeError, zipfile.BadZipFile):
+                bad.append({"file": name, "reason": "UNREADABLE"})
+                continue
+
+            checked += 1
+            if actual != expected:
+                bad.append({"file": name, "reason": "HASH_MISMATCH"})
+    finally:
+        if archive is not None:
+            archive.close()
 
     sig_path = os.path.join(SC, "SHA256SUMS.sig")
     pub_path = os.path.join(SC, "signing_public_key.pem")
@@ -114,6 +157,7 @@ def verify() -> dict:
     return {
         "status": "PASS" if not bad and signature_ok else "FAIL",
         "checked_files": checked,
+        "checked_zip_members": checked_zip_members,
         "hash_mismatches": bad,
         "signature_valid": signature_ok,
         "trust_level": "DEMO_SELF_SIGNED",

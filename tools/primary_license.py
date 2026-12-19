@@ -121,8 +121,8 @@ def build() -> dict:
 
 def main() -> int:
     d = build()
-    OUT.write_text(json.dumps(d, ensure_ascii=False, indent=2,
-                              sort_keys=True) + "\n", encoding="utf-8")
+    payload = json.dumps(d, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    OUT.write_bytes(payload.encode("utf-8"))  # 第84轮：固定 LF，跨平台字节确定
     print(json.dumps({"status": "OK", "spdx": d["spdx_expression"],
                       "sha256": d["license_text"]["sha256"][:16],
                       "legal_opinion": d["legal_opinion"]}, ensure_ascii=False))

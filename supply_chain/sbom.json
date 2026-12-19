@@ -343,8 +343,6 @@
         "packaging-26.4.dist-info/licenses/LICENSE.APACHE",
         "packaging-26.4.dist-info/licenses/LICENSE.BSD",
         "packaging/licenses/__init__.py",
-        "packaging/licenses/__pycache__/__init__.cpython-312.pyc",
-        "packaging/licenses/__pycache__/_spdx.cpython-312.pyc",
         "packaging/licenses/_spdx.py"
       ]
     },

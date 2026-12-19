@@ -3,18 +3,19 @@
 > 面向三种人：想在本机跑起来的使用者、想把本仓库接进 AI 客户端的用户、需要复现验证的评审。
 > 一句话架构：**本产品 = 一个 pip 装出来的 Python 包（CLI + 证据链 + MCP server）**；
 > MCP server 是**由 AI 客户端拉起的 stdio 子进程**（`python -m polyglotlab.mcp_server`），
-> 没有常驻服务、没有端口、**不是 Docker**。WSL 只是我们在 Windows 上的启动方式之一。
+> 没有常驻服务、没有端口、**不是 Docker**。Windows 用户通过 WSL2（Ubuntu）使用。
 
 ## 0. 平台能力矩阵（如实）
 
 | 环境 | Python 层（CLI/证据链/复现分析/来源审计） | 7 后端求解 | vendored 二进制（souffle/cadical/drat-trim） | 沙箱复现执行（bwrap） | DRAT 机检 |
 |---|---|---|---|---|---|
-| Linux x86_64（含 WSL2） | ✅ 完整 | ✅ | ✅（随仓库分发，Linux ELF） | ✅（需 `apt install bubblewrap`） | ✅ |
-| macOS（arm64/x86_64） | ✅ | z3/ortools/clingo 可用 | ❌ Linux ELF 不可执行（如实报 UNAVAILABLE） | ❌ 无 bwrap（复现执行如实记 INCONCLUSIVE） | ❌ |
-| Windows（无 WSL） | ✅（Python 侧） | z3/ortools/clingo 可用 | ❌ | ❌ | ❌ |
+| Linux x86_64 | ✅ 完整 | ✅ | ✅（随仓库分发，Linux ELF） | ✅（需 `apt install bubblewrap`） | ✅ |
+| Windows（WSL2 中的 Ubuntu） | ✅ 完整（与 Linux 完全一致） | ✅ | ✅ | ✅（同 Linux） | ✅ |
 | Docker（Linux 容器） | ✅ 完整 | ✅ | ✅ | ⚠️ 需放开 user namespace（见 §6） | ✅ |
 
-**降级原则**：缺失能力一律如实报 `UNAVAILABLE / NOT_INSTALLED / INCONCLUSIVE_*`，绝不冒充可用。
+**说明**：支持范围是 **Linux 与 Windows（WSL2）**；WSL2 运行 Linux 内核，能力与 Linux 行完全一致。
+macOS 与无 WSL 的原生 Windows 不在支持范围。缺失能力一律如实报
+`UNAVAILABLE / NOT_INSTALLED / INCONCLUSIVE_*`，绝不冒充可用。
 
 ## 1. 先读：为什么没有一个"照抄就行"的安装命令
 
@@ -24,7 +25,7 @@
 
 1. **哈希锁绑定的是"一次具体解析"**。`requirements.lock.hashes.txt` 里 32 个组件
    逐个写着 wheel 的 SHA-256，而每个 wheel 又天然绑定（Python 3.12 的 ABI、CPU 架构、
-   操作系统标签、精确版本）。换到 macOS / Windows / ARM 机器、换 Python 小版本，
+   操作系统标签、精确版本）。换到别的 Linux 发行版 / 架构、换 Python 小版本，
    pip 会直接拒绝（`No matching distribution` / 哈希不符）——**这是设计，不是 bug**：
    锁的用途是"字节级复核证据"，不是"到处都能装"。
 2. **时间也在变**。即使同一台机器，上游发版、撤 wheel、manylinux 标签迁移、
@@ -43,7 +44,7 @@
 | 新机器 / 新系统 / 新 Python 小版本 | 能跑就行 | 同上，install.sh 会**自动降级**为解析安装；装完冻结当前环境的锁（见 1.2） |
 | 国内网络 | 快 | 加镜像：`PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple bash tools/install.sh`（哈希锁仍逐 wheel 校验） |
 | 离线 / 内网 | 无外网 | 找一台联网且**同平台**的机器 `pip download -d wheelhouse -r <清单>`，拷过去 `pip install --no-index --find-links wheelhouse ...` |
-| 无 WSL 的 Windows | Python 侧能力即可 | 同"新机器"；souffle/cadical 等 Linux ELF 会如实报 UNAVAILABLE |
+| Windows（无 WSL） | 不在支持范围 | 先安装 WSL2（`wsl --install -d Ubuntu`），再在 WSL2 内按 Linux 流程安装 |
 | 完全不想装环境 | 隔离运行 | Docker（见 §6；镜像属另一条信任链，digest 另行登记） |
 
 ### 1.2 新机器解析安装（手动版，等价于 install.sh 降级路径）
@@ -61,7 +62,36 @@ python3.12 -m venv .venv            # 必须 3.12：运行时依赖均按 cp312 
 "别人已验证"的字样**——DRAT 证明必须在使用方机器上重新过 drat-trim。
 `polyglot doctor` 会输出环境指纹，跨机对比时以此为据，而不是比对版本号字符串。
 
-## 2. 标准部署（Linux / WSL / macOS）
+### 1.3 三种分发形态（选一种即可）
+
+| 形态 | 适合谁 | 怎么用 |
+|---|---|---|
+| **uvx 一行拉取（推荐给 MCP 用户）** | 已装 [uv](https://docs.astral.sh/uv/) 的人 | MCP 配置里 command 直接用 `uvx`（见下方 JSON），首次启动自动从 GitHub 拉取并缓存环境，无需 clone/建 venv |
+| **Release 安装器** | 没有 uv、不想手工 | `curl -fsSL https://raw.githubusercontent.com/dotfaker-sys/PolyglotLab/v0.1.0/tools/one_line_install.sh \| bash`（只下载 tag 源码包，不 clone 全仓；在 Linux / WSL2 内执行） |
+| **Docker（可选）** | 完全不想装环境 | 见 §6；镜像属另一条信任链 |
+
+uvx 形态的 MCP 配置（把 tag 换成你想锁的版本）：
+
+```jsonc
+{"mcpServers": {"polyglotlab": {
+  "command": "uvx",
+  "args": ["--from", "git+https://github.com/dotfaker-sys/PolyglotLab@v0.1.0",
+           "polyglot", "mcp"]}}}
+```
+
+首次启动会下载依赖（ortools/clingo 等数百 MB），之后走 uv 缓存。WSL2 内的 uv 安装方式与 Linux 相同：
+`curl -LsSf https://astral.sh/uv/install.sh | sh`。
+
+### 1.4 对照：不用 uvx 时的手动安装
+
+```bash
+# 方式 A：一键脚本（建 venv + 依赖 + 可编辑安装 + 打印配置）
+bash tools/install.sh
+# 方式 B：Release 安装器（等价于 clone + install.sh，但不拉全仓历史）
+curl -fsSL .../tools/one_line_install.sh | bash
+```
+
+## 2. 标准部署（Linux / WSL2）
 
 ```bash
 git clone https://github.com/dotfaker-sys/PolyglotLab.git
@@ -83,20 +113,14 @@ bash tools/install.sh          # 一键：建 venv → 哈希锁安装（不适�
 .venv/bin/polyglot compare examples/map-coloring-001.json --text
 ```
 
-Windows（无 WSL，Python 侧）：
-```powershell
-# Python 3.12（winget 或 https://www.python.org/downloads/；或用 uv: uv python install 3.12）
-py -3.12 -m venv .venv
-.venv\Scripts\pip install --require-hashes -r requirements.lock.hashes.txt
-.venv\Scripts\pip install -e . --no-deps
-.venv\Scripts\polyglot doctor        # souffle/cadical 会如实报 UNAVAILABLE（Linux ELF）
-```
+Windows 用户请在 WSL2（Ubuntu）中执行以上步骤，与 Linux 完全一致；原生 Windows 不在支持范围。
+（WSL2 内调用方式见 §3 的 `wsl.exe` 配置。）
 
 ## 3. 接进 AI 客户端（任何支持 stdio MCP 的客户端）
 
 本质只有三件事：**command 指向 python、args 指向 `-m polyglotlab.mcp_server`、env 带上 PYTHONPATH（用 venv 时通常不需要）**。
 
-启动器脚本（Linux/macOS，保存任意路径）：
+启动器脚本（Linux / WSL2，保存任意路径）：
 ```bash
 #!/bin/bash
 exec /绝对路径/PolyglotLab/.venv/bin/python -m polyglotlab.mcp_server
@@ -123,7 +147,7 @@ exec /绝对路径/PolyglotLab/.venv/bin/python -m polyglotlab.mcp_server
     "polyglotlab": {
       "command": "/绝对路径/PolyglotLab/.venv/bin/python",
       "args": ["-m", "polyglotlab.mcp_server"]
-      // macOS/Linux 用 venv 时无需 env；若用系统 python，再加:
+      // Linux / WSL2 用 venv 时无需 env；若用系统 python，再加:
       // "env": {"PYTHONPATH": "/绝对路径/PolyglotLab/src:/path/to/deps"}
     }
   }
@@ -134,13 +158,7 @@ exec /绝对路径/PolyglotLab/.venv/bin/python -m polyglotlab.mcp_server
 verify_bundle / refs / provenance_scan / repro_audit / repro_env）；让 AI 调 `doctor`，
 7 个后端逐项报健康即通。
 
-Windows 无 WSL 的 command 写法：
-```jsonc
-{"command": "C:\\绝对路径\\PolyglotLab\\.venv\\Scripts\\python.exe",
- "args": ["-m", "polyglotlab.mcp_server"]}
-```
-
-WSL 环境（我们本机的用法）：
+WSL 环境（Windows 上的客户端通过 wsl.exe 拉起 WSL2 里的服务器）：
 ```jsonc
 {"command": "wsl.exe",
  "args": ["-d", "Ubuntu", "--", "bash", "/绝对路径/polyglotlab-mcp.sh"]}
@@ -194,6 +212,7 @@ docker build -t polyglotlab .
   与作者环境不同，锁天然不适用——属正常。`install.sh` 会自动改走解析安装；
   手动版见 §1.2。装完请跑 `polyglot doctor` 记录环境指纹，并冻结当前环境的锁。
 - **Python 版本**：运行时依赖按 3.12（cp312）设计；其他版本可能能装但不在支持范围。
-- **缺 souffle/cadical**：`polyglot doctor` 如实报 UNAVAILABLE（macOS/Windows 预期如此）。
+- **缺 souffle/cadical**：Linux / WSL2 上按本文安装应可用；报 UNAVAILABLE 说明部署不完整或不在支持范围（macOS / 无 WSL 的原生 Windows）。
+- **Windows 怎么用**：在 WSL2（Ubuntu）内按 Linux 流程安装，MCP 客户端用 `wsl.exe -d Ubuntu -- ...` 拉起（见 §3）。
 - **复现执行报 INCONCLUSIVE_EXECUTION**：没装 bwrap 或沙箱不可用——这是设计（不在无隔离条件下执行陌生代码）。
 - **MCP 只看到 5 个旧工具**：客户端缓存了旧 server 进程，重启客户端/会话即可。

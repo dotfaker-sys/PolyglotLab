@@ -19,7 +19,12 @@ from __future__ import annotations
 
 import hashlib
 import os
-import resource
+
+try:
+    import resource  # POSIX-only；Windows 上不存在（第 84 轮跨平台适配）
+except ImportError:  # pragma: no cover - Windows
+    resource = None  # type: ignore[assignment]
+
 import shutil
 import signal
 import subprocess
@@ -176,6 +181,10 @@ def run(command: list[str], *, spec: SandboxSpec, limits: RunLimits | None = Non
             argv = [prlimit, f"--as={lim.memory_mb * 1024 * 1024}", "--", *argv]
     else:
         def preexec() -> None:  # pragma: no cover - 仅在无 prlimit 的环境
+            # Windows 上 resource 为 None（无 POSIX rlimit）：跳过限额，沙箱本身不可用，
+            # 由 sandbox_available() 在入口处拒绝执行（本函数仅 POSIX 回退路径会到达）。
+            if resource is None:
+                return
             if as_limited:
                 resource.setrlimit(resource.RLIMIT_AS, (lim.memory_mb * 1024 * 1024,) * 2)
             resource.setrlimit(resource.RLIMIT_FSIZE, (lim.fsize_mb * 1024 * 1024,) * 2)

@@ -625,9 +625,9 @@
     "embedded_third_party_components_inventory": false,
     "files": [
       {
-        "bytes": 5174,
+        "bytes": 5173,
         "path": "third_party/souffle/BUILD.md",
-        "sha256": "3be749cafae4439a9886101377ead71bfdd7f79af2d7904084f85d060abcde2d"
+        "sha256": "2b5702d5d4c37b6d80da57811dd8ef08d0f1a186922baca8972c8e9299638431"
       },
       {
         "bytes": 1868,

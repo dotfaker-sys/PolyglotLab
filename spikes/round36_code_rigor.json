@@ -25,12 +25,12 @@
         },
         {
           "file": "tests/test_tui.py",
-          "line": 179,
+          "line": 181,
           "reason": "pty 键盘写入时子进程已退出属预期终止条件；测试随后显式断言退出码与 trace"
         },
         {
           "file": "tests/test_tui.py",
-          "line": 196,
+          "line": 198,
           "reason": "pty 读余量时管道关闭属预期；退出后余量已尽力读完，不影响断言"
         },
         {
@@ -40,17 +40,17 @@
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 96,
+          "line": 101,
           "reason": "/proc 扫描失败（非 Linux/权限）→ 退回 psutil 计数，属诚实降级（第 79 轮零依赖线程计数）"
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 185,
+          "line": 194,
           "reason": "超时收割时进程组可能已随 --die-with-parent 退出，killpg 的 ProcessLookupError 属预期竞态（第 61 轮；第 79 轮 GPU 块使行号 142→181）"
         },
         {
           "file": "src/polyglotlab/worker/sandbox.py",
-          "line": 199,
+          "line": 208,
           "reason": "RLIMIT_NPROC 在部分内核/权限下不可设，跳过该限制并继续其余 rlimit，属诚实降级（第 61 轮；第 79 轮 GPU 块使行号 156→195）"
         },
         {
@@ -102,19 +102,19 @@
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 96
+          "line": 101
         },
         {
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 185
+          "line": 194
         },
         {
           "approved": true,
           "file": "src/polyglotlab/worker/sandbox.py",
           "kind": "EXCEPT_PASS",
-          "line": 199
+          "line": 208
         },
         {
           "approved": true,
@@ -126,13 +126,13 @@
           "approved": true,
           "file": "tests/test_tui.py",
           "kind": "EXCEPT_PASS",
-          "line": 179
+          "line": 181
         },
         {
           "approved": true,
           "file": "tests/test_tui.py",
           "kind": "EXCEPT_PASS",
-          "line": 196
+          "line": 198
         }
       ],
       "policy": "容错降级允许存在，但必须逐条登记理由并带 noqa；未登记的裸 except / except:pass / eval / shell=True 一律 FAIL",
@@ -142,7 +142,7 @@
     "contract": {
       "actual_src_py_files": 57,
       "claim_checked_fields": null,
-      "claim_regression_passed": 618,
+      "claim_regression_passed": 617,
       "current_fact": "当前严格口径实际执行文件数与源码树一致",
       "current_mypy_reported_files": 57,
       "history_note": "第 36 轮：旧 L0 证据 24 文件、无 --check-untyped-defs，实际执行暴露 15 错并修净至 41 文件。该段是历史，不是当前结论。",

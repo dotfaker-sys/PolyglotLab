@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import json
 import os
-import pty
 import select
 import shutil
 import signal
@@ -21,6 +20,9 @@ from functools import partial
 from pathlib import Path
 
 import pytest
+
+# pty 仅 POSIX 可用；Windows 上收集期直接跳过（第 84 轮跨平台适配）
+pty = pytest.importorskip("pty")
 
 ROOT = Path(__file__).resolve().parent.parent
 TUI = ROOT / "tui"

@@ -12,6 +12,7 @@ import base64
 import hashlib
 import importlib.util
 import json
+import zipfile
 from pathlib import Path
 from unittest.mock import mock_open, patch
 
@@ -138,6 +139,33 @@ def test_verify_release_still_passes_for_valid_manifest_and_signature(tmp_path, 
     r = vr.verify()
     assert r["status"] == "PASS", r
     assert r["checked_files"] == 1 and r["signature_valid"] is True
+
+
+def test_verify_release_hashes_packaged_members_from_zip(tmp_path, monkeypatch, vr):
+    """发布清单中的 ZIP 内成员无需先解压，也必须按 ZIP 实际字节校验。"""
+    sc = tmp_path / "supply_chain"
+    sc.mkdir()
+    release = tmp_path / "PolyglotLab_release.zip"
+    member = "polyglotlab/docs/ok.md"
+    with zipfile.ZipFile(release, "w") as archive:
+        archive.writestr(member, b"packaged")
+    zip_digest = hashlib.sha256(release.read_bytes()).hexdigest()
+    member_digest = hashlib.sha256(b"packaged").hexdigest()
+    sums = (f"{zip_digest}  PolyglotLab_release.zip\n"
+            f"{member_digest}  {member}\n")
+    (sc / "SHA256SUMS").write_text(sums, encoding="utf-8")
+    key = Ed25519PrivateKey.generate()
+    pub = key.public_key().public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+    (sc / "signing_public_key.pem").write_bytes(pub)
+    sig = key.sign(sums.encode("utf-8"))
+    (sc / "SHA256SUMS.sig").write_text(
+        base64.b64encode(sig).decode("ascii"), encoding="utf-8")
+    monkeypatch.setattr(vr, "SC", str(sc))
+    monkeypatch.setattr(vr, "WORKSPACE", str(tmp_path))
+    r = vr.verify()
+    assert r["status"] == "PASS", r
+    assert r["checked_files"] == 2 and r["checked_zip_members"] == 1
 
 
 @pytest.mark.parametrize("pub_bytes,sig_text", [
