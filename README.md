@@ -1,114 +1,123 @@
 # PolyglotLab
 
-**面向 AI 客户端的 MCP 服务器：提供问题求解、论文复现和代码来源审计，结论均附带机器可核验的证据。**
+用多个求解器交叉验证图着色和可达性问题的判定结果，并把输入、见证、证书与验证记录保存为可重放的证据包。
 
-所有结论均以可复核文件为依据。提供 8 个工具，通过 stdio 接入，无需端口或常驻服务。
+PolyglotLab 不是新的 SAT 求解器，而是一层“问题契约 + 多后端执行 + 独立验证 + 实验归档”的研究原型。当前版本为 `v0.1.0`，聚焦判定问题，不提供优化求解。
 
-## 运行逻辑
+## 它解决什么问题
 
-```mermaid
-flowchart LR
-    U["AI 客户端 / 终端"] -->|MCP over stdio / CLI| S["PolyglotLab<br/>8 个工具"]
-
-    S --> P1["validate_problem<br/>契约校验"]
-    S --> P2["compare<br/>多后端求解"]
-    S --> P3["verify_bundle<br/>重放实验包"]
-    S --> P4["repro_env / repro_audit<br/>仓库复现"]
-    S --> P5["provenance_scan<br/>代码来源审计"]
-    S --> P6["doctor / refs<br/>环境与证据卡"]
-
-    P1 --> IR["问题 IR"]
-    P2 --> IR
-    IR --> B["多后端求解<br/>native-dfs · z3 · ortools<br/>native-bfs · souffle"]
-    B --> V["独立验证 + 差分<br/>SAT：逐边解见证（V1）<br/>UNSAT：CaDiCaL → DRAT → drat-trim（V4）"]
-    V --> E["Experiment Bundle<br/>不可变证据包 + SHA-256"]
-
-    P4 --> R1["环境评估 → 声明抽取"]
-    R1 --> R2["bubblewrap 沙箱执行<br/>默认断网 · 缺失即拒绝"]
-    R2 --> R3["三级结论<br/>REPRODUCED / NOT_REPRODUCIBLE / INCONCLUSIVE"]
-
-    P5 --> Q["逐文件比对<br/>Software Heritage / 行序列相似度 / SCANOSS"]
-    Q --> QV["来源台账 + 红旗"]
-
-    E -.-> OUT["可复核结果<br/>哈希 · 证据等级 · 报告"]
-    R3 -.-> OUT
-    QV -.-> OUT
-    OUT -.-> U
-```
-
-## 主要能力
-
-- **问题求解与证据**：同一问题交由多个求解后端并做差分；SAT 类结论逐边验证，UNSAT 类必须 DRAT 机检；
-- **论文与仓库复现**：环境评估 → 声明抽取 → 沙箱执行 → 三级结论（复现成功 / 环境已还原仍不符 / 无法判定）；
-- **代码来源审计**：逐文件比对本仓库代码与开源语料/知识库，识别未声明复用并附相似度与声明证据；
-- **证据自查**：任何实验包可以重放校验；工件哈希、源码树指纹与账本全部可查。
+- 单个求解器返回 `UNSAT`，不等于结论已经过独立证明。
+- 同一问题交给不同后端时，需要统一的输入语义和可比较的结果。
+- 研究结论需要可复查：保留问题哈希、后端版本、运行参数、SAT 见证或 UNSAT 证书，并能够重新验证。
 
 ## 快速开始
 
-### 发布包安装（推荐）
+### 安装发行版
+
+支持 Linux 与 Windows WSL2 环境，需要 Python 3.12。
 
 ```bash
 curl -fsSL https://github.com/dotfaker-sys/PolyglotLab/releases/download/v0.1.0/install-release.sh -o install-release.sh
 bash install-release.sh
+cd PolyglotLab
+source .venv/bin/activate
 ```
 
-安装器会先核对 `SHA256SUMS` 中的 SHA-256，再解压并运行 `tools/install.sh`。`SHA256SUMS` 与发布包同源，只保证传输完整性，不构成独立的发布者身份认证；执行前请先查看脚本。
+安装器会先核对发布包与 `SHA256SUMS`，再解压并运行仓库中的安装脚本。该检查只覆盖传输完整性和资产匹配，不验证签名；`v0.1.0` 使用的 `DEMO_SELF_SIGNED` 演示签名不构成发布者身份认证。执行前请先阅读脚本。
 
-### 源码安装
+### 从源码安装
 
 ```bash
-git clone https://github.com/dotfaker-sys/PolyglotLab.git && cd PolyglotLab
-bash tools/install.sh      # 建 venv + 依赖安装（哈希锁不适用时自动重新解析）+ 打印配置
+git clone https://github.com/dotfaker-sys/PolyglotLab.git
+cd PolyglotLab
+bash tools/install.sh
+source .venv/bin/activate
 ```
 
-把打印出的片段放进任一 MCP 客户端（Qoder / Claude Desktop / Claude Code / Cursor / Cline /
-Continue / Zed / Gemini CLI……位置见[部署指南](docs/部署与MCP接入指南.md)）：
+### 运行第一个例子
+
+```bash
+polyglot doctor
+polyglot compare examples/map-coloring-001.json --text
+```
+
+在健康环境中，第二个命令会让三条执行路径检查同一个三节点三角形问题：
+
+```text
+差分: comparable=True agreement=True
+  - native-dfs   status=SAT        evidence=V1
+  - z3           status=SAT        evidence=V1
+  - ortools      status=SAT        evidence=V1
+```
+
+`compare` 会为每条执行路径生成实验包，其中包含结果、后端信息和验证记录。命令输出会给出包路径，可用 `polyglot verify 路径/到/实验包` 重放检查。
+
+## 工作方式
+
+1. **校验输入**：问题 JSON 先经过版本化 schema 和语义检查，再转换为规范化 IR。
+2. **多后端执行**：后端在同一问题契约下求解，输出 `SAT`、`UNSAT`、`TIMEOUT`、`UNKNOWN` 等明确状态。
+3. **独立验证**：SAT 结果检查解见证；小规模 UNSAT 使用独立穷举佐证；长证明使用 DRAT 证书与 `drat-trim` 检查。
+4. **保存证据**：每次求解运行写入带哈希的实验包，避免只留下一个无法追溯的终端结论。
+
+## 支持范围
+
+| 问题族 | 当前执行路径 | 独立验证 |
+|---|---|---|
+| 图着色（判定） | `native-dfs`、Z3、OR-Tools | SAT 逐边见证；小规模 UNSAT 独立穷举 |
+| 图着色（UNSAT 证书） | CaDiCaL + DRAT（当前适配器）；Kissat（历史长跑记录） | `drat-trim` 机检与伪造证明守卫 |
+| 有向图可达性（判定） | `native-bfs`、Soufflé 2.5 | Floyd–Warshall 传递闭包与路径逐边检查 |
+
+## 代表性结果
+
+- **DSJC125.5，`k=13`（历史长跑实验）**：Kissat 生成 DRAT，`drat-trim` 返回 `s VERIFIED`，伪造空子句被拒绝；复现了文献中登记的 UNSAT 结果。记录的 `k=14` 运行仍为超时，未证明。见[边界报告](docs/第六十六轮_边界验证报告.md)与[机器记录](spikes/round66_frontier_k13_kissat.json)。
+- **DSJC125.1**：`k=4` UNSAT 证书与 `k=5` 着色见证均已回读验证。见[复现结果](spikes/round68_known_repro_result.json)。
+- **R(4,4)=18 与 Schur S(4)=45**：SAT/UNSAT 证书对分别通过独立检查。见 [R(4,4)](spikes/round70_ramsey44_result.json) 与 [Schur S(4)](spikes/round70_schur_result.json)。
+
+这些记录是当前原型在特定机器、版本和预算下的实测结果，不是对求解器或现实系统的一般性能承诺。
+
+## 复现与来源审计
+
+除求解外，工具链还提供两类可追溯流程：
+
+```bash
+polyglot repro <本地仓库或 Git URL>
+polyglot provenance <仓库路径>
+polyglot provenance <仓库路径> --engine scanoss
+```
+
+- `repro`：评估仓库环境，抽取可执行声明，在 `bubblewrap` 沙箱中运行，并给出 `REPRODUCED`、`NOT_REPRODUCIBLE` 或 `INCONCLUSIVE`。
+- `provenance`：逐文件比对代码来源，记录精确匹配、相似度与许可证线索。使用 `scanoss` 前需执行 `pip install -e '.[provenance-scanoss]'`，并准备网络环境。
+
+## 在 AI 客户端中使用
+
+同一组能力通过 MCP over stdio 暴露，共 8 个工具。CLI 是主要入口，MCP 只是可选接口。
 
 ```json
-{"mcpServers": {"polyglotlab": {
-  "command": "/绝对路径/PolyglotLab/.venv/bin/python",
-  "args": ["-m", "polyglotlab.mcp_server"]}}}
+{
+  "mcpServers": {
+    "polyglotlab": {
+      "command": "/绝对路径/PolyglotLab/.venv/bin/python",
+      "args": ["-m", "polyglotlab.mcp_server"]
+    }
+  }
+}
 ```
 
-接入后调用一次 `doctor`，返回后端健康清单即表示连接正常。
+接入后调用一次 `doctor`，能够返回后端健康清单即表示连接正常。各客户端配置位置见[部署与 MCP 接入指南](docs/部署与MCP接入指南.md)。
 
-## 工具（8 个）
+## 已知限制
 
-| 工具 | 用途 | 关键参数 |
-|---|---|---|
-| `doctor` | 环境指纹 + 后端/GPU/容器健康 | — |
-| `validate_problem` | 校验问题 JSON | `problem` |
-| `compare` | 多后端求解 + 差分 + 独立验证 | `problem`、`seed`、`timeout_ms` |
-| `verify_bundle` | 实验包重放校验 | `bundle_dir` |
-| `repro_audit` | 论文仓库复现（三级结论 + 报告） | `target`、`timeout_ms` |
-| `repro_env` | 仓库环境还原度评估 | `repo` |
-| `provenance_scan` | 代码来源审计（精确/相似度/SCANOSS） | `path`、`corpus`、`engine` |
-| `refs` | 读取后端证据卡 | `backend` |
+- 当前只支持 Linux 与 Windows WSL2；macOS 和无 WSL 的原生 Windows 不在支持范围。
+- `repro` 依赖 `bubblewrap`；缺失时会拒绝在无隔离条件下执行。
+- 当前只处理图着色和可达性的判定问题，不提供最短路径或最少颜色数等优化能力。
+- 跨真实机器、跨架构的字节级可复现构建尚未验证。
+- `v0.1.0` 的发布签名使用 `DEMO_SELF_SIGNED` 演示密钥，不能作为正式发布者身份根；仓库不保存私钥。
 
-## 典型用法
+## 文档与许可
 
-- "在全部后端上运行该问题（着色/可达性），确认结论一致并提供证据。"
-- "复现该仓库：https://github.com/xxx/yyy；若环境无法还原，请明确报告。"
-- "检查该代码是否使用了未声明的开源代码，并给出相似度与出处。"
+- [部署与 MCP 接入](docs/部署与MCP接入指南.md)
+- [图着色问题契约](docs/问题契约.md)与[可达性问题契约](docs/问题契约_关系可达性.md)
+- [来源审计规程](docs/来源审计核对规程.md)
+- [开发记录（自第 41 轮）](docs/轮次日志.md)与 [v0.1.0 Release](https://github.com/dotfaker-sys/PolyglotLab/releases/tag/v0.1.0)
 
-## 已验证结果（可独立复核）
-
-- DSJC125.5：k=13 机器可检 UNSAT（drat-trim VERIFIED，独立复现文献记录的边界）；17 着色双见证；
-- DSJC125.1：**χ=5 证书对**；Leighton 8 实例 5/15 着色见证；R(4,4)=18、Schur S(4)=45 证书对；
-- 真实来源审计：在 pip/setuptools/pex 的 61 个打包包中发现 1 个缺少许可证文本的包（pex/ansicolors）；
-- 论文复现：BBP 1997 π 位提取双路径一致；micrograd 测试套件在沙箱中通过 2 项测试；
-- GPU：沙箱与 OCI 容器内算子与宿主**逐位一致**；三个领域模板（材料/生信/金融）全部通过。
-
-发行版与历史：[v0.1.0](https://github.com/dotfaker-sys/PolyglotLab/releases/tag/v0.1.0) ·
-[轮次日志](docs/轮次日志.md)（自第 41 轮起可查） · [核对规程](docs/来源审计核对规程.md)
-
-## 系统要求与限制
-
-支持 Linux 与 Windows（通过 WSL2 使用）；macOS 与无 WSL 的原生 Windows 不在支持范围。
-复现执行需要 `bubblewrap`（`apt install bubblewrap`），缺失时拒绝执行，不会在无隔离条件下运行。
-详细能力矩阵、审计边界与未验证项见文档。
-
-## 许可
-
-AGPL-3.0-only（见 [LICENSE](LICENSE)）。第三方组件许可清单由 `tools/sbom.py` 生成到 `supply_chain/NOTICE.md`；该生成物不纳入版本库。
-演示私钥不纳入版本库（签名链见 `tools/g6_release.py`，无私钥时自动生成一次性演示密钥）。
+项目以 `AGPL-3.0-only` 发布，见 [LICENSE](LICENSE)。第三方许可清单由 `tools/sbom.py` 生成到 `supply_chain/NOTICE.md`，该生成物不纳入版本库。
