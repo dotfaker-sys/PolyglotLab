@@ -67,7 +67,7 @@ python3.12 -m venv .venv            # 必须 3.12：运行时依赖均按 cp312 
 | 形态 | 适合谁 | 怎么用 |
 |---|---|---|
 | **uvx 一行拉取（推荐给 MCP 用户）** | 已装 [uv](https://docs.astral.sh/uv/) 的人 | MCP 配置里 command 直接用 `uvx`（见下方 JSON），首次启动自动从 GitHub 拉取并缓存环境，无需 clone/建 venv |
-| **Release 安装器** | 没有 uv、不想手工 | `curl -fsSL https://raw.githubusercontent.com/dotfaker-sys/PolyglotLab/v0.1.0/tools/one_line_install.sh \| bash`（只下载 tag 源码包，不 clone 全仓；在 Linux / WSL2 内执行） |
+| **Release 安装器** | 没有 uv、不想手工 | `curl -fsSL https://github.com/dotfaker-sys/PolyglotLab/releases/download/v0.1.0/install-release.sh -o install-release.sh && bash install-release.sh`（先核对 `SHA256SUMS` 再解压安装；不 clone 全仓；在 Linux / WSL2 内执行） |
 | **Docker（可选）** | 完全不想装环境 | 见 §6；镜像属另一条信任链 |
 
 uvx 形态的 MCP 配置（把 tag 换成你想锁的版本）：
@@ -87,9 +87,13 @@ uvx 形态的 MCP 配置（把 tag 换成你想锁的版本）：
 ```bash
 # 方式 A：一键脚本（建 venv + 依赖 + 可编辑安装 + 打印配置）
 bash tools/install.sh
-# 方式 B：Release 安装器（等价于 clone + install.sh，但不拉全仓历史）
-curl -fsSL .../tools/one_line_install.sh | bash
+# 方式 B：Release 安装器（下载发布包 → 核对 SHA256SUMS → 解压 → install.sh；不拉 git 历史）
+curl -fsSL https://github.com/dotfaker-sys/PolyglotLab/releases/download/v0.1.0/install-release.sh -o install-release.sh
+bash install-release.sh
 ```
+
+> `tools/one_line_install.sh` 仅保留为兼容入口，内部转调上述 Release 安装器；
+> 它不再直接下载未校验的 tag 源码包。
 
 ## 2. 标准部署（Linux / WSL2）
 

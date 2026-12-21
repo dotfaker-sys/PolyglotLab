@@ -456,6 +456,17 @@ def build_release_zip() -> dict:
 # ── 5. SHA256SUMS 与演示签名 ─────────────────────────────────────
 def sign_release(zip_info: dict) -> dict:
     sums_path = os.path.join(SC, "SHA256SUMS")
+    l0 = json.loads(Path(SC, "l0_static_check.json").read_text(encoding="utf-8"))
+    strict = l0["current"]["strict_mypy_current"]
+    rigor = json.loads(Path(ROOT, "spikes/round36_code_rigor.json").read_text(
+        encoding="utf-8"))
+    mypy = rigor["audits"]["mypy"]
+    if mypy["files_checked_reported"] != strict["source_files_checked"]:
+        raise ValueError("L0 严格口径文件数与 code_rigor 实际执行不一致")
+    mypy_label = mypy["mypy_version"].split(" (", 1)[0].removeprefix("mypy ")
+    ruff_version = l0["current"]["ruff"]["version"]
+    ruff_rules = l0["current"]["ruff"]["enabled_rules"]
+    mypy_files = strict["source_files_checked"]
     # 校验清单覆盖制品与关键证据文件（相对 <workspace> 与仓库根两类路径）
     entries = [("PolyglotLab_release.zip", ZIP_PATH)]
     for rel in ("supply_chain/cyclonedx.json", "supply_chain/wheel_hashes.json",
@@ -520,7 +531,7 @@ def sign_release(zip_info: dict) -> dict:
                 "| 官方 2404 二进制独立 24.04 userland 运行 | **PASS（userland 维度）** | `official_2404_userland.json`，G3 四项 + 三方差分 |\n"
                 "| 确定性制品 | PASS | 固定时间戳/权限/排序 |\n"
                 "| 本机可复现性（换依赖路径/环境变量/额外安装包） | **PASS（本机分层）** | 第 12 轮 7 组扰动实验 |\n"
-                "| L0 静态检查（Ruff / mypy） | **GATED_ZERO_FINDINGS** | 第 17 轮：ruff 0.17.6（408 规则，`--ignore EXE002`）0 项、mypy 1.18.2 0 项 / 24 文件；离线证据哈希门禁已接入 |\n"
+                f"| L0 静态检查（Ruff / mypy） | **GATED_ZERO_FINDINGS** | 当前严格口径：ruff {ruff_version}（{ruff_rules} 规则，`--ignore EXE002`）0 项、mypy {mypy_label} 0 错误 / {mypy_files} 文件（`--check-untyped-defs`，证据 `{strict['evidence']}`）；第 18 轮 24 文件弱口径仅作历史快照保留 |\n"
                 "| 制品签名 | DEMO | 本地自签名 Ed25519，非发布信任根 |\n\n"
                 "第 11 轮修正：旧版只匹配 `.so` 结尾，漏掉 OR-Tools `.libs/` 内 "
                 "**99 个带版本后缀的随附库（65.98 MB）**；现清单已纳入，"

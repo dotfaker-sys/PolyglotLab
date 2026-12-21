@@ -135,6 +135,19 @@ def test_release_docs_do_not_claim_full_trust():
     assert "UNVERIFIED" in rel and "DEMO" in rel
     assert "自签名" in ver and "不构成发布信任" in ver
 
+
+def test_release_docs_report_current_strict_mypy_scope():
+    """发布说明必须写当前严格口径，历史 24 文件快照只能作背景。"""
+    _skip_if_no_release()
+    rel = Path(os.path.join(SC, "RELEASE.md")).read_text(encoding="utf-8")
+    l0 = json.loads(Path(os.path.join(SC, "l0_static_check.json")).read_text(
+        encoding="utf-8"))
+    strict = l0["current"]["strict_mypy_current"]
+    assert f"0 错误 / {strict['source_files_checked']} 文件" in rel
+    assert "第 18 轮 24 文件弱口径仅作历史快照" in rel
+    assert "第 17 轮：ruff 0.17.6" not in rel
+
+
 # ---------- 第 25 轮：验收声明门禁（声明 vs 原始证据重算） ----------
 def _claim_gate():
     import importlib.util

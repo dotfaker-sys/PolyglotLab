@@ -315,6 +315,19 @@ def test_release_installer_verifies_sha256_before_running_installer():
     execute = text.index("bash tools/install.sh")
     assert checksum < execute
 
+
+def test_legacy_one_line_installer_delegates_to_verified_release_installer():
+    """旧入口不得再直接安装未校验的 tag 源码包。"""
+    text = (Path(ROOT) / "tools" / "one_line_install.sh").read_text(encoding="utf-8")
+    assert "releases/download/${TAG}/install-release.sh" in text
+    assert "archive/refs/tags" not in text
+    assert "unzip" not in text
+    assert 'bash "$TMP"' in text
+    doc = (Path(ROOT) / "docs" / "部署与MCP接入指南.md").read_text(encoding="utf-8")
+    assert "tools/one_line_install.sh \\| bash" not in doc
+    assert "releases/download/v0.1.0/install-release.sh" in doc
+
+
 def test_clean_room_replay_boundary_is_honest():
     mod = _load("clean_room_replay")
     if not mod.worktree_clean():
