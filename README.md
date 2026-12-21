@@ -1,5 +1,7 @@
 # PolyglotLab
 
+![License: LicenseRef-MITNC-1.0](https://img.shields.io/badge/license-LicenseRef--MITNC--1.0-blue.svg)
+
 用多个求解器交叉验证图着色和可达性问题的判定结果，并把输入、见证、证书与验证记录保存为可重放的证据包。
 
 PolyglotLab 不是新的 SAT 求解器，而是一层“问题契约 + 多后端执行 + 独立验证 + 实验归档”的研究原型。当前版本为 `v0.1.0`，聚焦判定问题，不提供优化求解。
