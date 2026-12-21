@@ -1,8 +1,8 @@
-"""第 38 轮：主项目协议 AGPL-3.0 的落地边界测试。
+"""主项目协议 MITNC-1.0 的落地边界测试。
 
-原始约束「协议使用AGPL-3.0」。本轮固定四件事：
-  1) SPDX 标识符按官方规则解析为 AGPL-3.0-only（旧 AGPL-3.0 已弃用）
-  2) LICENSE 全文有来源、有哈希、与 GNU 官方 §13 逐字交叉验证
+权利人指定 `the-shop/mitnc`。本轮固定四件事：
+  1) LICENSE 全文使用上游原文的 LicenseRef-MITNC-1.0 标识
+  2) LICENSE 全文有来源、有哈希、与上游 raw LICENSE 一致且必含排除条款
   3) 只适用于自研代码，第三方组件许可一个都不许被改
   4) 不出具法律意见 / 兼容性结论，公开源码发行定位成立
 """
@@ -23,33 +23,31 @@ def test_license_text_matches_declared_hash_and_official_version():
     d = _j("supply_chain/primary_license.json")
     raw = (ROOT / "LICENSE").read_bytes()
     assert hashlib.sha256(raw).hexdigest() == d["license_text"]["sha256"]
-    assert len(raw) == d["license_text"]["bytes"] == 34020
+    assert len(raw) == d["license_text"]["bytes"] == 5168
     text = raw.decode("utf-8")
-    assert "GNU AFFERO GENERAL PUBLIC LICENSE" in text
-    assert "Version 3, 19 November 2007" in text
-    assert "13. Remote Network Interaction" in text
+    assert "MIT + NO CLAUDE License (MITNC-1.0)" in text
+    assert "SPDX-License-Identifier: LicenseRef-MITNC-1.0" in text
+    assert "2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS." in text
     assert d["license_text"]["source_url"].startswith(
-        "https://raw.githubusercontent.com/spdx/license-list-data/")
+        "https://raw.githubusercontent.com/the-shop/mitnc/")
 
 
-def test_section13_cross_checked_against_gnu_official():
+def test_license_terms_cross_checked_against_upstream():
     d = _j("supply_chain/primary_license.json")
     checks = d["license_text"]["cross_check_result"]
     assert all(checks.values()), checks
-    assert checks["section_13_matches_gnu_official"] is True
+    assert checks["no_claude_exclusion"] is True
     assert d["license_text"]["cross_check_url"] == \
-        "https://www.gnu.org/licenses/agpl-3.0.html"
+        "https://raw.githubusercontent.com/the-shop/mitnc/main/LICENSE"
 
 
 def test_spdx_identifier_resolution_is_documented():
     d = _j("supply_chain/primary_license.json")
-    assert d["user_input"] == "AGPL-3.0"
-    assert d["spdx_expression"] == "AGPL-3.0-only"
+    assert d["user_input"] == "https://github.com/the-shop/mitnc"
+    assert d["spdx_expression"] == "LicenseRef-MITNC-1.0"
     r = d["identifier_resolution"]
-    assert "AGPL-3.0-or-later" in r["not_selected"]
-    assert "弃用" in r["rule"]
-    assert any("spdx.org/licenses/AGPL-3.0" in x for x in r["sources"])
-    assert any("identify-licenses-clearly" in x for x in r["sources"])
+    assert any("the-shop/mitnc" in x for x in r["sources"])
+    assert "NOASSERTION" in r["rule"]
     assert "switch" in r
 
 
@@ -69,15 +67,15 @@ def test_no_legal_or_compatibility_opinion():
     assert d["legal_opinion"] == "NOT_RENDERED"
     assert d["compatibility_assessment"] == "NOT_RENDERED"
     assert d["distribution"] == "PUBLIC_SOURCE_RELEASE"
-    assert "§13" in d["section_13_notice"]
+    assert "Excluded Party" in d["license_terms_notice"]
     assert any("兼容性判定" in x for x in d["not_claimed"])
-    assert any("已履行" in x for x in d["not_claimed"])
+    assert any("已完成 Excluded Party" in x for x in d["not_claimed"])
 
 
 def test_cyclonedx_primary_component_carries_spdx():
     c = _j("supply_chain/cyclonedx.json")
     lic = c["metadata"]["component"]["licenses"]
-    assert lic[0]["license"]["id"] == "AGPL-3.0-only"
+    assert lic[0]["license"]["name"] == "LicenseRef-MITNC-1.0"
 
 
 def test_third_party_spdx_values_are_untouched():
@@ -88,7 +86,7 @@ def test_third_party_spdx_values_are_untouched():
     assert "AGPL-3.0-only" not in ids
     ev = _j("supply_chain/license_evidence.json")
     body = json.dumps(ev["layers"]["L1_artifact_metadata"], ensure_ascii=False)
-    assert "AGPL-3.0-only" not in body
+    assert "LicenseRef-MITNC-1.0" not in body
 
 
 def test_primary_license_tool_is_deterministic():
@@ -105,8 +103,8 @@ def test_primary_license_tool_is_deterministic():
 def test_g6_release_enforces_primary_license():
     t = (ROOT / "tools" / "g6_release.py").read_text(encoding="utf-8")
     assert "primary_license.json" in t
-    assert "AGPL-3.0-only" in t
-    assert "section_13_matches_gnu_official" in t
+    assert "LicenseRef-MITNC-1.0" in t
+    assert "no_claude_exclusion" in t
     assert "NOT_RENDERED" in t
     assert "CycloneDX 主组件未正确标注" in t
 
@@ -114,16 +112,16 @@ def test_g6_release_enforces_primary_license():
 def test_claim_gate_guards_round38_fields():
     t = (ROOT / "tools" / "claim_gate.py").read_text(encoding="utf-8")
     for token in ("r38_primary_spdx", "r38_license_sha256",
-                  "r38_legal_opinion", "r38_section13_verified",
-                  "AGPL-3.0-only", "PUBLIC_SOURCE_RELEASE"):
+                  "r38_legal_opinion", "r38_license_terms_verified",
+                  "LicenseRef-MITNC-1.0", "PUBLIC_SOURCE_RELEASE"):
         assert token in t, token
 
 
 def test_round38_docs_and_coverage():
     assert (ROOT / "docs" / "第三十八轮_主项目协议AGPL-3.0.md").is_file()
-    assert "AGPL-3.0-only" in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "LicenseRef-MITNC-1.0" in (ROOT / "README.md").read_text(encoding="utf-8")
     c = _j("spikes/round38_coverage.json")
-    assert c["spdx_expression"] == "AGPL-3.0-only"
+    assert c["spdx_expression"] == "LicenseRef-MITNC-1.0"
     assert c["legal_opinion"] == "NOT_RENDERED"
     assert c["third_party_licenses_unchanged"] is True
-    assert len(c["external_sources"]) >= 3
+    assert len(c["external_sources"]) >= 2

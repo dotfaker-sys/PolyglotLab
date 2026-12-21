@@ -135,8 +135,6 @@ exec /绝对路径/PolyglotLab/.venv/bin/python -m polyglotlab.mcp_server
 | AI 应用 | 配置位置 | 片段键名 |
 |---|---|---|
 | **Qoder** | 设置 → MCP（用户级） | `command` + `args` |
-| **Claude Desktop** | `claude_desktop_config.json`（Windows: `%APPDATA%\Claude\`） | `"mcpServers"` |
-| **Claude Code** | `claude mcp add polyglotlab -- <command> <args>` | 命令式 |
 | **Cursor** | 项目 `.cursor/mcp.json` 或全局设置 | `"mcpServers"` |
 | **Cline / Roo（VS Code）** | 扩展设置 → MCP Servers | `"mcpServers"` |
 | **Continue** | `config.yaml` → `mcpServers` | YAML 列表 |

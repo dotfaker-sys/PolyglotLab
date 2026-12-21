@@ -1016,7 +1016,7 @@
       "licenses": [
         {
           "license": {
-            "id": "AGPL-3.0-only"
+            "name": "LicenseRef-MITNC-1.0"
           }
         }
       ],

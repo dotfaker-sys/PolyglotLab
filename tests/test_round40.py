@@ -263,7 +263,7 @@ def test_cli_four_new_l3_actions():
 
 def test_round40_docs_and_coverage_honest_boundary():
     assert (ROOT / "docs" / "第四十轮_第三层完结.md").is_file()
-    assert "AGPL-3.0-only" in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "LicenseRef-MITNC-1.0" in (ROOT / "README.md").read_text(encoding="utf-8")
     c = _j("spikes/round40_coverage.json")
     assert c["third_layer_after"]["phases"] == "5/5"
     assert c["third_layer_after"]["component_registry"]["PROPOSED"] == 0

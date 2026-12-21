@@ -216,4 +216,4 @@ def test_docs_and_primary_license_unchanged():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "第 41 轮" in readme
     lic = _j("supply_chain/primary_license.json")
-    assert "AGPL-3.0-only" in json.dumps(lic, ensure_ascii=False)
+    assert "LicenseRef-MITNC-1.0" in json.dumps(lic, ensure_ascii=False)

@@ -3,39 +3,41 @@
   "distribution": "PUBLIC_SOURCE_RELEASE",
   "generated_by": "tools/primary_license.py",
   "identifier_resolution": {
-    "decision": "原始要求未指定「或任何更新版本」，取最小授权 AGPL-3.0-only",
-    "not_selected": [
-      "AGPL-3.0-or-later"
-    ],
-    "rule": "SPDX License List 3.0 起 `AGPL-3.0` 已弃用；GNU 官方要求明确写 `AGPL-3.0-only` 或 `AGPL-3.0-or-later`",
+    "decision": "上游 License 字段为 NOASSERTION；主项目改用上游仓库LICENSE 原文的 SPDX-License-Identifier LicenseRef-MITNC-1.0",
+    "not_selected": [],
+    "rule": "GitHub 返回 license.spdx_id=NOASSERTION；以 MITNC-1.0 文件内的 SPDX-License-Identifier 为准",
     "sources": [
-      "https://spdx.org/licenses/AGPL-3.0",
-      "https://www.gnu.org/licenses/identify-licenses-clearly.html"
+      "https://raw.githubusercontent.com/the-shop/mitnc/main/LICENSE",
+      "https://github.com/the-shop/mitnc"
     ],
-    "switch": "若需 or-later，改 tools/primary_license.py 的 SPDX 常量并同步 LICENSE 附录的授权声明，重跑本工具与全量完成"
+    "switch": "如需更换许可证，权利人明确指定后修改 tools/primary_license.py常量与 LICENSE 全文，重跑本工具与全量验证"
   },
   "legal_opinion": "NOT_RENDERED",
+  "license_terms_notice": "MITNC-1.0 第 2 条明确不向 Anthropic, PBC 及其关联方/受控系统授予任何权利，且许可不得转授给 Excluded Party。此为原文条款转录，非法律意见。",
   "license_text": {
-    "bytes": 34020,
+    "bytes": 5168,
     "cross_check_result": {
-      "no_or_later_election": true,
-      "section_13_heading": true,
-      "section_13_matches_gnu_official": true,
-      "title": true,
-      "version_line": true
+      "disclaimer": true,
+      "excluded_party_anthropic": true,
+      "no_claude_exclusion": true,
+      "no_pass_through": true,
+      "notice_flow_down": true,
+      "spdx_identifier": true,
+      "termination_and_severability": true,
+      "title": true
     },
-    "cross_check_url": "https://www.gnu.org/licenses/agpl-3.0.html",
+    "cross_check_url": "https://raw.githubusercontent.com/the-shop/mitnc/main/LICENSE",
     "file": "LICENSE",
-    "sha256": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee",
-    "source_note": "SPDX license-list-data 官方仓库的 AGPL-3.0-only 文本；gnu.org 的 .txt 直链在本沙盒返回 403，故改用其 HTML 页面做 §13 原文交叉验证",
-    "source_url": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/AGPL-3.0-only.txt"
+    "sha256": "2090f6c6012b88de074e5c60de0a0fcd54bccae4b6250be747ebe0e90c9dfb71",
+    "source_note": "上游仓库 the-shop/mitnc/main 的 LICENSE 原文；GitHub 官方 license 字段为 NOASSERTION",
+    "source_url": "https://raw.githubusercontent.com/the-shop/mitnc/main/LICENSE"
   },
   "not_claimed": [
     "不对任何第三方组件做许可证兼容性判定",
     "不写「合规 / 不合规 / 可分发」等法律结论",
-    "不把 AGPL-3.0-only 覆盖到 vendored 二进制或第三方 wheel",
+    "不把 LicenseRef-MITNC-1.0 覆盖到 vendored 二进制或第三方 wheel",
     "不把公开源码发行等同于已完成网络服务部署审计",
-    "不声称任何部署方已履行 §13 的网络服务义务"
+    "不声称已完成 Excluded Party 行为审计或转授合规判断"
   ],
   "schema": "polyglotlab-primary-license/1.0",
   "scope": {
@@ -54,8 +56,7 @@
     ],
     "no_relicensing": "本声明不改变、不覆盖、不重新许可任何第三方组件的既有许可证；第三方许可保持原样"
   },
-  "section_13_notice": "AGPL-3.0 §13：若修改本程序并通过计算机网络与用户交互，须向这些用户免费提供修改版 Corresponding Source。本仓库公开提供可修改源码；若运营方将修改版作为网络服务提供，须按 §13 向交互用户提供 Corresponding Source。此处为条款事实转录，非合规结论。",
-  "spdx_expression": "AGPL-3.0-only",
-  "trigger": "第 38 轮背景：「协议使用AGPL-3.0」",
-  "user_input": "AGPL-3.0"
+  "spdx_expression": "LicenseRef-MITNC-1.0",
+  "trigger": "用户 2026-12-21 指定：https://github.com/the-shop/mitnc",
+  "user_input": "https://github.com/the-shop/mitnc"
 }

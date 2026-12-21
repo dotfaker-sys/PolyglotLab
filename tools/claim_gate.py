@@ -381,9 +381,9 @@ REQUIRED_HONEST = (
      "status_second_physical_host", ("NOT_EXECUTED_NEEDS_REAL_HOST",)),
     ("spikes/round37/cross_machine_manifest.json",
      "architecture.execution_on_non_x86_64", ("NOT_EXECUTED_NEEDS_REAL_HOST",)),
-    # 第 38 轮：主项目协议是权利人指定的事实，但法律意见边界不得被改写。
+    # 主项目协议是权利人指定的事实，但法律意见边界不得被改写。
     ("supply_chain/primary_license.json",
-     "spdx_expression", ("AGPL-3.0-only",)),
+     "spdx_expression", ("LicenseRef-MITNC-1.0",)),
     ("supply_chain/primary_license.json",
      "legal_opinion", ("NOT_RENDERED",)),
     ("supply_chain/primary_license.json",
@@ -645,9 +645,9 @@ def recompute() -> dict:
         "r38_license_sha256": hashlib.sha256(
             Path(_p("LICENSE")).read_bytes()).hexdigest(),
         "r38_legal_opinion": _r37("supply_chain/primary_license.json", "legal_opinion"),
-        "r38_section13_verified": _r37(
+        "r38_license_terms_verified": _r37(
             "supply_chain/primary_license.json",
-            "license_text.cross_check_result.section_13_matches_gnu_official"),
+            "license_text.cross_check_result.no_claude_exclusion"),
     })
     return {"claim": claim, "problems": bad}
 

@@ -133,4 +133,4 @@ polyglot provenance <仓库路径> --engine scanoss
 - [来源审计规程](docs/来源审计核对规程.md)
 - [开发记录（自第 41 轮）](docs/轮次日志.md)与 [v0.1.0 Release](https://github.com/dotfaker-sys/PolyglotLab/releases/tag/v0.1.0)
 
-项目以 `AGPL-3.0-only` 发布，见 [LICENSE](LICENSE)。第三方许可清单由 `tools/sbom.py` 生成到 `supply_chain/NOTICE.md`，该生成物不纳入版本库。
+项目以 [`LicenseRef-MITNC-1.0`](https://github.com/the-shop/mitnc) 发布，见 [LICENSE](LICENSE)。该许可证保留 MIT 式授权，同时按原文明确不授予 Anthropic, PBC 及其关联方权利。第三方许可清单由 `tools/sbom.py` 生成到 `supply_chain/NOTICE.md`，该生成物不纳入版本库。

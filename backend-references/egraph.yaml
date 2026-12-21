@@ -28,7 +28,7 @@ verification:
     - backend-references/egglog_readmission_spike.json
   note: "不主张与 egglog 的性能等价，只主张语义差分一致（4/4）"
 license:
-  spdx: "AGPL-3.0-only（本仓库自研代码，随主项目协议）"
+  spdx: "LicenseRef-MITNC-1.0（本仓库自研代码，随主项目协议）"
   external_dependencies: NONE
 boundaries:
   - "参考实现，非白皮书阶段 V 的领域求解器；不与 Z3/OR-Tools/Soufflé 同列排名"

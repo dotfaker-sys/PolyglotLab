@@ -292,7 +292,7 @@
         "fuzz_soft_budget_declared": true,
         "shrink_1minimal_reproduced": true
       },
-      "evidence_sha256": "cb1c1ce6f37235e8f7b47af85eae1b68dbfb4dfd97753d2e724162e672714b98",
+      "evidence_sha256": "10b5c52ac155a9a2a0ed0edfbd2c407514c3485c45f71842ae25b3f3faf13a46",
       "name": "Fuzz harness / 1-minimal reducer",
       "note": "崩溃样本必须缩减并复现后才能标 confirmed（43.3 III-D）",
       "passed": true,
@@ -300,7 +300,7 @@
         "clean": {
           "budget_ms": 2000.0,
           "crashes": [],
-          "elapsed_ms": 0.016,
+          "elapsed_ms": 0.009,
           "executed": 32,
           "honest_boundary": [
             "无真进程隔离与崩溃归档机制不启动长时 fuzz（43.3 III-C）",
@@ -334,7 +334,7 @@
               "message": "injected-crash"
             }
           ],
-          "elapsed_ms": 0.019,
+          "elapsed_ms": 0.011,
           "executed": 32,
           "honest_boundary": [
             "无真进程隔离与崩溃归档机制不启动长时 fuzz（43.3 III-C）",
@@ -371,7 +371,7 @@
         "registry_incomplete_provenance_rejected": true,
         "registry_registered": true
       },
-      "evidence_sha256": "00551a77ee57def38b11643e2c554f9d2730d2f08eef58d16eebd5356f689d36",
+      "evidence_sha256": "d6bc8fb8e62d9e27890528acd9525e5375ac617b11bc6256a959315cc1093316",
       "name": "Registry / 协议 / 原始 run 重算排名",
       "note": "排名是原始 run 中位耗时重算，不构成求解器优劣结论（43.4 IV-C/D）",
       "passed": true,
@@ -381,7 +381,7 @@
             "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "dataset_id": "ds-r40",
             "downloaded_at": "2026-12-10",
-            "license_expression": "AGPL-3.0-only",
+            "license_expression": "LicenseRef-MITNC-1.0",
             "preprocessing_version": "1.0",
             "snapshot_date": "2026-12-10",
             "source_name": "map-coloring-001.json",
@@ -436,7 +436,7 @@
                   "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                   "dataset_id": "map-coloring-001",
                   "downloaded_at": "2026-12-09",
-                  "license_expression": "AGPL-3.0-only",
+                  "license_expression": "LicenseRef-MITNC-1.0",
                   "preprocessing_version": "generated-seeded/1.0",
                   "snapshot_date": "2026-12-09",
                   "source_name": "map-coloring-001",
@@ -460,7 +460,7 @@
                 "status": "PASS"
               },
               "instance_count": 1,
-              "license": "AGPL-3.0-only",
+              "license": "LicenseRef-MITNC-1.0",
               "name": "map-coloring-001",
               "split": {
                 "dev": 0,

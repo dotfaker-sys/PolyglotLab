@@ -3,56 +3,53 @@
   "cross_check": {
     "all_pass": true,
     "checks": [
-      "title",
-      "version_line",
-      "section_13_heading",
-      "section_13_matches_gnu_official",
-      "no_or_later_election"
+      "disclaimer",
+      "excluded_party_anthropic",
+      "no_claude_exclusion",
+      "no_pass_through",
+      "notice_flow_down",
+      "spdx_identifier",
+      "termination_and_severability",
+      "title"
     ],
-    "gnu_official_html": "https://www.gnu.org/licenses/agpl-3.0.html"
+    "upstream_raw_license": "https://raw.githubusercontent.com/the-shop/mitnc/main/LICENSE"
   },
-  "date": "2026-12-10",
+  "date": "2026-12-21",
   "distribution": "PUBLIC_SOURCE_RELEASE",
   "engineering": [
     "LICENSE 全文入包",
-    "CycloneDX metadata.component 标注 SPDX",
-    "g6_release 六项校验缺一拒打包",
-    "claim_gate 新增 4 字段 + 4 诚实项",
+    "CycloneDX metadata.component 标注 LicenseRef",
+    "g6_release 必含条款校验",
+    "claim_gate 主许可证与排除条款字段",
     "tests/test_round38.py 12 例",
-    "RELEASE.md / README / docs 同步"
+    "README / docs 同步"
   ],
-  "external_source_note": "gnu.org 的 agpl-3.0.txt 直链在本沙盒返回 403，故全文取 SPDX 官方文本库、§13 原文取 GNU 官方 HTML 页面交叉验证，两条独立来源",
+  "external_source_note": "上游 License 原文与仓库页面双来源；GitHub API 标 NOASSERTION，声明使用文件内 SPDX 标识",
   "external_sources": [
-    "https://spdx.org/licenses/AGPL-3.0 （Deprecated since license list 3.0）",
-    "https://www.gnu.org/licenses/identify-licenses-clearly.html （GNU 要求用 -only/-or-later）",
-    "https://www.gnu.org/licenses/agpl-3.0.html （§13 原文交叉验证）",
-    "https://raw.githubusercontent.com/spdx/license-list-data/main/text/AGPL-3.0-only.txt （全文）",
-    "https://bestpractices.linuxfoundation.org/ip/spdx-license-ids-plus.html （GNU 家族不用 + 号）"
+    "https://github.com/the-shop/mitnc （上游仓库）",
+    "https://raw.githubusercontent.com/the-shop/mitnc/main/LICENSE （全文）"
   ],
-  "identifier_rule": "SPDX License List 3.0 起 AGPL-3.0 已弃用；GNU 官方要求明确 AGPL-3.0-only / AGPL-3.0-or-later；原始要求未指定 or-later，取最小授权 -only",
+  "identifier_rule": "GitHub 返回 license.spdx_id=NOASSERTION；以 MITNC-1.0 文件内的 SPDX-License-Identifier 为准",
   "legal_opinion": "NOT_RENDERED",
+  "license_terms_notice": "MITNC-1.0 第 2 条不向 Anthropic, PBC 及其关联方/受控系统授予权利；许可不得转授给 Excluded Party。事实转录，非合规结论",
   "license_text": {
-    "bytes": 34020,
+    "bytes": 5168,
     "file": "LICENSE",
-    "sha256": "d8a6cc31abc16b6748c7a21f21611f5a1ec33f67d22ca23d7da1c19b95496bee",
-    "source": "SPDX license-list-data 官方仓库 AGPL-3.0-only.txt"
+    "sha256": "2090f6c6012b88de074e5c60de0a0fcd54bccae4b6250be747ebe0e90c9dfb71",
+    "source": "the-shop/mitnc raw LICENSE"
   },
   "not_claimed": [
     "不改变第三方许可",
     "不做兼容性判定",
     "不写合规结论",
     "不把公开源码发行等同于已完成网络服务部署审计",
-    "不声称已履行 §13"
+    "不声称已完成 Excluded Party 行为审计或转授合规判断"
   ],
-  "not_selected": [
-    "AGPL-3.0-or-later"
-  ],
+  "not_selected": [],
   "schema": "polyglotlab-round38-coverage/1.0",
-  "section_13": "事实转录：修改版经网络交互须向用户免费提供 Corresponding Source；当前默认不提供网络服务；不声称已履行、不出具合规结论",
-  "spdx_expression": "AGPL-3.0-only",
-  "switch_to_or_later": "改 tools/primary_license.py 的 SPDX 常量并同步 LICENSE 附录授权声明，重跑该工具与全量完成",
+  "spdx_expression": "LicenseRef-MITNC-1.0",
   "third_party_licenses_unchanged": true,
   "third_party_scope": "32 个锁定 Python 组件 / third_party 下 40 份上游 LICENSE 原文 / OR-Tools·OpenTUI·SCIP·z3·Soufflé 等 vendored 二进制 / 6 个官方 deb-rpm 全部保持原许可",
-  "trigger": "背景：「协议使用AGPL-3.0」",
-  "user_input": "AGPL-3.0"
+  "trigger": "权利人 2026-12-21 指定 https://github.com/the-shop/mitnc",
+  "user_input": "https://github.com/the-shop/mitnc"
 }

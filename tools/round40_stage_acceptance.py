@@ -181,7 +181,7 @@ def stage_iv() -> dict:
     reg.register("map-coloring-001",
                  instances=[{"problem_id": "map-coloring-001", "family": "graph-coloring"}],
                  source_url="local://examples/map-coloring-001.json",
-                 license_expression="AGPL-3.0-only",
+                 license_expression="LicenseRef-MITNC-1.0",
                  content_hash="a" * 64)
     reg_rejected = benchmark.BenchmarkRegistry().register(
         "bad", instances=[], source_url="", license_expression="UNKNOWN",
@@ -193,7 +193,7 @@ def stage_iv() -> dict:
     fields = {
         "dataset_id": "ds-r40", "version": "1.0.0", "source_url": "local://examples",
         "source_name": "map-coloring-001.json",
-        "license_expression": "AGPL-3.0-only", "downloaded_at": "2026-12-10",
+        "license_expression": "LicenseRef-MITNC-1.0", "downloaded_at": "2026-12-10",
         "snapshot_date": "2026-12-10", "content_hash": "a" * 64,
         "preprocessing_version": "1.0", "split_manifest": {"train": 1},
     }
