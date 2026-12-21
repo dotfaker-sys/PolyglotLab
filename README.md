@@ -34,7 +34,7 @@ bash tools/install.sh
 source .venv/bin/activate
 ```
 
-### 运行第一个例子
+### 运行最小例子
 
 ```bash
 polyglot doctor
@@ -51,6 +51,18 @@ polyglot compare examples/map-coloring-001.json --text
 ```
 
 `compare` 会为每条执行路径生成实验包，其中包含结果、后端信息和验证记录。命令输出会给出包路径，可用 `polyglot verify 路径/到/实验包` 重放检查。
+
+第二个问题族使用有向图可达性：
+
+```bash
+polyglot reach-compare examples/reach-chain-001.json --text
+```
+
+```text
+差分: comparable=True agreement=True
+  - native-bfs   status=SAT        evidence=V1
+  - souffle      status=SAT        evidence=V1
+```
 
 ## 工作方式
 
@@ -110,6 +122,7 @@ polyglot provenance <仓库路径> --engine scanoss
 - 当前只支持 Linux 与 Windows WSL2；macOS 和无 WSL 的原生 Windows 不在支持范围。
 - `repro` 依赖 `bubblewrap`；缺失时会拒绝在无隔离条件下执行。
 - 当前只处理图着色和可达性的判定问题，不提供最短路径或最少颜色数等优化能力。
+- 目前的 `family` 只有 `graph-coloring` 和 `reachability`，尚未提供通用 CNF/DIMACS 问题入口。
 - 跨真实机器、跨架构的字节级可复现构建尚未验证。
 - `v0.1.0` 的发布签名使用 `DEMO_SELF_SIGNED` 演示密钥，不能作为正式发布者身份根；仓库不保存私钥。
 
