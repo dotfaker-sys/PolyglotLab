@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "polyglotlab"
 version = "0.1.0"
 description = "PolyglotLab：多后端可复现求解与独立验证研究原型（图着色 + 可达性；Evidence-First）"
+license = { file = "LICENSE" }
 # 与 requirements.lock.txt 的精确 wheel 对齐：锁定的 ortools/clingo/pyarrow wheel 均为 cp312。
 # Python 3.11 无对应预编译 wheel，pip install . 会得到不完整包；唯一完整重建路径是
 # requirements.lock.txt（详见 README「当前状态」节），本处 requires-python 据实收紧。
